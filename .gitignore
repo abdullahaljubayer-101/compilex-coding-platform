@@ -137,3 +137,5 @@ dist
 
 
 todo.txt
+# macOS
+.DS_Store
