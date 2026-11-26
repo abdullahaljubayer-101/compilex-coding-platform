@@ -6,10 +6,13 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Becoming%20Full%20Stack-orange?style=flat-square)
 
-**CompileX** is an all-in-one coding platform concept: write and run code, solve problems, climb the leaderboard, follow learning paths and find tech jobs, all in one place. 👨‍💻🏆
+**CompileX** is an all-in-one coding platform: write and run code, solve problems, climb the leaderboard, follow learning paths and find tech jobs, all in one place. 👨‍💻🏆
 
-We built this frontend as a **university team project**. It's a **UI prototype**: every page is designed and interactive, but it runs on mock data, without a real backend or code runner yet.
+It started as a **university team project**, where we designed and built the whole frontend. Right now every page is interactive but runs on mock data.
+
+> 🚧 **What's next:** I'm turning CompileX into a **full-stack app**, with a real backend, database, authentication and a working code runner and judge. This README will grow as those pieces land.
 
 ---
 
@@ -24,9 +27,18 @@ We built this frontend as a **university team project**. It's a **UI prototype**
 | 🏆 **Leaderboard** | `/leaderboard` | Global ranking of coders |
 | 💼 **Jobs** | `/jobs` | Job and internship board with search and filters for job type and experience level |
 
-### 🧠 Planned platform features
+### 🗺️ Roadmap
 
-The landing page lays out where we want CompileX to go: a **multi-language code compiler**, an **automatic judging system**, **ranks and badges**, an **algorithm visualizer**, a **jobs portal** and a built-in **AI assistant**.
+The full-stack version will bring the features the landing page promises:
+
+- [ ] Backend API and database
+- [ ] User accounts and authentication
+- [ ] **Multi-language code compiler**
+- [ ] **Automatic judging system** for practice problems
+- [ ] **Ranks and badges** on a real leaderboard
+- [ ] **Algorithm visualizer**
+- [ ] **Jobs portal** with real listings
+- [ ] Built-in **AI assistant**
 
 ## 🛠️ Tech stack
 
@@ -41,8 +53,8 @@ The landing page lays out where we want CompileX to go: a **multi-language code 
 ## 🚀 Run it locally
 
 ```bash
-git clone https://github.com/abdullahaljubayer-101/compilex.git
-cd compilex
+git clone https://github.com/abdullahaljubayer-101/compilex-coding-platform.git
+cd compilex-coding-platform
 npm install
 npm run dev
 ```
