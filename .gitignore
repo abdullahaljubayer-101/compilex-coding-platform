@@ -152,3 +152,6 @@ e2e/comparison
 # Emails that were saved instead of sent
 backend/.emails
 e2e/emails
+
+# Python
+__pycache__/

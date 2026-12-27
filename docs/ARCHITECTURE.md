@@ -42,11 +42,10 @@ backend/
       postgres/          repositories, migrations, Postgres-only SQL
       supabase/          login, later file storage
       gmail/
-      vercel-sandbox/
-      local-runner/      development and tests only, refuses to start in production
+      runner/            code sandbox: Docker for a computer, Vercel Sandbox live
       ai/                one file per provider
       memory/            in-memory version of every interface
-    judge/               runner script, checkers, limits
+  judge/                 the machine that runs code of visitors: recipe and runner script
   content/               problems, lessons and tutorials as readable files
   scripts/               migrate, seed, demo reset, judge image, make admin
   tests/                 contract, service, api, judge
@@ -81,7 +80,7 @@ interface FileStorage {
 interface EmailSender { send(message: { to; subject; html; text }): Promise<void>; }
 
 interface CodeRunner {
-  run(job: RunJob): Promise<RunReport>;   // one job = one sandbox = all its tests
+  run(job: RunJob): Promise<RunReport>;   // one job = one machine = all its tests. Throws RunnerUnavailable
 }
 
 interface AiProvider {
@@ -104,7 +103,7 @@ interface Clock { now(): Date; }
 
 Repository methods take a `Scope` first: `{ reads: WorkspaceId[], writes: WorkspaceId | null }`. It is made from the session in one place and decides which rows exist for the caller. `DATABASE.md` has the table.
 
-`AuthProvider`, `FileStorage`, `EmailSender` and `Database` exist in `backend/src/ports/`. `CodeRunner` and `AiProvider` follow with the judge and the assistant, because their exact shape depends on what the real services return.
+All of them except `AiProvider` exist in `backend/src/ports/`. That one follows with the assistant, because its exact shape depends on what the real services return.
 
 Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. The login contract also runs against the real login server of Supabase, in a container with made-up people. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions, there with one and with five connections and as a role that owns only the `compilex` schema.
 

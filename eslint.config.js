@@ -58,6 +58,23 @@ export default defineConfig(
     },
   },
   {
+    files: ["backend/judge/runner/*.js"],
+    languageOptions: { globals: globals.node, sourceType: "commonjs" },
+  },
+  {
+    // Code of visitors must never run inside the API. Only the runner for development may start another process.
+    files: ["backend/src/**/*.ts"],
+    ignores: ["backend/src/adapters/runner/docker.ts"],
+    rules: {
+      "no-restricted-globals": ["error", "eval", "Function"],
+      "no-new-func": "error",
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        ...["vm", "child_process", "worker_threads", "cluster", "module"].flatMap((name) => [name, `node:${name}`]),
+      ],
+    },
+  },
+  {
     // These files hold a component and its style variants together, as shadcn/ui makes them.
     files: ["frontend/src/components/ui/*.tsx"],
     rules: { "react-refresh/only-export-components": "off" },

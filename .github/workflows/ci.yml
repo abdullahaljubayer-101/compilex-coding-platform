@@ -12,7 +12,7 @@ jobs:
   check:
     name: Lint, types, tests and build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17
@@ -34,6 +34,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run auth-server --workspace backend
+      - run: npm run judge:image --workspace backend
       - run: npm test
       - run: npm run build
 

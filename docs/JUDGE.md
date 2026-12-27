@@ -1,64 +1,90 @@
 # Judge
 
-Code from visitors is the most dangerous thing in this project. It never runs in the API process. It runs in a Vercel Sandbox: a small virtual machine with its own kernel that lives for one submission and is then destroyed.
+Code from visitors is the most dangerous thing in this project. It never runs in the process of the API, not live and not on a computer. Each job gets a new machine that is destroyed afterwards:
+
+| Where | Machine |
+|---|---|
+| Live | a Vercel Sandbox: a small virtual machine with its own kernel |
+| On a computer and in CI | a closed Docker container without a network |
+
+Both start the same small script, the **runner** (`backend/judge/runner`), and both are made with the same recipe (`backend/judge/install.sh`). A lint rule refuses `eval`, `vm`, `child_process` and similar in the API. The only file that may start a process is the adapter for Docker, and it refuses to start in production or on Vercel.
 
 ## How a program is judged
 
 Algorithms and Data Structures problems are full programs that read input and print an answer. The starter code already reads the input, so the learner only fills in one function. This keeps all five languages the same, hides nothing from the learner, and works like the compiler page.
 
-- **Frontend and Backend** (JavaScript): the learner writes a function. A small wrapper calls it with JSON and prints the returned JSON.
+- **Frontend and Backend** (JavaScript): the learner writes a function. Our own small program calls it with JSON and prints the returned JSON.
 - **Database** (SQL): the learner writes one `SELECT`. It runs on SQLite, on several different sets of rows.
 
-One submission:
+One job:
 
 1. The API checks the session, the limits and the size of the code (64 KB at most).
-2. It creates one sandbox: `networkPolicy: 'deny-all'`, `persistent: false`, 1 vCPU, no environment variables, a timeout of 60 seconds.
-3. The code is written and compiled as a user with no rights. No test is in the sandbox yet.
-4. A small runner script gets the test **inputs** through its standard input. It starts the program once per test, each time as a clean user with an empty folder.
-5. The runner returns one JSON report: output, exit code, time and memory for each test.
-6. The API compares the outputs with the expected answers, which never left the backend.
-7. The sandbox is stopped and deleted in a `finally` block. The 60 second timeout is the safety net.
+2. It starts one machine without a network and without environment variables.
+3. The runner starts as root and closes the machine: a new and empty network, no writable folder except one of 64 MB. If one of these steps fails, it stops and nothing runs.
+4. The API sends the code. It is compiled as a user with no rights. No test is in the machine yet.
+5. Only then the API sends the test **inputs**. The runner keeps them in memory and starts the program once for each test, each time as a user with no rights and in an empty folder.
+6. After each test, all processes of that user are ended and the folder is removed.
+7. The runner sends back what each run printed, its exit code, time and memory. The API compares this with the expected answers, which never left the backend.
+8. The machine is destroyed, also when something went wrong.
 
-Results: accepted, wrong answer, time limit, memory limit, runtime error, compile error. If the sandbox itself fails, the result is "could not be judged", the attempt does not count, and nothing is invented.
+If a run crashes or goes over a limit, the tests after it do not run. That saves time and changes nothing, because the program has failed already.
 
-## Ways to cheat, and what stops them
+If the machine itself fails, the page says "not available", the attempt does not count, and nothing is invented.
+
+## Ways to cheat or to do harm, and what stops them
+
+Each row is a test in `backend/tests/judge/attacks.contract.ts`.
 
 | Attempt | Protection |
 |---|---|
-| Read the expected answers | They are never sent to the sandbox |
-| Read the inputs of other tests | The runner holds them in memory as another user. Each test starts with only its own input |
-| Print a hidden input to see it later | For hidden tests the page shows only the verdict and the test number, never the output or the error text |
+| Read the expected answers | They are never sent to the machine |
+| Read the inputs of other tests | The runner holds them in its memory as another user. Each test gets only its own input |
+| Print a hidden input to see it later | For hidden tests the page shows only the result and the number of the test, never the output or the error text |
 | Put a hidden input into a compile error (`#include` a file) | Compiling is finished before any input arrives |
-| Fake a "passed" report | Only the runner writes the report. The program's output is captured as plain text inside it, and it cannot write to the runner's files or process |
-| Remember things between tests | All processes of the user are killed and its folder is emptied after each test |
-| Leave a process behind to disturb the next test | Same, and a limit on the number of processes |
-| Send data out or download an answer | No network at all, not even DNS |
-| Hard-code the visible answers | Hidden tests differ, with edge cases and random data |
-| Return fixed rows in SQL | Several hidden data sets |
-| Change the data in SQL | Read-only connection, one statement, no `ATTACH`, `PRAGMA` or extensions |
-| Endless loop, fork bomb, huge output, huge file | Limits below |
-| Become root | The user has no sudo, and the program starts with "no new privileges" |
-| Send the same solution many times for XP | XP is unique per person and problem |
-| Submit twice at the same moment | Same database rule |
+| Print what the runner would say, or write it into every open file | The report travels where the program cannot write. What it prints is only text inside the report |
+| Remember things between tests: files, shared memory, message queues, own code | No writable place outlives a test, and the program is not the user who owns the compiled code |
+| Leave a process behind to disturb the next test | All processes of the user are ended, also those that hide |
+| Send data out, download an answer, call another program in the machine | No network at all, not even inside the machine |
+| Read environment variables or secrets | There are none in the machine. The program sees 4 harmless ones, like `PATH` |
+| Read files of another run | Every run has its own machine |
+| Hard-code the visible answers | Hidden tests differ |
+| Return fixed rows in SQL | Several hidden sets of rows |
+| Change data, open files or load libraries in SQL | Only reading is allowed, and only one statement |
+| Endless loop, sleeping for ever, ignoring signals | Limit on processor time and on time |
+| Too much memory, also spread over many processes | Limit on the memory of all processes together |
+| Fork bomb | Limit on processes |
+| Huge output, huge file, many files | Limits on output, on one file and on the folder |
+| Keep the compiler busy, or compile a huge file | The compiler has limits too |
+| Become root, stop the runner | The program has no rights, and starting a file like `sudo` gives none |
 
-Each row becomes a test. They run with the local runner here, and again in a real sandbox by the person who deploys.
+### What these tests prove, and what they do not
 
-**The repository is public**, so anything in it can be read, also by a learner. The hidden inputs are therefore not stored in the repo. The repo holds small generators, and the real data is made while seeding from a secret, `JUDGE_TEST_SEED`. The expected answers come from our own correct solution. Those correct solutions must be in the repo for the automatic proof, so a person who searches GitHub can find them, as with most open-source judges.
+They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys.
+
+- The open container has a network and all rights before the runner starts. So this run proves that **the runner itself** closes everything, without help from Docker.
+- Each of 12 protections of the runner was switched off once, and each time a test failed.
+- **Only the real sandbox can prove** that the runner gets the rights there that it needs, that Vercel's own network rule works, that nothing of Vercel can be read inside, and that the machine is a separate virtual one. `HANDOVER.md` has the steps.
+
+**The repository is public**, so anything in it can be read, also by a learner. The hidden inputs are therefore not stored in the repo. The repo holds small generators, and the real data is made from a secret, `JUDGE_TEST_SEED`. The expected answers come from our own correct solution. Those correct solutions must be in the repo for the automatic proof, so a person who searches GitHub can find them, as with most open-source judges.
 
 ## Limits
 
 | Limit | Value |
 |---|---|
-| Time per test | 2 s for C, C++ and JavaScript, 4 s for Java and Python, 2 s for SQL |
-| Compile time | 15 s |
-| Whole submission | 45 s, inside a 60 s sandbox |
-| Memory per program | 256 MB |
-| Output per test | 64 KB |
-| Files | 10 MB |
-| Processes | 64 |
+| Processor time per test | 2 s for C, C++, JavaScript and SQL, 4 s for Java and Python. On the clock: twice that plus 1 s |
+| Processor time of all tests together | 15 s |
+| Compile time | 10 s |
+| Memory per program | 256 MB, and more for the language itself: 64 MB for JavaScript, 128 MB for Java |
+| Output per test | 64 KB, and the same for errors |
+| Files | 10 MB for one, 64 MB together |
+| Processes and threads | 64 |
 | Tests per problem | 3 visible, about 12 hidden |
 
-The exact numbers are set in phase 4 after measuring.
+Measured on a computer, compiler and one small test together: Python, C and SQL 0.1 s, JavaScript 0.3 s, Java 0.5 s, C++ with all headers 0.7 s of processor time. Two prepared files make this possible: the C++ headers, and an archive that lets the Java compiler start faster.
+
+## The languages
+
+Everything comes from the packages of Ubuntu 26.04: Node.js 22, Python 3.14 (with SQLite 3.46), Java 25 and GCC 15 for C (C17) and C++ (C++20). One source with signed packages is easier to keep safe than five. A Java program needs a class named `Main`.
 
 ## The sandbox image
 
@@ -93,9 +119,9 @@ If all 5,000 sandboxes are used, each may take 3.6 seconds of CPU on average, so
 - When the machines are busy, the API waits up to 10 seconds and then asks the person to try again. The attempt is not counted.
 - When a budget is empty, the page says so and when it starts again.
 
-## Local runner
+## On your computer
 
-Development and CI use the same runner script without a sandbox. It refuses to start when `NODE_ENV` is `production` or when any `VERCEL` variable is set. It is only for code we wrote.
+`npm run judge:image --workspace backend` builds the image. It needs Docker, takes a minute or two, and about 1.5 GB. The name of the image follows from the files of the judge, so a changed file never runs in an old image. Without the image, the page says that running code is not available, and the tests of the judge are skipped. CI builds it each time and skips nothing.
 
 ## Proof for every problem
 

@@ -12,6 +12,7 @@
     "migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
     "seed": "node --env-file-if-exists=.env scripts/seed.ts",
     "make-admin": "node --env-file-if-exists=.env scripts/make-admin.ts",
+    "judge:image": "node scripts/judge-image.ts",
     "auth-server": "docker compose --file tests/auth-server/compose.yaml up --detach --wait",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
