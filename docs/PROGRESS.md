@@ -9,7 +9,7 @@
 
 ## Now
 
-Accounts are finished and wait for approval. The judge is next.
+Accounts are approved. Three problems found in them are fixed first, then the judge is built.
 
 ## Done
 

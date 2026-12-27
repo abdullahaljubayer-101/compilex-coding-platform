@@ -1,6 +1,6 @@
 # Decisions
 
-Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 41 on the same day. "Proposed" means that a choice waits for an answer.
+Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 44 on the same day. "Proposed" means that a choice waits for an answer.
 
 | # | Choice | Reason | Status |
 |---|---|---|---|
@@ -45,6 +45,6 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 39 | CI compares every page with the version before the push and prints what changed | Old pages must not change by accident. It only informs and never fails | Approved |
 | 40 | The invented photos and the random "+ pts" numbers are gone already | The photos came from other sites, and React's lint rules refuse random numbers in a page | Approved |
 | 41 | GitHub Actions saves the pictures of all pages to a branch named `screenshots`. It holds one commit that is replaced each time, only that job may write, and it is never merged | The pages can be looked at without downloading files from GitHub, and the repo does not grow. The branch must be deleted at the handover | Approved |
-| 42 | No token of Supabase is kept behind our codes, and a login is created only after the email is proven | A test with the real login server showed that confirming with a token would switch on a password that a stranger had prepared. It is also less code, and no unconfirmed addresses reach the shared user list | Proposed |
-| 43 | Account and profile are one table, `users` | They are always read together | Proposed |
-| 44 | The admin's list of people comes with the accounts, not with the other admin pages | It is the only place where the privacy of the demo can be tried in a browser: the demo admin must not find a real person there | Proposed |
+| 42 | No token of Supabase is kept behind our codes, and a login is created only after the email is proven | A test with the real login server showed that confirming with a token would switch on a password that a stranger had prepared. It is also less code, and no unconfirmed addresses reach the shared user list | Approved |
+| 43 | Account and profile are one table, `users` | They are always read together | Approved |
+| 44 | The admin's list of people comes with the accounts, not with the other admin pages | It is the only place where the privacy of the demo can be tried in a browser: the demo admin must not find a real person there | Approved |
