@@ -9,15 +9,39 @@
 
 ## Now
 
-Foundation: `frontend/` and `backend/`, database connection and migrations, error format, health check, in-memory adapters, contract tests and CI.
+The foundation is finished and waits for approval. The next phase is accounts.
 
 ## Done
 
-- The plan is written and approved: `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, `JUDGE.md`, `DEMO.md`, `AI-PROVIDERS.md`, `CONTENT.md`, `DECISIONS.md`
+- **Plan:** `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, `JUDGE.md`, `DEMO.md`, `AI-PROVIDERS.md`, `CONTENT.md`, `DECISIONS.md`
+- **Repo:** `frontend/`, `backend/`, `shared/` and `e2e/` as npm workspaces, current package versions with exact numbers, strict TypeScript, one lint config
+- **Clean-up:** the name is CompileX everywhere, no outside scripts, fonts or photos, 39 unused source files and 40 packages removed
+- **Backend:** settings check, one error format, request ids, safe logs, health check, one file that wires the adapters
+- **Database:** connection for a pooler, migrations, first tables (`rate_limits`, `task_runs`)
+- **Interfaces with in-memory adapters and contract tests:** database, login, file storage, email
+- **Hosting:** `vercel.json` with both services, security headers and four health check entries. A local production build works
+- **CI:** lint, types, 78 backend tests with a real Postgres, builds, every page in a real browser, visual comparison
 
 ## Not done
 
-There is no backend, no database, no tests and no CI yet. The known problems of the old pages are still there.
+- The old pages still show made-up data and are not connected to the API
+- `CodeRunner` and `AiProvider` have no interface yet
+- The scope of a session (`DATABASE.md`) is designed but not built. It comes with the first table that people write to
+
+## Known problems of the old pages
+
+They stay until their page is rebuilt.
+
+| Problem | Where |
+|---|---|
+| Wider than a phone (630 px and 404 px on a 390 px screen) | `/practice`, `/learn` |
+| No menu on phones | everywhere |
+| Buttons and footer links that do nothing | everywhere |
+| Every problem opens "Two Sum", and Run and Submit always pass | `/practice/problem/:id` |
+| `/learn/tutorial/:id` shows the 404 page | `/learn` |
+| "Monthly" and "Friends" are empty | `/leaderboard` |
+| `104` and `-109` instead of 10⁴ and -10⁹ | `/practice/problem/:id` |
+| Sentences that promise too much, like "Join thousands of developers" | `/`, `/jobs` |
 
 ## Not checked yet
 

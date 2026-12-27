@@ -44,11 +44,12 @@ The full-stack version will bring the features the landing page promises:
 
 | Area | Tools |
 | ---- | ----- |
-| Framework | React 19 + Vite |
-| Language | TypeScript |
-| UI | Tailwind CSS, shadcn/ui (Radix UI), Lucide icons |
-| Routing | React Router v8 |
-| Data | TanStack Query |
+| Website | React 19, Vite, TypeScript, Tailwind CSS 4, shadcn/ui (Radix UI), Lucide icons |
+| Routing and data | React Router v8, TanStack Query |
+| API | Express 5, TypeScript, Zod |
+| Database | Postgres through Kysely |
+| Tests | Vitest, Playwright, GitHub Actions |
+| Hosting | Vercel |
 
 ## 🚀 Run it locally
 
@@ -69,7 +70,7 @@ That starts the website and the API. Without a database, the API keeps its data 
 | `npm test` | Runs the backend tests, no database or internet needed |
 | `npm run lint`, `npm run typecheck` | Checks the code |
 | `npm run build` | Builds both apps |
-| `npm run e2e` | Opens every page in a real browser (after a build) |
+| `npm run e2e` | Opens every page in a real browser, after `npm run build` and `npx playwright install chromium` |
 
 ## 📁 Project structure
 

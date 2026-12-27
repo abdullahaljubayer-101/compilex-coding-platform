@@ -37,3 +37,10 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 31 | The limits per IP address for demo runs (40) and demo AI messages (20) should also rise, to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Proposed |
 | 32 | Phase 5 and 7 are split into 5a, 5b, 7a and 7b, with a stop after each | They hold most of the content | Given |
 | 33 | Each phase adds the sample data of its own features | A feature is not finished while its page is empty | Given |
+| 34 | One connection for each API instance, not two | Supabase recommends it for serverless, and 15 are shared by all apps | Proposed |
+| 35 | The certificate of the database provider is required for every remote database | Without it the connection could be encrypted, but to the wrong server | Proposed |
+| 36 | Without `DATABASE_URL` the API uses the in-memory database, but never in production | Anyone can start the project with two commands | Proposed |
+| 37 | Contract tests run in memory, on PGlite and on a real Postgres with a role that owns only `compilex` | PGlite needs no server, the real one proves the role, several connections and `pg` | Proposed |
+| 38 | `CodeRunner` and `AiProvider` get their interface with the judge and the assistant | Their exact shape depends on what the real services return. Guessing now means changing it later | Proposed |
+| 39 | CI compares every page with the version before the push and prints what changed | Old pages must not change by accident. It only informs and never fails | Proposed |
+| 40 | The invented photos and the random "+ pts" numbers are gone already | The photos came from other sites, and React's lint rules refuse random numbers in a page | Proposed |
