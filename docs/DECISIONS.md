@@ -1,28 +1,39 @@
 # Decisions
 
-Newest at the bottom. "Proposed" means that it waits for approval.
+Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33. "Proposed" means that it waits for an answer.
 
 | # | Choice | Reason | Status |
 |---|---|---|---|
 | 1 | One repo, `frontend/` and `backend/`, hosted with Vercel Services | One domain, no CORS, both parts are released together | Given |
-| 2 | Kysely as query builder | Supports Postgres and MySQL, small, typed, has a PGlite dialect for tests | Proposed |
-| 3 | Migrations use the session pooler, the API uses the transaction pooler | Kysely's migration lock belongs to a session, which transaction mode does not keep | Proposed |
-| 4 | Our own session cookie and `sessions` table. Supabase Auth only proves who someone is | The login is shared. Supabase's "sign out others" would also sign people out of the other apps | Proposed |
-| 5 | Two-step sign-in is our own TOTP, stored encrypted in `compilex` | Same reason: turning on a Supabase factor ends all other sessions of the shared login | Proposed |
-| 6 | Our own 6-digit codes, with Supabase's token kept behind them | Always 6 digits, our own number of tries, no change to the shared project's settings | Proposed |
-| 7 | The password is chosen after the email is proven | Nobody can prepare an account for another person's address | Proposed |
-| 8 | Real admins must turn two-step on before the admin area opens | Admins can see CVs and personal data. Asking alone would be too weak | Proposed |
-| 9 | Algorithm problems are full programs, and the starter code reads the input | Same rules in five languages, nothing hidden, same as the compiler page | Proposed |
-| 10 | Expected answers stay in the backend, one sandbox per submission | Stops the main ways to cheat, saves the monthly quota | Proposed |
-| 11 | Sandbox starts from a snapshot with Java, GCC and G++ | No ready image has them. Snapshots are free up to 15 GB, own images are priced per GB | Proposed |
-| 12 | Hidden test inputs are generated from a secret | The repository is public | Proposed |
-| 13 | Saved results are used again for the same code and problem version | The same code always gives the same answer, and the free quota is small | Proposed |
-| 14 | A private demo copy for each visitor, made by our backend without logins | Visitors cannot disturb each other, and nothing they write is public. `DEMO_PASSWORD` is not needed | Proposed |
-| 15 | Signed-out and demo visitors see the sample world, real accounts see only real data | The site looks alive, and sample numbers never mix with real ones | Proposed |
-| 16 | AI order: Gemini, Groq, OpenRouter, Cloudflare. Vercel AI Gateway left out | Vercel's error list says a payment method can be needed for the free credit | Proposed |
-| 17 | Gemini is skipped for visitors in the EEA, Switzerland and the UK | Google's terms allow only the paid service there | Proposed |
-| 18 | The assistant is for people of 18 and older | Terms of Gemini and Groq | Proposed |
-| 19 | CodeMirror 6 as editor | Smaller than Monaco, works on phones, supports all needed languages | Proposed |
-| 20 | TypeScript 6.0, not 7.1 | The lint tools support only versions below 6.1 today | Proposed |
-| 21 | Vercel Cron Jobs, not Schedules | Cron Jobs do what we need. They are called legacy, but Schedules is still in beta. The change later is small | Proposed |
-| 22 | XP totals, ranks and streaks are calculated, not stored | They cannot be wrong or counted twice | Proposed |
+| 2 | Kysely as query builder | Supports Postgres and MySQL, small, typed, has a PGlite dialect for tests | Approved |
+| 3 | Migrations use the session pooler, the API uses the transaction pooler | Kysely's migration lock belongs to a session, which transaction mode does not keep | Approved |
+| 4 | Our own session cookie and `sessions` table. Supabase Auth only proves who someone is | The login is shared. Supabase's "sign out others" would also sign people out of the other apps | Approved |
+| 5 | Two-step sign-in is our own TOTP, stored encrypted in `compilex` | Same reason: turning on a Supabase factor ends all other sessions of the shared login | Approved |
+| 6 | Our own 6-digit codes, with Supabase's token kept behind them | Always 6 digits, our own number of tries, no change to the shared project's settings | Approved |
+| 7 | The password is chosen after the email is proven | Nobody can prepare an account for another person's address | Approved |
+| 8 | Real admins must turn two-step on before the admin area opens | Admins can see CVs and personal data. Asking alone would be too weak | Approved |
+| 9 | Algorithm problems are full programs, and the starter code reads the input | Same rules in five languages, nothing hidden, same as the compiler page | Approved |
+| 10 | Expected answers stay in the backend, one sandbox per submission | Stops the main ways to cheat, saves the monthly quota | Approved |
+| 11 | Sandbox starts from a snapshot with Java, GCC and G++ | No ready image has them. Snapshots are free up to 15 GB, own images are priced per GB | Approved |
+| 12 | Hidden test inputs are generated from a secret | The repository is public | Approved |
+| 13 | Saved results are used again for the same code and problem version | The same code always gives the same answer, and the free quota is small | Approved |
+| 14 | A private demo copy for each visitor, made by our backend without logins | Visitors cannot disturb each other, and nothing they write is public. `DEMO_PASSWORD` is not needed | Approved |
+| 15 | Signed-out and demo visitors see the sample world, real accounts see only real data | The site looks alive, and sample numbers never mix with real ones | Replaced by 23 |
+| 16 | AI order: Gemini, Groq, OpenRouter, Cloudflare. Vercel AI Gateway left out | Vercel's error list says a payment method can be needed for the free credit | Approved |
+| 17 | Gemini is skipped for visitors in the EEA, Switzerland and the UK | Google's terms allow only the paid service there | Approved |
+| 18 | The assistant is for people of 18 and older | Terms of Gemini and Groq | Approved |
+| 19 | CodeMirror 6 as editor | Smaller than Monaco, works on phones, supports all needed languages | Approved |
+| 20 | TypeScript 6.0, not 7.1 | The lint tools support only versions below 6.1 today | Approved |
+| 21 | Vercel Cron Jobs, not Schedules | Cron Jobs do what we need. They are called legacy, but Schedules is still in beta. The change later is small | Approved |
+| 22 | XP totals, ranks and streaks are calculated, not stored | They cannot be wrong or counted twice | Approved |
+| 23 | Everyone sees the sample world. Real accounts see it together with other real accounts | This is a demo project without business users, and it must look full for everyone | Given |
+| 24 | Each session has a scope: the workspaces it may read and the one it writes to | One rule in one place gives real accounts more and still keeps real people out of every demo | Approved with 23 |
+| 25 | Demo visitors never see a trace of real people, not even in a count | Real rows about sample rows belong to `live`, and counts are taken inside the scope | Given |
+| 26 | Applications to sample jobs move by time, calculated when the page is read | The free plan runs a cron only once a day. Nothing can be late or missed | Proposed |
+| 27 | Real employers and admins get a starter copy in a workspace of their own | Only they can see it, by the same rule that separates demo visits. The admin can try every button without changing the sample world for others | Given for employers, proposed for admins |
+| 28 | A real job needs the employer's own approved company, not the starter company | "Other people see it after approval" and "only this employer sees the starter company" cannot both be true for one company | Proposed |
+| 29 | Signed-out visitors see the sample world only | Everyone who leaves the demo is signed out, so real names there would weaken the privacy rule of the demo | Proposed |
+| 30 | 30 new demo visits a day per IP address. At a limit the visitor stays signed out and can look around | Many people share one address | Given |
+| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) should also rise, to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Proposed |
+| 32 | Phase 5 and 7 are split into 5a, 5b, 7a and 7b, with a stop after each | They hold most of the content | Given |
+| 33 | Each phase adds the sample data of its own features | A feature is not finished while its page is empty | Given |

@@ -2,6 +2,8 @@
 
 One click opens the site as a learner, an employer or an admin. No sign-up, no email, no waiting.
 
+CompileX is a demo project, so the sample world is not only for the demo. Everyone sees it: signed-out visitors, demo visitors and real accounts. Real accounts also see each other. `DATABASE.md` has the exact table.
+
 ## Several visitors at the same time
 
 | | Three shared accounts | A private copy for each visitor |
@@ -15,7 +17,7 @@ One click opens the site as a learner, an employer or an admin. No sign-up, no e
 
 How it works:
 
-- The made-up world (people, companies, jobs, past submissions) is stored once and is read only.
+- The sample world (people, companies, jobs, past submissions) is stored once. No visitor can change it.
 - Entering the demo creates a visit with its own three users, one per role. They share one workspace, so the learner's application reaches the employer, and the employer's new job reaches the admin.
 - What the visitor may change is copied into the visit: one company with jobs and applications, companies and jobs waiting for approval, eight sample people to manage, and the learner's history.
 - Editing a shared problem or lesson as the demo admin saves a private copy for this visit.
@@ -45,10 +47,12 @@ The demo bar shows the current role and switches it in one click.
 ## Safety
 
 - The demo admin's queries can reach only the sample world and the visit. Real people are in another workspace that no demo session can name.
+- A real person who follows a sample person or applies to a sample job does not show up in the demo, not even in a count.
 - Nothing from a demo reaches the live leaderboard, live jobs or real employers.
 - Uploaded files are allowed (PDF, 2 MB, 2 per visit), are seen only inside the visit and are deleted at night.
 - Sample people have `example.com` addresses and phone numbers that start with 000. Each sample person and job has a "Sample" label.
-- Limits for each visitor and each IP address: 5 new visits a day per IP address, 300 open visits together.
+- Limits: 30 new visits a day per IP address, because many people can share one address, and 300 open visits together.
+- At a limit nothing looks broken. The visitor stays signed out, can read everything, and sees: "The demo is full right now. You can look around, or create an account."
 
 ## Nightly reset
 
@@ -57,7 +61,16 @@ A cron entry calls `/api/cron/nightly` once a day with `CRON_SECRET`. On the fre
 - the first call of the day writes a row in `task_runs`, and a second call finds it and does nothing
 - it removes visits that were quiet for two hours, and all visits older than a day
 - it moves the dates of the sample world forward, so "this week" is never empty
+- it never touches what real accounts did
 - visits also expire by themselves after 24 hours, so a missed night is harmless
+
+## Real accounts are never empty either
+
+| New account | What is there on the first day |
+|---|---|
+| Learner | 0 XP and no invented history. Every page has a first step: an easy problem, a first lesson, sample people to follow, sample jobs to apply to with the sample CV |
+| Employer | a starter copy: one sample company, three jobs, eight applications to manage |
+| Admin | all sample and real rows, and a starter copy with things to approve |
 
 ## Checklist
 
@@ -72,20 +85,20 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Change password, two-step, other devices, delete account (shown, explained) | all | `/settings` | 3 | |
 | Edit profile | all | `/settings` | 3 | |
 | Run code in JavaScript, Python, Java, C, C++ with input | all | `/compiler` | 4 | |
-| Search, filters, four tabs, bookmarks | learner | `/practice` | 5 | |
-| Run and submit, all results, hints, related problems | learner | `/practice/problem/:slug` | 5 | |
-| SQL, backend and frontend problems | learner | `/practice/problem/:slug` | 5 | |
-| Saved drafts, past submissions | learner | `/practice/problem/:slug` | 5 | |
-| Weekly challenge with bonus | learner | `/practice` | 5 | |
+| Search, filters, four tabs, bookmarks | learner | `/practice` | 5a | |
+| Run and submit, all results, hints, related problems | learner | `/practice/problem/:slug` | 5a | |
+| SQL, backend and frontend problems | learner | `/practice/problem/:slug` | 5a, all 30 in 5b | |
+| Saved drafts, past submissions | learner | `/practice/problem/:slug` | 5a | |
+| Weekly challenge with bonus | learner | `/practice` | 5a | |
 | XP, level, streak, badges | learner | `/people/:username` | 6 | |
 | Leaderboard: global, monthly, friends, improvers | learner | `/leaderboard` | 6 | |
 | Follow people, public profile | learner | `/people/:username` | 6 | |
-| Paths, courses, enroll, continue, save | learner | `/learn` | 7 | |
-| Lessons and quizzes | learner | `/learn/course/:slug` | 7 | |
-| Tutorials | all | `/learn/tutorial/:slug` | 7 | |
-| Visualizer: six algorithms, own input, speed | all | `/visualizer` | 7 | |
+| Paths, courses, enroll, continue, save | learner | `/learn` | 7a, all six courses in 7b | |
+| Lessons and quizzes | learner | `/learn/course/:slug` | 7a | |
+| Tutorials | all | `/learn/tutorial/:slug` | 7b | |
+| Visualizer: six algorithms, own input, speed | all | `/visualizer` | 7a | |
 | Job search, filters, CSV export | all | `/jobs` | 8 | |
-| Apply with the sample CV or an own PDF, follow the status | learner | `/jobs/:id`, `/applications` | 8 | |
+| Apply with the sample CV or an own PDF, follow the automatic answers of a sample job | learner | `/jobs/:id`, `/applications` | 8 | |
 | Company, post and edit a job | employer | `/employer` | 8 | |
 | Read applications, open a CV, change the status | employer | `/employer/jobs/:id` | 8 | |
 | Approve companies and jobs | admin | `/admin/approvals` | 8 | |

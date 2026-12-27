@@ -2,6 +2,8 @@
 
 Base path `/api`. JSON in and out, checked with Zod on both sides. Lists use `?cursor=&limit=` with a maximum of 50. `GET` never changes anything.
 
+What a caller can see depends on the scope of the session (`DATABASE.md`): signed-out visitors see the sample world, demo visitors see the sample world and their own copy, real accounts see the sample world and other real accounts.
+
 Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A** admin, **C** cron secret. "own" means the row must belong to the caller.
 
 ## System
@@ -10,7 +12,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 |---|---|---|
 | `GET /health` | P | a small real database query |
 | `GET /docs`, `GET /openapi.json` | P | API reference |
-| `GET /cron/nightly` | C | demo reset, old session and file clean-up |
+| `GET /cron/nightly` | C | fresh sample dates, demo reset, clean-up of old sessions and files |
 
 ## Sign-in and account
 
@@ -32,7 +34,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 
 | Route | Who | What |
 |---|---|---|
-| `POST /demo/enter` | P | role; makes or reuses the visitor's private copy |
+| `POST /demo/enter` | P | role; makes or reuses the visitor's private copy. At a limit: `demo_limit_reached`, and the visitor stays signed out |
 | `POST /demo/switch` | demo | change role in one click |
 | `POST /demo/leave` | demo | |
 
@@ -75,10 +77,10 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 |---|---|---|
 | `GET /jobs`, `GET /jobs/:id`, `GET /jobs/export.csv` | P | published jobs only |
 | `POST /me/company`, `PATCH /me/company` | E own | |
-| `GET /me/jobs`, `POST /me/jobs`, `PATCH /me/jobs/:id`, `POST /me/jobs/:id/close` | E own | |
+| `GET /me/jobs` (own and starter jobs), `POST /me/jobs` (needs an own company), `PATCH /me/jobs/:id`, `POST /me/jobs/:id/close` | E own | |
 | `GET /me/jobs/:id/applications`, `PATCH /applications/:id/status` | E own job | |
-| `GET`, `POST /me/cvs`, `DELETE /me/cvs/:id` | L own | PDF, 2 MB |
-| `POST /jobs/:id/applications` | L | |
+| `GET`, `POST /me/cvs`, `DELETE /me/cvs/:id` | L own | PDF, 2 MB. The list always holds the ready sample CV, which cannot be deleted |
+| `POST /jobs/:id/applications` | L | also for sample jobs, where the answers are automatic |
 | `GET /me/applications`, `POST /applications/:id/withdraw` | L own | |
 | `POST /applications/:id/cv-link` | applicant, that job's employer, A | gives a link that works for 60 seconds |
 | `GET /cv/:token` | same person | streams the file and checks the session again |
@@ -104,23 +106,28 @@ Yes = allowed. Own = only their own rows. Copy = works fully, but only inside th
 
 | Action | Signed out | Learner | Employer | Admin | Demo learner | Demo employer | Demo admin |
 |---|---|---|---|---|---|---|---|
-| Read problems, lessons, tutorials, jobs, leaderboard | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Read problems, lessons, tutorials | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Read sample people, sample jobs, sample companies | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Read real people on the leaderboard, real published jobs | No | Yes | Yes | Yes | No | No | No |
 | Use the visualizer | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Use the compiler page | No | Yes | Yes | Yes | Copy | Copy | Copy |
 | Run and submit problems, earn XP | No | Yes | No | Yes, no XP | Copy | No | Copy, no XP |
 | Read submissions and drafts | No | Own | Own | Own | Own | Own | Own |
 | Bookmark, enroll, take quizzes | No | Own | Own | Own | Copy | Copy | Copy |
-| Follow people | No | Yes | No | Yes | Copy | No | Copy |
+| Follow people, sample people too | No | Yes | No | Yes | Copy | No | Copy |
 | Use the assistant | No | Yes | Yes | Yes | Copy | Copy | Copy |
-| Upload a CV, apply for a job | No | Yes | No | No | Copy | No | No |
-| Create a company, post and edit jobs | No | No | Own | No | No | Copy | No |
-| See applications, change their status | No | Own, read only | Own jobs | Read | Own, read only | Copy | Copy, read |
+| Upload a CV or pick the sample CV, apply for real and sample jobs | No | Yes | No | No | Copy, sample jobs only | No | No |
+| Create a company, post and edit jobs | No | No | Own, and the starter copy | No | No | Copy | No |
+| See applications, change their status | No | Own, read only | Own jobs and starter jobs | Read | Own, read only | Copy | Copy, read |
 | Open a CV | No | Own | Own jobs | Yes, logged | Own | Copy | Copy |
-| Approve companies and jobs | No | No | No | Yes | No | No | Copy |
+| Approve companies and jobs | No | No | No | Yes, and the starter copy | No | No | Copy |
 | Manage problems, lessons, tutorials | No | No | No | Yes | No | No | Copy |
-| See users, suspend, change role | No | No | No | Yes, not themselves | No | No | Copy, sample people only |
-| See platform numbers and the audit log | No | No | No | Yes | No | No | Copy |
+| See users | No | No | No | Real and sample | No | No | Sample only |
+| Suspend, change role | No | No | No | Real, not themselves, and the starter copy | No | No | Copy |
+| See platform numbers and the audit log | No | No | No | Yes, real and sample numbers apart | No | No | Sample and copy only |
 | Change password, email codes, two-step | No | Own | Own | Own | No, explained | No, explained | No, explained |
 | Delete the account | No | Own | Own | Own | No, "Leave demo" instead | Same | Same |
+
+Public names and XP are the only things that real people see of each other. Emails, phones, CVs and messages of real people are open only to themselves, to the employer they applied to (the CV and the note) and to a real admin.
 
 `policies/permissions.ts` holds this table as code. A test reads every route and fails if one has no rule. Another test calls each protected route as every role, and with other people's ids.

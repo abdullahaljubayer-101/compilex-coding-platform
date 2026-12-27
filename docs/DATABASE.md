@@ -5,24 +5,45 @@ All tables live in the Postgres schema `compilex`. Nothing touches `public`, `au
 ## Rules for every table
 
 - `id` is a UUID made in our code. Times are `timestamptz` in UTC. "Today" for streaks is the date in `Asia/Dhaka`.
-- Tables that people write to have a `workspace_id`. It keeps real data and demo data apart:
+- Tables that people write to have a `workspace_id`. It says which world a row belongs to:
 
-| `workspace_id` | Meaning | Who sees it |
+| `workspace_id` | Meaning |
+|---|---|
+| `live` | real people and what they do |
+| `sample` | the made-up world. Only the seed and the nightly job write here |
+| `shared` | problems, courses, lessons and tutorials, the same for everyone |
+| an id | a private copy: one demo visit, or the starter data of one real employer or admin |
+
+### Who reads and writes what
+
+Each session gets one **scope**: the workspaces it may read, and the one it writes to.
+
+| Who | Reads | Writes to |
 |---|---|---|
-| `live` | real people and what they do | real accounts |
-| `sample` | the made-up world, read only | signed-out visitors and demo visitors |
-| a demo visit id | one visitor's private copy | only that visitor |
+| Signed out | `shared`, `sample` | nothing |
+| Demo visitor, any role | `shared`, `sample`, the own visit | the own visit |
+| Real learner | `shared`, `sample`, `live` | `live` |
+| Real employer | `shared`, `sample`, `live`, the own starter copy | `live`, and the starter copy for its own rows |
+| Real admin | `shared`, `sample`, `live`, the own starter copy | `live`, `shared` for problems and lessons, and the starter copy for its own rows |
 
-Problems, lessons and tutorials are `shared`: everyone reads the same ones. If a demo admin edits one, the edit is saved as a private copy (`origin_id` points to the original) that only this visit sees.
+- The scope comes from the session, never from the request. Every repository method takes it as its first argument. A contract test checks each method for leaks: a demo scope must never return a `live` row.
+- A row that a real person makes about a sample row belongs to `live`. Example: a real learner follows a sample person, or applies to a sample job. The sample row itself does not change.
+- So every count is taken inside the reader's scope. A demo visitor who opens a sample person sees the followers from the sample world and the own visit, not the real ones.
+- If a demo admin edits a problem or a lesson, the edit is saved as a private copy (`origin_id` points to the original) that only this visit sees.
+- Nobody edits a sample row. Where a page needs something to change, for example a company to approve, the private copy holds one.
 
-Every repository method takes the workspace from the session, never from the request. A contract test checks each method for leaks between workspaces.
+### Sample rows
+
+- They have fixed ids, so seeding again updates them and never makes doubles.
+- They are never deleted, because real rows may point to them. A sample row that is not wanted any more is hidden.
+- All user names of sample people end in `-sample`. Nobody else may choose such a name, so a name means one person in every scope.
 
 ## People and sign-in
 
 | Table | Main columns | Notes |
 |---|---|---|
 | `users` | id, workspace_id, auth_subject, email, role, status, is_sample, created_at, last_seen_at | `auth_subject` is the login's id at the auth provider, empty for demo and sample people. Unique (auth_subject) |
-| `profiles` | user_id, username, display_name, bio, links, preferred_language, is_public | username unique inside a workspace |
+| `profiles` | user_id, username, display_name, bio, links, preferred_language, is_public | username unique inside a workspace, and `-sample` at the end is reserved |
 | `sessions` | token_hash, user_id, workspace_id, state, created_at, last_used_at, expires_at, device_label | `state` is `pending_second_step` or `active` |
 | `email_challenges` | id, purpose, email_hash, email_encrypted, code_hash, proof_encrypted, tries, expires_at, used_at | sign-up, sign-in code and password reset |
 | `two_factor` | user_id, secret_encrypted, enabled_at, last_used_step | the last step stops a code from being used twice |
@@ -57,6 +78,8 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 - XP: Easy 50, Medium 100, Hard 150, weekly challenge bonus 50, lesson quiz passed 10.
 - Level n starts at `50 * n * (n - 1)` XP: level 2 at 100, level 3 at 300, level 5 at 1,000.
 - The week runs Monday 00:00 to Sunday 23:59 in Dhaka.
+- Sample people have XP from very low to high. The lowest have 10, 20 and 40 XP, so one easy problem is enough to pass someone on the first day. The monthly board follows the same rule.
+- A new learner has 0 XP, no badges and no history. Nothing is invented for real people.
 - Recommended: unsolved problems from the category where you solved the fewest, easiest first. The page says so.
 
 ## Learning
@@ -81,8 +104,16 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 | `jobs` | id, workspace_id, company_id, title, location, is_remote, type, level, salary_text, description_md, status, published_at, closes_at, decision_note | `draft`, `pending`, `published`, `rejected`, `closed`. Editing the text of a published job sends it back to `pending` |
 | `job_skills` | job_id, skill | |
 | `files` | id, workspace_id, owner_id, storage_key, original_name, size, sha256, created_at | CVs. The key is random and holds no name |
-| `applications` | id, workspace_id, job_id, applicant_id, cv_file_id, cover_note, status, created_at | unique (job_id, applicant_id) |
+| `applications` | id, workspace_id, job_id, applicant_id, cv_file_id, cover_note, job_title, company_name, status, created_at | unique (job_id, applicant_id). Title and company are copied, so the history stays right when the job changes |
 | `application_events` | id, application_id, status, actor_id, created_at | the history the applicant follows |
+
+### Sample jobs, sample CV and starter copies
+
+- **Sample CV:** one ready PDF in the sample world. Every learner can pick it, so nobody has to upload a real one. An employer sees the label "Sample CV" on it.
+- **Applications to sample jobs** move by themselves: "Received", after 2 minutes "In review", after 1 day "Interview", after 3 days a decision. The step is calculated from the time of the application when the page is read. So no job has to run on time and nothing can be missed. The page says: "This company is a sample. Its answers are automatic." Withdrawing stops it.
+- **Starter copy of an employer:** one sample company, three jobs and eight applications from sample people. It is made once, in its own workspace, so only this employer can read it. Its jobs never wait for approval and are never shown to others.
+- **Real jobs of an employer** need an own company. The company and each job wait for approval by a real admin before others see them. The starter company cannot be used for them, because it is made up.
+- **Starter copy of a real admin:** two companies and three jobs that wait for approval, and eight sample people to manage. The admin can try every button without changing the sample world for others.
 
 ## Assistant, limits and demo
 
@@ -97,6 +128,14 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 | `task_runs` | task, run_key, started_at, finished_at, result | unique (task, run_key): a second nightly reset does nothing |
 
 IP addresses are stored only as a keyed hash that changes every day.
+
+## The nightly job
+
+1. Moves all dates of the sample world forward by the days since the last move. Totals and streaks of sample people stay the same, and "this week" and "this month" are never empty.
+2. Deletes demo visits that are over, with their files.
+3. Deletes expired sessions, used or expired codes, old counters, and files that belong to a deleted account.
+
+It never changes or deletes what a real account did: no submission, follow, XP, application, job or starter copy. A test runs it on a database with real rows and compares them before and after.
 
 ## Deleting an account
 

@@ -99,6 +99,8 @@ interface Clock { now(): Date; }
 
 `Repositories` groups one small interface per subject: users, sessions, challenges, problems, submissions, drafts, bookmarks, xp, follows, learning, companies, jobs, applications, files, aiChats, usage, demoVisits, audit.
 
+Repository methods take a `Scope` first: `{ reads: WorkspaceId[], writes: WorkspaceId | null }`. It is made from the session in one place and decides which rows exist for the caller. `DATABASE.md` has the table.
+
 Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions.
 
 ## Database access
