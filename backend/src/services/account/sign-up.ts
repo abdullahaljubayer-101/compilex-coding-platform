@@ -61,7 +61,7 @@ export function createSignUpService({ auth, codes, entry, mailer, runInBackgroun
       }
 
       await codes.use(challengeId);
-      const created = await auth.createLogin(email, password).catch(refusePassword);
+      const created = await auth.createLogin(email, password).catch((error: unknown) => refusePassword(error));
       // Null when the same person confirmed this address somewhere else in the last moment.
       if (!created) throw wrongCode();
       return entry.enter({ ...created, email }, options);

@@ -44,7 +44,7 @@ export function createResetService(dependencies: Dependencies): ResetService {
       if (!login?.isConfirmed) throw wrongCode();
 
       await codes.use(challengeId);
-      await auth.setPassword(login.subject, password).catch(refusePassword);
+      await auth.setPassword(login.subject, password).catch((error: unknown) => refusePassword(error));
       const user = await users.findBySubject(login.subject);
       if (user) await sessions.removeOthers(user.id, null);
       runInBackground("tell about a new password", () => mailer.send(email, emails.passwordChanged()));

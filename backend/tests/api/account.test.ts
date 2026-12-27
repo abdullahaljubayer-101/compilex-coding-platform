@@ -1,0 +1,111 @@
+import { Secret, TOTP } from "otpauth";
+import { describe, expect, it } from "vitest";
+import { startSite, type Browser } from "../helpers/start-site.ts";
+
+const email = "nadia@example.com";
+const password = "correct horse battery";
+const newPassword = "another long password";
+
+async function start() {
+  const site = await startSite({
+    logins: [
+      { email, password, isConfirmed: true },
+      { email: "omar@example.com", password, isConfirmed: true },
+    ],
+  });
+  const signIn = async (address = email, word = password) => {
+    const browser = site.openBrowser();
+    const { status } = await browser.post("/auth/sign-in", { email: address, password: word });
+    return { browser, status };
+  };
+  const stateOf = async (browser: Browser) => (await browser.get("/me")).body.state as string;
+  const { browser: owner } = await signIn();
+  return { site, signIn, stateOf, owner };
+}
+
+describe("changing the password", () => {
+  it("asks for the current one, ends the other sessions and tells the owner", async () => {
+    const { site, signIn, stateOf, owner } = await start();
+    const { browser: elsewhere } = await signIn();
+
+    const wrong = await owner.post("/me/password", { currentPassword: "wrong", newPassword });
+    expect(wrong.body.error.fields).toHaveProperty("currentPassword");
+    expect((await signIn(email, password)).status).toBe(200);
+
+    expect((await owner.post("/me/password", { currentPassword: password, newPassword })).status).toBe(204);
+    expect(await stateOf(owner)).toBe("signed_in");
+    expect(await stateOf(elsewhere)).toBe("signed_out");
+    expect((await signIn(email, password)).status).toBe(401);
+    expect((await signIn(email, newPassword)).status).toBe(200);
+    expect((await site.mailbox(email)).at(-1)?.subject).toBe("Your CompileX password was changed");
+  });
+
+  it("refuses a weak password and the same one again", async () => {
+    const { owner } = await start();
+    for (const refused of ["short", password]) {
+      const { body } = await owner.post("/me/password", { currentPassword: password, newPassword: refused });
+      expect(body.error.fields).toHaveProperty("newPassword");
+    }
+  });
+
+  it("cannot be used to guess the current password", async () => {
+    const { owner } = await start();
+    for (let count = 0; count < 10; count++) await owner.post("/me/password", { currentPassword: "wrong", newPassword });
+    expect((await owner.post("/me/password", { currentPassword: password, newPassword })).status).toBe(429);
+  });
+});
+
+describe("signing out other devices", () => {
+  it("ends all sessions of this person except this one, and nobody else's", async () => {
+    const { signIn, stateOf, owner } = await start();
+    const others = [(await signIn()).browser, (await signIn()).browser];
+    const { browser: omar } = await signIn("omar@example.com");
+
+    const devices = (await owner.get("/me/sessions")).body.devices as { isThisOne: boolean }[];
+    expect(devices).toHaveLength(3);
+    expect(devices.filter(({ isThisOne }) => isThisOne)).toHaveLength(1);
+
+    expect((await owner.post("/auth/sign-out-others")).body).toEqual({ count: 2 });
+    for (const browser of others) expect(await stateOf(browser)).toBe("signed_out");
+    expect(await stateOf(owner)).toBe("signed_in");
+    expect(await stateOf(omar)).toBe("signed_in");
+    expect((await owner.get("/me/sessions")).body.devices).toHaveLength(1);
+  });
+});
+
+describe("deleting the account", () => {
+  it("asks for the password and removes everything of this person, but keeps the shared login", async () => {
+    const { site, signIn, stateOf, owner } = await start();
+    const { browser: elsewhere } = await signIn();
+    const { browser: omar } = await signIn("omar@example.com");
+    const { username } = (await owner.get("/me")).body.user;
+
+    expect((await owner.post("/me/delete", { password: "wrong" })).body.error.fields).toHaveProperty("password");
+    expect((await owner.post("/me/delete", { password })).status).toBe(204);
+
+    expect(await stateOf(owner)).toBe("signed_out");
+    expect(await stateOf(elsewhere)).toBe("signed_out");
+    expect(await stateOf(omar)).toBe("signed_in");
+    const everyone = { reads: ["live"], writes: null };
+    expect(await site.database.repositories.users.findByUsername(everyone, username)).toBeNull();
+    expect((await site.mailbox(email)).at(-1)?.subject).toBe("Your CompileX account was deleted");
+
+    expect(await site.auth.checkPassword(email, password)).not.toBeNull();
+    const { browser: again } = await signIn();
+    expect((await again.get("/me")).body.user).toMatchObject({ needsWelcome: true, bio: "" });
+    expect((await again.get("/me")).body.user.username).not.toBe(username);
+  });
+
+  it("also asks for a code when two-step sign-in is on", async () => {
+    const { site, stateOf, owner } = await start();
+    const { secret } = (await owner.post("/me/two-factor/start")).body;
+    const appCode = () => new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: site.now().getTime() });
+    await owner.post("/me/two-factor/confirm", { code: appCode() });
+    site.passTime(1);
+
+    expect((await owner.post("/me/delete", { password })).body.error.fields).toHaveProperty("code");
+    expect((await owner.post("/me/delete", { password, code: "ABCDE-FGHJK" })).body.error.fields).toHaveProperty("code");
+    expect(await stateOf(owner)).toBe("signed_in");
+    expect((await owner.post("/me/delete", { password, code: appCode() })).status).toBe(204);
+  });
+});

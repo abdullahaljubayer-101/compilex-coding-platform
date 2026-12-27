@@ -5,6 +5,7 @@ import type { Database } from "../ports/database.ts";
 import type { EmailSender } from "../ports/email-sender.ts";
 import { createCodeService } from "./account/codes.ts";
 import { createEntryService } from "./account/entry.ts";
+import { createAccountService, type AccountService } from "./account/account.ts";
 import { createPasswordCheck } from "./account/password-check.ts";
 import { createResetService, type ResetService } from "./account/reset.ts";
 import { createSignInService, type SignInService } from "./account/sign-in.ts";
@@ -39,6 +40,7 @@ export interface Services {
   signIn: SignInService;
   reset: ResetService;
   twoStep: TwoStepService;
+  account: AccountService;
 }
 
 export function createServices(adapters: Adapters, settings: Settings): Services {
@@ -53,21 +55,24 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const requirePassword = createPasswordCheck(auth, limiter);
   const entry = createEntryService({ repositories, sessions, clock });
 
+  const twoStep = createTwoStepService({
+    database,
+    sessions,
+    secrets,
+    limiter,
+    mailer,
+    clock,
+    requirePassword,
+    runInBackground,
+  });
+
   return {
     health: createHealthService(database, settings.healthTimeoutMs),
     sessions,
     signUp: createSignUpService({ auth, codes, entry, mailer, runInBackground }),
     signIn: createSignInService({ auth, codes, entry, limiter, mailer, runInBackground }),
     reset: createResetService({ auth, codes, entry, mailer, repositories, runInBackground }),
-    twoStep: createTwoStepService({
-      database,
-      sessions,
-      secrets,
-      limiter,
-      mailer,
-      clock,
-      requirePassword,
-      runInBackground,
-    }),
+    twoStep,
+    account: createAccountService({ repositories, auth, twoStep, mailer, clock, requirePassword, runInBackground }),
   };
 }

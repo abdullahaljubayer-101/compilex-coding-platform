@@ -26,7 +26,8 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `POST /auth/second-step` | pending session | authenticator or recovery code |
 | `POST /auth/sign-out`, `POST /auth/sign-out-others` | S | |
 | `GET /me` | P | who is signed in, or nobody |
-| `PATCH /me/profile`, `DELETE /me` | S own | |
+| `PATCH /me/profile` | S own | |
+| `POST /me/delete` | S own | asks for the password, and for a code when two-step is on. Not `DELETE`, because its body can get lost on the way |
 | `GET /me/sessions` | S own | |
 | `POST /me/password` | S own | asks for the current password |
 | `GET /me/two-factor`, `POST /me/two-factor/start`, `/confirm`, `/disable` | S own | disable asks for the password and a code |

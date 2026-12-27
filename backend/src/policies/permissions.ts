@@ -30,6 +30,7 @@ export const permissions = {
   "account.sign_in": everyone,
   "account.second_step": ["half_signed_in"],
   "account.sign_out": ["half_signed_in", ...signedIn],
+  "account.devices": signedIn,
   /** Password, two-step sign-in and deleting the account. Demo accounts have no login that could change. */
   "account.secure": real,
 } as const satisfies Record<string, readonly CallerKind[]>;

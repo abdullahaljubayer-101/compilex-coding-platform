@@ -59,6 +59,23 @@ export const twoStepStatusSchema = z.object({ isOn: z.boolean(), recoveryCodesLe
 export type TwoStepStatus = z.infer<typeof twoStepStatusSchema>;
 export const stopTwoStepSchema = z.object({ password: passwordSchema, code: secondStepSchema.shape.code });
 
+export const changePasswordSchema = z.object({ currentPassword: passwordSchema, newPassword: newPasswordSchema });
+
+export const deviceSchema = z.object({
+  label: z.string(),
+  signedInAt: z.iso.datetime(),
+  lastUsedAt: z.iso.datetime(),
+  isThisOne: z.boolean(),
+});
+export const devicesSchema = z.object({ devices: z.array(deviceSchema) });
+export type Devices = z.infer<typeof devicesSchema>;
+
+export const deleteAccountSchema = z.object({
+  password: passwordSchema,
+  /** Only with two-step sign-in. */
+  code: secondStepSchema.shape.code.optional(),
+});
+
 /** The same answer for every address, so nobody learns whether it is known. */
 export const codeSentSchema = z.object({ challengeId: challengeIdSchema });
 export type CodeSent = z.infer<typeof codeSentSchema>;
