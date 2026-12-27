@@ -74,24 +74,34 @@ jobs:
         with:
           ref: ${{ env.BEFORE }}
           path: before
+      - id: before
+        name: Look for a version that can be compared
+        # The first versions had another folder layout.
+        run: test -f before/frontend/package.json && echo "found=true" >> "$GITHUB_OUTPUT" || echo "Nothing to compare"
       - uses: actions/setup-node@v7
+        if: steps.before.outputs.found
         with:
           node-version-file: .nvmrc
           cache: npm
       - name: Build and start the version before this push
+        if: steps.before.outputs.found
         working-directory: before
         run: |
           npm ci
           npm run build --workspace frontend
           npm run preview --workspace frontend -- --port 4174 --strictPort &
       - name: Build and start this version
+        if: steps.before.outputs.found
         run: |
           npm ci
           npm run build --workspace frontend
           npm run preview --workspace frontend -- --port 4173 --strictPort &
       - run: npx playwright install --with-deps chromium
+        if: steps.before.outputs.found
       - run: npm run compare --workspace e2e -- http://localhost:4174 http://localhost:4173
+        if: steps.before.outputs.found
       - uses: actions/upload-artifact@v7
+        if: steps.before.outputs.found
         with:
           name: comparison
           path: e2e/comparison

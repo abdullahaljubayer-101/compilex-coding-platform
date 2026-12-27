@@ -140,6 +140,9 @@ todo.txt
 # macOS
 .DS_Store
 
+# Vercel
+.vercel
+
 # Playwright
 e2e/results
 e2e/screenshots
