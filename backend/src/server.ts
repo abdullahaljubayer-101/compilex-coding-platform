@@ -9,9 +9,12 @@ import { createCookieJar } from "./http/session-cookie.ts";
 
 const environment = readEnvironment(process.env);
 const services = createContainer(environment, consoleLogger);
+const isLive = environment.NODE_ENV === "production";
 const router = createRouter(createRoutes(services), {
   sessions: services.sessions,
-  sessionCookie: createCookieJar("compilex", environment.NODE_ENV === "production"),
+  sessionCookie: createCookieJar("compilex", isLive),
+  visitCookie: createCookieJar("compilex-visit", isLive),
+  cronSecret: environment.CRON_SECRET,
   isOnVercel: environment.VERCEL !== undefined,
 });
 // Vercel finds the start file by looking for the import of Express in it.

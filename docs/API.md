@@ -39,6 +39,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `POST /demo/enter` | P | role; makes or reuses the visitor's private copy. At a limit: `demo_limit_reached`, and the visitor stays signed out |
 | `POST /demo/switch` | demo | change role in one click |
 | `POST /demo/leave` | demo | |
+| `GET /demo/emails` | demo | the emails that the demo would send, with a made-up code |
 
 ## Practice and judge
 
@@ -132,4 +133,4 @@ Yes = allowed. Own = only their own rows. Copy = works fully, but only inside th
 
 Public names and XP are the only things that real people see of each other. Emails, phones, CVs and messages of real people are open only to themselves, to the employer they applied to (the CV and the note) and to a real admin.
 
-`policies/permissions.ts` holds this table as code. A test reads every route and fails if one has no rule. Another test calls each protected route as every role, and with other people's ids.
+`policies/permissions.ts` holds this table as code. A route cannot be written without naming one of its actions. A test calls every action as every kind of caller, demo roles and half-finished sign-ins included, and each feature tests other people's ids.

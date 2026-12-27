@@ -11,6 +11,8 @@ import { createResetService, type ResetService } from "./account/reset.ts";
 import { createSignInService, type SignInService } from "./account/sign-in.ts";
 import { createSignUpService, type SignUpService } from "./account/sign-up.ts";
 import { createTwoStepService, type TwoStepService } from "./account/two-step.ts";
+import { createDemoService, type DemoService } from "./demo/demo.ts";
+import { createNightlyJob, type NightlyJob } from "./nightly.ts";
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
@@ -45,6 +47,8 @@ export interface Services {
   account: AccountService;
   people: PeopleService;
   samplePeople: SamplePeople;
+  demo: DemoService;
+  nightly: NightlyJob;
 }
 
 export function createServices(adapters: Adapters, settings: Settings): Services {
@@ -70,6 +74,8 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     runInBackground,
   });
 
+  const samplePeople = createSamplePeople(repositories, clock);
+
   return {
     health: createHealthService(database, settings.healthTimeoutMs),
     sessions,
@@ -79,6 +85,8 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     twoStep,
     account: createAccountService({ repositories, auth, twoStep, mailer, clock, requirePassword, runInBackground }),
     people: createPeopleService(repositories, clock),
-    samplePeople: createSamplePeople(repositories, clock),
+    samplePeople,
+    demo: createDemoService({ database, sessions, limiter, secrets, clock }),
+    nightly: createNightlyJob({ database, samplePeople, clock }),
   };
 }

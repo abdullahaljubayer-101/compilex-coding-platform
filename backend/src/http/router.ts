@@ -8,28 +8,34 @@ import {
   type Action,
 } from "../policies/permissions.ts";
 import { scopeOf } from "../policies/scope.ts";
+import { isSame } from "../services/secrets.ts";
 import type { SessionService } from "../services/sessions.ts";
 import { requireOwnSite } from "./own-site.ts";
 import { clientAddress, deviceLabel } from "./request-info.ts";
-import type { Caller, Route } from "./route.ts";
+import { cronJob, type Caller, type Route } from "./route.ts";
 import type { createCookieJar } from "./session-cookie.ts";
 
 export interface RouterOptions {
   sessions: SessionService;
   sessionCookie: ReturnType<typeof createCookieJar>;
+  visitCookie: ReturnType<typeof createCookieJar>;
+  /** Without it, the routes for the scheduler stay closed. */
+  cronSecret: string | undefined;
   isOnVercel: boolean;
 }
 
 /** Turns the list of routes into an Express router. Every request passes the same checks in the same order. */
-export function createRouter(routes: Route[], { sessions, sessionCookie, isOnVercel }: RouterOptions): Router {
+export function createRouter(routes: Route[], options: RouterOptions): Router {
+  const { sessions, sessionCookie, visitCookie, cronSecret, isOnVercel } = options;
   const router = Router();
 
   for (const route of routes) {
     router[route.method](route.path, async (request: Request, response: Response) => {
       if (route.method !== "get") requireOwnSite(request);
       const cookie = sessionCookie(request, response);
+      if (route.allow === cronJob) requireCronSecret(request, cronSecret);
       const caller = await identify(request, cookie.read());
-      requirePermission(caller, route.allow);
+      if (route.allow !== cronJob) requirePermission(caller, route.allow);
 
       const forgetSession = async () => {
         const token = cookie.read();
@@ -40,6 +46,7 @@ export function createRouter(routes: Route[], { sessions, sessionCookie, isOnVer
         query: route.query?.parse(request.query),
         params: request.params as Record<string, string>,
         caller,
+        visitCookie: visitCookie(request, response),
         async endSession() {
           await forgetSession();
           cookie.clear();
@@ -68,6 +75,13 @@ export function createRouter(routes: Route[], { sessions, sessionCookie, isOnVer
       scope: scopeOf(isActive ? current.user : null),
       current,
     };
+  }
+}
+
+/** Vercel sends the secret with each scheduled call. Everyone else learns nothing about these routes. */
+function requireCronSecret(request: Request, secret: string | undefined): void {
+  if (!secret || !isSame(request.headers.authorization ?? "", `Bearer ${secret}`)) {
+    throw new AppError("not_found", "This address does not exist.");
   }
 }
 

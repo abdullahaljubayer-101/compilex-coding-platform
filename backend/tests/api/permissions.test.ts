@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { callerKinds, isAllowed, permissions, type Action, type CallerKind } from "../../src/policies/permissions.ts";
-import { route } from "../../src/http/route.ts";
+import { cronJob, route } from "../../src/http/route.ts";
 import { startSite, type Site } from "../helpers/start-site.ts";
 
 const visitId = "0b7c1f0e-7d52-4a57-9c2f-3f6f6a0d1c11";
@@ -48,7 +48,7 @@ describe("the permission table", () => {
   it("is used by every route, and no address is used twice", async () => {
     const { routes } = await startSite();
     expect(routes.length).toBeGreaterThan(0);
-    for (const { allow } of routes) expect(Object.keys(permissions)).toContain(allow);
+    for (const { allow } of routes) expect([...Object.keys(permissions), cronJob]).toContain(allow);
 
     const addresses = routes.map(({ method, path }) => `${method} ${path}`);
     expect(new Set(addresses).size).toBe(addresses.length);

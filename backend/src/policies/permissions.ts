@@ -35,6 +35,8 @@ export const permissions = {
   /** Password, two-step sign-in and deleting the account. Demo accounts have no login that could change. */
   "account.secure": real,
   "people.read": everyone,
+  "demo.enter": everyone,
+  "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],
 } as const satisfies Record<string, readonly CallerKind[]>;
 

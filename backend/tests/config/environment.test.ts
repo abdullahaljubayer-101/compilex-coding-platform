@@ -32,6 +32,7 @@ describe("environment", () => {
       GMAIL_USER: "team@example.com",
       GMAIL_APP_PASSWORD: "app password",
       APP_URL: "https://compilex.example.com",
+      CRON_SECRET: "x".repeat(16),
     };
 
     it("starts with all settings, and with none of them left out", () => {

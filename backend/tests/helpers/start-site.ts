@@ -17,6 +17,8 @@ import { startApp } from "./start-app.ts";
 
 export type Site = Awaited<ReturnType<typeof startSite>>;
 
+export const cronSecret = "only-for-tests-0123456789";
+
 interface SiteOptions {
   database?: Database;
   /** Logins that another app has made in the shared list. */
@@ -45,6 +47,8 @@ export async function startSite(options: SiteOptions = {}) {
   const router = createRouter(routes, {
     sessions: services.sessions,
     sessionCookie: createCookieJar("compilex", true),
+    visitCookie: createCookieJar("compilex-visit", true),
+    cronSecret,
     isOnVercel: true,
   });
   const { call, log } = await startApp([router]);
@@ -81,7 +85,7 @@ export async function startSite(options: SiteOptions = {}) {
     services,
     routes,
     log,
-    openBrowser: () => createBrowser(call),
+    openBrowser: (ip?: string) => createBrowser(call, ip),
     now: clock,
     passTime(minutes: number) {
       now = new Date(now.getTime() + minutes * 60_000);

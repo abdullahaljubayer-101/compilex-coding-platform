@@ -106,3 +106,20 @@ export const meSchema = z.object({
     .nullable(),
 });
 export type Me = z.infer<typeof meSchema>;
+
+export const demoRoleSchema = z.object({ role: roleSchema });
+
+/** The demo sends no emails, so it shows them. */
+export const emailPreviewSchema = z.object({
+  subject: z.string(),
+  title: z.string(),
+  lines: z.array(z.string()),
+  code: z.string().optional(),
+  note: z.string(),
+});
+export const emailPreviewsSchema = z.object({
+  signUp: emailPreviewSchema,
+  signIn: emailPreviewSchema,
+  reset: emailPreviewSchema,
+});
+export type EmailPreviews = z.infer<typeof emailPreviewsSchema>;

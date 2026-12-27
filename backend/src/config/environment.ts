@@ -20,6 +20,7 @@ const neededInProduction = [
   "GMAIL_USER",
   "GMAIL_APP_PASSWORD",
   "APP_URL",
+  "CRON_SECRET",
 ] as const;
 
 const encryptionKey = z.base64().transform((text) => Buffer.from(text, "base64"));
@@ -42,6 +43,8 @@ const environmentSchema = z
     ENCRYPTION_KEY: encryptionKey.refine((key) => key.length === 32, "Needs 32 bytes").optional(),
     GMAIL_USER: z.email().optional(),
     GMAIL_APP_PASSWORD: z.string().optional(),
+    /** Vercel sends it with each call of the nightly job. */
+    CRON_SECRET: z.string().min(16).optional(),
     /** Where emails are saved as files when no mail account is set. */
     EMAIL_FOLDER: z.string().default(".emails"),
   })

@@ -1,3 +1,4 @@
+import { isDemoUser } from "../policies/permissions.ts";
 import type { Clock } from "../ports/clock.ts";
 import type { Database } from "../ports/database.ts";
 import type { Session } from "../ports/session-repository.ts";
@@ -33,7 +34,7 @@ export interface SessionService {
   end(token: string): Promise<void>;
 }
 
-export function createSessionService({ repositories: { sessions } }: Database, clock: Clock): SessionService {
+export function createSessionService({ repositories: { sessions, demoVisits } }: Database, clock: Clock): SessionService {
   return {
     async open(user, { state, deviceLabel, endsAt }) {
       const now = clock();
@@ -60,9 +61,11 @@ export function createSessionService({ repositories: { sessions } }: Database, c
       const { session, user } = current;
       const isQuiet = now.getTime() - session.lastUsedAt.getTime() > prolongAfter;
       if (session.state === "active" && isQuiet) {
-        const hasFixedEnd = user.authSubject === null;
-        const expiresAt = hasFixedEnd ? session.expiresAt : new Date(now.getTime() + lifetime);
+        const isDemo = isDemoUser(user);
+        // A demo visit ends at a fixed time, however long somebody stays.
+        const expiresAt = isDemo ? session.expiresAt : new Date(now.getTime() + lifetime);
         await sessions.prolong(session.tokenHash, { lastUsedAt: now, expiresAt });
+        if (isDemo) await demoVisits.touch(user.workspaceId, now);
       }
       return current;
     },

@@ -1,5 +1,6 @@
 import { Secret, TOTP } from "otpauth";
 import { describe, expect, it } from "vitest";
+import { cronJob } from "../../src/http/route.ts";
 import { isAllowed } from "../../src/policies/permissions.ts";
 import { startSite, type Browser, type Site } from "../helpers/start-site.ts";
 
@@ -67,7 +68,7 @@ describe("two-step sign-in", () => {
     expect(await stateOf(browser)).toBe("second_step");
     expect((await browser.get("/me")).body.user).toBeNull();
 
-    const closed = site.routes.filter(({ allow }) => !isAllowed("half_signed_in", allow));
+    const closed = site.routes.filter(({ allow }) => allow !== cronJob && !isAllowed("half_signed_in", allow));
     expect(closed.length).toBeGreaterThan(8);
     for (const { method, path } of closed) {
       const { status, body } = await browser.send(method.toUpperCase(), path, method === "get" ? undefined : {});

@@ -27,6 +27,15 @@ export const limits = {
   codeTriesPerIp: { name: "code-tries:ip", max: 100, seconds: hours(1) },
   secondStepPerUser: { name: "second-step:user", max: 10, seconds: minutes(15) },
   passwordChecksPerUser: { name: "password-checks:user", max: 10, seconds: minutes(15) },
+  demoVisitsPerIp: { name: "demo-visits:ip", max: 30, seconds: day },
 } as const satisfies Record<string, Limit>;
+
+export const demoLimits = {
+  openVisits: 300,
+  /** Every visit ends after this time, also when the nightly job did not run. */
+  hours: 24,
+  /** The nightly job also removes visits that nobody used for this time. */
+  quietHours: 2,
+};
 
 export const maxTriesPerCode = 5;

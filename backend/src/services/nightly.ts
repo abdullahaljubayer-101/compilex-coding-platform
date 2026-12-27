@@ -1,0 +1,44 @@
+import type { Clock } from "../ports/clock.ts";
+import type { Database } from "../ports/database.ts";
+import { removeOldVisits } from "./demo/demo.ts";
+import type { SamplePeople } from "./people/samples.ts";
+
+export interface NightlyJob {
+  /**
+   * Cleans up and moves the dates of the sample world. It never touches what real accounts did.
+   * The scheduler can call it twice or call it again after a failure. A finished night is not repeated.
+   */
+  run(): Promise<{ status: "done" | "already_done" }>;
+}
+
+interface Dependencies {
+  database: Database;
+  samplePeople: SamplePeople;
+  clock: Clock;
+}
+
+const task = "nightly";
+const dhakaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" });
+
+export function createNightlyJob({ database, samplePeople, clock }: Dependencies): NightlyJob {
+  const { taskRuns, sessions, challenges, rateLimits } = database.repositories;
+
+  return {
+    async run() {
+      const now = clock();
+      const runKey = dhakaDate.format(now);
+      const isFirst = await taskRuns.start({ task, runKey, startedAt: now });
+      if (!isFirst && (await taskRuns.find(task, runKey))?.finishedAt) return { status: "already_done" };
+
+      await samplePeople.save();
+      const removed = {
+        visits: await database.transaction((repositories) => removeOldVisits(repositories, now)),
+        sessions: await sessions.removeExpired(now),
+        codes: await challenges.removeExpired(now),
+        counters: await rateLimits.deleteExpired(now),
+      };
+      await taskRuns.finish({ task, runKey, finishedAt: clock(), result: JSON.stringify(removed) });
+      return { status: "done" };
+    },
+  };
+}
