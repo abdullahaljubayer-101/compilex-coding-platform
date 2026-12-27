@@ -29,7 +29,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `PATCH /me/profile`, `DELETE /me` | S own | |
 | `GET /me/sessions` | S own | |
 | `POST /me/password` | S own | asks for the current password |
-| `POST /me/two-factor/start`, `/confirm`, `/disable` | S own | disable asks for the password and a code |
+| `GET /me/two-factor`, `POST /me/two-factor/start`, `/confirm`, `/disable` | S own | disable asks for the password and a code |
 
 ## Demo
 

@@ -41,6 +41,24 @@ export const resetPasswordSchema = z.object({
   password: newPasswordSchema,
 });
 
+/** A code of the authenticator app, or one of the recovery codes like "7KQ2M-X4TPD". */
+export const secondStepSchema = z.object({
+  code: z
+    .string()
+    .transform((text) => text.replaceAll(/[\s-]/g, "").toUpperCase())
+    .pipe(z.string().regex(/^(\d{6}|[A-Z0-9]{10})$/, "Enter the 6 digits of your app or a recovery code")),
+});
+
+export const startTwoStepSchema = z.object({ secret: z.string(), uri: z.string() });
+export type StartTwoStep = z.infer<typeof startTwoStepSchema>;
+export const confirmTwoStepSchema = z.object({ code: codeSchema });
+/** Shown once. Each of them replaces the authenticator app one time. */
+export const recoveryCodesSchema = z.object({ recoveryCodes: z.array(z.string()) });
+export type RecoveryCodes = z.infer<typeof recoveryCodesSchema>;
+export const twoStepStatusSchema = z.object({ isOn: z.boolean(), recoveryCodesLeft: z.number() });
+export type TwoStepStatus = z.infer<typeof twoStepStatusSchema>;
+export const stopTwoStepSchema = z.object({ password: passwordSchema, code: secondStepSchema.shape.code });
+
 /** The same answer for every address, so nobody learns whether it is known. */
 export const codeSentSchema = z.object({ challengeId: challengeIdSchema });
 export type CodeSent = z.infer<typeof codeSentSchema>;

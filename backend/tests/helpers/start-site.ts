@@ -82,6 +82,7 @@ export async function startSite(options: SiteOptions = {}) {
     routes,
     log,
     openBrowser: () => createBrowser(call),
+    now: clock,
     passTime(minutes: number) {
       now = new Date(now.getTime() + minutes * 60_000);
     },

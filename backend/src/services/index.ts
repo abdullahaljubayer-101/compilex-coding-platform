@@ -5,9 +5,11 @@ import type { Database } from "../ports/database.ts";
 import type { EmailSender } from "../ports/email-sender.ts";
 import { createCodeService } from "./account/codes.ts";
 import { createEntryService } from "./account/entry.ts";
+import { createPasswordCheck } from "./account/password-check.ts";
 import { createResetService, type ResetService } from "./account/reset.ts";
 import { createSignInService, type SignInService } from "./account/sign-in.ts";
 import { createSignUpService, type SignUpService } from "./account/sign-up.ts";
+import { createTwoStepService, type TwoStepService } from "./account/two-step.ts";
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
@@ -36,6 +38,7 @@ export interface Services {
   signUp: SignUpService;
   signIn: SignInService;
   reset: ResetService;
+  twoStep: TwoStepService;
 }
 
 export function createServices(adapters: Adapters, settings: Settings): Services {
@@ -47,6 +50,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const mailer = createMailer(adapters.emailSender, settings.siteUrl);
   const sessions = createSessionService(database, clock);
   const codes = createCodeService({ challenges: repositories.challenges, limiter, secrets, clock });
+  const requirePassword = createPasswordCheck(auth, limiter);
   const entry = createEntryService({ repositories, sessions, clock });
 
   return {
@@ -55,5 +59,15 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     signUp: createSignUpService({ auth, codes, entry, mailer, runInBackground }),
     signIn: createSignInService({ auth, codes, entry, limiter, mailer, runInBackground }),
     reset: createResetService({ auth, codes, entry, mailer, repositories, runInBackground }),
+    twoStep: createTwoStepService({
+      database,
+      sessions,
+      secrets,
+      limiter,
+      mailer,
+      clock,
+      requirePassword,
+      runInBackground,
+    }),
   };
 }
