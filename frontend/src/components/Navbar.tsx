@@ -1,5 +1,5 @@
 import { Code, LogOut, Menu, Settings, UserRound, Users, X } from "lucide-react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import type { Me } from "@compilex/shared";
 import { useMe, useSignOut } from "@/api/me";
 import { Button } from "@/components/ui/button";
@@ -122,7 +122,6 @@ function PhoneGuestLinks() {
 function AccountMenu({ user }: { user: User }) {
   const { pathname } = useLocation();
   const { isOpen, container, button, toggle } = useDisclosure<HTMLDivElement>(pathname);
-  const navigate = useNavigate();
   const signOut = useSignOut();
   const item = cn(
     "flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-200 hover:bg-compilex-gray-dark hover:text-white",
@@ -137,10 +136,10 @@ function AccountMenu({ user }: { user: User }) {
         onClick={toggle}
         aria-expanded={isOpen}
         aria-controls="account-menu"
-        aria-label={`Account of ${user.displayName}`}
         className="grid size-10 place-items-center rounded-full border border-compilex-gray-light bg-compilex-gray-dark text-sm font-semibold text-white hover:border-compilex-red-light focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
       >
-        {initialsOf(user.displayName)}
+        <span aria-hidden>{initialsOf(user.displayName)}</span>
+        <span className="sr-only">Account of {user.displayName}</span>
       </button>
       {isOpen && (
         <div
@@ -166,7 +165,7 @@ function AccountMenu({ user }: { user: User }) {
             type="button"
             className={item}
             disabled={signOut.isPending}
-            onClick={() => signOut.mutate(undefined, { onSuccess: () => void navigate("/") })}
+            onClick={() => signOut.mutate("/")}
           >
             <LogOut className="size-4" aria-hidden /> {user.isDemo ? "Leave the demo" : "Sign out"}
           </button>

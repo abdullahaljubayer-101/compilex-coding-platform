@@ -1,6 +1,5 @@
 import { roles, type Role } from "@compilex/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 import { api, messageOf } from "@/api/client";
 import { useIdentityChange, useMe, useSignOut } from "@/api/me";
 import { TextButton } from "@/components/TextLink";
@@ -23,12 +22,10 @@ export function DemoBar() {
 function OpenBar({ role }: { role: Role }) {
   const refresh = useIdentityChange();
   const signOut = useSignOut();
-  const navigate = useNavigate();
   const switchRole = useMutation({
     mutationFn: (next: Role) => api.send("POST", "/demo/switch", { role: next }),
     onSettled: refresh,
   });
-  const leaveTo = (path: string) => signOut.mutate(undefined, { onSuccess: () => void navigate(path) });
   const isBusy = switchRole.isPending || signOut.isPending;
 
   return (
@@ -63,10 +60,10 @@ function OpenBar({ role }: { role: Role }) {
           </p>
         )}
         <div className="flex w-full justify-between gap-6 sm:w-auto">
-          <TextButton disabled={isBusy} onClick={() => leaveTo("/")}>
+          <TextButton disabled={isBusy} onClick={() => signOut.mutate("/")}>
             Leave the demo
           </TextButton>
-          <TextButton disabled={isBusy} onClick={() => leaveTo("/sign-up")}>
+          <TextButton disabled={isBusy} onClick={() => signOut.mutate("/sign-up")}>
             Create a real account
           </TextButton>
         </div>

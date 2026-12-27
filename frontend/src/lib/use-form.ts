@@ -7,18 +7,24 @@ interface FormOptions<Schema extends z.ZodType> {
   /** Reads the inputs. Without it, every input counts under its own name. */
   read?: (data: FormData) => unknown;
   submit: (values: z.output<Schema>) => Promise<unknown>;
+  /** For passwords and codes, which nobody wants to find in the form afterwards. */
+  clearAfter?: boolean;
 }
 
 export interface FormState {
   isBusy: boolean;
+  /** True after it worked, until the next try. */
+  isDone: boolean;
   /** A problem of the whole form. Problems of one input are in `errors`. */
   message: string | null;
   errors: Record<string, string>;
 }
 
+const untouched: FormState = { isBusy: false, isDone: false, message: null, errors: {} };
+
 /** Checks the inputs with the same rules as the API, sends them once, and shows what is wrong next to each input. */
-export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEntries, submit }: FormOptions<Schema>) {
-  const [state, setState] = useState<FormState>({ isBusy: false, message: null, errors: {} });
+export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEntries, submit, clearAfter }: FormOptions<Schema>) {
+  const [state, setState] = useState<FormState>(untouched);
   const isSending = useRef(false);
 
   async function send(form: HTMLFormElement) {
@@ -31,10 +37,11 @@ export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEn
     }
 
     isSending.current = true;
-    setState({ isBusy: true, message: null, errors: {} });
+    setState({ ...untouched, isBusy: true });
     try {
       await submit(result.data);
-      setState({ isBusy: false, message: null, errors: {} });
+      if (clearAfter) form.reset();
+      setState({ ...untouched, isDone: true });
     } catch (error) {
       const errors = error instanceof ApiError ? error.fields : {};
       const isShownAtInputs = Object.keys(errors).some((name) => form.elements.namedItem(name));
@@ -45,7 +52,7 @@ export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEn
   }
 
   function showErrors(form: HTMLFormElement, errors: Record<string, string>, message: string | null) {
-    setState({ isBusy: false, message, errors });
+    setState({ ...untouched, message, errors });
     // In the order of the page, whatever the order of the rules is.
     const first = [...form.elements].find((element) => (element.getAttribute("name") ?? "") in errors);
     if (first instanceof HTMLElement) first.focus();

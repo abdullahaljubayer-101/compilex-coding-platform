@@ -1,27 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { account, password, signOut, signUp } from "../account.ts";
 import { newAddress, readMailbox, waitForCode } from "../mailbox.ts";
 import { takeScreenshot } from "../screenshot.ts";
-
-const password = "correct horse battery";
-
-async function signUp(page: Page, email: string, start = "/sign-up") {
-  await page.goto(start);
-  await page.getByLabel("Name").fill("Nadia Khan");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send me the code" }).click();
-  await page.getByLabel("6-digit code").fill(await waitForCode(email));
-  await page.getByRole("button", { name: "Go on" }).click();
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Create my account" }).click();
-}
-
-const account = (page: Page) => page.getByRole("button", { name: "Account of Nadia Khan" });
-
-async function signOut(page: Page) {
-  await account(page).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Try the demo" })).toBeVisible();
-}
 
 test("a person signs up, comes back to the same page, signs out and in again", async ({ page }, { project }) => {
   const email = newAddress("nadia");

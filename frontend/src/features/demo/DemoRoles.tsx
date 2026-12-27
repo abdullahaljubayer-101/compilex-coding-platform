@@ -1,6 +1,5 @@
-import { roles, type Role } from "@compilex/shared";
+import { roles } from "@compilex/shared";
 import { ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router";
 import { messageOf } from "@/api/client";
 import { useEnterDemo } from "@/api/me";
 import { Notice } from "@/components/Notice";
@@ -9,8 +8,6 @@ import { roleInfo } from "@/lib/roles";
 /** One button for each role. A single click opens the demo and goes on to the page that was wanted. */
 export function DemoRoles({ next }: { next: string }) {
   const enterDemo = useEnterDemo();
-  const navigate = useNavigate();
-  const enter = (role: Role) => enterDemo.mutate(role, { onSuccess: () => void navigate(next) });
 
   return (
     <div className="space-y-3">
@@ -20,7 +17,7 @@ export function DemoRoles({ next }: { next: string }) {
           <button
             key={role}
             type="button"
-            onClick={() => enter(role)}
+            onClick={() => enterDemo.mutate({ role, goTo: next })}
             disabled={enterDemo.isPending}
             className="group flex w-full items-center gap-4 rounded-lg border border-compilex-gray-dark bg-compilex-dark p-4 text-left transition-colors hover:border-compilex-red-light focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-60"
           >

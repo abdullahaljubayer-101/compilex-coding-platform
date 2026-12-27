@@ -33,6 +33,7 @@ export default function SecondStepPage() {
 function SecondStepForm() {
   const finish = useFinishSignIn();
   const signOut = useSignOut();
+  const withNext = useWithNext();
   const { onSubmit, errors, message, isBusy } = useForm({
     schema: secondStepSchema,
     submit: async (values) => finish(await api.post("/auth/second-step", values, signInResultSchema)),
@@ -52,7 +53,7 @@ function SecondStepForm() {
         {isBusy ? "Checking..." : "Go on"}
       </Button>
       <p className="text-sm">
-        <TextButton onClick={() => signOut.mutate()}>Cancel and sign in with another account</TextButton>
+        <TextButton onClick={() => signOut.mutate(withNext("/sign-in"))}>Cancel and sign in with another account</TextButton>
       </p>
     </form>
   );

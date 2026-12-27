@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
-import { useMe } from "@/api/me";
+import { useMe, useSignOut } from "@/api/me";
 import { Loading, Page } from "@/components/Page";
+import { TextButton } from "@/components/TextLink";
 import { Panel } from "@/components/ui/panel";
 import { DemoRoles } from "@/features/demo/DemoRoles";
 import { EmailPreview, type EmailKind } from "@/features/demo/EmailPreview";
@@ -32,7 +33,7 @@ export function AuthPage({ title, intro, demoEmail, footer, children }: AuthPage
           <h1 className="text-2xl font-bold">{title}</h1>
           <p className="mt-2 mb-6 text-muted-foreground">{intro}</p>
           {!me && <Loading what="the form" />}
-          {me && (user ? <LookOnly>{children}</LookOnly> : children)}
+          {me && (user ? <LookOnly note={<LeaveForReal />}>{children}</LookOnly> : children)}
           {footer && <div className="mt-6 space-y-2 text-sm text-muted-foreground">{footer}</div>}
         </Panel>
         {user && <EmailPreview kind={demoEmail} />}
@@ -47,5 +48,17 @@ export function AuthPage({ title, intro, demoEmail, footer, children }: AuthPage
         )}
       </div>
     </Page>
+  );
+}
+
+function LeaveForReal() {
+  const signOut = useSignOut();
+  return (
+    <>
+      <p>You are in the demo, so this form is only here to look at. The demo has no passwords and sends no emails.</p>
+      <TextButton onClick={() => signOut.mutate(undefined)} disabled={signOut.isPending}>
+        Leave the demo and use it for real
+      </TextButton>
+    </>
   );
 }

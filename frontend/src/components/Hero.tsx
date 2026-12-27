@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 const Hero: React.FC = () => {
   return (
     <div className="min-h-screen pt-24 flex flex-col items-center justify-center text-center px-4">
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="w-full max-w-4xl mx-auto space-y-6">
         <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight">
           Your All-in-One <span className="text-compilex-red">Coding</span> Platform
         </h1>

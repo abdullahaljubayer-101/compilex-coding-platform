@@ -1,15 +1,27 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { enterDemo } from "../account.ts";
 import { pages } from "../pages.ts";
 
 /** Pages that are finished. The old ones join when they are rebuilt. */
 const finished = pages.filter(({ name }) => ["sign-in", "sign-up", "forgot", "demo", "not-found"].includes(name));
 
-for (const { name, path, heading } of finished) {
+/** Pages for signed-in people, seen as the demo admin, who can open all of them. */
+const signedIn = [
+  { name: "settings", path: "/settings", heading: "Settings" },
+  { name: "profile", path: "/people/demo-admin", heading: "Demo Admin" },
+];
+
+for (const { name, path, heading, isSignedIn } of [
+  ...finished.map((page) => ({ ...page, isSignedIn: false })),
+  ...signedIn.map((page) => ({ ...page, isSignedIn: true })),
+]) {
   test(`${name} fits every screen and has no accessibility problem`, async ({ page }, { project }) => {
     test.skip(project.name === "phone", "It sets the sizes itself");
+    if (isSignedIn) await enterDemo(page, "Admin");
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+    await expect(page.getByText(/^Loading/)).toHaveCount(0);
 
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });

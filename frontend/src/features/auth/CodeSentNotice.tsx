@@ -14,7 +14,7 @@ export function CodeSentNotice({ email, isOnlyForAccounts = false, onStartAgain 
     <Notice>
       <p>
         {isOnlyForAccounts ? "If this address has an account, we sent a code to " : "We sent a code to "}
-        <strong className="break-all text-white">{email}</strong>. It works for {codeMinutes} minutes. Look in the spam
+        <strong className="wrap-anywhere text-white">{email}</strong>. It works for {codeMinutes} minutes. Look in the spam
         folder too.
       </p>
       <TextButton onClick={onStartAgain}>Use another address or send a new code</TextButton>

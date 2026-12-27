@@ -1,6 +1,7 @@
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 interface FieldProps extends ComponentProps<"input"> {
@@ -19,6 +20,32 @@ export function Field({ label, hint, error, className, ...props }: FieldProps) {
         {label}
       </label>
       <Input id={id} className={cn("h-11 bg-compilex-dark", className)} {...describe(id, hint, error)} {...props} />
+      <Notes id={id} hint={hint} error={error} />
+    </div>
+  );
+}
+
+interface TextFieldProps extends ComponentProps<"textarea"> {
+  name: string;
+  label: string;
+  hint?: ReactNode;
+  error?: string | undefined;
+}
+
+/** For more than one line. */
+export function TextField({ label, hint, error, ...props }: TextFieldProps) {
+  const id = useId();
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-sm font-medium">
+        {label}
+      </label>
+      <Textarea
+        id={id}
+        className="border-compilex-gray-light bg-compilex-dark text-base md:text-sm"
+        {...describe(id, hint, error)}
+        {...props}
+      />
       <Notes id={id} hint={hint} error={error} />
     </div>
   );

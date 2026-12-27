@@ -8,6 +8,8 @@ import SecondStepPage from "@/features/auth/SecondStepPage";
 import SignInPage from "@/features/auth/SignInPage";
 import SignUpPage from "@/features/auth/SignUpPage";
 import WelcomePage from "@/features/auth/WelcomePage";
+import ProfilePage from "@/features/people/ProfilePage";
+import SettingsPage from "@/features/settings/SettingsPage";
 import { DemoBar } from "@/features/demo/DemoBar";
 import DemoPage from "@/features/demo/DemoPage";
 import Index from "./pages/Index";
@@ -44,6 +46,8 @@ const App = () => (
         <Route path="/forgot" element={<ForgotPage />} />
         <Route path="/second-step" element={<SecondStepPage />} />
         <Route path="/welcome" element={<WelcomePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/people/:username" element={<ProfilePage />} />
         <Route path="/demo" element={<DemoPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

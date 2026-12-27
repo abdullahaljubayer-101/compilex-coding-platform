@@ -1,0 +1,30 @@
+import { expect, type Page } from "@playwright/test";
+import { waitForCode } from "./mailbox.ts";
+
+export const password = "correct horse battery";
+
+export async function signUp(page: Page, email: string, start = "/sign-up") {
+  await page.goto(start);
+  await page.getByLabel("Name").fill("Nadia Khan");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send me the code" }).click();
+  await page.getByLabel("6-digit code").fill(await waitForCode(email));
+  await page.getByRole("button", { name: "Go on" }).click();
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Create my account" }).click();
+}
+
+export const account = (page: Page) => page.getByRole("button", { name: "Account of Nadia Khan" });
+
+export async function signOut(page: Page) {
+  await account(page).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Try the demo" })).toBeVisible();
+}
+
+/** Clicks into the demo like a visitor. */
+export async function enterDemo(page: Page, role: "Learner" | "Employer" | "Admin") {
+  await page.goto("/demo");
+  await page.getByRole("button", { name: new RegExp(`^${role}`) }).click();
+  await expect(page.getByRole("button", { name: `Account of Demo ${role}` })).toBeVisible();
+}

@@ -1,5 +1,6 @@
 import { meSchema, type Me, type Role } from "@compilex/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 import { api } from "./client";
 
 const key = ["me"];
@@ -24,15 +25,33 @@ export function useIdentityChange() {
   };
 }
 
+/** After a change of the own profile or its safety settings. */
+export function useRefreshMe() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: key });
+}
+
+/** Signs out and opens the given page. It leaves the old page first, because that one may need a signed-in person. */
 export function useSignOut() {
   const refresh = useIdentityChange();
-  return useMutation({ mutationFn: () => api.send("POST", "/auth/sign-out"), onSettled: refresh });
+  const navigate = useNavigate();
+  return useMutation<void, Error, string | undefined>({
+    mutationFn: () => api.send("POST", "/auth/sign-out"),
+    onSettled: async (_data, error, goTo) => {
+      if (goTo && !error) await navigate(goTo);
+      await refresh();
+    },
+  });
 }
 
 export function useEnterDemo() {
   const refresh = useIdentityChange();
+  const navigate = useNavigate();
   return useMutation({
-    mutationFn: (role: Role) => api.send("POST", "/demo/enter", { role }),
-    onSuccess: refresh,
+    mutationFn: ({ role }: { role: Role; goTo: string }) => api.send("POST", "/demo/enter", { role }),
+    onSuccess: async (_data, { goTo }) => {
+      await refresh();
+      await navigate(goTo);
+    },
   });
 }
