@@ -2,9 +2,10 @@ import { randomUUID } from "node:crypto";
 import { AppError } from "../../app-error.ts";
 import { isDemoUser } from "../../policies/permissions.ts";
 import { daysOfMonth, runBudgets, type Budget, type Payer, type Pool } from "../../policies/run-budgets.ts";
-import { longestJobCpuMs } from "../../policies/run-limits.ts";
+import { longestJobCpuMs, usualJobCpuMs } from "../../policies/run-limits.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Database, Repositories } from "../../ports/database.ts";
+import type { OpenRun } from "../../ports/open-run-repository.ts";
 import type { DayOfUsage } from "../../ports/usage-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { dayOf, daysLater, secondsLeftToday } from "../days.ts";
@@ -27,6 +28,10 @@ export interface Quota {
   /** Gives the place back and counts the processor time. */
   leave(id: string, end: JobEnd): Promise<void>;
 
+  /**
+   * How many usual runs are still possible today. It follows from the same numbers as `enter`, also from the time that
+   * is left. So "1" is a promise that one more run may start, and "0" means that the next one is refused.
+   */
   runsLeftToday(runner: Runner): Promise<number>;
 }
 
@@ -77,13 +82,12 @@ export function createQuota(database: Database, secrets: Secrets, clock: Clock):
         const today = dayOf(clock());
         const days = await usage.read(Object.values(buckets), daysLater(today, 1 - daysOfMonth));
         const open = await openRuns.list();
-        const openIn = (payer: Payer) => open.filter((job) => job.buckets.includes(buckets[payer])).length;
         for (const payer of payers) {
           const used = days.filter(({ bucket }) => bucket === buckets[payer]);
-          // Jobs that still run may use as much as possible. A person or an address may go over by one of them.
-          const reservedMs = payer === "everyone" ? openIn(payer) * longestJobCpuMs : 0;
+          const reservedMs = reservedFor(payer, buckets[payer], open, clock());
           requireRest(runBudgets[pool][payer], used, reservedMs, { payer, pool, today, now: clock() });
         }
+        const openIn = (payer: Payer) => open.filter((job) => job.buckets.includes(buckets[payer])).length;
         const busyFor = payers.find((payer) => openIn(payer) >= runBudgets[pool][payer].atOnce);
         if (busyFor) return { busyFor };
 
@@ -114,16 +118,39 @@ export function createQuota(database: Database, secrets: Secrets, clock: Clock):
 
     async runsLeftToday(runner) {
       const { pool, buckets } = bucketsOf(runner);
+      const { usage, openRuns } = database.repositories;
       const today = dayOf(clock());
-      const days = await database.repositories.usage.read(Object.values(buckets), daysLater(today, 1 - daysOfMonth));
+      const days = await usage.read(Object.values(buckets), daysLater(today, 1 - daysOfMonth));
+      const open = await openRuns.list();
       const left = payers.flatMap((payer) => {
+        const budget = runBudgets[pool][payer];
         const used = days.filter(({ bucket }) => bucket === buckets[payer]);
-        const { runsPerDay, runsPerMonth } = runBudgets[pool][payer];
-        return [runsPerDay - sum(used.filter(({ day }) => day === today)).runs, runsPerMonth - sum(used).runs];
+        const reservedMs = reservedFor(payer, buckets[payer], open, clock());
+        return [
+          runsLeft(used.filter(({ day }) => day === today), budget.runsPerDay, budget.cpuSecondsPerDay, reservedMs),
+          runsLeft(used, budget.runsPerMonth, budget.cpuSecondsPerMonth, reservedMs),
+        ];
       });
-      return Math.max(0, Math.min(...left));
+      return Math.min(...left);
     },
   };
+}
+
+/**
+ * Time that is not used yet, but must stay free. Jobs that still run, and the one that wants to start, may take as long
+ * as possible. So all together never go over the budget. A person or an address may go over it, by one job each.
+ * A job whose API stopped counts for everybody, as `clearLostJobs` will write down soon.
+ */
+function reservedFor(payer: Payer, bucket: string, open: OpenRun[], now: Date): number {
+  const jobs = open.filter((job) => job.buckets.includes(bucket) && (payer === "everyone" || job.endsBy <= now)).length;
+  return (payer === "everyone" ? jobs + 1 : jobs) * longestJobCpuMs;
+}
+
+/** The runs or the time, whatever ends first. A started run may always finish, so any rest of time is enough for one. */
+function runsLeft(days: DayOfUsage[], maxRuns: number, maxCpuSeconds: number, reservedMs: number): number {
+  const { runs, cpuMs } = sum(days);
+  const timeLeftMs = maxCpuSeconds * 1000 - cpuMs - reservedMs;
+  return Math.max(0, Math.min(maxRuns - runs, Math.ceil(timeLeftMs / usualJobCpuMs)));
 }
 
 interface Situation {
@@ -135,10 +162,7 @@ interface Situation {
 
 /** Throws when nothing is left, and says when to come back. */
 function requireRest(budget: Budget, used: DayOfUsage[], reservedMs: number, { payer, pool, today, now }: Situation): void {
-  const isFull = (days: DayOfUsage[], runs: number, cpuSeconds: number) => {
-    const total = sum(days);
-    return total.runs >= runs || total.cpuMs + reservedMs >= cpuSeconds * 1000;
-  };
+  const isFull = (days: DayOfUsage[], runs: number, cpuSeconds: number) => runsLeft(days, runs, cpuSeconds, reservedMs) === 0;
   const untilTomorrow = secondsLeftToday(now);
 
   // The oldest days leave the month one by one, until there is room again.

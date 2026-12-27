@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { createMemoryDatabase } from "../../src/adapters/memory/database.ts";
 import { runBudgets } from "../../src/policies/run-budgets.ts";
-import { longestJobCpuMs } from "../../src/policies/run-limits.ts";
+import { longestJobCpuMs, machineStartCpuMs, usualJobCpuMs } from "../../src/policies/run-limits.ts";
 import type { User } from "../../src/ports/user-repository.ts";
 import { daysLater } from "../../src/services/days.ts";
 import { createQuota, type JobEnd, type Runner } from "../../src/services/judge/quota.ts";
@@ -98,6 +98,54 @@ describe.each([
     }
   });
 
+  it("never let all jobs together use more time than planned, also when each takes as long as possible", async () => {
+    const { quota, database, pass, runUntilRefused } = start();
+    const longest: JobEnd = { kind: "finished", cpuMs: longestJobCpuMs };
+    for (let day = 0; day < 31; day++) {
+      // Some of them run at the same moment.
+      const open = await Promise.all([1, 2, 3].map(() => quota.enter({ user: newUser(), ip: newIp() }).catch(() => null)));
+      await runUntilRefused(() => ({ user: newUser(), ip: newIp() }), longest);
+      for (const place of open) if (place && "id" in place) await quota.leave(place.id, longest);
+
+      const today = new Date(Date.UTC(2027, 0, 10 + day)).toISOString().slice(0, 10);
+      const used = await database.repositories.usage.read([`runs:${pool}:everyone`], daysLater(today, -29));
+      expect(used.reduce((total, { cpuMs }) => total + cpuMs, 0)).toBeLessThanOrEqual(everyone.cpuSecondsPerMonth * 1000);
+      expect(used.find((entry) => entry.day === today)?.cpuMs ?? 0).toBeLessThanOrEqual(everyone.cpuSecondsPerDay * 1000);
+      pass(24);
+    }
+  });
+
+  it("tell an honest number of runs that are left: 0 exactly when the next one is refused", async () => {
+    // Short and long runs, from one person, from others in the same network and from everybody else.
+    for (const [own, others, everybody] of [[100, 0, 0], [22_000, 0, 0], [4_000, 26_000, 0], [4_500, 9_000, 30_000], [0, 31_000, 31_000]] as const) {
+      const { quota, run } = start();
+      const runner = { user: newUser(), ip: newIp() };
+      for (let count = 0; ; count++) {
+        const left = await quota.runsLeftToday(runner);
+        const worked = await run(runner, { kind: "finished", cpuMs: own }).catch(() => null);
+        expect([count, left > 0]).toEqual([count, worked === "ran"]);
+        if (!worked) break;
+        await run({ user: newUser(), ip: runner.ip }, { kind: "finished", cpuMs: others }).catch(() => null);
+        for (let other = 0; other < 4; other++) {
+          await run({ user: newUser(), ip: newIp() }, { kind: "finished", cpuMs: everybody }).catch(() => null);
+        }
+      }
+    }
+  });
+
+  it("keep the promise: so many usual runs really work, also after a few long ones", async () => {
+    for (const longOnes of [0, 1, 3]) {
+      const { quota, run, runUntilRefused } = start();
+      const runner = { user: newUser(), ip: newIp() };
+      for (let count = 0; count < longOnes; count++) await run(runner, { kind: "finished", cpuMs: 26_000 });
+      const left = await quota.runsLeftToday(runner);
+      expect(left).toBeGreaterThan(0);
+      if (longOnes > 0) expect(left).toBeLessThan(each.runsPerDay - longOnes);
+      const { count } = await runUntilRefused(() => runner, { kind: "finished", cpuMs: usualJobCpuMs });
+      expect(count).toBe(left);
+    }
+  });
+
   it("stop everyone before the free part of 30 days is over, and say so", async () => {
     const { runUntilRefused, database, pass, run } = start();
     const other = pool === "live" ? demo() : real();
@@ -121,13 +169,30 @@ describe.each([
   });
 });
 
-it("both parts together stay below what the sandbox gives for free in 30 days", () => {
+describe("both parts together", () => {
   const { live, demo } = runBudgets;
-  expect(live.everyone.runsPerMonth + demo.everyone.runsPerMonth).toBeLessThanOrEqual(4_800);
-  expect(live.everyone.cpuSecondsPerMonth + demo.everyone.cpuSecondsPerMonth).toBeLessThanOrEqual(5 * 3_600 * 0.96);
-  // Each machine has 2 GB and is counted for one minute at least.
-  expect(((4_800 * 2) / 60) * 1.5).toBeLessThan(420);
-  expect(live.everyone.atOnce + demo.everyone.atOnce).toBeLessThanOrEqual(10);
+
+  it("stay below what the sandbox gives for free in 30 days, with a rest for tests by hand", () => {
+    const runs = live.everyone.runsPerMonth + demo.everyone.runsPerMonth;
+    expect(runs).toBeLessThanOrEqual(5_000 * 0.9);
+    expect(live.everyone.cpuSecondsPerMonth + demo.everyone.cpuSecondsPerMonth).toBeLessThanOrEqual(5 * 3_600 * 0.9);
+    // Each machine has 2 GB and is counted for one minute at least.
+    expect(((runs * 2) / 60) * 1.5).toBeLessThan(420);
+    expect(live.everyone.atOnce + demo.everyone.atOnce).toBeLessThanOrEqual(10);
+  });
+
+  it("have numbers of runs that really fit into their time, with the start of each machine", () => {
+    // Measured in a real sandbox for the smallest programs.
+    expect(machineStartCpuMs).toBeGreaterThanOrEqual(3_600);
+    expect(usualJobCpuMs).toBeGreaterThan(machineStartCpuMs);
+    expect(longestJobCpuMs).toBeGreaterThanOrEqual(25_000 + 3_600);
+    for (const pool of [live, demo]) {
+      for (const { runsPerDay, runsPerMonth, cpuSecondsPerDay, cpuSecondsPerMonth } of Object.values(pool)) {
+        expect(runsPerDay * usualJobCpuMs).toBeLessThanOrEqual(cpuSecondsPerDay * 1000);
+        expect(runsPerMonth * usualJobCpuMs).toBeLessThanOrEqual(cpuSecondsPerMonth * 1000);
+      }
+    }
+  });
 });
 
 it("says how many days are left when a month is used up", async () => {
@@ -157,7 +222,7 @@ describe("places", () => {
 
   it("never let more run than the budget has left, when many ask at the last moment", async () => {
     const { quota, database } = start();
-    await database.repositories.usage.add(["runs:live:everyone"], "2027-01-10", { runs: 248, cpuMs: 0 });
+    await database.repositories.usage.add(["runs:live:everyone"], "2027-01-10", { runs: runBudgets.live.everyone.runsPerDay - 2, cpuMs: 0 });
     const answers = await Promise.allSettled(Array.from({ length: 10 }, () => quota.enter({ user: real(), ip: newIp() })));
     expect(answers.filter(({ status }) => status === "fulfilled")).toHaveLength(2);
   });

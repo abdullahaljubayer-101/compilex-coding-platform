@@ -105,7 +105,18 @@ What Vercel answers when a sandbox cannot start decides what the visitor reads:
 | Anything else | The judge is not available | no |
 | The sandbox started and then failed | The judge is not available | for the address and for everyone, not for the person |
 
-Vercel gives no number for the start time ("A snapshot that isn't cached can take longer to restore"). The command measures it.
+### Measured in a real sandbox
+
+Measured by the owner of the site on 27 December 2026, in a real Vercel Sandbox with one processor. Three runs of an empty C program:
+
+| Run | From start to end | Processor time |
+|---|---|---|
+| 1 | 4.5 s | 3.6 s |
+| 2 | 6.3 s | 3.6 s |
+| 3 | 6.9 s | 3.5 s |
+
+- **The start of the machine costs about 3.5 seconds of processor time**, whatever the program does. The same program needs 0.1 s in a container on a computer. So the start is what uses up most of the free time.
+- A whole job with an endless loop that was stopped after 1 second took between 4.3 and 5.1 s of processor time.
 
 ## It must never cost money
 
@@ -116,18 +127,21 @@ We do not rely on that alone. Our own limits stop earlier, in `backend/src/polic
 | | Runs a day | Runs in 30 days | Processor time a day | in 30 days | At once |
 |---|---|---|---|---|---|
 | **Real accounts** | | | | | |
-| One person | 30 | 400 | 2 min | 25 min | 1 |
-| One IP address | 60 | 560 | 5 min | 33 min | 3 |
-| Together | 250 | 2,800 | 20 min | 2 h 47 min | 6 |
+| One person | 30 | 300 | 2 min 30 s | 25 min | 1 |
+| One IP address | 60 | 360 | 5 min | 30 min | 3 |
+| Together | 200 | 1,800 | 16 min 40 s | 2 h 30 min | 6 |
 | **Demo** | | | | | |
-| One visit | 20 | | 80 s | | 1 |
-| One IP address | 50 | 300 | 200 s | 18 min | 2 |
-| Together | 150 | 2,000 | 11 min 40 s | 2 h | 4 |
+| One visit | 20 | | 1 min 40 s | | 1 |
+| One IP address | 50 | 200 | 4 min 10 s | 16 min 40 s | 2 |
+| Together | 150 | 1,320 | 12 min 30 s | 1 h 50 min | 4 |
 
-- Together that is 4,800 sandboxes and 4 hours 47 minutes. Memory stays far below its limit: 160 of 420 GB-hours, when each run counts as one minute with 2 GB.
+- **The processor time runs out first**, because the start of a machine alone takes about 3.6 seconds. 5,000 empty programs would already need all 5 hours. So the runs are planned with 5 seconds for each: the start, the compiler and a few short tests.
+- Together that is 3,120 sandboxes and 4 hours 20 minutes. The other 40 minutes are for making the snapshot and for tests by hand, which count in the same account. Memory stays far below its limit: 104 of 420 GB-hours, when each run counts as one minute with 2 GB.
+- **All jobs together never go over the time.** A job starts only when the longest possible time still fits, for itself and for each job that is running: 30 seconds, made of 4 for the start, 10 for the compiler, 15 for the tests and 1 for the runner. A person or an address may go over the own limit, by one job.
+- **The number of runs that are left is honest.** It follows from the runs and from the time, with 5 seconds for a usual run. So it falls faster after a slow program, and "0" is shown exactly when the next run would be refused.
 - **A month is always the last 30 days**, because Vercel counts from the first use and not from the first of a month. So no 30 days in a row can hold more.
-- **Nobody can use it up alone.** One IP address gets at most 20 percent of a month of the real accounts and 15 percent of the demo, also with many accounts or many demo visits. Processor time counts too, because an endless loop costs a hundred times more than a small program.
-- **What stays possible:** somebody with many IP addresses. 3 are enough for a day of the demo, 5 for a day of the real accounts, 5 to 7 for a whole month. Then the page says that the free time is used up. It never costs money. The two parts do not touch each other.
+- **Nobody can use it up alone.** One IP address gets at most 20 percent of a month of the real accounts and 15 percent of the demo, also with many accounts or many demo visits. Processor time counts too, because the slowest job costs eight times more than an empty program.
+- **What stays possible:** somebody with many IP addresses. 3 are enough for a day of the demo, 4 for a day of the real accounts, 5 to 7 for a whole month. Then the page says that the free time is used up. It never costs money. The two parts do not touch each other.
 - All numbers are checked and raised in one transaction, one request after the other. So requests that arrive together cannot slip through.
 - If the API stops in the middle of a job, its place is free again after 90 seconds, and the longest possible time is counted.
 - If a machine fails, the run does not count for the person. It counts for the address and for everyone, because the machine was used. Otherwise somebody could break machines on purpose without a limit.

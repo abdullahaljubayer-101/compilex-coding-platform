@@ -18,5 +18,14 @@ export function limitsFor(program: Program): RunLimits {
   return { ...shared, cpuMs: timeLimitSeconds[language] * 1_000, memoryMb: memoryMb[language] };
 }
 
-/** The most processor time that one job can take, with what the runner itself needs. */
-export const longestJobCpuMs = shared.compileCpuMs + shared.totalCpuMs + 1_000;
+/**
+ * What a new machine uses before it can do anything: 3.5 to 3.6 seconds, measured in a real sandbox on 27 December 2026.
+ * Vercel counts it for every run, even for an empty program.
+ */
+export const machineStartCpuMs = 4_000;
+
+/** The most processor time that one job can take, with its machine and what the runner itself needs. */
+export const longestJobCpuMs = machineStartCpuMs + shared.compileCpuMs + shared.totalCpuMs + 1_000;
+
+/** A usual run: the start of the machine, the compiler and a few short tests. Small programs need 3.6 seconds in all. */
+export const usualJobCpuMs = 5_000;

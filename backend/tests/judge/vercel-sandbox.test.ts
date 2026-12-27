@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { createUnavailableCodeRunner } from "../../src/adapters/runner/unavailable.ts";
 import { createSandboxCodeRunner } from "../../src/adapters/runner/vercel-sandbox.ts";
 import { runnerVersion } from "../../src/adapters/runner/talk.ts";
+import { machineStartCpuMs } from "../../src/policies/run-limits.ts";
 import type { RunJob } from "../../src/ports/code-runner.ts";
 import { testLimits } from "./code-runner.contract.ts";
 
@@ -124,7 +125,8 @@ it.each([
 
 it("still gives the result when the machine cannot be destroyed, because it ends by itself", async () => {
   const { runner } = pretendVercel([ready, compiled, done], { stop: refuse(400), delete: refuse(400) });
-  expect(await runner.run(job)).toEqual({ compileError: null, results: [result], cpuMs: 9 });
+  // Vercel gave no number then, so the usual time of a start is added.
+  expect(await runner.run(job)).toEqual({ compileError: null, results: [result], cpuMs: 9 + machineStartCpuMs });
 });
 
 it.each([

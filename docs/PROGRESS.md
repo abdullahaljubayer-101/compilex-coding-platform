@@ -72,7 +72,7 @@ They stay until their page is rebuilt.
 | Vercel Services is in beta and may change | Only `vercel.json` depends on it. Both apps also run without it |
 | 5 hours of judge CPU a month is little, mainly for Java | Limits per person, per IP address and in total, saved results, clear messages |
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
-| The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 4 percent. Another project that uses Sandbox needs its own account |
+| The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
 | The free Supabase project pauses after a quiet week | Health check four times a day. The docs say that a few requests a day are usually enough |

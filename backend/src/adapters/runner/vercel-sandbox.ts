@@ -1,4 +1,5 @@
 import { APIError, Sandbox } from "@vercel/sandbox";
+import { machineStartCpuMs } from "../../policies/run-limits.ts";
 import { RunnerUnavailable, type CodeRunner } from "../../ports/code-runner.ts";
 import { talk } from "./talk.ts";
 
@@ -51,7 +52,8 @@ export function createSandboxCodeRunner({ snapshotId, fetch }: SandboxOptions): 
         const report = await talk(machine, job);
         await destroy(sandbox);
         // Vercel also counts the start of the machine, and its number decides how much free time is left.
-        return { ...report, cpuMs: Math.max(report.cpuMs, sandbox.activeCpuUsageMs ?? 0) };
+        const withStart = report.cpuMs + machineStartCpuMs;
+        return { ...report, cpuMs: sandbox.activeCpuUsageMs ? Math.max(report.cpuMs, sandbox.activeCpuUsageMs) : withStart };
       } catch (error) {
         await destroy(sandbox);
         if (error instanceof RunnerUnavailable) throw error;

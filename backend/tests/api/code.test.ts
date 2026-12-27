@@ -247,9 +247,23 @@ describe("the limits", () => {
     expect((await (await demo(site.openBrowser())).post("/compiler/run", hello)).status).toBe(200);
   });
 
+  it("show 0 runs left when the time is used up, although there were only a few runs", async () => {
+    const { judge, demo } = await start();
+    const browser = await demo();
+    // Each run takes 22 seconds, so 100 seconds are over after 5 of the 20 runs.
+    judge.answerWith(() => reportOf([{ outcome: "time_limit" }], 22_000));
+    const seen: number[] = [await runsLeft(browser)];
+    while (seen.length < 10 && seen.at(-1)! > 0) {
+      const { body } = await browser.post("/compiler/run", hello);
+      seen.push(body.at(-1).runsLeftToday);
+    }
+    expect(seen).toEqual([20, 16, 12, 7, 3, 0]);
+    expect((await browser.post("/compiler/run", hello)).status).toBe(429);
+  });
+
   it("stop everyone when the free part of the month is used up, without starting a machine", async () => {
     const { site, judge, signedIn, demo } = await start();
-    await site.database.repositories.usage.add(["runs:live:everyone"], "2027-01-02", { runs: 2_800, cpuMs: 0 });
+    await site.database.repositories.usage.add(["runs:live:everyone"], "2027-01-02", { runs: runBudgets.live.everyone.runsPerMonth, cpuMs: 0 });
     const { status, body } = await (await signedIn()).post("/compiler/run", hello);
     expect([status, body.error.code]).toEqual([503, "judge_used_up"]);
     expect(body.error.message).toBe("The free computing time of this site is used up. Please try again in 22 days.");

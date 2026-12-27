@@ -41,7 +41,10 @@ export function RunActions({ children, ref }: { children: ReactNode; ref?: Ref<H
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {children}
       {runsLeft !== undefined && (
-        <p className="text-sm text-muted-foreground">{runsLeft === 1 ? "1 run left today" : `${runsLeft} runs left today`}</p>
+        <p className="text-sm text-muted-foreground">
+          {runsLeft === 1 ? "1 run left today" : `${runsLeft} runs left today`}
+          {runsLeft > 0 && ", fewer if they take long"}
+        </p>
       )}
     </div>
   );
