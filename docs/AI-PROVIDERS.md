@@ -42,7 +42,7 @@ Checked on 27 December 2026 on each provider's own pages. Free limits change oft
 | Who | Messages a day |
 |---|---|
 | One real person | 20 |
-| One demo visitor | 10, and 20 for each IP address |
+| One demo visitor | 10, and 50 for each IP address |
 | All demo visitors | 80 |
 | The whole site | 200 |
 

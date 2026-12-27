@@ -1,6 +1,6 @@
 # Decisions
 
-Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33. "Proposed" means that it waits for an answer.
+Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 41 on the same day. "Proposed" means that a choice waits for an answer.
 
 | # | Choice | Reason | Status |
 |---|---|---|---|
@@ -29,18 +29,19 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 23 | Everyone sees the sample world. Real accounts see it together with other real accounts | This is a demo project without business users, and it must look full for everyone | Given |
 | 24 | Each session has a scope: the workspaces it may read and the one it writes to | One rule in one place gives real accounts more and still keeps real people out of every demo | Approved with 23 |
 | 25 | Demo visitors never see a trace of real people, not even in a count | Real rows about sample rows belong to `live`, and counts are taken inside the scope | Given |
-| 26 | Applications to sample jobs move by time, calculated when the page is read | The free plan runs a cron only once a day. Nothing can be late or missed | Proposed |
-| 27 | Real employers and admins get a starter copy in a workspace of their own | Only they can see it, by the same rule that separates demo visits. The admin can try every button without changing the sample world for others | Given for employers, proposed for admins |
-| 28 | A real job needs the employer's own approved company, not the starter company | "Other people see it after approval" and "only this employer sees the starter company" cannot both be true for one company | Proposed |
-| 29 | Signed-out visitors see the sample world only | Everyone who leaves the demo is signed out, so real names there would weaken the privacy rule of the demo | Proposed |
+| 26 | Applications to sample jobs move by time, calculated when the page is read | The free plan runs a cron only once a day. Nothing can be late or missed | Approved |
+| 27 | Real employers and admins get a starter copy in a workspace of their own | Only they can see it, by the same rule that separates demo visits. The admin can try every button without changing the sample world for others | Given for employers, approved for admins |
+| 28 | A real job needs the employer's own approved company, not the starter company | "Other people see it after approval" and "only this employer sees the starter company" cannot both be true for one company | Approved |
+| 29 | Signed-out visitors see the sample world only | Everyone who leaves the demo is signed out, so real names there would weaken the privacy rule of the demo | Approved |
 | 30 | 30 new demo visits a day per IP address. At a limit the visitor stays signed out and can look around | Many people share one address | Given |
-| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) should also rise, to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Proposed |
+| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) rise to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Approved |
 | 32 | Phase 5 and 7 are split into 5a, 5b, 7a and 7b, with a stop after each | They hold most of the content | Given |
 | 33 | Each phase adds the sample data of its own features | A feature is not finished while its page is empty | Given |
-| 34 | One connection for each API instance, not two | Supabase recommends it for serverless, and 15 are shared by all apps | Proposed |
-| 35 | The certificate of the database provider is required for every remote database | Without it the connection could be encrypted, but to the wrong server | Proposed |
-| 36 | Without `DATABASE_URL` the API uses the in-memory database, but never in production | Anyone can start the project with two commands | Proposed |
-| 37 | Contract tests run in memory, on PGlite and on a real Postgres with a role that owns only `compilex` | PGlite needs no server, the real one proves the role, several connections and `pg` | Proposed |
-| 38 | `CodeRunner` and `AiProvider` get their interface with the judge and the assistant | Their exact shape depends on what the real services return. Guessing now means changing it later | Proposed |
-| 39 | CI compares every page with the version before the push and prints what changed | Old pages must not change by accident. It only informs and never fails | Proposed |
-| 40 | The invented photos and the random "+ pts" numbers are gone already | The photos came from other sites, and React's lint rules refuse random numbers in a page | Proposed |
+| 34 | One connection for each API instance, not two | Supabase recommends it for serverless, and 15 are shared by all apps | Approved |
+| 35 | The certificate of the database provider is required for every remote database | Without it the connection could be encrypted, but to the wrong server | Approved |
+| 36 | Without `DATABASE_URL` the API uses the in-memory database, but never in production | Anyone can start the project with two commands | Approved |
+| 37 | Contract tests run in memory, on PGlite and on a real Postgres with a role that owns only `compilex` | PGlite needs no server, the real one proves the role, several connections and `pg` | Approved |
+| 38 | `CodeRunner` and `AiProvider` get their interface with the judge and the assistant | Their exact shape depends on what the real services return. Guessing now means changing it later | Approved |
+| 39 | CI compares every page with the version before the push and prints what changed | Old pages must not change by accident. It only informs and never fails | Approved |
+| 40 | The invented photos and the random "+ pts" numbers are gone already | The photos came from other sites, and React's lint rules refuse random numbers in a page | Approved |
+| 41 | GitHub Actions saves the pictures of all pages to a branch named `screenshots`. It holds one commit that is replaced each time, only that job may write, and it is never merged | The pages can be looked at without downloading files from GitHub, and the repo does not grow. The branch must be deleted at the handover | Approved |

@@ -9,7 +9,7 @@
 
 ## Now
 
-The foundation is finished and waits for approval. The next phase is accounts.
+The foundation is approved. Accounts are in work: sign-in, emails, sessions, roles, settings and the one-click demo.
 
 ## Done
 

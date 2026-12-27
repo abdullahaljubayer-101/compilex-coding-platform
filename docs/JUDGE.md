@@ -85,7 +85,7 @@ If all 5,000 sandboxes are used, each may take 3.6 seconds of CPU on average, so
 | Budget | Sandboxes a month | CPU a month | A day |
 |---|---|---|---|
 | Real accounts | 2,800 | 2.8 h | 30 per person, 250 together |
-| Demo | 2,000 | 2.0 h | 20 per visitor, 40 per IP address, 150 together |
+| Demo | 2,000 | 2.0 h | 20 per visitor, 100 per IP address, 150 together |
 | Kept free | 200 | 0.2 h | |
 
 - The limits belong to the whole Vercel account, so other projects that use Sandbox share them.
