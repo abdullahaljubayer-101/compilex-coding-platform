@@ -2,6 +2,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { Sandbox } from "@vercel/sandbox";
 import { afterAll, expect, it } from "vitest";
 import { createSandboxCodeRunner } from "../../src/adapters/runner/vercel-sandbox.ts";
+import { machineStartCpuMs } from "../../src/policies/run-limits.ts";
 import { RunnerUnavailable, type CodeRunner, type RunJob } from "../../src/ports/code-runner.ts";
 import { contractHelpers, describeCodeRunner } from "../judge/code-runner.contract.ts";
 
@@ -50,7 +51,7 @@ function atTheirPace(runner: CodeRunner): CodeRunner {
 }
 
 const runner = atTheirPace(createSandboxCodeRunner({ snapshotId }));
-describeCodeRunner("the sandbox", runner);
+describeCodeRunner("the sandbox", runner, { startCpuMs: machineStartCpuMs });
 
 it("shows nothing of Vercel to a program", async () => {
   const look = [

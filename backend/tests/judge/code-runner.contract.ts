@@ -27,8 +27,11 @@ export function contractHelpers(runner: CodeRunner): RunnerUnderTest {
   return { run, runCode: (language, code, ...rest) => run({ kind: "program", language, code }, ...rest) };
 }
 
-/** What every runner must do, in a container on a computer and in a real sandbox. */
-export function describeCodeRunner(name: string, runner: CodeRunner) {
+/**
+ * What every runner must do, in a container on a computer and in a real sandbox.
+ * `startCpuMs` is what the start of the machine may add to the time of a job. In a container nobody counts it.
+ */
+export function describeCodeRunner(name: string, runner: CodeRunner, { startCpuMs = 0 } = {}) {
   const { run, runCode } = contractHelpers(runner);
 
   describe.each(languages)(`${name} runs %s`, (language) => {
@@ -68,11 +71,15 @@ export function describeCodeRunner(name: string, runner: CodeRunner) {
 
     it.concurrent("and stops an endless loop at the time limit", async () => {
       const { results, cpuMs } = await runCode(language, endless, ["", ""]);
+      // Only one result, so the second input never ran.
       expect(results.map(({ outcome }) => outcome)).toEqual(["time_limit"]);
+      // The time of the program alone proves the limit, which is 1,000 here. It does not hold the start of the machine.
       // On a computer that is busy with other things, the time on the clock can run out first.
       expect(results[0]!.cpuMs).toBeGreaterThan(300);
       expect(results[0]!.cpuMs).toBeLessThan(1_500);
-      expect(cpuMs).toBeLessThan(4_000);
+      // The whole job: the program, the compiler and the start of the machine.
+      expect(cpuMs).toBeGreaterThanOrEqual(results[0]!.cpuMs);
+      expect(cpuMs - startCpuMs).toBeLessThan(4_000);
     });
 
     it.concurrent("and stops a program that takes too much memory", async () => {
