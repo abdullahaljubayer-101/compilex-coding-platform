@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSupabaseAuthProvider } from "../../src/adapters/supabase/auth-provider.ts";
 import { authServerKey, authServerUrl, startGateway } from "../helpers/supabase-auth-server.ts";
@@ -6,14 +6,16 @@ import { describeAuthProvider } from "./auth-provider.contract.ts";
 
 describe.skipIf(!authServerUrl)("with a real login server", () => {
   let gateway: Awaited<ReturnType<typeof startGateway>>;
-  let otherApp: SupabaseClient;
+  let otherApp: ReturnType<typeof connectOtherApp>;
 
   beforeAll(async () => {
     gateway = await startGateway(authServerUrl!);
-    otherApp = createClient(gateway.url, authServerKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    otherApp = connectOtherApp();
   });
   afterAll(() => gateway.close());
 
+  const connectOtherApp = () =>
+    createClient(gateway.url, authServerKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const createProvider = () => createSupabaseAuthProvider({ url: gateway.url, secretKey: authServerKey });
 
   describeAuthProvider("Supabase Auth", async (logins) => {
@@ -31,7 +33,7 @@ describe.skipIf(!authServerUrl)("with a real login server", () => {
     const { data } = await otherApp.auth.admin.getUserById(subject);
     expect(data.user?.app_metadata).toMatchObject({ app: "compilex" });
 
-    const browser = createClient(gateway.url, authServerKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const browser = connectOtherApp();
     const { data: signedIn } = await browser.auth.signInWithPassword({ email, password: "correct horse battery" });
     await auth.checkPassword(email, "correct horse battery");
     await auth.findLogin(email);

@@ -1,4 +1,4 @@
-import { createClient, type AuthError, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type AuthError } from "@supabase/supabase-js";
 import { PasswordRefused, type AuthProvider } from "../../ports/auth-provider.ts";
 
 export interface SupabaseOptions {
@@ -12,7 +12,7 @@ export interface SupabaseOptions {
  * project is shared: its email templates and its sessions belong to other apps too.
  */
 export function createSupabaseAuthProvider({ url, secretKey }: SupabaseOptions): AuthProvider {
-  const connect = (): SupabaseClient =>
+  const connect = () =>
     createClient(url, secretKey, {
       auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
     });
