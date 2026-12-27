@@ -92,7 +92,12 @@ interface AiProvider {
   complete(request: AiRequest, signal: AbortSignal): Promise<AiReply>;  // throws a typed AiUnavailable
 }
 
-interface UnitOfWork { transaction<T>(work: (repos: Repositories) => Promise<T>): Promise<T>; }
+interface Database {
+  readonly repositories: Repositories;                                          // single steps
+  transaction<T>(work: (repos: Repositories) => Promise<T>): Promise<T>;        // all or nothing
+  check(): Promise<void>;                                                       // a small real query
+  close(): Promise<void>;
+}
 
 interface Clock { now(): Date; }
 ```
@@ -101,7 +106,7 @@ interface Clock { now(): Date; }
 
 Repository methods take a `Scope` first: `{ reads: WorkspaceId[], writes: WorkspaceId | null }`. It is made from the session in one place and decides which rows exist for the caller. `DATABASE.md` has the table.
 
-Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions.
+Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions, there with one and with five connections and as a role that owns only the `compilex` schema.
 
 ## Database access
 
