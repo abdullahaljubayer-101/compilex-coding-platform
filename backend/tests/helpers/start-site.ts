@@ -7,6 +7,7 @@ import { createRouter } from "../../src/http/router.ts";
 import type { Route } from "../../src/http/route.ts";
 import { createRoutes } from "../../src/http/routes/index.ts";
 import { createCookieJar } from "../../src/http/session-cookie.ts";
+import type { AuthProvider } from "../../src/ports/auth-provider.ts";
 import type { Database } from "../../src/ports/database.ts";
 import type { Session } from "../../src/ports/session-repository.ts";
 import type { NewUser, User } from "../../src/ports/user-repository.ts";
@@ -21,6 +22,7 @@ export const cronSecret = "only-for-tests-0123456789";
 
 interface SiteOptions {
   database?: Database;
+  auth?: AuthProvider;
   /** Logins that another app has made in the shared list. */
   logins?: MemoryLogin[];
   extraRoutes?: Route[];
@@ -30,9 +32,9 @@ interface SiteOptions {
 /** The whole API with adapters that live in memory, a clock that the test moves, and browsers that keep cookies. */
 export async function startSite(options: SiteOptions = {}) {
   const { database = createMemoryDatabase(), logins, extraRoutes = [], healthTimeoutMs = 5_000 } = options;
+  const auth = options.auth ?? createMemoryAuthProvider(logins);
   let now = new Date("2027-01-10T06:00:00.000Z");
   const clock = () => now;
-  const auth = createMemoryAuthProvider(logins);
   const emailSender = createMemoryEmailSender();
   const background: Promise<void>[] = [];
   const services = createServices(
