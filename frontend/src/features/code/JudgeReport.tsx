@@ -1,14 +1,25 @@
 import { languageNames, type JudgeResult, type TestResult } from "@compilex/shared";
 import { CircleCheck, CircleMinus, CircleX, EyeOff } from "lucide-react";
-import type { CodeLanguage } from "@/features/code/CodeEditor";
-import { explainLimit, problems } from "@/features/code/problems";
-import { Headline, Printed, UsedUp } from "@/features/code/RunBox";
 import { cn } from "@/lib/utils";
+import type { CodeLanguage } from "./CodeEditor";
+import { QueryResult } from "./DataTable";
+import { explainLimit, problems } from "./problems";
+import { Headline, Printed, UsedUp } from "./RunBox";
 
-/** What the judge says about an answer to a task. */
-export function JudgeReport({ result, isSaved, language }: { result: JudgeResult; isSaved: boolean; language: CodeLanguage }) {
+interface JudgeReportProps {
+  result: JudgeResult;
+  /** Whether the result comes from an earlier run of the same code. */
+  isSaved?: boolean;
+  language: CodeLanguage;
+  /** Makes the input of a test easier to read. */
+  describeInput?: (input: string) => string;
+}
+
+/** What the judge says about an answer. */
+export function JudgeReport({ result, isSaved = false, language, describeInput = (input) => input }: JudgeReportProps) {
   const { tests, compileMessage, cpuMs, memoryMb } = result;
   const firstMistake = tests.find(({ status, details }) => details && status !== "accepted" && status !== "not_run");
+  const Output = language === "sql" ? QueryResult : Printed;
   return (
     <>
       <Verdict result={result} language={language} />
@@ -22,9 +33,9 @@ export function JudgeReport({ result, isSaved, language }: { result: JudgeResult
       )}
       {firstMistake?.details && (
         <div className="space-y-3 border-t border-compilex-gray-dark pt-4">
-          <Printed title={`Input of test ${firstMistake.number}`} text={firstMistake.details.input} />
-          <Printed title="Right output" text={firstMistake.details.expected} />
-          <Printed title="Your output" text={firstMistake.details.output || "Nothing"} />
+          <Printed title={`Input of test ${firstMistake.number}`} text={describeInput(firstMistake.details.input)} />
+          <Output title="Right output" text={firstMistake.details.expected} />
+          <Output title="Your output" text={firstMistake.details.output || "Nothing"} />
           {firstMistake.details.errors && <Printed title="Error messages" text={firstMistake.details.errors} />}
         </div>
       )}

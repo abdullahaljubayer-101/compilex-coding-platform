@@ -18,6 +18,14 @@ export function saveDraft(name: string, text: string): void {
   }
 }
 
+export function forgetDraft(name: string): void {
+  try {
+    sessionStorage.removeItem(prefix + name);
+  } catch {
+    // The same.
+  }
+}
+
 export function clearDrafts(): void {
   try {
     for (const key of Object.keys(sessionStorage)) if (key.startsWith(prefix)) sessionStorage.removeItem(key);

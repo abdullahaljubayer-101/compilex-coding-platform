@@ -1,7 +1,6 @@
 import { roles, type Role } from "@compilex/shared";
-import { useMutation } from "@tanstack/react-query";
-import { api, messageOf } from "@/api/client";
-import { useIdentityChange, useMe, useSignOut } from "@/api/me";
+import { messageOf } from "@/api/client";
+import { useMe, useSignOut, useSwitchRole } from "@/api/me";
 import { TextButton } from "@/components/TextLink";
 import { roleInfo } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -20,12 +19,8 @@ export function DemoBar() {
 }
 
 function OpenBar({ role }: { role: Role }) {
-  const refresh = useIdentityChange();
   const signOut = useSignOut();
-  const switchRole = useMutation({
-    mutationFn: (next: Role) => api.send("POST", "/demo/switch", { role: next }),
-    onSettled: refresh,
-  });
+  const switchRole = useSwitchRole();
   const isBusy = switchRole.isPending || signOut.isPending;
 
   return (

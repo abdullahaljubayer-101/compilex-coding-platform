@@ -80,6 +80,7 @@ export function createPracticeService({ catalog, weekly, repositories, clock }: 
         ...toSummary(problem),
         ...{ statement, given, wanted, limits, hints, starters },
         languages: languagesOf(problem),
+        functionName: problem.kind.type === "function" ? problem.kind.name : null,
         examples: examples.map(({ tables = null, ...example }) => ({ ...example, tables })),
         hiddenTests: catalog.prepare(slug).tests.filter(({ isHidden }) => isHidden).length,
         related: relatedTo(problem, catalog.all)

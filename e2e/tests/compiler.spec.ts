@@ -38,7 +38,7 @@ test("a visitor writes code, enters the demo, finds the code again and runs it",
   await expect(page.getByRole("textbox", { name: "Input" })).toHaveValue("21");
 
   await run(page).click();
-  await expect(result(page).getByRole("region", { name: "Output" })).toHaveText("twice: 42");
+  await expect(result(page).getByRole("group", { name: "Output" })).toHaveText("twice: 42");
   await expect(result(page).getByText("Finished")).toBeInViewport();
   await expect(page.getByText("19 runs left today")).toBeVisible();
   await takeScreenshot(page, `screenshots/compiler-finished-${project.name}.png`);
@@ -66,7 +66,7 @@ test("the editor has its colors and can be used with the keyboard alone", async 
   await page.keyboard.press("Tab");
   await expect(editor(page)).toContainText("    console.log(i);");
   await page.keyboard.press("ControlOrMeta+Enter");
-  await expect(result(page).getByRole("region", { name: "Output" })).toHaveText("1\n2\n");
+  await expect(result(page).getByRole("group", { name: "Output" })).toHaveText("1\n2\n");
   await expect(editor(page)).toBeFocused();
 
   // A bracket goes around the selected text, like in other editors.
@@ -151,7 +151,7 @@ for (const { name, title, answer } of [
     }
     await run(page).click();
     await expect(result(page).getByText(title)).toBeVisible();
-    await expect(result(page).getByRole("region")).toHaveCount(0);
+    await expect(result(page).getByRole("group")).toHaveCount(0);
     await takeScreenshot(page, `screenshots/compiler-${name}-${project.name}.png`);
   });
 }
@@ -186,7 +186,7 @@ test("no code at all is refused at once, and a simple text field helps when the 
   await expect(result(page)).toContainText("Write some code first");
   await editor(page).fill("print(input() * 2)");
   await run(page).click();
-  await expect(result(page).getByRole("region", { name: "Output" })).toHaveText("CompileXCompileX\n");
+  await expect(result(page).getByRole("group", { name: "Output" })).toHaveText("CompileXCompileX\n");
 });
 
 test("the page fits every screen and has no accessibility problem, also with a result", async ({ page }, { project }) => {

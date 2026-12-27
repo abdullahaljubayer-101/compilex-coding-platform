@@ -11,12 +11,12 @@ import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { CodeEditor, type CodeEditorHandle, type CodeLanguage } from "@/features/code/CodeEditor";
+import { JudgeReport } from "@/features/code/JudgeReport";
 import { LanguageField } from "@/features/code/LanguageField";
 import { RunActions, RunButton } from "@/features/code/RunActions";
 import { Printed, RunBox } from "@/features/code/RunBox";
 import { useRun } from "@/features/code/use-run";
 import { readDraft, saveDraft } from "@/lib/drafts";
-import { JudgeReport } from "./JudgeReport";
 
 export default function TaskPage() {
   const { slug = "" } = useParams();

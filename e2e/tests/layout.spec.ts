@@ -4,7 +4,7 @@ import { pages } from "../pages.ts";
 import { expect, test } from "../test.ts";
 
 /** Pages that are finished. The old ones join when they are rebuilt. */
-const finished = pages.filter(({ name }) => ["sign-in", "sign-up", "forgot", "demo", "not-found", "compiler"].includes(name));
+const finished = pages.filter(({ name }) => ["practice", "problem", "compiler", "sign-in", "sign-up", "forgot", "demo", "not-found"].includes(name));
 
 /** Pages for signed-in people, seen as the demo admin, who can open all of them. */
 const signedIn = [

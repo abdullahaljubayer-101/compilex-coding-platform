@@ -25,7 +25,7 @@ test("a demo visitor solves a task: starter code, wrong answer, right answer, sa
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(result(page).getByText("Wrong answer")).toBeVisible();
   await expect(result(page)).toContainText(/\d+ of 11 tests passed/);
-  await expect(result(page).getByRole("region", { name: "Your output" })).toHaveText("0\n");
+  await expect(result(page).getByRole("group", { name: "Your output" })).toHaveText("0\n");
   await takeScreenshot(page, `screenshots/task-wrong-${project.name}.png`);
 
   await write(page, "input()\nprint(sum(map(int, input().split())))");
@@ -36,7 +36,7 @@ test("a demo visitor solves a task: starter code, wrong answer, right answer, sa
   await expect(result(page)).toContainText("All 11 tests passed");
   // Hidden tests show their number and nothing else.
   await expect(result(page).getByRole("listitem").filter({ hasText: "hidden" })).toHaveCount(8);
-  await expect(result(page).getByRole("region")).toHaveCount(0);
+  await expect(result(page).getByRole("group")).toHaveCount(0);
   const left = page.getByText(/runs left today/);
   const before = await left.textContent();
   await takeScreenshot(page, `screenshots/task-accepted-${project.name}.png`);
@@ -61,7 +61,7 @@ for (const { slug, title, right } of [
     await write(page, right.replace("filter", "filtr").replace("customers", "customer"));
     await page.getByRole("button", { name: "Submit" }).click();
     await expect(result(page).getByText("The program crashed")).toBeVisible();
-    await expect(result(page).getByRole("region", { name: "Error messages" })).toContainText(/filtr is not a function|no such table/);
+    await expect(result(page).getByRole("group", { name: "Error messages" })).toContainText(/filtr is not a function|no such table/);
     await takeScreenshot(page, `screenshots/task-${slug}-${project.name}.png`);
 
     if (project.name === "phone") return;

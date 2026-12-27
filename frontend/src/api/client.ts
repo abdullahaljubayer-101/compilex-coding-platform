@@ -19,8 +19,12 @@ export const api = {
   post: <T>(path: string, body: object, schema: z.ZodType<T>) => request("POST", path, body, schema),
   events: streamEvents,
   /** For calls that answer with nothing. */
-  send: async (method: "POST" | "PATCH", path: string, body: object = {}): Promise<void> => {
+  send: async (method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body: object = {}): Promise<void> => {
     await call(method, path, body);
+  },
+  /** The same, but the browser finishes it also when the page closes meanwhile. Only for small texts. */
+  sendAndLeave: async (method: "PUT" | "DELETE", path: string, body: object = {}): Promise<void> => {
+    await call(method, path, body, { keepalive: true });
   },
 };
 
@@ -38,7 +42,7 @@ async function* streamEvents<Result>(
 ): AsyncGenerator<JobEvent<Result>> {
   const schema = jobEventSchema(resultSchema) as z.ZodType<JobEvent<Result> | (ErrorBody & { event: "failed" })>;
   const lost = new ApiError("offline", "The connection was lost before the result arrived. Please try again.");
-  const response = await call("POST", path, body, signal);
+  const response = await call("POST", path, body, { signal });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   let rest = "";
   for (;;) {
@@ -56,7 +60,7 @@ async function* streamEvents<Result>(
   }
 }
 
-async function call(method: string, path: string, body: object | undefined, signal?: AbortSignal): Promise<Response> {
+async function call(method: string, path: string, body: object | undefined, options: Pick<RequestInit, "signal" | "keepalive"> = {}): Promise<Response> {
   const response = await fetch(`/api${path}`, {
     method,
     headers: {
@@ -65,7 +69,7 @@ async function call(method: string, path: string, body: object | undefined, sign
       ...(body && { "Content-Type": "application/json" }),
     },
     ...(body && { body: JSON.stringify(body) }),
-    ...(signal && { signal }),
+    ...options,
   }).catch(() => {
     throw new ApiError("offline", "CompileX cannot be reached. Please check your connection and try again.");
   });

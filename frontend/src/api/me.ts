@@ -59,3 +59,12 @@ export function useEnterDemo() {
     },
   });
 }
+
+/** Goes on in another role of the same demo visit. */
+export function useSwitchRole() {
+  const refresh = useIdentityChange();
+  return useMutation({
+    mutationFn: (role: Role) => api.send("POST", "/demo/switch", { role }),
+    onSettled: refresh,
+  });
+}

@@ -106,6 +106,8 @@ export const problemSchema = problemSummarySchema.extend({
   limits: z.array(z.string()),
   hints: z.array(z.string()),
   languages: z.array(solutionLanguageSchema),
+  /** When the answer is a function. Its input is a list of the arguments, as JSON. */
+  functionName: z.string().nullable(),
   starters: z.partialRecord(solutionLanguageSchema, z.string()),
   examples: z.array(
     z.object({ input: z.string(), expected: z.string(), explanation: z.string(), tables: z.array(tableSchema).nullable() }),

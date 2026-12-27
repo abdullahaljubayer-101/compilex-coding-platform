@@ -12,6 +12,8 @@ import AdminUsersPage from "@/features/people/AdminUsersPage";
 import ProfilePage from "@/features/people/ProfilePage";
 import CompilerPage from "@/features/compiler/CompilerPage";
 import TaskPage from "@/features/compiler/TaskPage";
+import PracticePage from "@/features/practice/PracticePage";
+import ProblemPage from "@/features/practice/ProblemPage";
 import SettingsPage from "@/features/settings/SettingsPage";
 import { DemoBar } from "@/features/demo/DemoBar";
 import DemoPage from "@/features/demo/DemoPage";
@@ -20,8 +22,6 @@ import Jobs from "./pages/Jobs";
 import Leaderboard from "./pages/Leaderboard";
 import Learn from "./pages/Learn";
 import NotFound from "./pages/NotFound";
-import Practice from "./pages/Practice";
-import ProblemDetail from "./pages/ProblemDetail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,8 +40,8 @@ const App = () => (
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/jobs" element={<Jobs />} />
-        <Route path="/practice" element={<Practice />} />
-        <Route path="/practice/problem/:id" element={<ProblemDetail />} />
+        <Route path="/practice" element={<PracticePage />} />
+        <Route path="/practice/problem/:slug" element={<ProblemPage />} />
         <Route path="/compiler" element={<CompilerPage />} />
         <Route path="/compiler/:slug" element={<TaskPage />} />
         <Route path="/learn" element={<Learn />} />

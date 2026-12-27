@@ -82,14 +82,14 @@ function Failure({ error }: { error: unknown }) {
 }
 
 /** Text of a program, exactly as it was printed. */
-export function Printed({ title, text }: { title: string; text: string }) {
+export function Printed({ title, label = title, text }: { title: string; label?: string; text: string }) {
   return (
     <div className="space-y-1.5">
       <p className="text-sm font-medium text-gray-300">{title}</p>
       {/* It can be wide and long, so it scrolls, and `tabIndex` lets the keyboard scroll it too. */}
       <pre
-        role="region"
-        aria-label={title}
+        role="group"
+        aria-label={label}
         tabIndex={0}
         className="max-h-80 overflow-auto rounded-md bg-black/25 p-3 text-sm leading-6 text-gray-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
       >

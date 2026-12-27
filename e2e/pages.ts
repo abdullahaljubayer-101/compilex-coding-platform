@@ -1,8 +1,8 @@
 /** Every page of the site, with the heading that proves that it opened. */
 export const pages = [
   { name: "home", path: "/", heading: "Your All-in-One Coding Platform" },
-  { name: "practice", path: "/practice", heading: "Practice Coding Challenges" },
-  { name: "problem", path: "/practice/problem/1", heading: "Two Sum" },
+  { name: "practice", path: "/practice", heading: "Practice" },
+  { name: "problem", path: "/practice/problem/two-sum", heading: "Two Sum" },
   { name: "compiler", path: "/compiler", heading: "Compiler" },
   { name: "learn", path: "/learn", heading: "Learn to Code" },
   { name: "leaderboard", path: "/leaderboard", heading: "Leaderboard" },
