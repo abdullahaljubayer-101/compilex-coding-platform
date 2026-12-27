@@ -8,6 +8,7 @@ import SecondStepPage from "@/features/auth/SecondStepPage";
 import SignInPage from "@/features/auth/SignInPage";
 import SignUpPage from "@/features/auth/SignUpPage";
 import WelcomePage from "@/features/auth/WelcomePage";
+import AdminUsersPage from "@/features/people/AdminUsersPage";
 import ProfilePage from "@/features/people/ProfilePage";
 import SettingsPage from "@/features/settings/SettingsPage";
 import { DemoBar } from "@/features/demo/DemoBar";
@@ -48,6 +49,7 @@ const App = () => (
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/people/:username" element={<ProfilePage />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/demo" element={<DemoPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

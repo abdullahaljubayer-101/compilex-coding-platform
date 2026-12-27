@@ -10,6 +10,7 @@ const finished = pages.filter(({ name }) => ["sign-in", "sign-up", "forgot", "de
 const signedIn = [
   { name: "settings", path: "/settings", heading: "Settings" },
   { name: "profile", path: "/people/demo-admin", heading: "Demo Admin" },
+  { name: "people", path: "/admin/users", heading: "People" },
 ];
 
 for (const { name, path, heading, isSignedIn } of [
