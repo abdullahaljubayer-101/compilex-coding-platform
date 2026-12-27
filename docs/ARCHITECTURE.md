@@ -183,7 +183,7 @@ Someone else's private item gives 404, not 403, so ids cannot be probed.
 
 ## Security headers
 
-`default-src 'self'`, no inline scripts, no outside fonts or scripts, `frame-ancestors 'none'`. Fonts are served from our own domain. Markdown is rendered without raw HTML. Logs hold ids, never codes, tokens, emails or user code.
+`default-src 'none'` with only our own domain added back, no inline scripts, no outside fonts or scripts, `frame-ancestors 'none'`. Fonts are served from our own domain. Markdown is rendered without raw HTML. Logs hold ids, never codes, tokens, emails or user code.
 
 ## Vercel facts
 
@@ -195,7 +195,14 @@ Someone else's private item gives 404, not 403, so ids cannot be probed.
 | Cron Jobs | once a day each on Hobby, up to 100, any minute inside the hour, sometimes missed or doubled | [docs](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing) |
 | Cron Jobs status | called legacy, will move to Schedules (Beta) later | [docs](https://vercel.com/docs/schedules) |
 
-With `services`, build settings go inside each service, and rewrites and headers stay at the top level. The single-page app needs its own rewrite to `/index.html` inside the frontend service. The docs do not show cron entries together with services, so that must be checked on the first deployment.
+With `services`, build settings go inside each service, and rewrites and headers stay at the top level. The single-page app needs its own rewrite to `/index.html` inside the frontend service. A local production build with the Vercel CLI keeps the cron entries beside the services. Whether they really run must be checked on the first deployment.
+
+Things that were learned from building it:
+
+- Vercel finds the start file of the API by looking for an import of `express` in it. So `server.ts` makes the Express app itself.
+- The Node.js version comes from `engines` in the `package.json` of each service, not from the root.
+- A missing file under `/assets/` answers 404 and not the start page, because of the pattern in the rewrite.
+- The security headers live only in `vercel.json`. The local preview reads them from there, so the browser tests run with the real ones.
 
 ## Main packages
 

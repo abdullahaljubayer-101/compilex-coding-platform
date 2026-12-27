@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
-import type { Router } from "express";
+import express, { type Router } from "express";
 import { onTestFinished } from "vitest";
-import { createApp } from "../../src/http/app.ts";
+import { setUpApp } from "../../src/http/app.ts";
 import type { Logger } from "../../src/http/logger.ts";
 
 export interface LogEntry {
@@ -14,7 +14,7 @@ export async function startApp(routes: Router[] = []) {
   const log: LogEntry[] = [];
   const logger: Logger = { error: (message, details) => log.push({ message, details }) };
 
-  const server = createApp({ logger, routes }).listen(0);
+  const server = setUpApp(express(), { logger, routes }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   onTestFinished(() => {
     server.close();

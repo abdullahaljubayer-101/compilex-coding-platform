@@ -8,8 +8,7 @@ export interface AppOptions {
   routes: Router[];
 }
 
-export function createApp({ logger, routes }: AppOptions): Express {
-  const app = express();
+export function setUpApp(app: Express, { logger, routes }: AppOptions): Express {
   app.disable("x-powered-by");
 
   app.use(requestId);
