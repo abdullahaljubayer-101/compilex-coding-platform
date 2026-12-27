@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { BookOpen, BookText, BookCheck, Search, Filter } from "lucide-react";
 import {
   Card,
@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import Navbar from "@/components/Navbar";
 import { Link, useLocation } from "react-router";

@@ -1,10 +1,10 @@
 
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { BriefcaseBusiness, Search, HardDriveDownload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 

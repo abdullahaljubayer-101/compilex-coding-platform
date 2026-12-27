@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import type React from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { 
@@ -148,8 +148,6 @@ const topUsers = [
 ];
 
 const LeaderboardPage: React.FC = () => {
-  const [leaderboardType, setLeaderboardType] = useState("global");
-
   const renderTopThree = () => {
     const top3 = topUsers.slice(0, 3);
     
@@ -238,7 +236,6 @@ const LeaderboardPage: React.FC = () => {
               <TabsList className="bg-compilex-dark-lighter border border-compilex-gray-dark">
                 <TabsTrigger 
                   value="global"
-                  onClick={() => setLeaderboardType("global")}
                   className="data-[state=active]:bg-compilex-red data-[state=active]:text-white"
                 >
                   <Users className="mr-2 h-4 w-4" />
@@ -246,7 +243,6 @@ const LeaderboardPage: React.FC = () => {
                 </TabsTrigger>
                 <TabsTrigger 
                   value="monthly"
-                  onClick={() => setLeaderboardType("monthly")}
                   className="data-[state=active]:bg-compilex-red data-[state=active]:text-white"
                 >
                   <Trophy className="mr-2 h-4 w-4" />
@@ -254,7 +250,6 @@ const LeaderboardPage: React.FC = () => {
                 </TabsTrigger>
                 <TabsTrigger 
                   value="friends"
-                  onClick={() => setLeaderboardType("friends")}
                   className="data-[state=active]:bg-compilex-red data-[state=active]:text-white"
                 >
                   <Users className="mr-2 h-4 w-4" />
@@ -400,7 +395,6 @@ const LeaderboardPage: React.FC = () => {
                       </Avatar>
                       <span>{user.name}</span>
                     </div>
-                    <span className="text-sm text-green-500">+{Math.floor(Math.random() * 500) + 100} pts</span>
                   </div>
                 ))}
               </div>

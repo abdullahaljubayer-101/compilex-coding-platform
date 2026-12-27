@@ -1,9 +1,9 @@
 
-import React, { useState } from 'react';
-import { useParams } from 'react-router';
-import { Check, Clock, Code, FileText, MessageSquare, Star, User } from 'lucide-react';
+import type React from 'react';
+import { useState } from 'react';
+import { Check, Clock, Code, MessageSquare, Star, User } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -64,16 +64,13 @@ const problemData = {
 };
 
 const ProblemDetail: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
   const [code, setCode] = useState(problemData.startingCode.javascript);
-  const [language, setLanguage] = useState<'javascript' | 'python' | 'java'>('javascript');
   const [output, setOutput] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const { toast } = useToast();
 
   const handleLanguageChange = (newLanguage: 'javascript' | 'python' | 'java') => {
-    setLanguage(newLanguage);
     setCode(problemData.startingCode[newLanguage]);
   };
 
