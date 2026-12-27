@@ -59,17 +59,19 @@ npm install
 npm run dev
 ```
 
-Then open the URL Vite prints (usually `http://localhost:5173`).
+You need Node.js 24. Then open `http://localhost:5173`.
 
 ## 📁 Project structure
 
 ```text
-src/
-├── components/     # Navbar, Hero, Features, CodePreview, Footer + shadcn/ui components
-├── pages/          # Index, Practice, ProblemDetail, Learn, Leaderboard, Jobs, NotFound
-├── hooks/
-├── lib/
-└── App.tsx         # Routes
+frontend/           # The website: React + Vite + TypeScript
+└── src/
+    ├── components/ # Navbar, Hero, Features, CodePreview, Footer + shadcn/ui components
+    ├── pages/      # Index, Practice, ProblemDetail, Learn, Leaderboard, Jobs, NotFound
+    ├── hooks/
+    ├── lib/
+    └── App.tsx     # Routes
+docs/               # Plan, decisions and progress
 ```
 
 ## 👥 Team
