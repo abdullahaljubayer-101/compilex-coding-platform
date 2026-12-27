@@ -71,7 +71,7 @@ They stay until their page is rebuilt.
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
 | The free Supabase project pauses after a quiet week | Health check four times a day. The docs say that a few requests a day are usually enough |
 | Gmail stops at about 500 emails a day | Own cap of 300 codes a day, limits for each address |
-| Someone with many addresses could use up the 300 codes of a day | Limits for each address and each IP address. Password sign-in and the demo still work |
+| Someone with 8 or more IP addresses could use up the 300 codes of a day | At most 40 a day for one IP address, and 120 that sign-ups cannot take. Password sign-in and the demo still work |
 | Looking up a login ends an open "forgot password" link of another app for the same person | Only for people who use both, and the other app can send a new link |
 | The Hobby plan is for personal, non-commercial use | No payments and no ads on the site |
 | Real and sample people are read together | One scope rule for every query, and a leak test for every repository method |

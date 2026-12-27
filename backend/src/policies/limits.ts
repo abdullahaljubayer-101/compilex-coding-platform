@@ -10,6 +10,8 @@ const minutes = (count: number) => count * 60;
 const hours = (count: number) => minutes(60) * count;
 const day = hours(24);
 
+const noMoreEmails = "Our free email service has reached its limit for today.";
+
 /** How often something may happen. Limits per address are generous, because many people can share one. */
 export const limits = {
   signInPerEmail: { name: "sign-in:email", max: 10, seconds: minutes(15) },
@@ -17,13 +19,12 @@ export const limits = {
   codesPerEmail: { name: "codes:email", max: 3, seconds: minutes(15) },
   codesPerEmailAndDay: { name: "codes:email-day", max: 10, seconds: day },
   /** Gmail stops at about 500 emails a day. The rest is for short notices, like "Your password was changed". */
-  codesPerDay: {
-    name: "codes:everyone",
-    max: 300,
-    seconds: day,
-    reason: "Our free email service has reached its limit for today.",
-  },
+  codesPerDay: { name: "codes:everyone", max: 300, seconds: day, reason: noMoreEmails },
+  /** The other 120 are only for people who want to get into the account that they have. */
+  signUpCodesPerDay: { name: "codes:sign-ups", max: 180, seconds: day, reason: noMoreEmails },
   codesPerIp: { name: "codes:ip", max: 30, seconds: hours(1) },
+  /** Without it, one address could use up the codes of everybody within a day. */
+  codesPerIpAndDay: { name: "codes:ip-day", max: 40, seconds: day },
   codeTriesPerIp: { name: "code-tries:ip", max: 100, seconds: hours(1) },
   secondStepPerUser: { name: "second-step:user", max: 10, seconds: minutes(15) },
   passwordChecksPerUser: { name: "password-checks:user", max: 10, seconds: minutes(15) },

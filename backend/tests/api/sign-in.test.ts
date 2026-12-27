@@ -97,19 +97,19 @@ describe("password reset", () => {
 
 it("stops before the mail account reaches its own daily limit, says why, and goes on the next day", async () => {
   const site = await startSite();
-  const ask = (number: number) =>
-    site.openBrowser().post("/auth/sign-up", {
+  const ask = (number: number, path: string) =>
+    site.openBrowser().post(path, {
       email: `person-${number}@example.com`,
       displayName: "Someone",
       role: "learner",
     });
-  for (let number = 0; number < 300; number++) expect((await ask(number)).status).toBe(200);
+  for (let number = 0; number < 300; number++) expect((await ask(number, "/auth/code")).status).toBe(200);
 
-  const refused = await ask(300);
+  const refused = await ask(300, "/auth/sign-up");
   expect(refused.status).toBe(429);
   expect(refused.body.error.message).toMatch(/free email service .* today\. Please try again in \d+ hours\./);
   expect(await site.mailbox("person-300@example.com")).toEqual([]);
 
   site.passTime(24 * 60);
-  expect((await ask(300)).status).toBe(200);
+  expect((await ask(300, "/auth/sign-up")).status).toBe(200);
 });

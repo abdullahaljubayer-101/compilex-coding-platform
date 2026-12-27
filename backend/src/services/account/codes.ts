@@ -43,10 +43,13 @@ export function createCodeService({ challenges, limiter, secrets, clock }: Depen
 
   return {
     async create(purpose, details, ip) {
+      // The shared limits come last, so a request that is refused for its own sake takes nothing from the others.
       await limiter.take(limits.codesPerIp, ip);
+      await limiter.take(limits.codesPerIpAndDay, ip);
       await limiter.take(limits.codesPerEmail, details.email);
       await limiter.take(limits.codesPerEmailAndDay, details.email);
       // Counted for unknown addresses too, because the answer must not depend on whether an email goes out.
+      if (purpose === "sign-up") await limiter.take(limits.signUpCodesPerDay, "everyone");
       await limiter.take(limits.codesPerDay, "everyone");
 
       const challengeId = randomUUID();

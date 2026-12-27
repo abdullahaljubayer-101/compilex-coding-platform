@@ -175,6 +175,17 @@ Sources: [generateLink](https://supabase.com/docs/reference/javascript/auth-admi
 
 Sent by Gmail SMTP on port 465. Vercel blocks only port 25 ([guide](https://vercel.com/kb/guide/serverless-functions-and-smtp)). Gmail stops at about 500 emails a day ([limits](https://support.google.com/mail/answer/22839?hl=en)), so the site sends at most 300 codes a day. When they are used up, the page says so.
 
+Nobody should be able to use them up alone, because then no one else could sign in with a code or reset a password:
+
+| Limit | Value |
+|---|---|
+| One email address | 3 in 15 minutes, 10 a day |
+| One IP address | 30 an hour, 40 a day |
+| All sign-ups together | 180 a day. The other 120 stay free for sign-in and password reset |
+| Everything together | 300 a day |
+
+Requests for unknown addresses count too, although no email goes out. Otherwise the limit would show whether an address is known. So someone with 8 or more IP addresses can still use up a day. Password sign-in and the demo work without codes.
+
 ## Errors
 
 One shape for the whole API:

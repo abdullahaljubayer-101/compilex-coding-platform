@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { startSite } from "../helpers/start-site.ts";
+import { startSite, type Browser } from "../helpers/start-site.ts";
 
 const email = "nadia@example.com";
 const password = "correct horse battery";
@@ -115,6 +115,54 @@ describe.each(flows)("the code of a $name", ({ ask, confirm, hasLogin }) => {
     const { body } = await browser.post(ask, { email: "other@example.com", displayName: "Omar", role: "learner" });
     expect(Object.keys(body)).toEqual(["challengeId"]);
     expect(JSON.stringify(site.log)).not.toContain(code);
+  });
+});
+
+describe("the codes that everybody shares", () => {
+  const known = { email, password, isConfirmed: true };
+  let count = 0;
+  const newAddress = () => `person-${++count}@example.com`;
+  const ask = (browser: Browser, path: string, address = newAddress()) =>
+    browser.post(path, { email: address, displayName: "Nadia", role: "learner" });
+
+  it("cannot be used up from one IP address, however long it goes on", async () => {
+    const site = await startSite({ logins: [known] });
+    // The limits count from midnight in UTC, and the clock of the test starts at 6.
+    site.passTime(18 * 60);
+    const greedy = site.openBrowser("203.0.113.7");
+    let sent = 0;
+    for (let hour = 0; hour < 23; hour++) {
+      for (let request = 0; request < 31; request++) {
+        const { status, body } = await ask(greedy, flows[request % flows.length]!.ask);
+        if (status === 200) sent += 1;
+        else expect([status, body.error.code]).toEqual([429, "too_many_requests"]);
+      }
+      site.passTime(60);
+    }
+    expect(sent).toBe(40);
+    for (const { ask: path } of flows) expect((await ask(site.openBrowser(), path)).status).toBe(200);
+  });
+
+  it("keep a part for sign-in and password reset that sign-ups cannot take", async () => {
+    const site = await startSite({ logins: [known] });
+    const signUp = () => ask(site.openBrowser(), "/auth/sign-up");
+    for (let request = 0; request < 180; request++) expect((await signUp()).status).toBe(200);
+    const refused = await signUp();
+    expect(refused.status).toBe(429);
+    expect(refused.body.error.message).toContain("Our free email service has reached its limit for today.");
+
+    for (const path of ["/auth/code", "/auth/forgot"]) expect((await ask(site.openBrowser(), path, email)).status).toBe(200);
+    expect(await site.mailbox(email)).toHaveLength(2);
+  });
+
+  it("give the same answer for a known and an unknown address when they are used up", async () => {
+    const site = await startSite({ logins: [known] });
+    for (let request = 0; request < 300; request++) await ask(site.openBrowser(), "/auth/code");
+    for (const path of flows.map((flow) => flow.ask)) {
+      const [ofKnown, ofUnknown] = [await ask(site.openBrowser(), path, email), await ask(site.openBrowser(), path)];
+      expect(ofKnown.body.error).toEqual({ ...ofUnknown.body.error, requestId: expect.any(String) });
+      expect(ofKnown.status).toBe(429);
+    }
   });
 });
 
