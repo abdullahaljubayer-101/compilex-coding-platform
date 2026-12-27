@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    name: Lint, types and build
+    name: Lint, types, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,6 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
 
   browser:

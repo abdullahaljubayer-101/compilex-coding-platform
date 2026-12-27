@@ -24,6 +24,30 @@ export default defineConfig(
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ["frontend/**/*.{ts,tsx}", "shared/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["@supabase/*", "**/supabase*"], message: "The frontend talks only to our API." },
+            { group: ["@compilex/backend*", "**/backend/**"], message: "Share types through shared/." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // routes -> services -> ports. Only container.ts knows the adapters.
+    files: ["backend/src/{http,services,ports,policies}/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["**/adapters/**"], message: "Use the interface from ports/ instead." }] },
+      ],
+    },
+  },
+  {
     // These files hold a component and its style variants together, as shadcn/ui makes them.
     files: ["frontend/src/components/ui/*.tsx"],
     rules: { "react-refresh/only-export-components": "off" },

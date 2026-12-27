@@ -64,6 +64,8 @@ You need Node.js 24. Then open `http://localhost:5173`.
 ## 📁 Project structure
 
 ```text
+backend/            # The API: Express + TypeScript
+shared/             # Types and checks that both sides use
 frontend/           # The website: React + Vite + TypeScript
 └── src/
     ├── components/ # Navbar, Hero, Features, CodePreview, Footer + shadcn/ui components

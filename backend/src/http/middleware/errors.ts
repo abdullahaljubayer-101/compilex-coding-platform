@@ -1,0 +1,55 @@
+import type { ErrorBody } from "@compilex/shared";
+import type { ErrorRequestHandler, RequestHandler } from "express";
+import { ZodError } from "zod";
+import { AppError } from "../app-error.ts";
+import { describeError, type Logger } from "../logger.ts";
+
+export const unknownRoute: RequestHandler = () => {
+  throw new AppError("not_found", "This address does not exist.");
+};
+
+/** Turns every error into the one error format. It must be the last middleware. */
+export function handleErrors(logger: Logger): ErrorRequestHandler {
+  return (error: unknown, _request, response, next) => {
+    // The answer has already started, so Express can only close the connection.
+    if (response.headersSent) return next(error);
+
+    const requestId = String(response.locals["requestId"]);
+    const appError = toAppError(error);
+    if (appError.status >= 500) {
+      logger.error("Request failed", { requestId, error: describeError(error) });
+    }
+
+    const body: ErrorBody = {
+      error: { code: appError.code, message: appError.message, fields: appError.fields, requestId },
+    };
+    response.status(appError.status).json(body);
+  };
+}
+
+function toAppError(error: unknown): AppError {
+  if (error instanceof AppError) return error;
+  if (error instanceof ZodError) return fromZodError(error);
+
+  switch (bodyParserProblem(error)) {
+    case "entity.too.large":
+      return new AppError("too_large", "This is too large to send.");
+    case "entity.parse.failed":
+      return new AppError("invalid_input", "The request is not valid JSON.");
+    default:
+      return new AppError("internal_error", "Something went wrong on our side. Please try again.");
+  }
+}
+
+function fromZodError(error: ZodError): AppError {
+  const fields: Record<string, string> = {};
+  for (const issue of error.issues) {
+    fields[issue.path.join(".") || "request"] ??= issue.message;
+  }
+  return new AppError("invalid_input", "Please check the marked fields.", { fields });
+}
+
+/** Express marks the errors of its body parser with a `type`. */
+function bodyParserProblem(error: unknown): unknown {
+  return error instanceof Error && "type" in error ? error.type : undefined;
+}
