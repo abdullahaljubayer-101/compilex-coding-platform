@@ -96,6 +96,12 @@ No image made by Vercel has Java or the C and C++ compilers ([images](https://ve
 - Each sandbox has one processor, 2 GB of memory and no network, gets no environment variables, and lives for 60 seconds at most. Its files are not saved when it stops.
 - The API needs no key: on Vercel, the library uses the short-lived token that Vercel gives to each request.
 
+### A machine that does not get ready
+
+One of 87 machines in the real tests hung until its end after 60 seconds. The cause is not known. So a machine gets 15 seconds from the first call until the runner says "ready", about twice as long as a whole small run. Then it is stopped, and one other machine is tried. The program of the visitor has not run until then, so nothing can run twice.
+
+The second machine goes through the same door as every other one: it needs a free place, and all limits must allow it. Both machines count for the address and for everyone, with the time that Vercel measured, or with the longest possible time when nobody knows it. If the second one does not get ready either, the judge is not available, and there is no third try.
+
 What Vercel answers when a sandbox cannot start decides what the visitor reads:
 
 | Answer | Page | Counts for the limits |
@@ -103,7 +109,8 @@ What Vercel answers when a sandbox cannot start decides what the visitor reads:
 | 402, the free amount is used up | The free time is used up | no |
 | 429, too many at once | The judge is busy, please wait | no |
 | Anything else | The judge is not available | no |
-| The sandbox started and then failed | The judge is not available | for the address and for everyone, not for the person |
+| The sandbox was not ready after 15 seconds | nothing yet, a second one is tried | for the address and for everyone, not for the person |
+| The sandbox started and then failed | The judge is not available | the same |
 
 ### Measured in a real sandbox
 

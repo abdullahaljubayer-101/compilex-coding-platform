@@ -64,14 +64,25 @@ export interface ProgramResult {
 
 export class RunnerUnavailable extends Error {
   override readonly name = "RunnerUnavailable";
-  /** `busy`: try again soon. `used_up`: the free time of this month is gone. `broken`: anything else. */
-  readonly reason: "busy" | "used_up" | "broken";
+  /**
+   * `busy`: try again soon. `used_up`: the free time of this month is gone. `no_start`: the machine was not ready in
+   * time and is stopped, nothing of the visitor has run, and another machine may work. `broken`: anything else.
+   */
+  readonly reason: "busy" | "used_up" | "no_start" | "broken";
   /** False when there was no machine at all, so nothing was used up. */
   readonly hadMachine: boolean;
+  /** The processor time that the machine used, when somebody measured it. */
+  readonly cpuMs: number | undefined;
 
-  constructor(reason: RunnerUnavailable["reason"], message: string, options: ErrorOptions & { hadMachine?: boolean } = {}) {
+  constructor(reason: RunnerUnavailable["reason"], message: string, options: RunnerErrorOptions = {}) {
     super(message, options);
     this.reason = reason;
     this.hadMachine = options.hadMachine ?? true;
+    this.cpuMs = options.cpuMs;
   }
+}
+
+interface RunnerErrorOptions extends ErrorOptions {
+  hadMachine?: boolean;
+  cpuMs?: number | undefined;
 }

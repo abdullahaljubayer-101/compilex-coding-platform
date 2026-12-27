@@ -29,8 +29,15 @@ const doneSchema = z.object({
   cpuMs: z.number(),
 });
 
-/** Hands a job to the script and reads its report. The inputs leave this process only after the code was compiled. */
-export async function talk({ write, output }: Machine, { program, inputs, limits }: RunJob): Promise<RunReport> {
+/**
+ * Hands a job to the script and reads its report. The inputs leave this process only after the code was compiled.
+ * `onReady` is called when the machine has started and the script is waiting for the job.
+ */
+export async function talk(
+  { write, output }: Machine,
+  { program, inputs, limits }: RunJob,
+  onReady: () => void = () => undefined,
+): Promise<RunReport> {
   const lines = readLines(output);
   const next = async <T>(schema: z.ZodType<T>): Promise<T> => {
     const { value, done } = await lines.next();
@@ -41,6 +48,7 @@ export async function talk({ write, output }: Machine, { program, inputs, limits
   };
 
   await next(readySchema);
+  onReady();
   await write(line({ ...program, limits: inPythonNames(limits) }));
   const compiled = await next(compiledSchema);
   if (compiled.message !== null) return { compileError: compiled.message, results: [], cpuMs: compiled.cpuMs };

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { tasks } from "../../content/tasks/index.ts";
 import { limits } from "../../src/policies/limits.ts";
 import { runBudgets } from "../../src/policies/run-budgets.ts";
+import { longestJobCpuMs } from "../../src/policies/run-limits.ts";
 import { RunnerUnavailable } from "../../src/ports/code-runner.ts";
 import { prepareTask } from "../../src/services/judge/prepare-task.ts";
 import { startSite, type Browser } from "../helpers/start-site.ts";
@@ -316,6 +317,55 @@ describe("a machine that does not work", () => {
     expect(lastEvent((await browser.post("/compiler/run", hello)).body)).toMatchObject({ event: "failed", error: { code: "internal_error" } });
     judge.answerWith(() => reportOf([{}]));
     expect(lastEvent((await browser.post("/compiler/run", hello)).body)).toMatchObject({ event: "done" });
+  });
+});
+
+describe("a machine that does not get ready", () => {
+  const notReady = (cpuMs?: number) => Promise.reject(new RunnerUnavailable("no_start", "not ready", { cpuMs }));
+  const usedBy = async (site: Awaited<ReturnType<typeof startSite>>) =>
+    (await site.database.repositories.usage.read(["runs:live:everyone"], "2027-01-10"))[0];
+
+  it("is replaced by one new machine, and both count for everyone", async () => {
+    const { site, judge, signedIn } = await start();
+    const browser = await signedIn();
+    judge.answerWith(() => {
+      judge.answerWith(() => reportOf([{ output: "Hello" }], 4_000));
+      return notReady(3_000);
+    });
+    const { body } = await browser.post("/compiler/run", hello);
+    expect(namesOf(body)).toEqual(["running", "running", "done"]);
+    expect(lastEvent(body)).toMatchObject({ result: { output: "Hello" }, runsLeftToday: runBudgets.live.each.runsPerDay - 1 });
+    expect(await usedBy(site)).toMatchObject({ runs: 2, cpuMs: 7_000 });
+  });
+
+  it("is replaced only once. Then the page says that running code is not available", async () => {
+    const { site, judge, signedIn } = await start();
+    const browser = await signedIn();
+    judge.answerWith(() => notReady());
+    const { body } = await browser.post("/compiler/run", hello);
+    expect(lastEvent(body)).toMatchObject({ event: "failed", error: { code: "judge_unavailable" } });
+    expect(judge.jobs).toHaveLength(2);
+    // Nobody measured them, so the longest possible time counts for both.
+    expect(await usedBy(site)).toMatchObject({ runs: 2, cpuMs: 2 * longestJobCpuMs });
+    expect(await runsLeft(browser)).toBe(runBudgets.live.each.runsPerDay);
+  });
+
+  it("is not replaced when a limit is reached with it", async () => {
+    const { site, judge } = await start();
+    const ip = "203.0.113.20";
+    const others = [await site.addUser(), await site.addUser()];
+    // Others in the same network leave only one run.
+    for (let count = 1; count < runBudgets.live.address.runsPerDay; count++) {
+      const runner = { user: others[count % 2]!, ip };
+      for await (const event of site.services.codeRuns.run(runner, { language: "c", code: "x" })) expect(event).toBeDefined();
+    }
+    const jobs = judge.jobs.length;
+    judge.answerWith(() => notReady());
+    const browser = site.openBrowser(ip);
+    await site.enterAs(browser, await site.addUser());
+    const { body } = await browser.post("/compiler/run", hello);
+    expect(lastEvent(body)).toMatchObject({ event: "failed", error: { code: "too_many_requests", message: expect.stringContaining("Your network") } });
+    expect(judge.jobs).toHaveLength(jobs + 1);
   });
 });
 

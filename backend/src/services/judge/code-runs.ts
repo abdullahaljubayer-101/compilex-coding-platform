@@ -37,7 +37,8 @@ export function createCodeRunService({ codeRunner, quota, limiter, waitForMachin
     job: RunJob,
     read: (report: RunReport) => Promise<Result> | Result,
   ): AsyncGenerator<JobEvent<Result>> {
-    const giveUpAt = performance.now() + waitForMachineMs;
+    let giveUpAt = performance.now() + waitForMachineMs;
+    let isSecondTry = false;
 
     for (;;) {
       const place = await quota.enter(runner);
@@ -57,11 +58,19 @@ export function createCodeRunService({ codeRunner, quota, limiter, waitForMachin
           return;
         } catch (error) {
           if (!(error instanceof RunnerUnavailable)) throw error;
-          if (!error.hadMachine) end = { kind: "never_started" };
+          // Every machine takes some time, so "0" means that nobody has measured it.
+          end = error.hadMachine ? { kind: "failed", cpuMs: error.cpuMs || longestJobCpuMs } : { kind: "never_started" };
           problem = explain(error);
+          if (error.reason === "no_start" && !isSecondTry) problem = null;
         } finally {
           // The second time, the place is gone already and nothing is counted again.
           await quota.leave(place.id, end);
+        }
+        if (problem === null) {
+          // One more machine, but only through the same door: it needs a place, and all limits count both of them.
+          isSecondTry = true;
+          giveUpAt = performance.now() + waitForMachineMs;
+          continue;
         }
       }
 
