@@ -3,8 +3,17 @@ import { z } from "zod";
 /** Every code that the API can answer with. The frontend decides by code, never by message. */
 export const errorCodes = [
   "invalid_input",
+  "sign_in_needed",
+  "second_step_needed",
+  "wrong_credentials",
+  "wrong_code",
+  "not_allowed",
+  "demo_limited",
+  "two_step_needed",
   "not_found",
   "too_large",
+  "too_many_requests",
+  "demo_full",
   "unavailable",
   "internal_error",
 ] as const;

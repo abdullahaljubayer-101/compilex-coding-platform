@@ -1,0 +1,54 @@
+import type { z } from "zod";
+import type { Action, CallerKind } from "../policies/permissions.ts";
+import type { Scope } from "../ports/scope.ts";
+import type { CurrentSession, OpenSession } from "../services/sessions.ts";
+
+export interface Caller {
+  kind: CallerKind;
+  scope: Scope;
+  /** Null for signed-out visitors only. */
+  current: CurrentSession | null;
+  ip: string;
+  deviceLabel: string;
+}
+
+export interface RouteContext<Body, Query> {
+  body: Body;
+  query: Query;
+  params: Record<string, string>;
+  caller: Caller;
+  /** Puts a new session into the cookie and ends the one that was there. */
+  readonly startSession: (session: OpenSession) => Promise<void>;
+  readonly endSession: () => Promise<void>;
+}
+
+export interface Route {
+  method: "get" | "post" | "put" | "patch" | "delete";
+  /** Below /api. */
+  path: string;
+  /** Checked before anything else. Without it, a route cannot be written. */
+  allow: Action;
+  body?: z.ZodType;
+  query?: z.ZodType;
+  /** The result is the answer as JSON. Without a result, the answer is empty. */
+  handle(context: RouteContext<unknown, unknown>): Promise<object | void>;
+}
+
+interface TypedRoute<Body extends z.ZodType, Query extends z.ZodType> extends Omit<Route, "handle"> {
+  body?: Body;
+  query?: Query;
+  handle(context: RouteContext<z.infer<Body>, z.infer<Query>>): Promise<object | void>;
+}
+
+/** Gives `handle` the types of its schemas. */
+export function route<Body extends z.ZodType = z.ZodUndefined, Query extends z.ZodType = z.ZodUndefined>(
+  definition: TypedRoute<Body, Query>,
+): Route {
+  return definition;
+}
+
+/** For routes whose action needs a session, so the check can never be forgotten silently. */
+export function sessionOf({ current }: Caller): CurrentSession {
+  if (!current) throw new Error("This route must not be open for signed-out visitors");
+  return current;
+}

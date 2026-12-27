@@ -38,6 +38,15 @@ export default defineConfig(
     },
   },
   {
+    // Tests look into the answers of the API, whose shape is what they check.
+    files: ["backend/tests/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-argument": "off",
+    },
+  },
+  {
     // routes -> services -> ports. Only container.ts knows the adapters.
     files: ["backend/src/{http,services,ports,policies}/**/*.ts"],
     rules: {

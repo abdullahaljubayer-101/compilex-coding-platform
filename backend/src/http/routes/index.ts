@@ -1,7 +1,9 @@
-import type { Router } from "express";
-import type { Container } from "../../container.ts";
+import type { Services } from "../../services/index.ts";
+import type { Route } from "../route.ts";
 import { healthRoutes } from "./health.ts";
+import { meRoutes } from "./me.ts";
 
-export function createRoutes(container: Container): Router[] {
-  return [healthRoutes(container.health)];
+/** Every route of the API. */
+export function createRoutes(services: Services): Route[] {
+  return [...healthRoutes(services.health), ...meRoutes()];
 }

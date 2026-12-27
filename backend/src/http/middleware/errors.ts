@@ -20,6 +20,8 @@ export function handleErrors(logger: Logger): ErrorRequestHandler {
       logger.error("Request failed", { requestId, error: describeError(error) });
     }
 
+    if (appError.retryAfterSeconds !== undefined) response.setHeader("Retry-After", appError.retryAfterSeconds);
+
     const body: ErrorBody = {
       error: { code: appError.code, message: appError.message, fields: appError.fields, requestId },
     };
