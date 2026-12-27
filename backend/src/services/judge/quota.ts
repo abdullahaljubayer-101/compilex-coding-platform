@@ -18,10 +18,11 @@ export interface Runner {
 /** Makes sure that running code never costs money, and that nobody uses up what is there for all. */
 export interface Quota {
   /**
-   * Takes a place for one job. "busy" means that all places are taken right now. Throws when a limit is reached.
+   * Takes a place for one job. `busyFor` means that all places are taken right now, those of the person, of the
+   * address or of everyone. Throws when a limit is reached.
    * Whoever gets a place must call `leave` afterwards.
    */
-  enter(runner: Runner): Promise<{ id: string } | "busy">;
+  enter(runner: Runner): Promise<{ id: string } | { busyFor: Payer }>;
 
   /** Gives the place back and counts the processor time. */
   leave(id: string, end: JobEnd): Promise<void>;
@@ -83,7 +84,8 @@ export function createQuota(database: Database, secrets: Secrets, clock: Clock):
           const reservedMs = payer === "everyone" ? openIn(payer) * longestJobCpuMs : 0;
           requireRest(runBudgets[pool][payer], used, reservedMs, { payer, pool, today, now: clock() });
         }
-        if (payers.some((payer) => openIn(payer) >= runBudgets[pool][payer].atOnce)) return "busy";
+        const busyFor = payers.find((payer) => openIn(payer) >= runBudgets[pool][payer].atOnce);
+        if (busyFor) return { busyFor };
 
         const id = randomUUID();
         const endsBy = new Date(clock().getTime() + longestJobMs);

@@ -28,6 +28,8 @@ export interface RouteContext<Body, Query> {
   readonly visitCookie: CookieJar;
 }
 
+type Answer = Promise<object | void> | AsyncIterable<object>;
+
 export interface Route {
   method: "get" | "post" | "put" | "patch" | "delete";
   /** Below /api. */
@@ -36,14 +38,14 @@ export interface Route {
   allow: Action | typeof cronJob;
   body?: z.ZodType;
   query?: z.ZodType;
-  /** The result is the answer as JSON. Without a result, the answer is empty. */
-  handle(context: RouteContext<unknown, unknown>): Promise<object | void>;
+  /** The result is the answer as JSON. Without a result, the answer is empty. Events are sent one by one, as lines. */
+  handle(context: RouteContext<unknown, unknown>): Answer;
 }
 
 interface TypedRoute<Body extends z.ZodType, Query extends z.ZodType> extends Omit<Route, "handle"> {
   body?: Body;
   query?: Query;
-  handle(context: RouteContext<z.infer<Body>, z.infer<Query>>): Promise<object | void>;
+  handle(context: RouteContext<z.infer<Body>, z.infer<Query>>): Answer;
 }
 
 /** Gives `handle` the types of its schemas. */

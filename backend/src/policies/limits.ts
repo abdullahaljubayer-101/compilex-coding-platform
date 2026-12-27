@@ -28,6 +28,8 @@ export const limits = {
   codeTriesPerIp: { name: "code-tries:ip", max: 100, seconds: hours(1) },
   secondStepPerUser: { name: "second-step:user", max: 10, seconds: minutes(15) },
   passwordChecksPerUser: { name: "password-checks:user", max: 10, seconds: minutes(15) },
+  /** Saved results cost nothing, but they must not come without an end. The free computing time has its own limits. */
+  runsPerUser: { name: "runs:user", max: 30, seconds: minutes(1) },
   demoVisitsPerIp: { name: "demo-visits:ip", max: 30, seconds: day },
 } as const satisfies Record<string, Limit>;
 

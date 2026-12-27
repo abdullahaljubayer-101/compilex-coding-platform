@@ -35,6 +35,9 @@ export const permissions = {
   /** Password, two-step sign-in and deleting the account. Demo accounts have no login that could change. */
   "account.secure": real,
   "people.read": everyone,
+  "tasks.read": everyone,
+  /** The compiler and the tasks. Demo visitors have their own part of the free computing time. */
+  "code.run": signedIn,
   "demo.enter": everyone,
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],

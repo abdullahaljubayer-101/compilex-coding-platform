@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import { createUnavailableCodeRunner } from "../../src/adapters/runner/unavailable.ts";
 import { createSandboxCodeRunner } from "../../src/adapters/runner/vercel-sandbox.ts";
 import { runnerVersion } from "../../src/adapters/runner/talk.ts";
 import type { RunJob } from "../../src/ports/code-runner.ts";
@@ -135,4 +136,8 @@ it.each([
   const { runner, asked } = pretendVercel([], { create: refuse(status) });
   await expect(runner.run(job)).rejects.toMatchObject({ name: "RunnerUnavailable", reason, hadMachine: false });
   expect(new Set(asked())).toEqual(new Set(["create"]));
+});
+
+it("a live site without a prepared machine runs nothing", async () => {
+  await expect(createUnavailableCodeRunner().run(job)).rejects.toMatchObject({ reason: "broken", hadMachine: false });
 });

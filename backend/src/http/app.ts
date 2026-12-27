@@ -18,7 +18,8 @@ export function setUpApp(app: Express, { logger, routes }: AppOptions): Express 
     response.setHeader("X-Content-Type-Options", "nosniff");
     next();
   });
-  app.use(express.json({ limit: "100kb" }));
+  // 64 KB of code and 16 KB of input grow a little when they become JSON.
+  app.use(express.json({ limit: "200kb" }));
 
   for (const router of routes) app.use("/api", router);
 

@@ -63,7 +63,7 @@ describe("error format", () => {
     expect(broken.status).toBe(400);
     expect(await readError(broken)).toMatchObject({ code: "invalid_input" });
 
-    const large = await call("/anything", postJson(JSON.stringify("x".repeat(200_000))));
+    const large = await call("/anything", postJson(JSON.stringify("x".repeat(250_000))));
     expect(large.status).toBe(413);
     expect(await readError(large)).toMatchObject({ code: "too_large" });
   });

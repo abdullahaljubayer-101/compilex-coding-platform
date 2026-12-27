@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { errorBodySchema } from "./errors.ts";
 
 /** The languages of the compiler page. A problem says itself which of them it offers. */
 export const languages = ["javascript", "python", "java", "c", "cpp"] as const;
@@ -22,6 +23,25 @@ export const codeInputSchema = z
   .string()
   .refine((text) => text.trim() !== "", "Write some code first")
   .refine((text) => bytesOf(text) <= maxCodeBytes, "This is more than 64 KB, which is too long");
+
+/** Any program on the compiler page. */
+export const runCodeSchema = z.object({
+  language: languageSchema,
+  code: codeInputSchema,
+  /** What the program reads. */
+  input: z
+    .string()
+    .refine((text) => bytesOf(text) <= maxInputBytes, "This is more than 16 KB, which is too long")
+    .default(""),
+});
+export type RunCode = z.input<typeof runCodeSchema>;
+
+/** An answer to a task. */
+export const answerSchema = z.object({
+  language: z.enum([...languages, "sql"], "Choose one of the languages"),
+  code: codeInputSchema,
+});
+export type Answer = z.infer<typeof answerSchema>;
 
 /** How one run ended. */
 const outcomes = ["finished", "compile_error", "runtime_error", "time_limit", "memory_limit", "output_limit"] as const;
@@ -53,3 +73,59 @@ export const judgeResultSchema = z.object({
   memoryMb: z.number().nullable(),
 });
 export type JudgeResult = z.infer<typeof judgeResultSchema>;
+
+/** The result of the compiler page. */
+export const runResultSchema = z.object({
+  outcome: z.enum(outcomes),
+  output: z.string(),
+  errors: z.string(),
+  /** What the compiler says, only with "compile_error". */
+  compileMessage: z.string().nullable(),
+  exitCode: z.number().nullable(),
+  /** For example "SIGSEGV". */
+  signal: z.string().nullable(),
+  cpuMs: z.number().nullable(),
+  memoryMb: z.number().nullable(),
+});
+export type RunResult = z.infer<typeof runResultSchema>;
+
+/** What the API says while a job is on its way: one JSON object on each line. */
+export const jobEventSchema = <Result extends z.ZodType>(result: Result) =>
+  z.discriminatedUnion("event", [
+    /** Repeated every second while all machines are taken. */
+    z.object({ event: z.literal("waiting") }),
+    z.object({ event: z.literal("running") }),
+    z.object({
+      event: z.literal("done"),
+      result,
+      /** The same code was judged before, so nothing ran and nothing was used up. */
+      isSaved: z.boolean(),
+      runsLeftToday: z.number(),
+    }),
+    /** The same as in an error answer. It comes when something fails after the first line was sent. */
+    errorBodySchema.extend({ event: z.literal("failed") }),
+  ]);
+export type JobEvent<Result> =
+  | { event: "waiting" }
+  | { event: "running" }
+  | { event: "done"; result: Result; isSaved: boolean; runsLeftToday: number };
+
+export const runsLeftSchema = z.object({ runsLeftToday: z.number() });
+
+export const taskListSchema = z.object({
+  tasks: z.array(z.object({ slug: z.string(), title: z.string(), languages: z.array(answerSchema.shape.language) })),
+});
+export type TaskList = z.infer<typeof taskListSchema>;
+
+export const taskSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  statement: z.array(z.string()),
+  languages: z.array(answerSchema.shape.language),
+  /** The code to begin with, for each language. */
+  starters: z.partialRecord(answerSchema.shape.language, z.string()),
+  examples: z.array(z.object({ input: z.string(), expected: z.string() })),
+  /** Only their number. Nobody gets to see them. */
+  hiddenTests: z.number(),
+});
+export type TaskDetails = z.infer<typeof taskSchema>;

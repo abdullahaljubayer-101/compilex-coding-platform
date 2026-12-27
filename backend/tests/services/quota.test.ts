@@ -16,7 +16,7 @@ function start() {
   const quota = createQuota(database, secrets, () => now);
   const run = async (runner: Runner, end: JobEnd = { kind: "finished", cpuMs: 100 }) => {
     const place = await quota.enter(runner);
-    if (place === "busy") return "busy";
+    if ("busyFor" in place) return "busy";
     await quota.leave(place.id, end);
     return "ran";
   };
@@ -145,7 +145,7 @@ describe("places", () => {
     const enterTogether = async (runners: Runner[]) => {
       const { quota } = start();
       const places = await Promise.all(runners.map((runner) => quota.enter(runner)));
-      return places.filter((place) => place !== "busy").length;
+      return places.filter((place) => "id" in place).length;
     };
     const user = real();
     const ip = newIp();
@@ -166,13 +166,13 @@ describe("places", () => {
     const { quota, database, pass } = start();
     const runner = { user: real(), ip: newIp() };
     const lost = await quota.enter(runner);
-    expect(await quota.enter(runner)).toBe("busy");
+    expect(await quota.enter(runner)).toEqual({ busyFor: "each" });
     pass(0.1);
-    expect(await quota.enter(runner)).not.toBe("busy");
+    expect(await quota.enter(runner)).toHaveProperty("id");
     const [today] = await database.repositories.usage.read(["runs:live:everyone"], "2027-01-10");
     expect(today).toMatchObject({ runs: 2, cpuMs: longestJobCpuMs });
     // A late end of the lost job changes nothing any more.
-    if (lost !== "busy") await quota.leave(lost.id, { kind: "finished", cpuMs: 1 });
+    if ("id" in lost) await quota.leave(lost.id, { kind: "finished", cpuMs: 1 });
     expect(await database.repositories.usage.read(["runs:live:everyone"], "2027-01-10")).toEqual([today]);
   });
 });

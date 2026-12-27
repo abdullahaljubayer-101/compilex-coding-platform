@@ -65,9 +65,14 @@ function describeTest(
   status: TestResult["status"],
   result: ProgramResult | undefined,
 ): TestResult {
-  const details = isHidden ? null : { input, expected, output: result?.output ?? "", errors: result?.errors ?? "" };
+  const details = isHidden
+    ? null
+    : { input, expected, output: shorten(result?.output ?? ""), errors: shorten(result?.errors ?? "") };
   return { number: index + 1, isHidden, status, details };
 }
+
+/** Results are saved, and nobody reads more than this to find a mistake. */
+const shorten = (text: string) => (text.length > 2_000 ? `${text.slice(0, 2_000)}\n… and more` : text);
 
 function largest(numbers: (number | null)[]): number | null {
   const known = numbers.filter((number) => number !== null);

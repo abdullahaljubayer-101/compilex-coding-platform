@@ -53,7 +53,26 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `GET /submissions/:id` | S own | |
 | `GET`, `PUT /problems/:id/drafts/:language` | S own | |
 | `PUT`, `DELETE /bookmarks/:type/:id` | S own | |
-| `POST /compiler/run` | S | any code with input |
+| `POST /compiler/run` | S | any program with its input. Events, see below |
+| `GET /compiler/runs-left` | S own | how many runs are left today |
+| `GET /tasks`, `GET /tasks/:slug` | P | the three small tasks of the compiler page. Of the hidden tests only their number |
+| `POST /tasks/:slug/run` | S | the visible examples. Events |
+| `POST /tasks/:slug/submit` | S | all tests. Events. A saved result needs no machine |
+
+### Events
+
+A job can wait for a free machine, so its answer comes step by step: `application/x-ndjson`, one JSON object on each line.
+
+| Event | Meaning |
+|---|---|
+| `waiting` | all machines are taken. Repeated every second, for 15 seconds at most |
+| `running` | a machine is there |
+| `done` | the result, `isSaved` and `runsLeftToday` |
+| `failed` | the same `error` as in a normal error answer. It is always the last line |
+
+What is refused before the first event is a normal error answer: wrong input, not signed in, a limit reached (`too_many_requests`, with the time to wait), or the free time of everyone used up (`judge_used_up`). `judge_busy` means that no machine got free, and `judge_unavailable` that code cannot run at the moment. None of them ever holds a result.
+
+If the visitor leaves while waiting, the job never starts and counts for nothing.
 
 ## Ranking and people
 

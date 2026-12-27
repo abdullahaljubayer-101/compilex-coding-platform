@@ -4,6 +4,9 @@ import { ZodError } from "zod";
 import { AppError } from "../../app-error.ts";
 import { describeError, type Logger } from "../logger.ts";
 
+/** The type of an answer that comes line by line, while something is still going on. */
+export const eventLines = "application/x-ndjson";
+
 export const unknownRoute: RequestHandler = () => {
   throw new AppError("not_found", "This address does not exist.");
 };
@@ -11,20 +14,23 @@ export const unknownRoute: RequestHandler = () => {
 /** Turns every error into the one error format. It must be the last middleware. */
 export function handleErrors(logger: Logger): ErrorRequestHandler {
   return (error: unknown, _request, response, next) => {
-    // The answer has already started, so Express can only close the connection.
-    if (response.headersSent) return next(error);
-
     const requestId = String(response.locals["requestId"]);
     const appError = toAppError(error);
     if (appError.status >= 500) {
       logger.error("Request failed", { requestId, error: describeError(error) });
     }
-
-    if (appError.retryAfterSeconds !== undefined) response.setHeader("Retry-After", appError.retryAfterSeconds);
-
     const body: ErrorBody = {
       error: { code: appError.code, message: appError.message, fields: appError.fields, requestId },
     };
+
+    if (response.getHeader("Content-Type") === eventLines) {
+      response.end(`${JSON.stringify({ event: "failed", ...body })}\n`);
+      return;
+    }
+    // The answer has already started, so Express can only close the connection.
+    if (response.headersSent) return next(error);
+
+    if (appError.retryAfterSeconds !== undefined) response.setHeader("Retry-After", appError.retryAfterSeconds);
     response.status(appError.status).json(body);
   };
 }

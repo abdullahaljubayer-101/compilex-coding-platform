@@ -15,6 +15,7 @@ import type { Scope } from "../../src/ports/scope.ts";
 import { createServices } from "../../src/services/index.ts";
 import { aUser, demoScope, realScope } from "./people.ts";
 import { startApp } from "./start-app.ts";
+import { createTestCodeRunner } from "./test-code-runner.ts";
 
 export type Site = Awaited<ReturnType<typeof startSite>>;
 
@@ -27,6 +28,7 @@ interface SiteOptions {
   logins?: MemoryLogin[];
   extraRoutes?: Route[];
   healthTimeoutMs?: number;
+  waitForMachineMs?: number;
 }
 
 /** The whole API with adapters that live in memory, a clock that the test moves, and browsers that keep cookies. */
@@ -36,13 +38,19 @@ export async function startSite(options: SiteOptions = {}) {
   let now = new Date("2027-01-10T06:00:00.000Z");
   const clock = () => now;
   const emailSender = createMemoryEmailSender();
+  const judge = createTestCodeRunner();
   const background: Promise<void>[] = [];
   const services = createServices(
-    { database, auth, emailSender, clock, runInBackground: (_name, work) => void background.push(work()) },
+    {
+      ...{ database, auth, emailSender, clock, codeRunner: judge.codeRunner },
+      runInBackground: (_name, work) => void background.push(work()),
+    },
     {
       siteUrl: "https://compilex.example.com",
       keys: { hashKey: "only for tests", encryptionKey: randomBytes(32) },
+      testSeed: "only for tests",
       healthTimeoutMs,
+      waitForMachineMs: options.waitForMachineMs ?? 50,
     },
   );
   const routes = [...createRoutes(services), ...extraRoutes];
@@ -77,6 +85,7 @@ export async function startSite(options: SiteOptions = {}) {
   return {
     database,
     auth,
+    judge,
     mailbox,
     /** The code of the newest email, as a person would read it. */
     async readCode(address: string) {
@@ -123,7 +132,10 @@ function createBrowser(call: (path: string, init?: RequestInit) => Promise<Respo
       else cookies.delete(name);
     }
     const text = await response.text();
-    return { status: response.status, headers: response.headers, body: text ? JSON.parse(text) : null };
+    // Events come as one JSON object on each line.
+    const areEvents = response.headers.get("Content-Type")?.startsWith("application/x-ndjson");
+    const json = areEvents ? `[${text.trimEnd().replaceAll("\n", ",")}]` : text;
+    return { status: response.status, headers: response.headers, body: json ? JSON.parse(json) : null };
   }
 
   return {

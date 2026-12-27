@@ -3,6 +3,9 @@ import { attachDatabasePool, waitUntil } from "@vercel/functions";
 import { createEmailFolder } from "./adapters/local/email-folder.ts";
 import { createMemoryAuthProvider } from "./adapters/memory/auth-provider.ts";
 import { createMemoryDatabase } from "./adapters/memory/database.ts";
+import { createUnavailableCodeRunner } from "./adapters/runner/unavailable.ts";
+import { createDockerCodeRunner } from "./adapters/runner/docker.ts";
+import { createSandboxCodeRunner } from "./adapters/runner/vercel-sandbox.ts";
 import { createKyselyForPool, createPool } from "./adapters/postgres/connection.ts";
 import { createPostgresDatabase } from "./adapters/postgres/database.ts";
 import { createSmtpEmailSender } from "./adapters/smtp/email-sender.ts";
@@ -11,6 +14,7 @@ import type { Environment } from "./config/environment.ts";
 import { describeError, type Logger } from "./http/logger.ts";
 import type { AuthProvider } from "./ports/auth-provider.ts";
 import type { RunInBackground } from "./ports/background.ts";
+import type { CodeRunner } from "./ports/code-runner.ts";
 import type { Database } from "./ports/database.ts";
 import type { EmailSender } from "./ports/email-sender.ts";
 import { createServices, type Services } from "./services/index.ts";
@@ -26,11 +30,13 @@ export function createContainer(environment: Environment, logger: Logger): Servi
       database: chooseDatabase(environment, logger),
       auth: chooseAuthProvider(environment),
       emailSender: chooseEmailSender(environment),
+      codeRunner: chooseCodeRunner(environment),
       clock: () => new Date(),
       runInBackground,
     },
     {
       siteUrl: environment.APP_URL ?? "http://localhost:5173",
+      testSeed: environment.JUDGE_TEST_SEED ?? "only for development",
       keys: {
         hashKey: environment.SESSION_SECRET ?? randomBytes(32).toString("hex"),
         encryptionKey: environment.ENCRYPTION_KEY ?? randomBytes(32),
@@ -70,6 +76,14 @@ function chooseEmailSender({ GMAIL_USER, GMAIL_APP_PASSWORD, EMAIL_FOLDER }: Env
     user: GMAIL_USER,
     password: GMAIL_APP_PASSWORD,
   });
+}
+
+/** Code of visitors never runs in this process. Without a machine for it, the site says that it cannot run code. */
+function chooseCodeRunner(environment: Environment): CodeRunner {
+  const isLive = environment.NODE_ENV === "production" || environment.VERCEL !== undefined;
+  if (!isLive) return createDockerCodeRunner(environment);
+  if (!environment.JUDGE_SNAPSHOT_ID) return createUnavailableCodeRunner();
+  return createSandboxCodeRunner({ snapshotId: environment.JUDGE_SNAPSHOT_ID });
 }
 
 function createBackgroundRunner(environment: Environment, logger: Logger): RunInBackground {

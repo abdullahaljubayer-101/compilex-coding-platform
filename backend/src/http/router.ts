@@ -10,6 +10,7 @@ import {
 import { scopeOf } from "../policies/scope.ts";
 import { isSame } from "../services/secrets.ts";
 import type { SessionService } from "../services/sessions.ts";
+import { eventLines } from "./middleware/errors.ts";
 import { requireOwnSite } from "./own-site.ts";
 import { clientAddress, deviceLabel } from "./request-info.ts";
 import { cronJob, type Caller, type Route } from "./route.ts";
@@ -41,7 +42,7 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
         const token = cookie.read();
         if (token) await sessions.end(token);
       };
-      const result = await route.handle({
+      const answer = route.handle({
         body: route.body?.parse(request.body ?? {}),
         query: route.query?.parse(request.query),
         params: request.params as Record<string, string>,
@@ -56,6 +57,8 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
           cookie.set(session);
         },
       });
+      if (Symbol.asyncIterator in answer) return sendEvents(response, answer);
+      const result = await answer;
       if (result) response.json(result);
       else response.status(204).end();
     });
@@ -76,6 +79,17 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
       current,
     };
   }
+}
+
+/** Sends each event as soon as it is there. What fails before the first one gets a normal error answer. */
+async function sendEvents(response: Response, events: AsyncIterable<object>): Promise<void> {
+  for await (const event of events) {
+    // Leaving the loop also ends the work behind it, so nothing waits in line for a visitor who has left.
+    if (response.destroyed) return;
+    if (!response.headersSent) response.type(eventLines);
+    response.write(`${JSON.stringify(event)}\n`);
+  }
+  response.end();
 }
 
 /** Vercel sends the secret with each scheduled call. Everyone else learns nothing about these routes. */
