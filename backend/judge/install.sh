@@ -30,8 +30,4 @@ rm -rf /tmp/warm-up
 chown -R root:root /opt/judge
 chmod -R a+rX,go-w /opt/judge
 
-# A program may write only into its own folder. Anything else could carry data from one test to the next.
-find / -xdev \( -path /proc -o -path /sys \) -prune -o \
-  \( -type d -o -type f \) -perm -0002 -exec chmod o-w {} +
-# Nobody needs to become another user in here.
-find / -xdev \( -path /proc -o -path /sys \) -prune -o -type f -perm /6000 ! -name sudo -exec chmod ug-s {} +
+sh "$(dirname "$0")/close.sh"
