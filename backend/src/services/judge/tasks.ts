@@ -8,7 +8,7 @@ import type { SavedResultRepository } from "../../ports/saved-result-repository.
 import type { Secrets } from "../secrets.ts";
 import type { CodeRunService } from "./code-runs.ts";
 import { giveVerdict, jobFor } from "./judge.ts";
-import { prepareTask } from "./prepare-task.ts";
+import { prepareTask } from "./prepare.ts";
 import type { ProblemToJudge } from "./problem.ts";
 import type { Runner } from "./quota.ts";
 

@@ -1,0 +1,157 @@
+import type { Answer } from "../../../src/services/judge/judge.ts";
+import type { Answers } from "./answers.ts";
+
+const answer = (code: string): Answer => ({ language: "javascript", code });
+
+const relativeTime = `function relativeTime(seconds) {
+  const distance = Math.abs(seconds);
+  if (distance < 60) return "just now";
+  const phrase = (size, unit) => {
+    const count = Math.floor(distance / size);
+    const text = count + " " + unit + (count === 1 ? "" : "s");
+    return seconds < 0 ? text + " ago" : "in " + text;
+  };
+  if (distance < 3600) return phrase(60, "minute");
+  if (distance < 86400) return phrase(3600, "hour");
+  if (distance < 172800) return seconds < 0 ? "yesterday" : "tomorrow";
+  if (distance < 604800) return phrase(86400, "day");
+  return phrase(604800, "week");
+}`;
+
+export const relativeTimeAnswers: Answers = {
+  right: [answer(relativeTime)],
+  wrong: [
+    { mistake: "writes 1 minutes", ...answer(relativeTime.replace(`(count === 1 ? "" : "s")`, `"s"`)) },
+    { mistake: "rounds up from the half", ...answer(relativeTime.replace("Math.floor", "Math.round")) },
+    { mistake: "is wrong by one second at the borders", ...answer(relativeTime.replaceAll("distance <", "distance <=")) },
+    { mistake: "forgets yesterday and tomorrow", ...answer(relativeTime.replace(/.*yesterday.*\n/, "")) },
+    { mistake: "rounds the negative number", ...answer(relativeTime.replace("Math.floor(distance / size)", "Math.abs(Math.floor(seconds / size))")) },
+  ],
+};
+
+const dashboard = `function layoutDashboard(width, cards) {
+  const columns = width < 640 ? 1 : width < 1024 ? 2 : 4;
+  const rows = [];
+  let row = [];
+  let free = columns;
+  const finish = () => {
+    if (row.length === 0) return;
+    row[row.length - 1].columns += free;
+    rows.push(row);
+    row = [];
+    free = columns;
+  };
+  for (const { id, size } of cards) {
+    const wanted = Math.min(size, columns);
+    if (wanted > free) finish();
+    row.push({ id, columns: wanted });
+    free -= wanted;
+  }
+  finish();
+  return rows;
+}`;
+
+export const responsiveDashboardAnswers: Answers = {
+  right: [answer(dashboard)],
+  wrong: [
+    { mistake: "forgets that the last row grows too", ...answer(dashboard.replace("  finish();\n  return rows;", "  if (row.length) rows.push(row);\n  return rows;")) },
+    { mistake: "never makes a wide card smaller", ...answer(dashboard.replace("Math.min(size, columns)", "size").replace("+= free", "+= Math.max(free, 0)")) },
+    { mistake: "is wrong by one pixel at the borders", ...answer(dashboard.replace("width < 640", "width <= 640").replace("width < 1024", "width <= 1024")) },
+    {
+      mistake: "puts small cards back into earlier rows",
+      ...answer(`function layoutDashboard(width, cards) {
+  const columns = width < 640 ? 1 : width < 1024 ? 2 : 4;
+  const rows = [];
+  const used = (row) => row.reduce((sum, card) => sum + card.columns, 0);
+  for (const { id, size } of cards) {
+    const wanted = Math.min(size, columns);
+    let row = rows.find((row) => used(row) + wanted <= columns);
+    if (!row) rows.push((row = []));
+    row.push({ id, columns: wanted });
+  }
+  for (const row of rows) row.at(-1).columns += columns - used(row);
+  return rows;
+}`),
+    },
+  ],
+};
+
+const query = `function parseQuery(text) {
+  const result = {};
+  const decode = (part) => decodeURIComponent(part.replaceAll("+", " "));
+  for (const pair of text.replace(/^\\?/, "").split("&")) {
+    if (pair === "") continue;
+    const cut = pair.indexOf("=");
+    const name = decode(cut < 0 ? pair : pair.slice(0, cut));
+    const value = cut < 0 ? "" : decode(pair.slice(cut + 1));
+    if (!(name in result)) result[name] = value;
+    else result[name] = [result[name], value].flat();
+  }
+  return result;
+}`;
+
+export const parseQueryAnswers: Answers = {
+  right: [answer(query), answer(`const parseQuery = (text) => {
+  const params = new URLSearchParams(text);
+  return Object.fromEntries([...params.keys()].map((name) => {
+    const all = params.getAll(name);
+    return [name, all.length > 1 ? all : all[0]];
+  }));
+};`)],
+  wrong: [
+    { mistake: "decodes first and splits afterwards", ...answer(query.replace(`text.replace(/^\\?/, "")`, `decode(text.replace(/^\\?/, ""))`)) },
+    { mistake: "keeps only the last value of a name", ...answer(query.replace("if (!(name in result)) result[name] = value;", "result[name] = value;").replace(/.*else result.*\n/, "")) },
+    { mistake: "cuts the value at the second =", ...answer(query.replace("pair.slice(cut + 1)", `pair.split("=")[1]`)) },
+    { mistake: "turns every real plus sign into a space", ...answer(query.replace(`decodeURIComponent(part.replaceAll("+", " "))`, `decodeURIComponent(part).replaceAll("+", " ")`)) },
+    { mistake: "makes a list in a list from the third value on", ...answer(query.replace(".flat()", "")) },
+  ],
+};
+
+const server = `function handleRequests(tokens, requests) {
+  const notes = [];
+  const times = {};
+  let lastId = 0;
+  const only = (status) => ({ status, body: null });
+  const show = ({ id, text }) => ({ id, text });
+
+  function answer({ time, token, method, path, body }) {
+    const user = tokens[token];
+    if (!user) return only(401);
+    times[user] = (times[user] ?? []).filter((earlier) => time - earlier < 60);
+    if (times[user].length >= 5) return only(429);
+    times[user].push(time);
+
+    if (path === "/notes") {
+      if (method === "GET") return { status: 200, body: notes.filter((note) => note.user === user).map(show) };
+      if (method !== "POST") return only(405);
+      if (typeof body?.text !== "string" || !body.text.trim()) return only(400);
+      const note = { id: ++lastId, text: body.text, user };
+      notes.push(note);
+      return { status: 201, body: show(note) };
+    }
+
+    const match = /^\\/notes\\/(\\d+)$/.exec(path);
+    if (!match) return only(404);
+    if (method !== "GET" && method !== "DELETE") return only(405);
+    const index = notes.findIndex((note) => note.id === Number(match[1]) && note.user === user);
+    if (index < 0) return only(404);
+    if (method === "GET") return { status: 200, body: show(notes[index]) };
+    notes.splice(index, 1);
+    return only(204);
+  }
+
+  return requests.map(answer);
+}`;
+
+export const restfulApiAnswers: Answers = {
+  right: [answer(server)],
+  wrong: [
+    { mistake: "shows the notes of others", ...answer(server.replace(" && note.user === user);", ");")) },
+    { mistake: "counts refused requests too", ...answer(server.replace("if (times[user].length >= 5) return only(429);\n    times[user].push(time);", "times[user].push(time);\n    if (times[user].length > 5) return only(429);")) },
+    { mistake: "counts for each token and not for each user", ...answer(server.replaceAll("times[user]", "times[token]")) },
+    { mistake: "lets a request count that is exactly 60 seconds old", ...answer(server.replace("time - earlier < 60", "time - earlier <= 60")) },
+    { mistake: "uses an id again after a note was deleted", ...answer(server.replace("++lastId", "(notes.at(-1)?.id ?? 0) + 1")) },
+    { mistake: "answers 404 for a wrong method", ...answer(server.replaceAll("only(405)", "only(404)")) },
+    { mistake: "saves notes that hold only spaces", ...answer(server.replace("!body.text.trim()", "!body.text")) },
+  ],
+};

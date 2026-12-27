@@ -4,7 +4,7 @@ import { tasks } from "../../content/tasks/index.ts";
 import { createDockerCodeRunner, judgeImage } from "../../src/adapters/runner/docker.ts";
 import type { CodeRunner } from "../../src/ports/code-runner.ts";
 import { giveVerdict, jobFor, type Answer } from "../../src/services/judge/judge.ts";
-import { prepareTask } from "../../src/services/judge/prepare-task.ts";
+import { prepareTask } from "../../src/services/judge/prepare.ts";
 import { solutions } from "./task-solutions.ts";
 
 const hasImage = spawnSync("docker", ["image", "inspect", judgeImage()], { stdio: "ignore" }).status === 0;

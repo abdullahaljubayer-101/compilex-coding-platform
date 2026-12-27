@@ -6,7 +6,7 @@ import { limits } from "../../src/policies/limits.ts";
 import { runBudgets } from "../../src/policies/run-budgets.ts";
 import { longestJobCpuMs } from "../../src/policies/run-limits.ts";
 import { RunnerUnavailable } from "../../src/ports/code-runner.ts";
-import { prepareTask } from "../../src/services/judge/prepare-task.ts";
+import { prepareTask } from "../../src/services/judge/prepare.ts";
 import { startSite, type Browser } from "../helpers/start-site.ts";
 import { reportOf } from "../helpers/test-code-runner.ts";
 
