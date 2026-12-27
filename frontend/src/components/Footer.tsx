@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Code } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 const Footer: React.FC = () => {
   const year = new Date().getFullYear();
