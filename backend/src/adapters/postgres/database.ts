@@ -1,15 +1,20 @@
 import type { Kysely } from "kysely";
 import type { Database, Repositories } from "../../ports/database.ts";
+import { createBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createChallengeRepository } from "./repositories/challenges.ts";
 import { createDemoVisitRepository } from "./repositories/demo-visits.ts";
+import { createDraftRepository } from "./repositories/drafts.ts";
 import { createOpenRunRepository } from "./repositories/open-runs.ts";
 import { createRateLimitRepository } from "./repositories/rate-limits.ts";
 import { createSavedResultRepository } from "./repositories/saved-results.ts";
 import { createSessionRepository } from "./repositories/sessions.ts";
+import { createSubmissionRepository } from "./repositories/submissions.ts";
 import { createTaskRunRepository } from "./repositories/task-runs.ts";
 import { createTwoFactorRepository } from "./repositories/two-factor.ts";
 import { createUsageRepository } from "./repositories/usage.ts";
 import { createUserRepository } from "./repositories/users.ts";
+import { createWeeklyChallengeRepository } from "./repositories/weekly-challenges.ts";
+import { createXpRepository } from "./repositories/xp.ts";
 import type { Tables } from "./schema.ts";
 
 export function createPostgresDatabase(db: Kysely<Tables>): Database {
@@ -35,5 +40,10 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     usage: createUsageRepository(db),
     openRuns: createOpenRunRepository(db),
     savedResults: createSavedResultRepository(db),
+    submissions: createSubmissionRepository(db),
+    drafts: createDraftRepository(db),
+    bookmarks: createBookmarkRepository(db),
+    xp: createXpRepository(db),
+    weeklyChallenges: createWeeklyChallengeRepository(db),
   };
 }

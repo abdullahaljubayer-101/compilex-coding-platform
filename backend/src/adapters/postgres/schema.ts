@@ -1,8 +1,10 @@
-import type { ProfileLinks, Role } from "@compilex/shared";
+import type { Answer, ProfileLinks, Role, Verdict } from "@compilex/shared";
 import type { ColumnType } from "kysely";
+import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { ChallengePurpose } from "../../ports/challenge-repository.ts";
 import type { Session } from "../../ports/session-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
+import type { XpReason } from "../../ports/xp-repository.ts";
 
 /** The Postgres schema that holds every table of this app. Nothing outside it is ever touched. */
 export const schemaName = "compilex";
@@ -19,6 +21,11 @@ export interface Tables {
   usage_counters: UsageTable;
   open_runs: OpenRunTable;
   saved_results: SavedResultTable;
+  submissions: SubmissionTable;
+  drafts: DraftTable;
+  bookmarks: BookmarkTable;
+  xp_events: XpTable;
+  weekly_challenges: WeeklyChallengeTable;
 }
 
 /** Read as an object, written as text. */
@@ -116,4 +123,50 @@ interface SavedResultTable {
   key: string;
   result: string;
   created_at: Date;
+}
+
+export interface SubmissionTable {
+  id: string;
+  workspace_id: string;
+  user_id: string;
+  problem_slug: string;
+  problem_version: string;
+  language: Answer["language"];
+  code: string;
+  code_hash: string;
+  verdict: Verdict;
+  passed: number;
+  total: number;
+  result: string | null;
+  created_at: Date;
+}
+
+interface DraftTable {
+  user_id: string;
+  problem_slug: string;
+  language: Answer["language"];
+  code: string;
+  updated_at: Date;
+}
+
+interface BookmarkTable {
+  user_id: string;
+  target_type: BookmarkType;
+  target_id: string;
+  created_at: Date;
+}
+
+export interface XpTable {
+  user_id: string;
+  reason: XpReason;
+  ref: string;
+  workspace_id: string;
+  amount: number;
+  created_at: Date;
+}
+
+interface WeeklyChallengeTable {
+  week_start: string;
+  problem_slug: string;
+  bonus_xp: number;
 }

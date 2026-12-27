@@ -1,11 +1,18 @@
+import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { Challenge } from "../../ports/challenge-repository.ts";
 import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
+import type { Draft } from "../../ports/draft-repository.ts";
 import type { OpenRun } from "../../ports/open-run-repository.ts";
 import type { Session } from "../../ports/session-repository.ts";
+import type { Submission } from "../../ports/submission-repository.ts";
 import type { TaskRun } from "../../ports/task-run-repository.ts";
 import type { TwoFactor } from "../../ports/two-factor-repository.ts";
 import type { DayOfUsage } from "../../ports/usage-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
+import type { WeeklyChallenge } from "../../ports/weekly-challenge-repository.ts";
+import type { XpEvent } from "../../ports/xp-repository.ts";
+
+export type SavedSubmission = Submission & { workspaceId: string };
 
 /** Everything that the in-memory database knows. Only plain data, so that it can be copied for a transaction. */
 export interface Store {
@@ -20,6 +27,11 @@ export interface Store {
   usage: Map<string, DayOfUsage>;
   openRuns: Map<string, OpenRun>;
   savedResults: Map<string, { result: string; createdAt: Date }>;
+  submissions: Map<string, SavedSubmission>;
+  drafts: Map<string, Draft & { userId: string; problemSlug: string }>;
+  bookmarks: Map<string, { userId: string; type: BookmarkType; id: string; createdAt: Date }>;
+  xp: Map<string, XpEvent & { workspaceId: string }>;
+  weeklyChallenges: Map<string, WeeklyChallenge>;
 }
 
 export function emptyStore(): Store {
@@ -35,6 +47,11 @@ export function emptyStore(): Store {
     usage: new Map(),
     openRuns: new Map(),
     savedResults: new Map(),
+    submissions: new Map(),
+    drafts: new Map(),
+    bookmarks: new Map(),
+    xp: new Map(),
+    weeklyChallenges: new Map(),
   };
 }
 
@@ -58,5 +75,12 @@ export function removeUser(store: Store, id: string): void {
   store.users.delete(id);
   store.twoFactor.delete(id);
   removeWhere(store.sessions, (session) => session.userId === id);
-  removeWhere(store.recoveryCodes, (code) => code.userId === id);
+  for (const own of [store.recoveryCodes, store.submissions, store.drafts, store.bookmarks, store.xp]) {
+    removeWhere<{ userId: string }>(own, ({ userId }) => userId === id);
+  }
+}
+
+/** Postgres refuses a row that belongs to nobody. */
+export function requireUser(store: Store, id: string): void {
+  if (!store.users.has(id)) throw new Error("This person does not exist");
 }

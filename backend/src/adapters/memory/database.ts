@@ -1,14 +1,19 @@
 import type { Database, Repositories } from "../../ports/database.ts";
+import { createMemoryBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createMemoryChallengeRepository } from "./repositories/challenges.ts";
 import { createMemoryDemoVisitRepository } from "./repositories/demo-visits.ts";
+import { createMemoryDraftRepository } from "./repositories/drafts.ts";
 import { createMemoryOpenRunRepository } from "./repositories/open-runs.ts";
 import { createMemoryRateLimitRepository } from "./repositories/rate-limits.ts";
 import { createMemorySavedResultRepository } from "./repositories/saved-results.ts";
 import { createMemorySessionRepository } from "./repositories/sessions.ts";
+import { createMemorySubmissionRepository } from "./repositories/submissions.ts";
 import { createMemoryTaskRunRepository } from "./repositories/task-runs.ts";
 import { createMemoryTwoFactorRepository } from "./repositories/two-factor.ts";
 import { createMemoryUsageRepository } from "./repositories/usage.ts";
 import { createMemoryUserRepository } from "./repositories/users.ts";
+import { createMemoryWeeklyChallengeRepository } from "./repositories/weekly-challenges.ts";
+import { createMemoryXpRepository } from "./repositories/xp.ts";
 import { emptyStore, type RunStep } from "./store.ts";
 
 /** Keeps everything in this process and forgets it at the end. For tests and for a first look without a database. */
@@ -49,5 +54,10 @@ function createRepositories(run: RunStep): Repositories {
     usage: createMemoryUsageRepository(run),
     openRuns: createMemoryOpenRunRepository(run),
     savedResults: createMemorySavedResultRepository(run),
+    submissions: createMemorySubmissionRepository(run),
+    drafts: createMemoryDraftRepository(run),
+    bookmarks: createMemoryBookmarkRepository(run),
+    xp: createMemoryXpRepository(run),
+    weeklyChallenges: createMemoryWeeklyChallengeRepository(run),
   };
 }

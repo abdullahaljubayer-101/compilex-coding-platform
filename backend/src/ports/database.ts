@@ -1,13 +1,18 @@
+import type { BookmarkRepository } from "./bookmark-repository.ts";
 import type { ChallengeRepository } from "./challenge-repository.ts";
 import type { DemoVisitRepository } from "./demo-visit-repository.ts";
+import type { DraftRepository } from "./draft-repository.ts";
 import type { OpenRunRepository } from "./open-run-repository.ts";
 import type { RateLimitRepository } from "./rate-limit-repository.ts";
 import type { SavedResultRepository } from "./saved-result-repository.ts";
 import type { SessionRepository } from "./session-repository.ts";
+import type { SubmissionRepository } from "./submission-repository.ts";
 import type { TaskRunRepository } from "./task-run-repository.ts";
 import type { TwoFactorRepository } from "./two-factor-repository.ts";
 import type { UsageRepository } from "./usage-repository.ts";
 import type { UserRepository } from "./user-repository.ts";
+import type { WeeklyChallengeRepository } from "./weekly-challenge-repository.ts";
+import type { XpRepository } from "./xp-repository.ts";
 
 /** All repositories, grouped so that a service gets them together and a transaction can hand out its own set. */
 export interface Repositories {
@@ -21,6 +26,11 @@ export interface Repositories {
   usage: UsageRepository;
   openRuns: OpenRunRepository;
   savedResults: SavedResultRepository;
+  submissions: SubmissionRepository;
+  drafts: DraftRepository;
+  bookmarks: BookmarkRepository;
+  xp: XpRepository;
+  weeklyChallenges: WeeklyChallengeRepository;
 }
 
 export interface Database {

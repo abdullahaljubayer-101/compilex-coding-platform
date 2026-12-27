@@ -2,6 +2,11 @@ import type { Kysely } from "kysely";
 import type { Tables } from "../../src/adapters/postgres/schema.ts";
 
 const tableNames = Object.keys({
+  submissions: true,
+  drafts: true,
+  bookmarks: true,
+  xp_events: true,
+  weekly_challenges: true,
   recovery_codes: true,
   two_factor: true,
   sessions: true,
