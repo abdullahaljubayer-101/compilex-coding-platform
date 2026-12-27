@@ -195,4 +195,4 @@ A test runs a right answer in every offered language (must pass) and wrong ones 
 | typical mistakes, each with a name | wrong |
 | a slow one, in every language, where the problem asks for a fast one | right on the examples, and stopped by the time limit at a hidden test |
 
-The time limit is the same for every problem: 2 seconds for each test, and 4 seconds for Python and Java. The hungriest right answer, Three Sum in Python, needs about 0.75 seconds in Docker. `backend/tests/live/problems.live.ts` checks the same in a real sandbox and prints the eight answers that come closest to their limit. It fails when one needs more than 60 percent.
+The time limit is the same for every problem: 2 seconds for each test, and 4 seconds for Python and Java. The hungriest right answer, Three Sum in Python, needs about 0.5 seconds in Docker. The slow answers in C need about 3.5 seconds, so they stay too slow on a machine that is one and a half times as fast. `backend/tests/live/problems.live.ts` checks the same in a real sandbox and prints the eight answers that come closest to their limit. It fails when one needs more than 60 percent.

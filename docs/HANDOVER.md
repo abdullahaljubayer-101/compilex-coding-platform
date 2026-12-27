@@ -103,7 +103,7 @@ Everything else was tested with the same recipe and the same runner script in Do
 
 - The runner script may do in a sandbox what it needs to close the machine. If not, it stops and runs nothing.
 - Vercel's own network rule works, and a program finds nothing of Vercel in the machine.
-- The time limits of the problems are fair for Java and Python. The test prints the eight right answers that need the biggest part of their time. In Docker the first one needs 19 percent. If one needs more than 60 percent, the test fails: then tell it, because the problem or the limit has to change.
+- The time limits of the problems are fair for Java and Python. The test prints the eight right answers that need the biggest part of their time. In Docker the first one needs 13 percent, and about 27 percent on the slower computers of GitHub. If one needs more than 60 percent, the test fails: then tell it, because the problem or the limit has to change.
 - The real time of a run and the real processor time. Measured so far: 4.5 to 6.9 seconds from start to end, and 3.5 to 3.6 seconds of processor time. If the runs take much longer, the snapshot may not be cached yet. Try again. If the processor time is above 4 seconds, tell it, because the limits count on it.
 
 ### On the live site

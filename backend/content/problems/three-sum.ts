@@ -19,7 +19,7 @@ export const threeSum = defineProblem<number[]>({
   given: ["The first line holds `n`, the number of cards.", "The second line holds the `n` numbers with spaces between them."],
   wanted: ["Print how many different groups there are. Print 0 when there is none."],
   limits: [
-    "There are 3 to 5,000 cards.",
+    "There are 3 to 4,000 cards.",
     "Each number is between -100,000 and 100,000.",
     "Trying every group of three cards is too slow for the longest lists.",
   ],
@@ -76,7 +76,7 @@ int count_groups(int n, int cards[]) {
 }
 
 int main(void) {
-  int n, cards[5000];
+  int n, cards[4000];
   scanf("%d", &n);
   for (int i = 0; i < n; i++) scanf("%d", &cards[i]);
   printf("%d\n", count_groups(n, cards));
@@ -116,7 +116,7 @@ int main() {
     // Only positive numbers, so there is no group at all.
     cards(random, 300, 500).map((card) => Math.abs(card) + 1),
     cards(random, 1_500, 100_000),
-    cards(random, 5_000, 100_000),
+    cards(random, 4_000, 100_000),
   ],
   write: (all) => `${all.length}\n${all.join(" ")}\n`,
   solve(all) {
