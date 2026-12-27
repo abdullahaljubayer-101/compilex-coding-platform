@@ -5,9 +5,13 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "compare": "node compare.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "@types/pngjs": "6.0.5",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0"
   }
 }

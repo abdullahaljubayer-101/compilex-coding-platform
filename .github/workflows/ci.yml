@@ -50,3 +50,38 @@ jobs:
           name: playwright-report
           path: e2e/playwright-report
           retention-days: 7
+
+  visual:
+    name: What this push changed on screen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BEFORE }}
+          path: before
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Build and start the version before this push
+        working-directory: before
+        run: |
+          npm ci
+          npm run build --workspace frontend
+          npm run preview --workspace frontend -- --port 4174 --strictPort &
+      - name: Build and start this version
+        run: |
+          npm ci
+          npm run build --workspace frontend
+          npm run preview --workspace frontend -- --port 4173 --strictPort &
+      - run: npx playwright install --with-deps chromium
+      - run: npm run compare --workspace e2e -- http://localhost:4174 http://localhost:4173
+      - uses: actions/upload-artifact@v7
+        with:
+          name: comparison
+          path: e2e/comparison
+          retention-days: 14
