@@ -79,6 +79,11 @@ describe("deleting the account", () => {
     const { browser: elsewhere } = await signIn();
     const { browser: omar } = await signIn("omar@example.com");
     const { username } = (await owner.get("/me")).body.user;
+    const { users } = site.database.repositories;
+    const { subject } = (await site.auth.checkPassword(email, password))!;
+    const before = (await users.findBySubject(subject))!;
+    // Later than the first account, so the new one can be told apart by its time too.
+    site.passTime(1);
 
     expect((await owner.post("/me/delete", { password: "wrong" })).body.error.fields).toHaveProperty("password");
     expect((await owner.post("/me/delete", { password })).status).toBe(204);
@@ -87,13 +92,17 @@ describe("deleting the account", () => {
     expect(await stateOf(elsewhere)).toBe("signed_out");
     expect(await stateOf(omar)).toBe("signed_in");
     const everyone = { reads: ["live"], writes: null };
-    expect(await site.database.repositories.users.findByUsername(everyone, username)).toBeNull();
+    expect(await users.findByUsername(everyone, username)).toBeNull();
+    expect(await users.find(everyone, before.id)).toBeNull();
     expect((await site.mailbox(email)).at(-1)?.subject).toBe("Your CompileX account was deleted");
 
     expect(await site.auth.checkPassword(email, password)).not.toBeNull();
     const { browser: again } = await signIn();
     expect((await again.get("/me")).body.user).toMatchObject({ needsWelcome: true, bio: "" });
-    expect((await again.get("/me")).body.user.username).not.toBe(username);
+    // It is a new account for the same login. The username is made with a random number and may be the same by chance.
+    const after = (await users.findBySubject(subject))!;
+    expect(after.id).not.toBe(before.id);
+    expect(after.createdAt.getTime()).toBeGreaterThan(before.createdAt.getTime());
   });
 
   it("also asks for a code when two-step sign-in is on", async () => {
