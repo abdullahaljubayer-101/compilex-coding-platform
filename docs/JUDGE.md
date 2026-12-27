@@ -18,7 +18,7 @@ Algorithms and Data Structures problems are full programs that read input and pr
 
 One job:
 
-1. The API checks the session, the limits and the size of the code (64 KB at most).
+1. The API checks the session, the limits, the size of the code (64 KB at most) and that no text holds a broken character, which would stop the runner.
 2. It starts one machine without a network and without environment variables.
 3. The runner starts as root and closes the machine: a new and empty network, no writable folder except one of 64 MB. If one of these steps fails, it stops and nothing runs.
 4. The API sends the code. It is compiled as a user with no rights. No test is in the machine yet.

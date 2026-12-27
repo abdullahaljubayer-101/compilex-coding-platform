@@ -95,6 +95,8 @@ describe("the compiler page", () => {
     ["too much code", { ...hello, code: "x".repeat(64 * 1024 + 1) }, "code"],
     ["too much input", { ...hello, input: "ä".repeat(8 * 1024 + 1) }, "input"],
     ["another language", { ...hello, language: "bash" }, "language"],
+    ["half of a character pair in the code", { ...hello, code: "print('\ud800')" }, "code"],
+    ["the other half in the input", { ...hello, input: "a\udfff" }, "input"],
   ])("refuses %s before anything runs", async (_what, body, field) => {
     const { judge, signedIn } = await start();
     const response = await (await signedIn()).post("/compiler/run", body);
@@ -161,6 +163,18 @@ describe("a task", () => {
     const visible = tests.filter(({ isHidden }) => !isHidden);
     expect(JSON.stringify(body).split("secret")).toHaveLength(visible.length * 2 + 1);
     for (const { input } of hiddenTests) expect(JSON.stringify(body)).not.toContain(JSON.stringify(input).slice(1, -1));
+  });
+
+  it.each(["run", "submit"])("refuses broken characters with %s, before a machine starts", async (mode) => {
+    const { judge, signedIn } = await start();
+    const browser = await signedIn();
+    const { status, body } = await browser.post(`/tasks/sum-of-a-list/${mode}`, { ...answer, code: "print(6) # \ud800" });
+    expect([status, body.error.fields.code]).toEqual([400, expect.stringContaining("broken character")]);
+    expect(judge.jobs).toEqual([]);
+    expect(await runsLeft(browser)).toBe(runBudgets.live.each.runsPerDay);
+
+    // Whole pairs, like an emoji, are fine.
+    expect((await browser.post(`/tasks/sum-of-a-list/${mode}`, { ...answer, code: "print(6) # \u{1F600}" })).status).toBe(200);
   });
 
   it("refuses a language that it does not offer", async () => {

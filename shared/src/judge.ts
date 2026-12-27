@@ -26,8 +26,15 @@ export const maxCodeBytes = 64 * 1024;
 export const maxInputBytes = 16 * 1024;
 const bytesOf = (text: string) => new TextEncoder().encode(text).length;
 
-export const codeInputSchema = z
+/**
+ * Text that reaches a program. Half of a character pair, like "\ud800" alone, is allowed in JSON but cannot be written
+ * into a file. Every text for the judge starts from this schema, so nothing broken ever starts a machine.
+ */
+const programTextSchema = z
   .string()
+  .refine((text) => text.isWellFormed(), "This holds a broken character that no program can read. Please remove it");
+
+export const codeInputSchema = programTextSchema
   .refine((text) => text.trim() !== "", "Write some code first")
   .refine((text) => bytesOf(text) <= maxCodeBytes, "This is more than 64 KB, which is too long");
 
@@ -36,8 +43,7 @@ export const runCodeSchema = z.object({
   language: languageSchema,
   code: codeInputSchema,
   /** What the program reads. */
-  input: z
-    .string()
+  input: programTextSchema
     .refine((text) => bytesOf(text) <= maxInputBytes, "This is more than 16 KB, which is too long")
     .default(""),
 });
