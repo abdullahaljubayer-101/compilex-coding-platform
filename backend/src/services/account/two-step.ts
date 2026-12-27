@@ -16,8 +16,8 @@ import type { RequirePassword } from "./password-check.ts";
 /** Two-step sign-in with an authenticator app. It is our own, because the login service is shared with other apps. */
 export interface TwoStepService {
   status(user: User): Promise<TwoStepStatus>;
-  /** Makes a new secret. Nothing changes until a code proves that the app has it. */
-  start(user: User): Promise<StartTwoStep>;
+  /** Asks for the password and makes a new secret. Nothing changes until a code proves that the app has it. */
+  start(user: User, input: { password: string }): Promise<StartTwoStep>;
   /** Turns it on and ends the other sessions, because they never passed the second step. */
   confirm(current: CurrentSession, code: string): Promise<RecoveryCodes>;
   stop(user: User, input: { password: string; code: string }): Promise<void>;
@@ -70,7 +70,8 @@ export function createTwoStepService(dependencies: Dependencies): TwoStepService
       return { isOn: true, recoveryCodesLeft: await twoFactor.countRecoveryCodes(user.id) };
     },
 
-    async start(user) {
+    async start(user, { password }) {
+      await requirePassword(user, password);
       const secret = newAuthenticatorSecret();
       if (!(await twoFactor.start(user.id, secrets.encrypt(secret)))) throw alreadyOn();
       return { secret, uri: authenticatorUri(secret, user.email) };

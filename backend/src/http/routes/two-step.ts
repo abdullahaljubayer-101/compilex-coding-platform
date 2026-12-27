@@ -1,5 +1,6 @@
 import {
   confirmTwoStepSchema,
+  requestTwoStepSchema,
   secondStepSchema,
   stopTwoStepSchema,
   type SignInResult,
@@ -28,7 +29,8 @@ export const twoStepRoutes = ({ twoStep }: Pick<Services, "twoStep">) => [
     method: "post",
     path: "/me/two-factor/start",
     allow: "account.secure",
-    handle: ({ caller }) => twoStep.start(sessionOf(caller).user),
+    body: requestTwoStepSchema,
+    handle: ({ body, caller }) => twoStep.start(sessionOf(caller).user, body),
   }),
   route({
     method: "post",

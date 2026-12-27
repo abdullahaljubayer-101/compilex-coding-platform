@@ -1,14 +1,15 @@
 import {
   confirmTwoStepSchema,
   recoveryCodesSchema,
+  requestTwoStepSchema,
   startTwoStepSchema,
   stopTwoStepSchema,
   twoStepStatusSchema,
   type StartTwoStep,
 } from "@compilex/shared";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { api, messageOf } from "@/api/client";
+import { api } from "@/api/client";
 import { useRefreshMe } from "@/api/me";
 import type { SignedInUser } from "@/app/SignedInPage";
 import { CodeField, PasswordField } from "@/components/Field";
@@ -41,19 +42,30 @@ export function TwoStep({ user }: { user: SignedInUser }) {
 }
 
 function TurnOn({ isAdmin, onDone }: { isAdmin: boolean; onDone: (codes: string[]) => void }) {
-  const start = useMutation({ mutationFn: () => api.post("/me/two-factor/start", {}, startTwoStepSchema) });
-  if (start.data) return <ConnectApp {...start.data} onDone={onDone} />;
+  const [started, setStarted] = useState<StartTwoStep | null>(null);
+  const { onSubmit, errors, message, isBusy } = useForm({
+    schema: requestTwoStepSchema,
+    submit: async (values) => setStarted(await api.post("/me/two-factor/start", values, startTwoStepSchema)),
+  });
+  if (started) return <ConnectApp {...started} onDone={onDone} />;
   return (
-    <div className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
       {isAdmin && <Notice>Admins need two-step sign-in before they can open the admin pages.</Notice>}
       <p className="text-sm">
         It is off. You need an authenticator app, like Google Authenticator, Microsoft Authenticator or 2FAS.
       </p>
-      {start.error && <Notice kind="error">{messageOf(start.error)}</Notice>}
-      <Button onClick={() => start.mutate()} disabled={start.isPending}>
-        Turn it on
+      <PasswordField
+        name="password"
+        label="Password"
+        autoComplete="current-password"
+        hint="So that nobody else can do this when you leave your browser open."
+        error={errors["password"]}
+      />
+      {message && <Notice kind="error">{message}</Notice>}
+      <Button type="submit" disabled={isBusy}>
+        {isBusy ? "Checking..." : "Go on"}
       </Button>
-    </div>
+    </form>
   );
 }
 

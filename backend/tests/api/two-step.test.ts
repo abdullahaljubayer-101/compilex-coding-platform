@@ -25,7 +25,7 @@ async function start() {
 async function withTwoStep() {
   const { site, signIn, stateOf } = await start();
   const { browser: owner } = await signIn();
-  const { secret } = (await owner.post("/me/two-factor/start")).body;
+  const { secret } = (await owner.post("/me/two-factor/start", { password })).body;
   const { recoveryCodes } = (await owner.post("/me/two-factor/confirm", { code: appCode(site, secret) })).body;
   site.passTime(1);
   return { site, signIn, stateOf, owner, secret: secret as string, recoveryCodes: recoveryCodes as string[] };
@@ -35,7 +35,7 @@ describe("two-step sign-in", () => {
   it("is on only after the app has proved that it works", async () => {
     const { site, signIn } = await start();
     const { browser } = await signIn();
-    const { secret, uri } = (await browser.post("/me/two-factor/start")).body;
+    const { secret, uri } = (await browser.post("/me/two-factor/start", { password })).body;
     expect(uri).toContain(secret);
     expect((await signIn()).next).toBe("done");
 
@@ -50,11 +50,31 @@ describe("two-step sign-in", () => {
     expect((await site.mailbox(email)).at(-1)?.subject).toBe("Two-step sign-in is on");
   });
 
+  it("starts only with the password, so an open browser is not enough to lock the owner out", async () => {
+    const { site, signIn, stateOf } = await start();
+    const { browser: elsewhere } = await signIn();
+    const { browser: leftOpen } = await signIn();
+    for (const input of [{}, { password: "" }, { password: "a guess" }]) {
+      const { status, body } = await leftOpen.post("/me/two-factor/start", input);
+      expect(status).toBe(400);
+      expect(body.error.fields).toHaveProperty("password");
+      expect(body).not.toHaveProperty("secret");
+    }
+    expect((await leftOpen.post("/me/two-factor/confirm", { code: "123456" })).status).toBe(400);
+    expect((await leftOpen.get("/me/two-factor")).body.isOn).toBe(false);
+    expect(await stateOf(elsewhere)).toBe("signed_in");
+
+    for (let count = 0; count < 10; count++) await leftOpen.post("/me/two-factor/start", { password: "a guess" });
+    expect((await leftOpen.post("/me/two-factor/start", { password })).status).toBe(429);
+    site.passTime(15);
+    expect((await leftOpen.post("/me/two-factor/start", { password })).status).toBe(200);
+  });
+
   it("ends the sessions that never passed the second step", async () => {
     const { site, signIn, stateOf } = await start();
     const { browser: elsewhere } = await signIn();
     const { browser } = await signIn();
-    const { secret } = (await browser.post("/me/two-factor/start")).body;
+    const { secret } = (await browser.post("/me/two-factor/start", { password })).body;
     await browser.post("/me/two-factor/confirm", { code: appCode(site, secret) });
 
     expect(await stateOf(elsewhere)).toBe("signed_out");
@@ -151,7 +171,7 @@ describe("two-step sign-in", () => {
 
   it("does not show or replace the secret while it is on", async () => {
     const { owner, secret } = await withTwoStep();
-    const again = await owner.post("/me/two-factor/start");
+    const again = await owner.post("/me/two-factor/start", { password });
     expect(again.status).toBe(400);
     expect(JSON.stringify(again.body)).not.toContain(secret);
   });

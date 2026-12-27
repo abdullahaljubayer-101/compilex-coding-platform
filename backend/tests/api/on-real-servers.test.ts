@@ -41,7 +41,7 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     expect((await owner.post("/auth/sign-up/confirm", { challengeId, code, password })).body.next).toBe("done");
     expect((await owner.post("/auth/sign-up/confirm", { challengeId, code, password })).status).toBe(400);
 
-    const { secret } = (await owner.post("/me/two-factor/start")).body;
+    const { secret } = (await owner.post("/me/two-factor/start", { password })).body;
     const appCode = () => new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: site.now().getTime() });
     const { recoveryCodes } = (await owner.post("/me/two-factor/confirm", { code: appCode() })).body;
     expect(recoveryCodes).toHaveLength(8);

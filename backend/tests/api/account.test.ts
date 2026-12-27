@@ -98,7 +98,7 @@ describe("deleting the account", () => {
 
   it("also asks for a code when two-step sign-in is on", async () => {
     const { site, stateOf, owner } = await start();
-    const { secret } = (await owner.post("/me/two-factor/start")).body;
+    const { secret } = (await owner.post("/me/two-factor/start", { password })).body;
     const appCode = () => new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: site.now().getTime() });
     await owner.post("/me/two-factor/confirm", { code: appCode() });
     site.passTime(1);

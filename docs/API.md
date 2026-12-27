@@ -30,7 +30,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `POST /me/delete` | S own | asks for the password, and for a code when two-step is on. Not `DELETE`, because its body can get lost on the way |
 | `GET /me/sessions` | S own | |
 | `POST /me/password` | S own | asks for the current password |
-| `GET /me/two-factor`, `POST /me/two-factor/start`, `/confirm`, `/disable` | S own | disable asks for the password and a code |
+| `GET /me/two-factor`, `POST /me/two-factor/start`, `/confirm`, `/disable` | S own | start asks for the password, disable for the password and a code |
 
 ## Demo
 

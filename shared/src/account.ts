@@ -49,6 +49,8 @@ export const secondStepSchema = z.object({
     .pipe(z.string().regex(/^(\d{6}|[A-Z0-9]{10})$/, "Enter the 6 digits of your app or a recovery code")),
 });
 
+/** Someone at an open browser could otherwise connect an app of their own and lock the owner out. */
+export const requestTwoStepSchema = z.object({ password: passwordSchema });
 export const startTwoStepSchema = z.object({ secret: z.string(), uri: z.string() });
 export type StartTwoStep = z.infer<typeof startTwoStepSchema>;
 export const confirmTwoStepSchema = z.object({ code: codeSchema });

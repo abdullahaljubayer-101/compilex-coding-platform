@@ -92,7 +92,13 @@ test("two-step sign-in: turn on, sign in with the app and a recovery code, delet
   const email = newAddress("nadia");
   await signUp(page, email, "/sign-up?next=/settings");
   const twoStep = section(page, "Two-step sign-in");
-  await twoStep.getByRole("button", { name: "Turn it on" }).click();
+  await twoStep.getByLabel("Password", { exact: true }).fill("not my password");
+  await twoStep.getByRole("button", { name: "Go on" }).click();
+  await expect(twoStep.getByText("This is not your password.")).toBeVisible();
+  await expect(twoStep.getByRole("img", { name: "QR code for your authenticator app" })).toBeHidden();
+  await twoStep.screenshot({ path: `screenshots/two-step-password-${project.name}.png` });
+  await twoStep.getByLabel("Password", { exact: true }).fill(password);
+  await twoStep.getByRole("button", { name: "Go on" }).click();
   const secret = (await twoStep.getByText(/^([A-Z2-7]{4} ?){8}$/).textContent())!.replaceAll(" ", "");
   await expect(twoStep.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible();
   await twoStep.getByLabel("6-digit code").fill(codeOf(secret, 10));
