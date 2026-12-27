@@ -6,6 +6,7 @@ const groups = [
     title: "Explore",
     links: [
       { to: "/practice", label: "Practice" },
+      { to: "/compiler", label: "Compiler" },
       { to: "/learn", label: "Learn" },
       { to: "/leaderboard", label: "Leaderboard" },
       { to: "/jobs", label: "Jobs" },

@@ -15,6 +15,13 @@ export const languageNames: Record<Language | "sql", string> = {
   sql: "SQL",
 };
 
+/** Processor time for one test. */
+export const timeLimitSeconds: Record<Language | "sql", number> = { javascript: 2, python: 4, java: 4, c: 2, cpp: 2, sql: 2 };
+
+/** What the pages say about the other limits. The languages themselves get a little more memory on top. */
+export const memoryLimitMb = 256;
+export const maxOutputKb = 64;
+
 export const maxCodeBytes = 64 * 1024;
 export const maxInputBytes = 16 * 1024;
 const bytesOf = (text: string) => new TextEncoder().encode(text).length;

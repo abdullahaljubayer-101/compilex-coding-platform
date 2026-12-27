@@ -11,6 +11,7 @@ type User = NonNullable<Me["user"]>;
 
 const pages = [
   { to: "/practice", label: "Practice" },
+  { to: "/compiler", label: "Compiler" },
   { to: "/leaderboard", label: "Leaderboard" },
   { to: "/learn", label: "Learn" },
   { to: "/jobs", label: "Jobs" },

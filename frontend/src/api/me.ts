@@ -1,6 +1,7 @@
 import { meSchema, type Me, type Role } from "@compilex/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
+import { clearDrafts } from "@/lib/drafts";
 import { api } from "./client";
 
 const key = ["me"];
@@ -33,11 +34,14 @@ export function useRefreshMe() {
 
 /** Signs out and opens the given page. It leaves the old page first, because that one may need a signed-in person. */
 export function useSignOut() {
+  const { user } = useMe();
   const refresh = useIdentityChange();
   const navigate = useNavigate();
   return useMutation<void, Error, string | undefined>({
     mutationFn: () => api.send("POST", "/auth/sign-out"),
     onSettled: async (_data, error, goTo) => {
+      // The next person at this computer should not find the code. After the demo, the same person often goes on.
+      if (!error && !user?.isDemo) clearDrafts();
       if (goTo && !error) await navigate(goTo);
       await refresh();
     },

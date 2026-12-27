@@ -33,7 +33,7 @@ interface TextFieldProps extends ComponentProps<"textarea"> {
 }
 
 /** For more than one line. */
-export function TextField({ label, hint, error, ...props }: TextFieldProps) {
+export function TextField({ label, hint, error, className, ...props }: TextFieldProps) {
   const id = useId();
   return (
     <div className="space-y-2">
@@ -42,7 +42,7 @@ export function TextField({ label, hint, error, ...props }: TextFieldProps) {
       </label>
       <Textarea
         id={id}
-        className="border-compilex-gray-light bg-compilex-dark text-base md:text-sm"
+        className={cn("border-compilex-gray-light bg-compilex-dark text-base md:text-sm", className)}
         {...describe(id, hint, error)}
         {...props}
       />
