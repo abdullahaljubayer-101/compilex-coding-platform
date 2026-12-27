@@ -255,7 +255,7 @@ describe("the limits", () => {
     const seen: number[] = [await runsLeft(browser)];
     while (seen.length < 10 && seen.at(-1)! > 0) {
       const { body } = await browser.post("/compiler/run", hello);
-      seen.push(body.at(-1).runsLeftToday);
+      seen.push((lastEvent(body) as unknown as { runsLeftToday: number }).runsLeftToday);
     }
     expect(seen).toEqual([20, 16, 12, 7, 3, 0]);
     expect((await browser.post("/compiler/run", hello)).status).toBe(429);
