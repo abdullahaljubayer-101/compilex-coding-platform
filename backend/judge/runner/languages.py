@@ -39,7 +39,8 @@ def _program(language: str, code: str, limits: Limits) -> Prepared:
 
 def _languages(limits: Limits) -> dict[str, tuple[str, list[str], list[str]]]:
     node = ["/usr/bin/node", f"--max-old-space-size={limits.memory_mb}"]
-    java = ["-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:-UsePerfData", "-Xshare:auto"]
+    # Without the last one, Java mixes notes about itself into what the program prints.
+    java = ["-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:-UsePerfData", "-Xshare:auto", "-Xlog:disable"]
     c = ["-O2", "-fdiagnostics-color=never", "-fmax-errors=20", "-o", "main"]
     return {
         "javascript": ("main.js", ["/usr/bin/node", "--check", "main.js"], [*node, f"{BUILD}/main.js"]),

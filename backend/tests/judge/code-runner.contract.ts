@@ -54,7 +54,7 @@ export function describeCodeRunner(name: string, runner: CodeRunner) {
       const report = await runCode(language, compileError.code);
       expect(report.results).toEqual([]);
       expect(report.compileError).toMatch(compileError.says);
-      expect(report.compileError).not.toContain("/work/");
+      expect(report.compileError).not.toMatch(/\/work\/|\[(error|warning)\]/);
     });
 
     it.concurrent("and tells about a crash, without running the other inputs", async () => {
