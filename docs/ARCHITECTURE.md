@@ -1,0 +1,212 @@
+# Architecture
+
+CompileX is one repository and one Vercel project with two separate apps. The browser talks only to our API. The API is the only part that talks to a database, a login service, file storage, email, the code sandbox or an AI provider.
+
+```
+Browser
+  |  same domain, no CORS
+  v
+Vercel project (Vercel Services)
+  |-- /api/*  -> backend   Express + TypeScript
+  |-- /*      -> frontend  React + Vite (static files)
+                  |
+                  backend only
+                  v
+     Postgres | Auth | Storage | Gmail | Sandbox | AI providers
+```
+
+## Folder layout
+
+```
+vercel.json              services, rewrites, headers, cron entries
+package.json             npm workspaces and the scripts that run everything
+shared/                  Zod schemas and types used by both apps, nothing else
+frontend/
+  src/
+    app/                 router, providers, layout, error boundary
+    api/                 one typed client, one file of query hooks per feature
+    features/            auth, practice, problem, compiler, learn, leaderboard,
+                         visualizer, jobs, assistant, admin, demo, pages
+    components/          small shared pieces (ui/ holds only what is used)
+    styles/              design tokens and base styles
+backend/
+  src/
+    server.ts            starts the app
+    container.ts         the ONE file that picks an adapter for each interface
+    config/              reads and checks environment variables
+    http/                routes, middleware, error format, OpenAPI
+    policies/            permissions.ts, the one readable permission table
+    services/            business rules, one folder per feature
+    ports/               the interfaces (no outside package is imported here)
+    adapters/
+      postgres/          repositories, migrations, Postgres-only SQL
+      supabase-auth/
+      supabase-storage/
+      gmail/
+      vercel-sandbox/
+      local-runner/      development and tests only, refuses to start in production
+      ai/                one file per provider
+      memory/            in-memory version of every interface
+    judge/               runner script, checkers, limits
+  content/               problems, lessons and tutorials as readable files
+  scripts/               migrate, seed, demo reset, judge image, make admin
+  tests/                 contract, service, api, judge
+e2e/                     browser tests
+docs/
+```
+
+Rules that a lint rule or test checks:
+
+- `routes -> services -> ports`. A service never imports from `adapters/`. Only `container.ts` does.
+- `frontend/` has no Supabase package, key or URL. A test searches the source and the built files.
+- `shared/` imports only Zod.
+
+## Interfaces
+
+Shown short. Every method takes and returns our own types, never a type from an outside package.
+
+```ts
+interface AuthProvider {
+  createUnconfirmedUser(email): Promise<{ kind: 'created'; subject: string; proof: Proof } | { kind: 'exists' }>;
+  createEmailProof(email, purpose: 'sign-in' | 'reset'): Promise<{ subject: string; proof: Proof } | null>;
+  redeemProof(proof): Promise<{ subject: string }>;
+  checkPassword(email, password): Promise<{ subject: string } | null>;
+  setPassword(subject, newPassword): Promise<void>;
+}
+
+interface FileStorage {
+  put(key, bytes, contentType): Promise<void>;
+  read(key): Promise<ReadableStream>;
+  remove(keys): Promise<void>;
+}
+
+interface EmailSender { send(message: { to; subject; html; text }): Promise<void>; }
+
+interface CodeRunner {
+  run(job: RunJob): Promise<RunReport>;   // one job = one sandbox = all its tests
+}
+
+interface AiProvider {
+  readonly name: string;
+  isConfigured(): boolean;
+  complete(request: AiRequest, signal: AbortSignal): Promise<AiReply>;  // throws a typed AiUnavailable
+}
+
+interface UnitOfWork { transaction<T>(work: (repos: Repositories) => Promise<T>): Promise<T>; }
+
+interface Clock { now(): Date; }
+```
+
+`Repositories` groups one small interface per subject: users, sessions, challenges, problems, submissions, drafts, bookmarks, xp, follows, learning, companies, jobs, applications, files, aiChats, usage, demoVisits, audit.
+
+Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions.
+
+## Database access
+
+Kysely 0.29 is the query builder. It supports Postgres and MySQL and has a PGlite dialect built in. To keep a later MySQL move cheap:
+
+- ids are UUIDs made in our code, not by the database
+- JSON is stored and read as a whole, never searched with database operators
+- no database functions, triggers or row-level security
+- "insert or update" and row locks live in small helpers inside `adapters/postgres/`
+
+Connections on Supabase:
+
+| Use | Address | Why |
+|---|---|---|
+| The live API | transaction pooler, port 6543 | made for serverless |
+| Migrations and seed | session pooler, port 5432 | Kysely takes a session-level lock (`pg_advisory_lock`) while migrating, which transaction mode does not keep |
+
+- Transaction mode does not support prepared statements, so we never name a query. `pg` only prepares named queries.
+- The free plan has a pool of 15 connections, shared by every app in the project. Each API instance opens at most 2.
+- No session settings are used. Every query names the `compilex` schema through one Kysely plugin.
+- The user name for a custom role on the pooler is `compilex_app.<project-ref>`.
+
+Sources: [connect to Postgres](https://supabase.com/docs/guides/database/connecting-to-postgres), [compute sizes](https://supabase.com/docs/guides/platform/compute-and-disk).
+
+## Sign-in
+
+Our backend owns the session. Supabase Auth only proves who a person is.
+
+- The browser gets one `HttpOnly`, `Secure`, `SameSite=Lax` cookie with a random token. The database keeps only its hash.
+- Signing out, or signing out other devices, deletes rows in our `sessions` table. It works at once.
+- Every request reads the session, so a suspended user is stopped at once.
+
+Why not use the Supabase session directly: the login is shared with other apps. Supabase's "sign out other sessions" and its authenticator check both end the person's other sessions, which would sign them out of Campus Crave. (`mfa.verify`: "Upon verifying a factor, all other sessions are logged out", from the types of `@supabase/auth-js` 2.121.0.) For the same reason two-step sign-in is our own: a standard TOTP secret, encrypted in the `compilex` schema, with one-time recovery codes.
+
+### Sign-up without leaks
+
+1. The person gives an email, a name and a role. The answer is always "We sent you a code".
+2. In the background the API calls `auth.admin.generateLink({ type: 'signup' })` with a throwaway password. This creates the login and sends no email.
+   - New email: we set `app_metadata.app = "compilex"` and email a 6-digit code.
+   - Known email: nothing changes on the login. We email a sign-in code and say that this address already has a login.
+3. The person enters the code. Only now may the page say more:
+   - New: choose a password. It is saved after the email is proven, so nobody can prepare an account for someone else's address.
+   - Known: signed in, the CompileX profile is created, and the old password stays.
+
+The 6-digit code is ours. We store its hash, allow 5 tries and 10 minutes, and keep Supabase's token encrypted beside it to redeem on success. So the code is always 6 digits, whatever the shared project's settings are.
+
+A new password chosen in CompileX changes the shared login, and the page says so. "Delete my account" removes all CompileX data and keeps the login.
+
+Source: [generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink). The docs do not say what `signup` does for a login that exists but was never confirmed. The person who deploys must test that case.
+
+### Other protections
+
+- CSRF: `SameSite=Lax`, plus an `Origin` check, plus a custom header that a plain form cannot send.
+- With two-step on, a session is `pending` until the second step. A pending session opens only the second-step route.
+- Real admins cannot open the admin area until two-step is on.
+- The first admin is made by a script that the person who deploys runs.
+
+## Emails
+
+Sent by Gmail SMTP on port 465. Vercel blocks only port 25 ([guide](https://vercel.com/kb/guide/serverless-functions-and-smtp)). Gmail stops at about 500 emails a day ([limits](https://support.google.com/mail/answer/22839?hl=en)), so the site has its own cap of 300 a day.
+
+## Errors
+
+One shape for the whole API:
+
+```json
+{ "error": { "code": "not_found", "message": "This job does not exist.", "fields": {}, "requestId": "..." } }
+```
+
+Someone else's private item gives 404, not 403, so ids cannot be probed.
+
+## Security headers
+
+`default-src 'self'`, no inline scripts, no outside fonts or scripts, `frame-ancestors 'none'`. Fonts are served from our own domain. Markdown is rendered without raw HTML. Logs hold ids, never codes, tokens, emails or user code.
+
+## Vercel facts
+
+| Fact | Value | Source |
+|---|---|---|
+| Services | Beta, on all plans | [docs](https://vercel.com/docs/services) |
+| Function time and body size | 300 s and 4.5 MB on Hobby | [docs](https://vercel.com/docs/functions/limitations) |
+| Hobby use | "personal or non-commercial use" only | [terms](https://vercel.com/legal/terms) |
+| Cron Jobs | once a day each on Hobby, up to 100, any minute inside the hour, sometimes missed or doubled | [docs](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing) |
+| Cron Jobs status | called legacy, will move to Schedules (Beta) later | [docs](https://vercel.com/docs/schedules) |
+
+With `services`, build settings go inside each service, and rewrites and headers stay at the top level. The single-page app needs its own rewrite to `/index.html` inside the frontend service. The docs do not show cron entries together with services, so that must be checked on the first deployment.
+
+## Main packages
+
+Checked on npm on 27 December 2026.
+
+| Package | Version | Note |
+|---|---|---|
+| Node.js | 24 | |
+| TypeScript | 6.0 | 7.1 is out, but `typescript-eslint` 8.77 supports only versions below 6.1 |
+| React | 19.3 | |
+| Vite | 8.4 | |
+| Tailwind CSS | 4.3 | |
+| React Router | 8.5 | |
+| TanStack Query | 5.108 | |
+| Express | 5.3 | |
+| Kysely, pg | 0.29, 8.23 | |
+| Zod | 4.6 | |
+| CodeMirror | 6 | smaller than Monaco and works on phones |
+| Vitest, Playwright | 5.1, 1.66 | |
+| ESLint | 10.17 | |
+
+## Environment variables
+
+`DATABASE_URL`, `MIGRATION_DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `CRON_SECRET`, `JUDGE_SNAPSHOT_ID`, `JUDGE_TEST_SEED`, `APP_URL`, and one optional key per AI provider. The full table with where to get each one comes with the handover notes.
