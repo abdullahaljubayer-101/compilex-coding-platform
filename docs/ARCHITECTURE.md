@@ -40,8 +40,7 @@ backend/
     ports/               the interfaces (no outside package is imported here)
     adapters/
       postgres/          repositories, migrations, Postgres-only SQL
-      supabase-auth/
-      supabase-storage/
+      supabase/          login, later file storage
       gmail/
       vercel-sandbox/
       local-runner/      development and tests only, refuses to start in production
@@ -67,9 +66,8 @@ Shown short. Every method takes and returns our own types, never a type from an 
 
 ```ts
 interface AuthProvider {
-  createUnconfirmedUser(email): Promise<{ kind: 'created'; subject: string; proof: Proof } | { kind: 'exists' }>;
-  createEmailProof(email, purpose: 'sign-in' | 'reset'): Promise<{ subject: string; proof: Proof } | null>;
-  redeemProof(proof): Promise<{ subject: string } | null>;   // each proof works once
+  findLogin(email): Promise<{ subject: string; isConfirmed: boolean } | null>;
+  createLogin(email, password): Promise<{ subject: string } | null>;   // null: somebody already uses this email
   checkPassword(email, password): Promise<{ subject: string } | null>;
   setPassword(subject, newPassword): Promise<void>;
 }
@@ -108,7 +106,7 @@ Repository methods take a `Scope` first: `{ reads: WorkspaceId[], writes: Worksp
 
 `AuthProvider`, `FileStorage`, `EmailSender` and `Database` exist in `backend/src/ports/`. `CodeRunner` and `AiProvider` follow with the judge and the assistant, because their exact shape depends on what the real services return.
 
-Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions, there with one and with five connections and as a role that owns only the `compilex` schema.
+Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. The login contract also runs against the real login server of Supabase, in a container with made-up people. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions, there with one and with five connections and as a role that owns only the `compilex` schema.
 
 ## Database access
 
@@ -144,21 +142,27 @@ Our backend owns the session. Supabase Auth only proves who a person is.
 
 Why not use the Supabase session directly: the login is shared with other apps. Supabase's "sign out other sessions" and its authenticator check both end the person's other sessions, which would sign them out of Campus Crave. (`mfa.verify`: "Upon verifying a factor, all other sessions are logged out", from the types of `@supabase/auth-js` 2.121.0.) For the same reason two-step sign-in is our own: a standard TOTP secret, encrypted in the `compilex` schema, with one-time recovery codes.
 
+### Codes
+
+The 6-digit code is ours. We store only its hash, allow 5 tries and 10 minutes, and each code works once. It proves that a person can read the mailbox, so nothing from Supabase has to be kept beside it. A row is written for every request, also for an unknown address, and the answer and its timing are always the same.
+
 ### Sign-up without leaks
 
-1. The person gives an email, a name and a role. The answer is always "We sent you a code".
-2. In the background the API calls `auth.admin.generateLink({ type: 'signup' })` with a throwaway password. This creates the login and sends no email.
-   - New email: we set `app_metadata.app = "compilex"` and email a 6-digit code.
-   - Known email: nothing changes on the login. We email a sign-in code and say that this address already has a login.
+1. The person gives an email, a name and a role. The answer is always "We sent you a code". Nothing is created yet, so the shared user list gets no addresses that nobody confirmed.
+2. In the background we look up the login and send the code. A known address gets a mail that says so.
 3. The person enters the code. Only now may the page say more:
-   - New: choose a password. It is saved after the email is proven, so nobody can prepare an account for someone else's address.
+   - New: choose a password. `admin.createUser` makes the login with the confirmed email and this password in one call, with `app_metadata.app = "compilex"`.
    - Known: signed in, the CompileX profile is created, and the old password stays.
 
-The 6-digit code is ours. We store its hash, allow 5 tries and 10 minutes, and keep Supabase's token encrypted beside it to redeem on success. So the code is always 6 digits, whatever the shared project's settings are.
+**A login that another app created but nobody confirmed** counts as new. It gets the password chosen here, because the older one could have been prepared by a stranger. A real login server showed that such a prepared password would otherwise start to work with the confirmation. A test keeps this closed.
 
-A new password chosen in CompileX changes the shared login, and the page says so. "Delete my account" removes all CompileX data and keeps the login.
+**Looking up a login:** Supabase has no "find by email". We use `auth.admin.generateLink({ type: 'recovery' })`, which sends nothing and answers `user_not_found` for unknown addresses. We throw the link away. (`type: 'magiclink'` would create unknown people.) One side effect: a reset link of another app that is still open for the same person stops working.
 
-Source: [generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink). The docs do not say what `signup` does for a login that exists but was never confirmed. The person who deploys must test that case.
+**Checking a password** opens a session at Supabase. We end this one session at once, with the scope `local`.
+
+A new password chosen in CompileX changes the shared login, and Supabase then ends the sessions of all apps that use it. The page says so. "Delete my account" removes all CompileX data and keeps the login.
+
+Sources: [generateLink](https://supabase.com/docs/reference/javascript/auth-admin-generatelink), [updateUserById](https://supabase.com/docs/reference/javascript/auth-admin-updateuserbyid), and the contract tests, which run against the login server of Supabase (`supabase/gotrue`) in GitHub Actions.
 
 ### Other protections
 

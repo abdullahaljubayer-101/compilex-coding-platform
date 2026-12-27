@@ -5,7 +5,7 @@ import { describeAuthProvider } from "./auth-provider.contract.ts";
 import { describeEmailSender } from "./email-sender.contract.ts";
 import { describeFileStorage } from "./file-storage.contract.ts";
 
-describeAuthProvider("the in-memory login service", () => Promise.resolve(createMemoryAuthProvider()));
+describeAuthProvider("the in-memory login service", (logins) => Promise.resolve(createMemoryAuthProvider(logins)));
 describeFileStorage("the in-memory file storage", () => Promise.resolve(createMemoryFileStorage()));
 describeEmailSender("the in-memory email sender", () => {
   const sender = createMemoryEmailSender();

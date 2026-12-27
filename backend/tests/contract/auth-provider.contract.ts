@@ -1,69 +1,68 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
 import type { AuthProvider } from "../../src/ports/auth-provider.ts";
 
-const email = "nadia@example.com";
+export interface ExistingLogin {
+  email: string;
+  password: string;
+  isConfirmed: boolean;
+}
 
-/** What every login service must do. `create` gives one that knows nobody yet. */
-export function describeAuthProvider(name: string, create: () => Promise<AuthProvider>) {
+/** What every login service must do. `createWith` gives one that already knows these logins, made by another app. */
+export function describeAuthProvider(name: string, createWith: (logins: ExistingLogin[]) => Promise<AuthProvider>) {
   describe(`${name} keeps the login contract`, () => {
-    let auth: AuthProvider;
-    beforeEach(async () => {
-      auth = await create();
+    // A new address each time, because a real login server remembers the tests before.
+    const newEmail = () => `person-${randomUUID()}@example.com`;
+    const password = "correct horse battery";
+
+    it("creates a login that works at once, also when the email is written in another way", async () => {
+      const auth = await createWith([]);
+      const email = newEmail();
+      expect(await auth.findLogin(email)).toBeNull();
+
+      const created = await auth.createLogin(email, password);
+      expect(created).not.toBeNull();
+      expect(await auth.findLogin(email.toUpperCase())).toEqual({ subject: created!.subject, isConfirmed: true });
+      expect(await auth.checkPassword(email.toUpperCase(), password)).toEqual({ subject: created!.subject });
     });
 
-    async function createConfirmedUser(password: string) {
-      const created = await auth.createUnconfirmedUser(email);
-      if (created.kind !== "created") throw new Error("Expected a new login");
-      await auth.redeemProof(created.proof);
-      await auth.setPassword(created.subject, password);
-      return created.subject;
-    }
-
-    it("creates a login that works only after the email is confirmed", async () => {
-      const created = await auth.createUnconfirmedUser(email);
-      if (created.kind !== "created") throw new Error("Expected a new login");
-      await auth.setPassword(created.subject, "first password");
-
-      expect(await auth.checkPassword(email, "first password")).toBeNull();
-      expect(await auth.redeemProof(created.proof)).toEqual({ subject: created.subject });
-      expect(await auth.checkPassword(email, "first password")).toEqual({ subject: created.subject });
+    it("finds nobody for an unknown email, and does not create anyone by looking", async () => {
+      const auth = await createWith([]);
+      const email = newEmail();
+      expect(await auth.findLogin(email)).toBeNull();
+      expect(await auth.findLogin(email)).toBeNull();
+      expect(await auth.checkPassword(email, password)).toBeNull();
     });
 
-    it("leaves a known login as it is when someone signs up with the same email", async () => {
-      const subject = await createConfirmedUser("old password");
+    it("leaves a login of another app as it is when someone signs up with the same email", async () => {
+      const email = newEmail();
+      const auth = await createWith([{ email, password, isConfirmed: true }]);
 
-      expect(await auth.createUnconfirmedUser("Nadia@Example.com")).toEqual({ kind: "exists" });
-      expect(await auth.checkPassword(email, "old password")).toEqual({ subject });
+      expect(await auth.createLogin(email, "another password")).toBeNull();
+      expect(await auth.checkPassword(email, "another password")).toBeNull();
+      expect(await auth.checkPassword(email, password)).not.toBeNull();
     });
 
-    it.each(["sign-in", "reset"] as const)("proves the mailbox for %s, once for each proof", async (purpose) => {
-      const subject = await createConfirmedUser("a password");
-      const proved = await auth.createEmailProof("NADIA@example.com", purpose);
-      expect(proved?.subject).toBe(subject);
+    it("does not let a password work that was prepared before the email was confirmed", async () => {
+      const email = newEmail();
+      const auth = await createWith([{ email, password: "prepared by a stranger", isConfirmed: false }]);
+      expect(await auth.findLogin(email)).toMatchObject({ isConfirmed: false });
+      expect(await auth.checkPassword(email, "prepared by a stranger")).toBeNull();
 
-      expect(await auth.redeemProof(proved!.proof)).toEqual({ subject });
-      expect(await auth.redeemProof(proved!.proof)).toBeNull();
-    });
-
-    it("does not accept a proof for another purpose or an invented one", async () => {
-      await createConfirmedUser("a password");
-      const proved = await auth.createEmailProof(email, "sign-in");
-
-      expect(await auth.redeemProof({ ...proved!.proof, purpose: "reset" })).toBeNull();
-      expect(await auth.redeemProof({ purpose: "sign-in", token: "invented" })).toBeNull();
-    });
-
-    it("gives no proof for an unknown email", async () => {
-      expect(await auth.createEmailProof("nobody@example.com", "sign-in")).toBeNull();
+      const created = await auth.createLogin(email, password);
+      expect(created).not.toBeNull();
+      expect(await auth.checkPassword(email, "prepared by a stranger")).toBeNull();
+      expect(await auth.checkPassword(email, password)).toEqual(created);
     });
 
     it("accepts only the newest password", async () => {
-      const subject = await createConfirmedUser("old password");
-      await auth.setPassword(subject, "new password");
+      const auth = await createWith([]);
+      const email = newEmail();
+      const { subject } = (await auth.createLogin(email, password))!;
+      await auth.setPassword(subject, "a new password");
 
-      expect(await auth.checkPassword(email, "old password")).toBeNull();
-      expect(await auth.checkPassword(email, "new password")).toEqual({ subject });
-      expect(await auth.checkPassword("nobody@example.com", "new password")).toBeNull();
+      expect(await auth.checkPassword(email, password)).toBeNull();
+      expect(await auth.checkPassword(email, "a new password")).toEqual({ subject });
     });
   });
 }

@@ -50,7 +50,6 @@ They stay until their page is rebuilt.
 | Start time of a sandbox, and the real CPU use of each language | with the judge, needs a live key |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
-| What Supabase does with a sign-up for a login that was never confirmed | first live test |
 | Gemini's daily limits and today's free models | before the assistant |
 | Whether Groq, OpenRouter and Cloudflare open an account without a card | when the keys are made |
 | How often other apps already use the shared free quotas | by the person who deploys |

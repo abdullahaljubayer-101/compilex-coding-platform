@@ -1,53 +1,37 @@
 import { randomUUID } from "node:crypto";
-import type { AuthProvider, Proof } from "../../ports/auth-provider.ts";
+import type { AuthProvider } from "../../ports/auth-provider.ts";
 
-interface Login {
-  subject: string;
+export interface MemoryLogin {
   email: string;
-  confirmed: boolean;
   /** Not hashed, because it lives only in the memory of a test or of a computer without a database. */
-  password: string | null;
+  password: string;
+  isConfirmed: boolean;
 }
 
-export function createMemoryAuthProvider(): AuthProvider {
-  const logins = new Map<string, Login>();
-  const subjectsByProof = new Map<string, string>();
+export function createMemoryAuthProvider(existing: MemoryLogin[] = []): AuthProvider {
+  const logins = new Map(existing.map((login) => [randomUUID() as string, { ...login, email: normalize(login.email) }]));
 
-  const findByEmail = (email: string) => [...logins.values()].find((login) => login.email === normalize(email));
-
-  function createProof(subject: string, purpose: Proof["purpose"]): Proof {
-    const proof = { purpose, token: randomUUID() };
-    subjectsByProof.set(proofKey(proof), subject);
-    return proof;
-  }
+  const findByEmail = (email: string) => [...logins].find(([, login]) => login.email === normalize(email));
 
   return {
-    createUnconfirmedUser(email) {
-      if (findByEmail(email)) return Promise.resolve({ kind: "exists" });
-
-      const subject = randomUUID();
-      logins.set(subject, { subject, email: normalize(email), confirmed: false, password: null });
-      return Promise.resolve({ kind: "created", subject, proof: createProof(subject, "sign-up") });
+    findLogin(email) {
+      const found = findByEmail(email);
+      return Promise.resolve(found ? { subject: found[0], isConfirmed: found[1].isConfirmed } : null);
     },
 
-    createEmailProof(email, purpose) {
-      const login = findByEmail(email);
-      return Promise.resolve(login ? { subject: login.subject, proof: createProof(login.subject, purpose) } : null);
-    },
+    createLogin(email, password) {
+      const found = findByEmail(email);
+      if (found?.[1].isConfirmed) return Promise.resolve(null);
 
-    redeemProof(proof) {
-      const login = logins.get(subjectsByProof.get(proofKey(proof)) ?? "");
-      if (!login) return Promise.resolve(null);
-
-      subjectsByProof.delete(proofKey(proof));
-      login.confirmed = true;
-      return Promise.resolve({ subject: login.subject });
+      const subject = found?.[0] ?? randomUUID();
+      logins.set(subject, { email: normalize(email), password, isConfirmed: true });
+      return Promise.resolve({ subject });
     },
 
     checkPassword(email, password) {
-      const login = findByEmail(email);
-      const isRight = login?.confirmed === true && login.password !== null && login.password === password;
-      return Promise.resolve(isRight ? { subject: login.subject } : null);
+      const found = findByEmail(email);
+      const isRight = found?.[1].isConfirmed === true && found[1].password === password;
+      return Promise.resolve(isRight ? { subject: found[0] } : null);
     },
 
     setPassword(subject, newPassword) {
@@ -60,4 +44,3 @@ export function createMemoryAuthProvider(): AuthProvider {
 }
 
 const normalize = (email: string) => email.trim().toLowerCase();
-const proofKey = (proof: Proof) => `${proof.purpose}:${proof.token}`;

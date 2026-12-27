@@ -10,11 +10,13 @@
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "start": "node --env-file-if-exists=.env src/server.ts",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
+    "auth-server": "docker compose --file tests/auth-server/compose.yaml up --detach --wait",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@compilex/shared": "0.0.0",
+    "@supabase/supabase-js": "2.121.0",
     "@vercel/functions": "4.0.8",
     "express": "5.3.0",
     "kysely": "0.29.10",

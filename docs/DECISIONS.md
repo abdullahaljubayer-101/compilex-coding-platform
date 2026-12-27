@@ -9,7 +9,7 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 3 | Migrations use the session pooler, the API uses the transaction pooler | Kysely's migration lock belongs to a session, which transaction mode does not keep | Approved |
 | 4 | Our own session cookie and `sessions` table. Supabase Auth only proves who someone is | The login is shared. Supabase's "sign out others" would also sign people out of the other apps | Approved |
 | 5 | Two-step sign-in is our own TOTP, stored encrypted in `compilex` | Same reason: turning on a Supabase factor ends all other sessions of the shared login | Approved |
-| 6 | Our own 6-digit codes, with Supabase's token kept behind them | Always 6 digits, our own number of tries, no change to the shared project's settings | Approved |
+| 6 | Our own 6-digit codes, with Supabase's token kept behind them | Always 6 digits, our own number of tries, no change to the shared project's settings | Approved, made simpler by 42 |
 | 7 | The password is chosen after the email is proven | Nobody can prepare an account for another person's address | Approved |
 | 8 | Real admins must turn two-step on before the admin area opens | Admins can see CVs and personal data. Asking alone would be too weak | Approved |
 | 9 | Algorithm problems are full programs, and the starter code reads the input | Same rules in five languages, nothing hidden, same as the compiler page | Approved |
@@ -45,3 +45,5 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 39 | CI compares every page with the version before the push and prints what changed | Old pages must not change by accident. It only informs and never fails | Approved |
 | 40 | The invented photos and the random "+ pts" numbers are gone already | The photos came from other sites, and React's lint rules refuse random numbers in a page | Approved |
 | 41 | GitHub Actions saves the pictures of all pages to a branch named `screenshots`. It holds one commit that is replaced each time, only that job may write, and it is never merged | The pages can be looked at without downloading files from GitHub, and the repo does not grow. The branch must be deleted at the handover | Approved |
+| 42 | No token of Supabase is kept behind our codes, and a login is created only after the email is proven | A test with the real login server showed that confirming with a token would switch on a password that a stranger had prepared. It is also less code, and no unconfirmed addresses reach the shared user list | Proposed |
+| 43 | Account and profile are one table, `users` | They are always read together | Proposed |
