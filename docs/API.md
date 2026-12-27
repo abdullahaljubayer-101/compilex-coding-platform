@@ -1,0 +1,126 @@
+# API routes and permissions
+
+Base path `/api`. JSON in and out, checked with Zod on both sides. Lists use `?cursor=&limit=` with a maximum of 50. `GET` never changes anything.
+
+Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A** admin, **C** cron secret. "own" means the row must belong to the caller.
+
+## System
+
+| Route | Who | What |
+|---|---|---|
+| `GET /health` | P | a small real database query |
+| `GET /docs`, `GET /openapi.json` | P | API reference |
+| `GET /cron/nightly` | C | demo reset, old session and file clean-up |
+
+## Sign-in and account
+
+| Route | Who | What |
+|---|---|---|
+| `POST /auth/sign-up` | P | email, name, role (learner or employer only). Always the same answer |
+| `POST /auth/sign-up/confirm` | P | code, and a password for a new login |
+| `POST /auth/sign-in` | P | email and password |
+| `POST /auth/code`, `POST /auth/code/confirm` | P | sign in with an emailed code |
+| `POST /auth/forgot`, `POST /auth/reset` | P | reset the password with a code |
+| `POST /auth/second-step` | pending session | authenticator or recovery code |
+| `POST /auth/sign-out`, `POST /auth/sign-out-others` | S | |
+| `GET /me`, `PATCH /me/profile`, `DELETE /me` | S own | |
+| `GET /me/sessions` | S own | |
+| `POST /me/password` | S own | asks for the current password |
+| `POST /me/two-factor/start`, `/confirm`, `/disable` | S own | disable asks for the password and a code |
+
+## Demo
+
+| Route | Who | What |
+|---|---|---|
+| `POST /demo/enter` | P | role; makes or reuses the visitor's private copy |
+| `POST /demo/switch` | demo | change role in one click |
+| `POST /demo/leave` | demo | |
+
+## Practice and judge
+
+| Route | Who | What |
+|---|---|---|
+| `GET /problems`, `GET /problems/:slug` | P | hidden tests are never in the answer, only their number |
+| `GET /problems/weekly` | P | |
+| `POST /problems/:id/run` | L, A | visible examples |
+| `POST /problems/:id/submissions` | L, A | all tests |
+| `GET /problems/:id/submissions` | S own | |
+| `GET /submissions/:id` | S own | |
+| `GET`, `PUT /problems/:id/drafts/:language` | S own | |
+| `PUT`, `DELETE /bookmarks/:type/:id` | S own | |
+| `POST /compiler/run` | S | any code with input |
+
+## Ranking and people
+
+| Route | Who | What |
+|---|---|---|
+| `GET /leaderboard?period=all` or `month` | P | |
+| `GET /leaderboard?period=friends` | S | the people you follow and you |
+| `GET /leaderboard/improvers` | P | |
+| `GET /people/:username` | P | public profile |
+| `PUT`, `DELETE /people/:username/follow` | L, A | |
+
+## Learning
+
+| Route | Who | What |
+|---|---|---|
+| `GET /paths`, `/courses`, `/courses/:slug`, `/lessons/:id`, `/tutorials`, `/tutorials/:slug` | P | |
+| `POST /enrollments`, `DELETE /enrollments/:type/:id` | S own | |
+| `POST /lessons/:id/quiz` | S own | checks answers and saves progress |
+| `GET /me/learning` | S own | |
+
+## Jobs
+
+| Route | Who | What |
+|---|---|---|
+| `GET /jobs`, `GET /jobs/:id`, `GET /jobs/export.csv` | P | published jobs only |
+| `POST /me/company`, `PATCH /me/company` | E own | |
+| `GET /me/jobs`, `POST /me/jobs`, `PATCH /me/jobs/:id`, `POST /me/jobs/:id/close` | E own | |
+| `GET /me/jobs/:id/applications`, `PATCH /applications/:id/status` | E own job | |
+| `GET`, `POST /me/cvs`, `DELETE /me/cvs/:id` | L own | PDF, 2 MB |
+| `POST /jobs/:id/applications` | L | |
+| `GET /me/applications`, `POST /applications/:id/withdraw` | L own | |
+| `POST /applications/:id/cv-link` | applicant, that job's employer, A | gives a link that works for 60 seconds |
+| `GET /cv/:token` | same person | streams the file and checks the session again |
+
+## Assistant
+
+| Route | Who | What |
+|---|---|---|
+| `GET /assistant/status` | S | what is left today, and when it comes back |
+| `POST /assistant/consent` | S | |
+| `GET /assistant/chats`, `GET`, `DELETE /assistant/chats/:id` | S own | |
+| `POST /assistant/messages` | S | chat, explain an error, review, convert |
+
+## Admin
+
+All need **A**, and real admins need two-step sign-in on.
+
+`GET /admin/numbers`, `GET /admin/users`, `PATCH /admin/users/:id` (role or status), `GET /admin/companies`, `POST /admin/companies/:id/decision`, `GET /admin/jobs`, `POST /admin/jobs/:id/decision`, `GET`, `POST`, `PATCH /admin/problems`, `POST /admin/problems/:id/check` (runs the correct solution), `GET`, `POST`, `PATCH /admin/courses`, `/admin/lessons`, `/admin/tutorials`, `GET /admin/audit`.
+
+## Permission table
+
+Yes = allowed. Own = only their own rows. Copy = works fully, but only inside the visitor's private copy.
+
+| Action | Signed out | Learner | Employer | Admin | Demo learner | Demo employer | Demo admin |
+|---|---|---|---|---|---|---|---|
+| Read problems, lessons, tutorials, jobs, leaderboard | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Use the visualizer | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Use the compiler page | No | Yes | Yes | Yes | Copy | Copy | Copy |
+| Run and submit problems, earn XP | No | Yes | No | Yes, no XP | Copy | No | Copy, no XP |
+| Read submissions and drafts | No | Own | Own | Own | Own | Own | Own |
+| Bookmark, enroll, take quizzes | No | Own | Own | Own | Copy | Copy | Copy |
+| Follow people | No | Yes | No | Yes | Copy | No | Copy |
+| Use the assistant | No | Yes | Yes | Yes | Copy | Copy | Copy |
+| Upload a CV, apply for a job | No | Yes | No | No | Copy | No | No |
+| Create a company, post and edit jobs | No | No | Own | No | No | Copy | No |
+| See applications, change their status | No | Own, read only | Own jobs | Read | Own, read only | Copy | Copy, read |
+| Open a CV | No | Own | Own jobs | Yes, logged | Own | Copy | Copy |
+| Approve companies and jobs | No | No | No | Yes | No | No | Copy |
+| Manage problems, lessons, tutorials | No | No | No | Yes | No | No | Copy |
+| See users, suspend, change role | No | No | No | Yes, not themselves | No | No | Copy, sample people only |
+| See platform numbers and the audit log | No | No | No | Yes | No | No | Copy |
+| Change password, email codes, two-step | No | Own | Own | Own | No, explained | No, explained | No, explained |
+| Delete the account | No | Own | Own | Own | No, "Leave demo" instead | Same | Same |
+
+`policies/permissions.ts` holds this table as code. A test reads every route and fails if one has no rule. Another test calls each protected route as every role, and with other people's ids.
