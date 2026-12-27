@@ -11,7 +11,7 @@ All tables live in the Postgres schema `compilex`. Nothing touches `public`, `au
 |---|---|
 | `live` | real people and what they do |
 | `sample` | the made-up world. Only the seed and the nightly job write here |
-| `shared` | problems, courses, lessons and tutorials, the same for everyone |
+| `shared` | courses, lessons and tutorials, the same for everyone |
 | an id | a private copy: one demo visit, or the starter data of one real employer or admin |
 
 ### Who reads and writes what
@@ -26,7 +26,7 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 | Real employer | `shared`, `sample`, `live`, the own starter copy | `live`, and the starter copy for its own rows |
 | Real admin | `shared`, `sample`, `live`, the own starter copy | `live`, `shared` for problems and lessons, and the starter copy for its own rows |
 
-- The scope comes from the session, never from the request. Every repository method takes it as its first argument. A contract test checks each method for leaks: a demo scope must never return a `live` row.
+- The scope comes from the session, never from the request. Every repository method that shows people to each other takes it as its first argument. Methods for things that only the owner may see, like drafts, take the id of the signed-in person instead. A contract test checks each method for leaks: a demo scope must never return a `live` row.
 - A row that a real person makes about a sample row belongs to `live`. Example: a real learner follows a sample person, or applies to a sample job. The sample row itself does not change.
 - So every count is taken inside the reader's scope. A demo visitor who opens a sample person sees the followers from the sample world and the own visit, not the real ones.
 - If a demo admin edits a problem or a lesson, the edit is saved as a private copy (`origin_id` points to the original) that only this visit sees.
@@ -55,21 +55,22 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 
 | Table | Main columns | Notes |
 |---|---|---|
-| `problems` | id, workspace_id, origin_id, slug, title, category, difficulty, statement_md, constraints_md, xp, time_limit_ms, memory_limit_mb, checker, version, status, minutes_estimate | unique (workspace_id, slug) |
-| `problem_starters` | problem_id, language, code | also says which languages are offered |
-| `problem_tests` | id, problem_id, position, is_hidden, input, expected, explanation | hidden rows have their own repository method that only the judge uses |
-| `problem_hints` | problem_id, position, text | |
-| `problem_tags` | problem_id, tag | related problems share a category and tags |
-| `submissions` | id, workspace_id, user_id, problem_id, problem_version, language, code, code_hash, status, verdict, passed, total, first_failed, time_ms, memory_kb, message, reused_from, created_at, finished_at | |
-| `drafts` | user_id, problem_id, language, code, updated_at | key (user_id, problem_id, language) |
-| `bookmarks` | user_id, target_type, target_id, created_at | problems, courses and tutorials |
-| `weekly_challenges` | week_start, problem_id, bonus_xp, ends_at | written once per week, so adding problems later does not change the past |
+| `submissions` | id, workspace_id, user_id, problem_slug, problem_version, language, code, code_hash, verdict, passed, total, result, created_at | unique (user_id, problem_slug, code_hash): the same code again updates its row, and an accepted one never changes. `result` is what the page shows, so it holds nothing of a hidden test |
+| `drafts` | user_id, problem_slug, language, code, updated_at | key (user_id, problem_slug, language) |
+| `bookmarks` | user_id, target_type, target_id, created_at | key (user_id, target_type, target_id). Problems now, courses and tutorials later |
+| `weekly_challenges` | week_start, problem_slug, bonus_xp | written once per week, so adding problems later does not change a week |
+
+The problems themselves are files in `backend/content/problems`, with their texts, starter code, examples, solution and the way to make the hidden tests from the secret. `problem_slug` points to them, so a slug never changes. What an admin edits on the site comes with the admin pages, as changes on top of the files.
+
+- A problem counts as solved when an accepted submission exists. No mark is stored, so none can be wrong.
+- Everything above belongs to its user and disappears with the account or the demo visit.
+- An answer or a draft has at most 16 KB. The limits for running code allow at most 1,800 new answers in 30 days from all real accounts together, which is 29 MB in the worst case. The free database has 500 MB.
 
 ## Ranking
 
 | Table | Main columns | Notes |
 |---|---|---|
-| `xp_events` | id, user_id, workspace_id, reason, ref_id, amount, created_at | unique (user_id, reason, ref_id): this alone makes XP count once, even when two submissions arrive together |
+| `xp_events` | user_id, reason, ref, workspace_id, amount, created_at | key (user_id, reason, ref): this alone makes XP count once, even when two submissions arrive together. `ref` is the slug of the problem, also for the weekly bonus |
 | `activity_days` | user_id, day | key (user_id, day), Dhaka date |
 | `user_badges` | user_id, badge, earned_at | badge rules live in code |
 | `follows` | follower_id, followed_id, created_at | |
@@ -81,7 +82,8 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 - The week runs Monday 00:00 to Sunday 23:59 in Dhaka.
 - Sample people have XP from very low to high. The lowest have 10, 20 and 40 XP, so one easy problem is enough to pass someone on the first day. The monthly board follows the same rule.
 - A new learner has 0 XP, no badges and no history. Nothing is invented for real people.
-- Recommended: unsolved problems from the category where you solved the fewest, easiest first. The page says so.
+- The weekly bonus counts for a right answer that is submitted in the week, also when the problem was solved before. Each problem gives it once in a lifetime.
+- Recommended: four unsolved problems from the categories where you solved the fewest, easiest first. The page says so.
 
 ## Learning
 
@@ -135,8 +137,9 @@ IP addresses are stored only as a keyed hash. Limits for minutes and hours are d
 ## The nightly job
 
 1. Moves all dates of the sample world forward by the days since the last move. Totals and streaks of sample people stay the same, and "this week" and "this month" are never empty.
-2. Deletes demo visits that are over, with their files.
-3. Deletes expired sessions, used or expired codes, old counters, old results of the judge, and files that belong to a deleted account.
+2. Writes the solved problems and points of the sample people again, and the challenge of the week if nobody has looked yet.
+3. Deletes demo visits that are over, with their files.
+4. Deletes expired sessions, used or expired codes, old counters, old results of the judge, and files that belong to a deleted account.
 
 It never changes or deletes what a real account did: no submission, follow, XP, application, job or starter copy. A test runs it on a database with real rows and compares them before and after.
 

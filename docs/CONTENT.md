@@ -16,7 +16,7 @@ All five languages for Algorithms and Data Structures, SQL for Database, JavaScr
 
 "Three Sum" and "Two Sum" are common exercise names. The story, examples and tests are our own.
 
-The first ten cover every category and every kind of check: Two Sum, Three Sum, Linked List, Binary Search Tree, Format a Relative Time, Responsive Dashboard, Parse a Query String, RESTful API, Employees by Department, SQL Optimization. The other twenty come after them (part 5b).
+The first ten cover every category and every kind of check: Two Sum, Three Sum, Linked List, Binary Search Tree, Format a Relative Time, Responsive Dashboard, Parse a Query String, RESTful API, Employees by Department, SQL Optimization. They are ready. The other twenty come after them (part 5b).
 
 ## Courses (6) and lessons (30)
 
@@ -47,7 +47,7 @@ First Solve, 7 Day Streak, 30 Day Streak, Five Languages, All Categories, Weekly
 
 ## Sample world
 
-40 people, 8 companies, 24 jobs, about 600 submissions and 60 applications, spread over the last 90 days. All marked with a small "Sample" label. Everyone sees it.
+40 people, 8 companies, 24 jobs, the solved problems of 32 learners and 60 applications, spread over the last 90 days. All marked with a small "Sample" label. Everyone sees it.
 
 Each phase adds the sample data of its own features. A feature is not finished while its page is empty.
 
@@ -55,7 +55,7 @@ Each phase adds the sample data of its own features. A feature is not finished w
 |---|---|
 | 3 Accounts | the 40 people with profiles, the three demo users |
 | 4 Judge | an example program for each language on the compiler page |
-| 5 Practice | problems, submissions, weekly challenges |
+| 5 Practice | problems, what the sample people have solved, their points, the challenge of the week, and a small history for the learner of each demo visit |
 | 6 Ranking | XP from very low to high, streaks, badges, follows |
 | 7 Learn | courses, tutorials, progress of sample people |
 | 8 Jobs | companies, jobs, applications, the sample CV, starter copies |

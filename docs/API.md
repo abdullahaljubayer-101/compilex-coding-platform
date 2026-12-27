@@ -1,6 +1,6 @@
 # API routes and permissions
 
-Base path `/api`. JSON in and out, checked with Zod on both sides. Lists use `?cursor=&limit=` with a maximum of 50. `GET` never changes anything.
+Base path `/api`. JSON in and out, checked with Zod on both sides. Lists use `?cursor=&limit=` with a maximum of 50. `GET` never changes anything of a person. The first look at the problems in a new week writes down the challenge of that week, which is the same for everyone.
 
 What a caller can see depends on the scope of the session (`DATABASE.md`): signed-out visitors see the sample world, demo visitors see the sample world and their own copy, real accounts see the sample world and other real accounts.
 
@@ -45,14 +45,15 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 
 | Route | Who | What |
 |---|---|---|
-| `GET /problems`, `GET /problems/:slug` | P | hidden tests are never in the answer, only their number |
-| `GET /problems/weekly` | P | |
-| `POST /problems/:id/run` | L, A | visible examples |
-| `POST /problems/:id/submissions` | L, A | all tests |
-| `GET /problems/:id/submissions` | S own | |
-| `GET /submissions/:id` | S own | |
-| `GET`, `PUT /problems/:id/drafts/:language` | S own | |
-| `PUT`, `DELETE /bookmarks/:type/:id` | S own | |
+| `GET /problems` | P | all problems with the marks of the reader, the recommended ones, the challenge of the week, solved problems and points |
+| `GET /problems/:slug` | P | everything for the page. Of the hidden tests only their number |
+| `POST /problems/:slug/run` | L, A | the visible examples. Events. Nothing is stored |
+| `POST /problems/:slug/submissions` | L, A | all tests. Events. The answer is stored, and the result says how many points it brought |
+| `GET /problems/:slug/submissions` | S own | the last 20, without the code |
+| `GET /submissions/:id` | S own | with the code and the result. `not_found` for the answer of somebody else, also for admins |
+| `GET /problems/:slug/drafts` | S own | the newest first |
+| `PUT`, `DELETE /problems/:slug/drafts/:language` | S own | at most 16 KB, and 60 changes a minute together with bookmarks |
+| `PUT`, `DELETE /bookmarks/problem/:slug` | S own | doing it twice changes nothing |
 | `POST /compiler/run` | S | any program with its input. Events, see below |
 | `GET /compiler/runs-left` | S own | how many runs are left today |
 | `GET /tasks`, `GET /tasks/:slug` | P | the three small tasks of the compiler page. Of the hidden tests only their number |

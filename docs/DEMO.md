@@ -10,7 +10,7 @@ CompileX is a demo project, so the sample world is not only for the demo. Everyo
 |---|---|---|
 | Two recruiters at once | they see and undo each other's work | each has their own story |
 | Text and files from visitors | visible to the next visitor | visible only to the visitor who wrote them |
-| Cost | none | about 200 small rows for each visit, removed at night |
+| Cost | none | a small number of rows for each visit, about 15 so far, removed at night |
 | Extra code | a little | a workspace filter in every query |
 
 **Recommendation: a private copy.** Shared accounts would let any visitor leave text or files for the next recruiter, and one visitor's reset would break another one's tour.
@@ -21,6 +21,7 @@ How it works:
 - Entering the demo creates a visit with its own three users, one per role. They share one workspace, so the learner's application reaches the employer, and the employer's new job reaches the admin.
 - What the visitor may change is copied into the visit: one company with jobs and applications, companies and jobs waiting for approval, eight sample people to manage, and the learner's history.
 - Editing a shared problem or lesson as the demo admin saves a private copy for this visit.
+- The learner of a new visit has solved three problems already, with one wrong try, two bookmarks and a draft. The page marks these answers with "Sample", and a test proves that they are what they say.
 - Coming back in the same browser on the same day opens the same visit.
 
 The demo users are not logins. Our backend creates the session itself, so the shared user list stays clean, no password exists that could leak, and **`DEMO_PASSWORD` is not needed**.
@@ -87,11 +88,11 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Edit profile | all | `/settings` | 3 | yes |
 | Run code in JavaScript, Python, Java, C, C++ with input | all | `/compiler` | 4 | yes |
 | Three small tasks: run the examples, submit with hidden tests | all | `/compiler/:slug` | 4 | yes |
-| Search, filters, four tabs, bookmarks | learner | `/practice` | 5a | |
-| Run and submit, all results, hints, related problems | learner | `/practice/problem/:slug` | 5a | |
-| SQL, backend and frontend problems | learner | `/practice/problem/:slug` | 5a, all 30 in 5b | |
-| Saved drafts, past submissions | learner | `/practice/problem/:slug` | 5a | |
-| Weekly challenge with bonus | learner | `/practice` | 5a | |
+| Search, filters, four tabs, bookmarks | learner | `/practice` | 5a | yes |
+| Run and submit, all results, hints, related problems | learner | `/practice/problem/:slug` | 5a | yes |
+| SQL, backend and frontend problems | learner | `/practice/problem/:slug` | 5a, all 30 in 5b | yes, the first 10 |
+| Saved drafts, past submissions | learner | `/practice/problem/:slug` | 5a | yes |
+| Weekly challenge with bonus | learner | `/practice` | 5a | yes |
 | XP, level, streak, badges | learner | `/people/:username` | 6 | |
 | Leaderboard: global, monthly, friends, improvers | learner | `/leaderboard` | 6 | |
 | Follow people, public profile | learner | `/people/:username` | 6 | |

@@ -10,7 +10,7 @@
 
 **CompileX** is an all-in-one coding platform: write and run code, solve problems, climb the leaderboard, follow learning paths and find tech jobs, all in one place. 👨‍💻🏆
 
-It started as a **university team project**, where we designed and built the whole frontend. Accounts and the demo are real now. The older pages are interactive but still run on mock data.
+It started as a **university team project**, where we designed and built the whole frontend. Accounts, the demo, the compiler and the practice problems are real now. The older pages are interactive but still run on mock data.
 
 > 🚧 **What's next:** I'm turning CompileX into a **full-stack app**, with a real backend, database, authentication and a working code runner and judge. This README will grow as those pieces land.
 
@@ -21,8 +21,8 @@ It started as a **university team project**, where we designed and built the who
 | Page | Route | What's there |
 | ---- | ----- | ------------ |
 | 🏠 **Landing** | `/` | Hero, feature cards, a live-looking code preview and a call to action |
-| 🧩 **Practice** | `/practice` | Problem list across topics like algorithms, data structures, front-end, APIs and SQL |
-| 📝 **Problem detail** | `/practice/problem/:id` | Problem statement, examples, constraints, a code editor with language picker, and *Run* / *Submit* buttons |
+| 🧩 **Practice** | `/practice` | Problems from algorithms to SQL with search, filters, bookmarks, points and a weekly challenge |
+| 📝 **Problem detail** | `/practice/problem/:slug` | Statement, examples and hints, a code editor for five languages or SQL, *Run* and *Submit* with hidden tests, saved drafts and past answers |
 | 📚 **Learn** | `/learn` | Learning paths (Front-End, Back-End, Full-Stack) and tutorials with progress tracking |
 | 🏆 **Leaderboard** | `/leaderboard` | Global ranking of coders |
 | 💼 **Jobs** | `/jobs` | Job and internship board with search and filters for job type and experience level |
@@ -35,8 +35,8 @@ The full-stack version will bring the features the landing page promises:
 
 - [x] Backend API and database
 - [x] User accounts and authentication
-- [ ] **Multi-language code compiler**
-- [ ] **Automatic judging system** for practice problems
+- [x] **Multi-language code compiler**
+- [x] **Automatic judging system** for practice problems
 - [ ] **Ranks and badges** on a real leaderboard
 - [ ] **Algorithm visualizer**
 - [ ] **Jobs portal** with real listings

@@ -9,7 +9,7 @@
 
 ## Now
 
-The judge is approved, and the problems that a real Vercel Sandbox showed are fixed. Now the problem page and the first 10 problems follow (phase 5a).
+Part 5a is finished: the problem page and the first 10 problems, with attempts, drafts, bookmarks and the weekly challenge. It waits for a review. Part 5b starts after that.
 
 ## Done
 
@@ -30,13 +30,18 @@ The judge is approved, and the problems that a real Vercel Sandbox showed are fi
 - **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
 - **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 December 2026. All languages, SQL and every attack passed. The six problems that it showed are fixed
 - **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and three small tasks with hidden tests
+- **First 10 problems:** two for each category, with our own texts, examples, hints and hidden tests. Each one is proven with right, wrong, slow and starter answers in every language it offers
+- **Practice page:** search, filters, four lists (all, recommended, completed, bookmarked), points, and the challenge of the week with a real end time
+- **Problem page:** examples with tables for queries, hints one by one, Run and Submit, drafts in the account for each language, past answers with code and result, people who solved it, related problems
+- **Points:** once for each problem and person, also when two answers arrive at the same moment
+- **Sample activity:** what 32 sample learners have solved, from nothing to all ten, with dates that move on every night
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done
 
 - The old pages still show made-up data and are not connected to the API
 - `AiProvider` has no interface yet
-- Attempts, drafts and points are not stored. They come with the problem pages
+- The other 20 problems (part 5b). Levels, streaks, badges and the real leaderboard come with the ranking phase
 - The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
 - Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
 
@@ -46,12 +51,10 @@ They stay until their page is rebuilt.
 
 | Problem | Where |
 |---|---|
-| Wider than a phone (630 px and 404 px on a 390 px screen) | `/practice`, `/learn` |
-| Buttons that do nothing | `/practice`, `/learn`, `/jobs`, `/leaderboard` |
-| Every problem opens "Two Sum", and Run and Submit always pass | `/practice/problem/:id` |
+| Wider than a phone (404 px on a 390 px screen) | `/learn` |
+| Buttons that do nothing | `/learn`, `/jobs`, `/leaderboard` |
 | `/learn/tutorial/:id` shows the 404 page | `/learn` |
 | "Monthly" and "Friends" are empty | `/leaderboard` |
-| `104` and `-109` instead of 10⁴ and -10⁹ | `/practice/problem/:id` |
 | Sentences that promise features which are not there yet | `/`, `/jobs` |
 
 ## Not checked yet
@@ -59,6 +62,8 @@ They stay until their page is rebuilt.
 | What | When |
 |---|---|
 | The fixes for the judge in a real Vercel Sandbox: the recipe with the link of sudo, the 15 seconds to get ready and the second machine | with a new snapshot and `npm run test:sandbox`, steps in `HANDOVER.md` |
+| The time limits of the 10 problems in a real Vercel Sandbox, most of all for Java and Python | the same command. It prints the answers that come closest to their limit |
+| The new tables of the practice pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
@@ -87,4 +92,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Phase 5a: the problem page and the first 10 problems, with attempts, drafts, bookmarks and the weekly challenge.
+Part 5b: the other 20 problems. It starts after the review of 5a.

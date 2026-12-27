@@ -171,9 +171,9 @@ This happens in the API, in `backend/src/services/judge`. A problem says how its
 
 ## Three small tasks to try it
 
-The problems come with their own pages later. Until then the compiler page has three small tasks, one of each kind: a program in five languages, a JavaScript function and an SQL query. They live in `backend/content/tasks`, with the way to make their hidden tests from the secret.
+The compiler page has three small tasks, one of each kind: a program in five languages, a JavaScript function and an SQL query. They live in `backend/content/tasks`, with the way to make their hidden tests from the secret.
 
-"Run the examples" uses the visible tests only. "Submit" uses all of them. Nothing is stored about who submitted what: attempts, drafts and points come with the problem pages.
+"Run the examples" uses the visible tests only. "Submit" uses all of them. Nothing is stored about who submitted what. That is for the real problems on the practice page.
 
 ## Saved results
 
@@ -181,4 +181,18 @@ The same code for the same tests always gives the same result, so it is judged o
 
 ## Proof
 
-A test runs a right answer in every offered language (must pass) and wrong ones (must fail), for every task and later for every problem. The wrong ones include the starter code, answers that only know the visible examples, and typical mistakes like a number that is too big for its type.
+A test runs a right answer in every offered language (must pass) and wrong ones (must fail), for every task and every problem. The wrong ones include the starter code, answers that only know the visible examples, and typical mistakes like a number that is too big for its type.
+
+## How the problems are proven
+
+`backend/tests/judge/problems.test.ts` judges real programs in the real container, for each problem in `backend/content/problems`:
+
+| Answer | What must happen |
+|---|---|
+| a right one in every offered language | accepted, with at most 40 percent of the time limit |
+| the code to begin with, in every language | it runs, and is wrong |
+| one that only knows the visible examples | the examples pass, the hidden tests do not |
+| typical mistakes, each with a name | wrong |
+| a slow one, in every language, where the problem asks for a fast one | right on the examples, and stopped by the time limit at a hidden test |
+
+The time limit is the same for every problem: 2 seconds for each test, and 4 seconds for Python and Java. The hungriest right answer, Three Sum in Python, needs about 0.75 seconds in Docker. `backend/tests/live/problems.live.ts` checks the same in a real sandbox and prints the eight answers that come closest to their limit. It fails when one needs more than 60 percent.

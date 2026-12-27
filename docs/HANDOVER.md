@@ -36,7 +36,7 @@ They read `backend/.env`.
 | Command | What it does |
 |---|---|
 | `npm run migrate --workspace backend` | Creates or updates the tables in the schema `compilex` |
-| `npm run seed --workspace backend` | Adds the sample people, or brings them up to date. It can run again at any time |
+| `npm run seed --workspace backend` | Adds the sample people and what they have solved, or brings them up to date. It can run again at any time. Run it after `migrate` when a phase added tables |
 | `npm run make-admin --workspace backend -- name@example.com` | Makes an existing CompileX account an admin. Two-step sign-in is needed before the admin pages open |
 
 The commands of the judge are in the next section.
@@ -79,13 +79,13 @@ Node.js 24 is needed, no Docker. Run everything in the folder of the project.
    npm run judge:snapshot --workspace backend
    ```
 
-3. Test it, with the id from step 2. It takes 5 to 10 minutes, because Vercel starts only 20 new machines a minute.
+3. Test it, with the id from step 2. It takes 10 to 15 minutes, because Vercel starts only 20 new machines a minute.
 
    ```bash
    JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
    ```
 
-   It runs all five languages and SQL, every attack of `JUDGE.md`, and checks that no sandbox is left. It uses about 90 of the 5,000 sandboxes of a month and about 8 minutes of the 5 hours. The last lines tell the exact numbers, and how many machines did not get ready and were replaced. More than one or two of them would be a sign of a problem.
+   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to the 10 problems, and checks that no sandbox is left. It uses about 130 of the 5,000 sandboxes of a month and about 12 minutes of the 5 hours. The last lines of each part tell the exact numbers, and how many machines did not get ready and were replaced. More than one or two of them would be a sign of a problem.
 
 4. Only when all tests pass: add `JUDGE_SNAPSHOT_ID` and `JUDGE_TEST_SEED` to the environment variables of the Vercel project, for Production, and deploy again.
 
@@ -103,6 +103,7 @@ Everything else was tested with the same recipe and the same runner script in Do
 
 - The runner script may do in a sandbox what it needs to close the machine. If not, it stops and runs nothing.
 - Vercel's own network rule works, and a program finds nothing of Vercel in the machine.
+- The time limits of the problems are fair for Java and Python. The test prints the eight right answers that need the biggest part of their time. In Docker the first one needs 19 percent. If one needs more than 60 percent, the test fails: then tell it, because the problem or the limit has to change.
 - The real time of a run and the real processor time. Measured so far: 4.5 to 6.9 seconds from start to end, and 3.5 to 3.6 seconds of processor time. If the runs take much longer, the snapshot may not be cached yet. Try again. If the processor time is above 4 seconds, tell it, because the limits count on it.
 
 ### On the live site
@@ -110,13 +111,14 @@ Everything else was tested with the same recipe and the same runner script in Do
 1. Open the compiler page and run a small program in each language. The page must say "Running your code" at once, before the result. If both appear together, Vercel holds the answer back, which harms nothing.
 2. Look at the project in Vercel, under Sandboxes. Each run is one sandbox with the tag `part: judge`, and none is still running a minute later.
 3. Start an endless loop. After a few seconds the page says that the time limit was reached.
-4. Look at the usage of the account after a few days. It must stay far below 5 hours of processor time and 5,000 sandboxes in 30 days.
+4. Open a problem on the practice page as a demo learner, submit a right answer, and look at the points. Then submit it again: the points must not change.
+5. Look at the usage of the account after a few days. It must stay far below 5 hours of processor time and 5,000 sandboxes in 30 days.
 
 ## To test with the real Supabase project
 
 Everything here passes with the same login server on a computer (version 2.200.0) and a local Postgres 17. The live project may answer differently.
 
-1. The migration and the sample people, as `compilex_app`, through the pooler and with the certificate.
+1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate.
 2. Sign up with a new address. The login appears in Supabase with `app_metadata.app = "compilex"`, and Supabase sends no email itself.
 3. A password that is too weak for the rules of the project. We ask for 10 characters, a letter from a to z and a digit. If the project asks for more, the page says so and another password works with the same code. Check the rules under Authentication, Sign In / Providers, Email. If they ask for more than ours, change `newPasswordSchema` and `newPasswordRule` in `shared/src/account.ts`.
 4. Sign in with a password, with an email code, with two-step sign-in, and reset a password.
