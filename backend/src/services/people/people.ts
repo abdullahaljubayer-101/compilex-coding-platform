@@ -1,4 +1,11 @@
-import type { ProfileInput, PublicProfile, SignUpRole, UserList, UserListQuery } from "@compilex/shared";
+import {
+  storableTextSchema,
+  type ProfileInput,
+  type PublicProfile,
+  type SignUpRole,
+  type UserList,
+  type UserListQuery,
+} from "@compilex/shared";
 import { AppError, fieldError } from "../../app-error.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Repositories } from "../../ports/database.ts";
@@ -19,7 +26,7 @@ export interface PeopleService {
 export function createPeopleService({ users }: Repositories, clock: Clock): PeopleService {
   return {
     async profile(scope, reader, username) {
-      const user = await users.findByUsername(scope, username);
+      const user = storableTextSchema.safeParse(username).success ? await users.findByUsername(scope, username) : null;
       const isYou = user !== null && user.id === reader?.id;
       if (!user || (!user.isPublic && !isYou) || user.status === "suspended") {
         throw new AppError("not_found", "This person does not exist or keeps the profile private.");

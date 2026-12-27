@@ -46,6 +46,11 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     const { recoveryCodes } = (await owner.post("/me/two-factor/confirm", { code: appCode() })).body;
     expect(recoveryCodes).toHaveLength(8);
 
+    // Postgres cannot store this character. That must be a clear answer and not a broken server.
+    const profile = { displayName: "Nadia", username: "nadia", bio: "a\0b", links: { website: null, github: null, linkedin: null }, isPublic: true };
+    expect((await owner.patch("/me/profile", profile)).status).toBe(400);
+    expect((await owner.get("/people/nadia%00")).status).toBe(404);
+
     const reset = site.openBrowser();
     const asked = (await reset.post("/auth/forgot", { email })).body;
     const resetCode = await site.readCode(email);
@@ -59,6 +64,7 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     expect((await demo.post("/demo/enter", { role: "admin" })).status).toBe(204);
     expect((await demo.get("/admin/users")).body.total).toBe(43);
     expect((await demo.get("/admin/users?search=nadia")).body.total).toBe(0);
+    expect((await demo.get("/admin/users?search=nadia%00")).status).toBe(400);
 
     site.passTime(1);
     expect((await reset.post("/me/delete", { password: newPassword, code: appCode() })).status).toBe(204);

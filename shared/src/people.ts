@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+/** Any text that is kept or searched. Our database cannot store the null character, and nobody can type it. */
+export const storableTextSchema = z
+  .string()
+  .refine((text) => !text.includes("\0"), "This holds an invisible character that cannot be saved. Please remove it");
+
 export const roles = ["learner", "employer", "admin"] as const;
 export const roleSchema = z.enum(roles);
 export type Role = z.infer<typeof roleSchema>;
@@ -42,7 +47,7 @@ export const usernameSchema = z
 export const profileSchema = z.object({
   displayName: displayNameSchema,
   username: usernameSchema,
-  bio: z.string().trim().max(300, "Use at most 300 characters"),
+  bio: storableTextSchema.trim().max(300, "Use at most 300 characters"),
   links: profileLinksSchema,
   isPublic: z.boolean(),
 });
@@ -65,7 +70,7 @@ export const publicProfileSchema = z.object({
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 
 export const userListQuerySchema = z.object({
-  search: z.string().trim().max(100).default(""),
+  search: storableTextSchema.trim().max(100).default(""),
   role: roleSchema.optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });
