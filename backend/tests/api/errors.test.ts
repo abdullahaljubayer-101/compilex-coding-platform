@@ -2,7 +2,7 @@ import { errorBodySchema } from "@compilex/shared";
 import { Router } from "express";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { AppError } from "../../src/http/app-error.ts";
+import { AppError } from "../../src/app-error.ts";
 import { startApp } from "../helpers/start-app.ts";
 
 async function readError(response: Response) {

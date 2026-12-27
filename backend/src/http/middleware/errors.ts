@@ -1,7 +1,7 @@
 import type { ErrorBody } from "@compilex/shared";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { ZodError } from "zod";
-import { AppError } from "../app-error.ts";
+import { AppError } from "../../app-error.ts";
 import { describeError, type Logger } from "../logger.ts";
 
 export const unknownRoute: RequestHandler = () => {

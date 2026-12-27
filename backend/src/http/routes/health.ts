@@ -1,7 +1,7 @@
 import type { Health } from "@compilex/shared";
 import { Router } from "express";
 import type { HealthService } from "../../services/health.ts";
-import { AppError } from "../app-error.ts";
+import { AppError } from "../../app-error.ts";
 
 /** A cron job calls this several times a day. The query keeps a free database from falling asleep. */
 export function healthRoutes(health: HealthService): Router {
