@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Navbar from '@/components/Navbar';
 import { useToast } from '@/hooks/use-toast';
 
@@ -45,7 +44,6 @@ const problemData = {
   successRate: '66.7%',
   averageTime: '15 minutes',
   authorName: 'CompileX Team',
-  authorAvatar: 'https://github.com/shadcn.png',
   relatedProblems: ['Three Sum', 'Four Sum', 'Two Sum II'],
   startingCode: {
     javascript: `function twoSum(nums, target) {

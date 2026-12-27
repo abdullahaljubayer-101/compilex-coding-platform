@@ -11,9 +11,14 @@ const pages = [
 ];
 
 for (const { name, path, heading } of pages) {
-  test(`${name} page opens`, async ({ page }, testInfo) => {
+  test(`${name} page opens and loads nothing from other sites`, async ({ page, baseURL }, testInfo) => {
     const errors: string[] = [];
+    const outside: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      const { protocol, origin } = new URL(request.url());
+      if (protocol.startsWith("http") && origin !== baseURL) outside.push(request.url());
+    });
 
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
@@ -25,6 +30,7 @@ for (const { name, path, heading } of pages) {
     });
 
     expect(errors).toEqual([]);
+    expect(outside).toEqual([]);
   });
 }
 

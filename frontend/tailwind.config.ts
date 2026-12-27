@@ -76,8 +76,8 @@ export default {
 				},
 			},
 			fontFamily: {
-				mono: ['JetBrains Mono', 'monospace'],
-				sans: ['Inter', 'sans-serif'],
+				mono: ['JetBrains Mono Variable', 'monospace'],
+				sans: ['Inter Variable', 'sans-serif'],
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

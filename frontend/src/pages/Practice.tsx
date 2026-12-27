@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -222,7 +222,6 @@ const Practice: React.FC = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <Avatar className="h-16 w-16 border-2 border-compilex-red">
-                <AvatarImage src="https://github.com/shadcn.png" />
                 <AvatarFallback className="bg-compilex-dark-lighter text-white">
                   CN
                 </AvatarFallback>

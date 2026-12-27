@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import Navbar from "@/components/Navbar";
 import { Link, useLocation } from "react-router-dom";
 
@@ -57,7 +57,6 @@ const Learn: React.FC = () => {
             <div className="bg-compilex-dark-lighter p-4 rounded-lg border border-compilex-gray-dark flex flex-col sm:flex-row gap-4 justify-between">
               <div className="flex gap-4 items-center">
                 <Avatar className="h-12 w-12 border-2 border-compilex-red">
-                  <AvatarImage src="https://github.com/shadcn.png" />
                   <AvatarFallback>CN</AvatarFallback>
                 </Avatar>
                 <div>
@@ -228,7 +227,6 @@ const LearningPathCard: React.FC<{ path: LearningPath }> = ({ path }) => {
 type Course = {
   title: string;
   author: string;
-  authorAvatar?: string;
   level: "Beginner" | "Intermediate" | "Advanced";
   tags: string[];
   duration: string;
@@ -243,9 +241,6 @@ const CourseCard: React.FC<{ course: Course }> = ({ course }) => {
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <Avatar className="h-6 w-6">
-              <AvatarImage
-                src={course.authorAvatar || "https://github.com/shadcn.png"}
-              />
               <AvatarFallback>{course.author.substring(0, 2)}</AvatarFallback>
             </Avatar>
             <span className="text-sm text-gray-400">{course.author}</span>
@@ -395,7 +390,6 @@ const recommendedCourses: Course[] = [
   {
     title: "Advanced React Patterns",
     author: "Sarah Johnson",
-    authorAvatar: "https://i.pravatar.cc/150?img=1",
     level: "Advanced",
     tags: ["React", "JavaScript", "Frontend"],
     duration: "12 hours",
@@ -405,7 +399,6 @@ const recommendedCourses: Course[] = [
   {
     title: "TypeScript Fundamentals",
     author: "Michael Chen",
-    authorAvatar: "https://i.pravatar.cc/150?img=2",
     level: "Intermediate",
     tags: ["TypeScript", "JavaScript"],
     duration: "8 hours",
@@ -414,7 +407,6 @@ const recommendedCourses: Course[] = [
   {
     title: "Data Structures & Algorithms",
     author: "Alex Rodriguez",
-    authorAvatar: "https://i.pravatar.cc/150?img=3",
     level: "Advanced",
     tags: ["DSA", "Problem Solving"],
     duration: "15 hours",
@@ -427,7 +419,6 @@ const allCourses: Course[] = [
   {
     title: "Introduction to Python",
     author: "Emily Parker",
-    authorAvatar: "https://i.pravatar.cc/150?img=4",
     level: "Beginner",
     tags: ["Python", "Backend"],
     duration: "10 hours",
@@ -436,7 +427,6 @@ const allCourses: Course[] = [
   {
     title: "Machine Learning Basics",
     author: "David Lee",
-    authorAvatar: "https://i.pravatar.cc/150?img=5",
     level: "Intermediate",
     tags: ["ML", "Python", "Data Science"],
     duration: "18 hours",
@@ -445,7 +435,6 @@ const allCourses: Course[] = [
   {
     title: "UI/UX Design Principles",
     author: "Nina Smith",
-    authorAvatar: "https://i.pravatar.cc/150?img=6",
     level: "Beginner",
     tags: ["Design", "UI", "UX"],
     duration: "6 hours",
