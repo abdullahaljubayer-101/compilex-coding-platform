@@ -89,7 +89,7 @@ const jobs: Job[] = [
 ];
 
 const JobCard: React.FC<{ job: Job }> = ({ job }) => (
-  <Card className="bg-compliex-dark-lighter border-compliex-gray-dark hover:border-compliex-red transition-colors mb-4">
+  <Card className="bg-compilex-dark-lighter border-compilex-gray-dark hover:border-compilex-red transition-colors mb-4">
     <CardHeader className="pb-3">
       <div className="flex justify-between items-start">
         <div>
@@ -99,27 +99,27 @@ const JobCard: React.FC<{ job: Job }> = ({ job }) => (
           </CardDescription>
         </div>
         <div className="flex flex-col items-end">
-          <span className="text-sm bg-compliex-gray-dark/60 text-white px-3 py-1 rounded-full">{job.type}</span>
-          {job.salary && <span className="text-sm text-compliex-red mt-2">{job.salary}</span>}
+          <span className="text-sm bg-compilex-gray-dark/60 text-white px-3 py-1 rounded-full">{job.type}</span>
+          {job.salary && <span className="text-sm text-compilex-red mt-2">{job.salary}</span>}
         </div>
       </div>
     </CardHeader>
     <CardContent>
       <div className="flex items-center gap-1 mb-3 text-sm text-gray-400">
         <span>Experience:</span>
-        <span className="bg-compliex-dark/80 px-2 py-0.5 rounded text-white">{job.level}</span>
+        <span className="bg-compilex-dark/80 px-2 py-0.5 rounded text-white">{job.level}</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {job.skills.map((skill, i) => (
-          <span key={i} className="bg-compliex-dark/80 text-gray-300 px-3 py-1 rounded-full text-xs">
+          <span key={i} className="bg-compilex-dark/80 text-gray-300 px-3 py-1 rounded-full text-xs">
             {skill}
           </span>
         ))}
       </div>
     </CardContent>
-    <CardFooter className="flex justify-between border-t border-compliex-gray-dark pt-3 mt-2">
+    <CardFooter className="flex justify-between border-t border-compilex-gray-dark pt-3 mt-2">
       <span className="text-xs text-gray-400">Posted on {new Date(job.postedAt).toLocaleDateString()}</span>
-      <Button variant="outline" size="sm" className="text-gray-300 hover:text-white hover:bg-compliex-red hover:border-compliex-red">
+      <Button variant="outline" size="sm" className="text-gray-300 hover:text-white hover:bg-compilex-red hover:border-compilex-red">
         Apply Now
       </Button>
     </CardFooter>
@@ -154,12 +154,12 @@ const Jobs: React.FC = () => {
   const experienceLevels = Array.from(new Set(jobs.map(job => job.level)));
 
   return (
-    <div className="flex flex-col min-h-screen bg-compliex-dark">
+    <div className="flex flex-col min-h-screen bg-compilex-dark">
       <Navbar />
       <div className="container mx-auto px-4 py-24 flex-grow">
         <div className="mb-8 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">
-            Tech <span className="text-compliex-red">Jobs</span> Board
+            Tech <span className="text-compilex-red">Jobs</span> Board
           </h1>
           <p className="text-gray-400 max-w-2xl mx-auto">
             Find your next opportunity in tech. Browse through our curated list of jobs from top companies looking for talented developers.
@@ -169,7 +169,7 @@ const Jobs: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Filters Section */}
           <div className="lg:col-span-1">
-            <Card className="bg-compliex-dark-lighter border-compliex-gray-dark sticky top-24">
+            <Card className="bg-compilex-dark-lighter border-compilex-gray-dark sticky top-24">
               <CardHeader>
                 <CardTitle className="text-lg text-white flex items-center gap-2">
                   <Search className="w-5 h-5" />
@@ -182,7 +182,7 @@ const Jobs: React.FC = () => {
                   <Input
                     type="text"
                     placeholder="Job title, company, or skill..."
-                    className="bg-compliex-dark border-compliex-gray-dark"
+                    className="bg-compilex-dark border-compilex-gray-dark"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -196,7 +196,7 @@ const Jobs: React.FC = () => {
                         key={type}
                         variant={selectedType === type ? "default" : "outline"}
                         size="sm"
-                        className={`mr-2 mb-2 ${selectedType === type ? 'bg-compliex-red border-compliex-red' : 'text-gray-400'}`}
+                        className={`mr-2 mb-2 ${selectedType === type ? 'bg-compilex-red border-compilex-red' : 'text-gray-400'}`}
                         onClick={() => setSelectedType(selectedType === type ? null : type)}
                       >
                         {type}
@@ -213,7 +213,7 @@ const Jobs: React.FC = () => {
                         key={level}
                         variant={selectedLevel === level ? "default" : "outline"}
                         size="sm"
-                        className={`mr-2 mb-2 ${selectedLevel === level ? 'bg-compliex-red border-compliex-red' : 'text-gray-400'}`}
+                        className={`mr-2 mb-2 ${selectedLevel === level ? 'bg-compilex-red border-compilex-red' : 'text-gray-400'}`}
                         onClick={() => setSelectedLevel(selectedLevel === level ? null : level)}
                       >
                         {level}
@@ -237,7 +237,7 @@ const Jobs: React.FC = () => {
           <div className="lg:col-span-3">
             <div className="flex justify-between items-center mb-4">
               <div className="text-white flex items-center">
-                <BriefcaseBusiness className="mr-2 text-compliex-red" />
+                <BriefcaseBusiness className="mr-2 text-compilex-red" />
                 <span className="font-medium">{filteredJobs.length} {filteredJobs.length === 1 ? 'job' : 'jobs'} found</span>
               </div>
               <Button variant="outline" className="text-gray-400" size="sm">
@@ -252,11 +252,11 @@ const Jobs: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 bg-compliex-dark-lighter rounded-lg border border-compliex-gray-dark">
+              <div className="text-center py-12 bg-compilex-dark-lighter rounded-lg border border-compilex-gray-dark">
                 <p className="text-gray-400">No jobs matching your criteria.</p>
                 <Button 
                   variant="link" 
-                  className="text-compliex-red mt-2" 
+                  className="text-compilex-red mt-2" 
                   onClick={handleResetFilters}
                 >
                   Clear filters and try again
@@ -267,12 +267,12 @@ const Jobs: React.FC = () => {
         </div>
         
         {/* For Employers Section */}
-        <div className="mt-16 bg-compliex-dark-lighter border border-compliex-gray-dark rounded-lg p-8 text-center">
+        <div className="mt-16 bg-compilex-dark-lighter border border-compilex-gray-dark rounded-lg p-8 text-center">
           <h2 className="text-2xl font-bold text-white mb-2">Are you hiring?</h2>
           <p className="text-gray-400 mb-6 max-w-2xl mx-auto">
             Post your job listing on our platform and reach thousands of qualified developers ready to take on new challenges.
           </p>
-          <Button className="bg-compliex-red hover:bg-compliex-red-dark text-white">
+          <Button className="bg-compilex-red hover:bg-compilex-red-dark text-white">
             Post a Job
           </Button>
         </div>

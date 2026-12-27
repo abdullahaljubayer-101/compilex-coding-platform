@@ -22,7 +22,7 @@ const Learn: React.FC = () => {
   const defaultTab = searchParams.get("tab") || "paths";
 
   return (
-    <div className="min-h-screen bg-compliex-dark">
+    <div className="min-h-screen bg-compilex-dark">
       <Navbar />
       {/* Page header */}
       <div className="pt-24 pb-8 px-4 md:px-8">
@@ -42,11 +42,11 @@ const Learn: React.FC = () => {
                 <div className="relative w-full md:w-64">
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
                   <Input
-                    className="pl-9 bg-compliex-dark-lighter border-compliex-gray-dark"
+                    className="pl-9 bg-compilex-dark-lighter border-compilex-gray-dark"
                     placeholder="Search courses..."
                   />
                 </div>
-                <Button variant="outline" className="border-compliex-gray-dark">
+                <Button variant="outline" className="border-compilex-gray-dark">
                   <Filter className="h-4 w-4 mr-2" />
                   Filters
                 </Button>
@@ -54,9 +54,9 @@ const Learn: React.FC = () => {
             </div>
 
             {/* User progress summary */}
-            <div className="bg-compliex-dark-lighter p-4 rounded-lg border border-compliex-gray-dark flex flex-col sm:flex-row gap-4 justify-between">
+            <div className="bg-compilex-dark-lighter p-4 rounded-lg border border-compilex-gray-dark flex flex-col sm:flex-row gap-4 justify-between">
               <div className="flex gap-4 items-center">
-                <Avatar className="h-12 w-12 border-2 border-compliex-red">
+                <Avatar className="h-12 w-12 border-2 border-compilex-red">
                   <AvatarImage src="https://github.com/shadcn.png" />
                   <AvatarFallback>CN</AvatarFallback>
                 </Avatar>
@@ -71,9 +71,9 @@ const Learn: React.FC = () => {
               </div>
               <div className="flex gap-4 items-center">
                 <div className="flex flex-col">
-                  <div className="w-full bg-compliex-gray-dark rounded-full h-2.5">
+                  <div className="w-full bg-compilex-gray-dark rounded-full h-2.5">
                     <div
-                      className="bg-compliex-red h-2.5 rounded-full"
+                      className="bg-compilex-red h-2.5 rounded-full"
                       style={{ width: "42%" }}
                     ></div>
                   </div>
@@ -82,7 +82,7 @@ const Learn: React.FC = () => {
                     <span className="text-xs text-gray-400">42%</span>
                   </div>
                 </div>
-                <Button className="bg-compliex-red hover:bg-compliex-red-dark">
+                <Button className="bg-compilex-red hover:bg-compilex-red-dark">
                   Continue
                 </Button>
               </div>
@@ -95,7 +95,7 @@ const Learn: React.FC = () => {
       <div className="px-4 md:px-8 pb-16">
         <div className="container mx-auto max-w-7xl">
           <Tabs defaultValue={defaultTab} className="w-full">
-            <TabsList className="bg-compliex-dark-lighter border border-compliex-gray-dark w-full md:w-auto justify-start mb-4">
+            <TabsList className="bg-compilex-dark-lighter border border-compilex-gray-dark w-full md:w-auto justify-start mb-4">
               <TabsTrigger value="paths">Learning Paths</TabsTrigger>
               <TabsTrigger value="courses">Courses</TabsTrigger>
               <TabsTrigger value="tutorials">Tutorials</TabsTrigger>
@@ -144,7 +144,7 @@ const Learn: React.FC = () => {
 
             <TabsContent value="saved">
               <div className="min-h-[300px] flex items-center justify-center flex-col text-center">
-                <BookOpen className="h-16 w-16 text-compliex-gray-light mb-4" />
+                <BookOpen className="h-16 w-16 text-compilex-gray-light mb-4" />
                 <h3 className="text-xl font-semibold text-white">
                   No saved content yet
                 </h3>
@@ -154,7 +154,7 @@ const Learn: React.FC = () => {
                 </p>
                 <Button
                   variant="outline"
-                  className="mt-4 border-compliex-gray-dark"
+                  className="mt-4 border-compilex-gray-dark"
                 >
                   Browse Courses
                 </Button>
@@ -179,13 +179,13 @@ type LearningPath = {
 
 const LearningPathCard: React.FC<{ path: LearningPath }> = ({ path }) => {
   return (
-    <Card className="bg-compliex-dark-lighter border-compliex-gray-dark hover:border-compliex-red/50 transition-all">
+    <Card className="bg-compilex-dark-lighter border-compilex-gray-dark hover:border-compilex-red/50 transition-all">
       <CardHeader className="pb-2">
         <div className="flex justify-between items-start">
           <div className="feature-icon">{path.icon}</div>
           <Badge
             variant="outline"
-            className="border-compliex-gray-light text-gray-300"
+            className="border-compilex-gray-light text-gray-300"
           >
             {path.level}
           </Badge>
@@ -202,9 +202,9 @@ const LearningPathCard: React.FC<{ path: LearningPath }> = ({ path }) => {
         </div>
         {path.progressPercent !== undefined && (
           <div className="w-full">
-            <div className="w-full bg-compliex-gray-dark rounded-full h-2 mb-1">
+            <div className="w-full bg-compilex-gray-dark rounded-full h-2 mb-1">
               <div
-                className="bg-compliex-red h-2 rounded-full"
+                className="bg-compilex-red h-2 rounded-full"
                 style={{ width: `${path.progressPercent}%` }}
               ></div>
             </div>
@@ -216,7 +216,7 @@ const LearningPathCard: React.FC<{ path: LearningPath }> = ({ path }) => {
           </div>
         )}
         {path.progressPercent === undefined && (
-          <Button className="w-full bg-compliex-gray-dark hover:bg-compliex-gray-light text-white">
+          <Button className="w-full bg-compilex-gray-dark hover:bg-compilex-gray-light text-white">
             Start Path
           </Button>
         )}
@@ -238,7 +238,7 @@ type Course = {
 
 const CourseCard: React.FC<{ course: Course }> = ({ course }) => {
   return (
-    <Card className="bg-compliex-dark-lighter border-compliex-gray-dark hover:border-compliex-red/50 transition-all">
+    <Card className="bg-compilex-dark-lighter border-compilex-gray-dark hover:border-compilex-red/50 transition-all">
       <CardHeader className="pb-2">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
@@ -252,7 +252,7 @@ const CourseCard: React.FC<{ course: Course }> = ({ course }) => {
           </div>
           <Badge
             variant="outline"
-            className="border-compliex-gray-light text-gray-300"
+            className="border-compilex-gray-light text-gray-300"
           >
             {course.level}
           </Badge>
@@ -265,7 +265,7 @@ const CourseCard: React.FC<{ course: Course }> = ({ course }) => {
             <Badge
               key={index}
               variant="secondary"
-              className="bg-compliex-gray-dark text-gray-300"
+              className="bg-compilex-gray-dark text-gray-300"
             >
               {tag}
             </Badge>
@@ -277,16 +277,16 @@ const CourseCard: React.FC<{ course: Course }> = ({ course }) => {
         </div>
         {course.progressPercent !== undefined && (
           <div className="w-full">
-            <div className="w-full bg-compliex-gray-dark rounded-full h-2 mb-1">
+            <div className="w-full bg-compilex-gray-dark rounded-full h-2 mb-1">
               <div
-                className="bg-compliex-red h-2 rounded-full"
+                className="bg-compilex-red h-2 rounded-full"
                 style={{ width: `${course.progressPercent}%` }}
               ></div>
             </div>
             <div className="flex justify-between">
               <Button
                 variant="link"
-                className="text-compliex-red p-0 h-auto text-xs"
+                className="text-compilex-red p-0 h-auto text-xs"
               >
                 Continue
               </Button>
@@ -297,7 +297,7 @@ const CourseCard: React.FC<{ course: Course }> = ({ course }) => {
           </div>
         )}
         {course.progressPercent === undefined && (
-          <Button className="w-full bg-compliex-gray-dark hover:bg-compliex-gray-light text-white">
+          <Button className="w-full bg-compilex-gray-dark hover:bg-compilex-gray-light text-white">
             Enroll Now
           </Button>
         )}
@@ -317,12 +317,12 @@ type Tutorial = {
 
 const TutorialCard: React.FC<{ tutorial: Tutorial }> = ({ tutorial }) => {
   return (
-    <Card className="bg-compliex-dark-lighter border-compliex-gray-dark hover:border-compliex-red/50 transition-all">
+    <Card className="bg-compilex-dark-lighter border-compilex-gray-dark hover:border-compilex-red/50 transition-all">
       <CardHeader>
         <CardTitle className="text-white text-xl">
           <Link
             to={`/learn/tutorial/${tutorial.id}`}
-            className="hover:text-compliex-red transition-colors"
+            className="hover:text-compilex-red transition-colors"
           >
             {tutorial.title}
           </Link>
@@ -341,7 +341,7 @@ const TutorialCard: React.FC<{ tutorial: Tutorial }> = ({ tutorial }) => {
             <Badge
               key={index}
               variant="secondary"
-              className="bg-compliex-gray-dark text-gray-300"
+              className="bg-compilex-gray-dark text-gray-300"
             >
               {tag}
             </Badge>
@@ -350,7 +350,7 @@ const TutorialCard: React.FC<{ tutorial: Tutorial }> = ({ tutorial }) => {
         <Button
           asChild
           variant="link"
-          className="text-compliex-red px-0 mt-2"
+          className="text-compilex-red px-0 mt-2"
         >
           <Link to={`/learn/tutorial/${tutorial.id}`}>Read Tutorial</Link>
         </Button>

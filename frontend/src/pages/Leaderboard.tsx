@@ -159,9 +159,9 @@ const LeaderboardPage: React.FC = () => {
         <div className="col-start-1 transform translate-y-4">
           <div className="flex flex-col items-center">
             <div className="relative">
-              <Avatar className="h-20 w-20 border-2 border-compliex-gray-light">
+              <Avatar className="h-20 w-20 border-2 border-compilex-gray-light">
                 <AvatarImage src={top3[1]?.avatar} />
-                <AvatarFallback className="bg-compliex-gray-dark text-xl">
+                <AvatarFallback className="bg-compilex-gray-dark text-xl">
                   {top3[1]?.name.substring(0, 2)}
                 </AvatarFallback>
               </Avatar>
@@ -178,9 +178,9 @@ const LeaderboardPage: React.FC = () => {
         <div className="col-start-2">
           <div className="flex flex-col items-center">
             <div className="relative">
-              <Avatar className="h-24 w-24 border-2 border-compliex-red">
+              <Avatar className="h-24 w-24 border-2 border-compilex-red">
                 <AvatarImage src={top3[0]?.avatar} />
-                <AvatarFallback className="bg-compliex-red text-2xl">
+                <AvatarFallback className="bg-compilex-red text-2xl">
                   {top3[0]?.name.substring(0, 2)}
                 </AvatarFallback>
               </Avatar>
@@ -191,7 +191,7 @@ const LeaderboardPage: React.FC = () => {
             <span className="mt-2 font-bold text-lg text-white">{top3[0]?.name}</span>
             <span className="text-sm text-gray-300">{top3[0]?.score} pts</span>
             {top3[0]?.badge && (
-              <Badge variant="outline" className="mt-1 border-compliex-red text-compliex-red">
+              <Badge variant="outline" className="mt-1 border-compilex-red text-compilex-red">
                 {top3[0]?.badge}
               </Badge>
             )}
@@ -202,9 +202,9 @@ const LeaderboardPage: React.FC = () => {
         <div className="col-start-3 transform translate-y-6">
           <div className="flex flex-col items-center">
             <div className="relative">
-              <Avatar className="h-16 w-16 border-2 border-compliex-gray-light">
+              <Avatar className="h-16 w-16 border-2 border-compilex-gray-light">
                 <AvatarImage src={top3[2]?.avatar} />
-                <AvatarFallback className="bg-compliex-gray-dark text-lg">
+                <AvatarFallback className="bg-compilex-gray-dark text-lg">
                   {top3[2]?.name.substring(0, 2)}
                 </AvatarFallback>
               </Avatar>
@@ -221,7 +221,7 @@ const LeaderboardPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-compliex-dark text-white">
+    <div className="min-h-screen bg-compilex-dark text-white">
       <Navbar />
       
       <div className="container mx-auto px-4 py-24">
@@ -235,11 +235,11 @@ const LeaderboardPage: React.FC = () => {
         <div className="mb-12">
           <Tabs defaultValue="global" className="w-full">
             <div className="flex justify-center mb-6">
-              <TabsList className="bg-compliex-dark-lighter border border-compliex-gray-dark">
+              <TabsList className="bg-compilex-dark-lighter border border-compilex-gray-dark">
                 <TabsTrigger 
                   value="global"
                   onClick={() => setLeaderboardType("global")}
-                  className="data-[state=active]:bg-compliex-red data-[state=active]:text-white"
+                  className="data-[state=active]:bg-compilex-red data-[state=active]:text-white"
                 >
                   <Users className="mr-2 h-4 w-4" />
                   Global
@@ -247,7 +247,7 @@ const LeaderboardPage: React.FC = () => {
                 <TabsTrigger 
                   value="monthly"
                   onClick={() => setLeaderboardType("monthly")}
-                  className="data-[state=active]:bg-compliex-red data-[state=active]:text-white"
+                  className="data-[state=active]:bg-compilex-red data-[state=active]:text-white"
                 >
                   <Trophy className="mr-2 h-4 w-4" />
                   Monthly
@@ -255,7 +255,7 @@ const LeaderboardPage: React.FC = () => {
                 <TabsTrigger 
                   value="friends"
                   onClick={() => setLeaderboardType("friends")}
-                  className="data-[state=active]:bg-compliex-red data-[state=active]:text-white"
+                  className="data-[state=active]:bg-compilex-red data-[state=active]:text-white"
                 >
                   <Users className="mr-2 h-4 w-4" />
                   Friends
@@ -266,11 +266,11 @@ const LeaderboardPage: React.FC = () => {
             <TabsContent value="global" className="mt-0">
               {renderTopThree()}
               
-              <Card className="bg-compliex-dark-lighter border-compliex-gray-dark">
+              <Card className="bg-compilex-dark-lighter border-compilex-gray-dark">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-xl flex justify-between items-center">
                     <span>Top Performers</span>
-                    <Button variant="ghost" className="text-compliex-red hover:text-compliex-red-light hover:bg-compliex-gray-dark">
+                    <Button variant="ghost" className="text-compilex-red hover:text-compilex-red-light hover:bg-compilex-gray-dark">
                       <TrendingUp className="mr-2 h-4 w-4" />
                       View All Stats
                     </Button>
@@ -279,7 +279,7 @@ const LeaderboardPage: React.FC = () => {
                 <CardContent>
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-compliex-gray-dark">
+                      <TableRow className="border-compilex-gray-dark">
                         <TableHead className="w-16 text-center">Rank</TableHead>
                         <TableHead>User</TableHead>
                         <TableHead className="text-right">Score</TableHead>
@@ -292,7 +292,7 @@ const LeaderboardPage: React.FC = () => {
                       {topUsers.map((user) => (
                         <TableRow 
                           key={user.id} 
-                          className="border-compliex-gray-dark hover:bg-compliex-gray-dark/50"
+                          className="border-compilex-gray-dark hover:bg-compilex-gray-dark/50"
                         >
                           <TableCell className="text-center font-medium">
                             {user.rank <= 3 ? (
@@ -307,7 +307,7 @@ const LeaderboardPage: React.FC = () => {
                           <TableCell>
                             <div className="flex items-center">
                               <Avatar className="h-8 w-8 mr-3">
-                                <AvatarFallback className="bg-compliex-gray-dark">
+                                <AvatarFallback className="bg-compilex-gray-dark">
                                   {user.name.substring(0, 2)}
                                 </AvatarFallback>
                               </Avatar>
@@ -322,7 +322,7 @@ const LeaderboardPage: React.FC = () => {
                           <TableCell className="hidden md:table-cell text-right">{user.streak} days</TableCell>
                           <TableCell className="hidden md:table-cell">
                             <Badge variant="outline" className={`
-                              ${user.level === 'Master' ? 'border-compliex-red text-compliex-red' : 
+                              ${user.level === 'Master' ? 'border-compilex-red text-compilex-red' : 
                                 user.level === 'Expert' ? 'border-blue-500 text-blue-500' :
                                 user.level === 'Advanced' ? 'border-green-500 text-green-500' : 
                                 'border-yellow-500 text-yellow-500'}
@@ -353,7 +353,7 @@ const LeaderboardPage: React.FC = () => {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <Card className="bg-compliex-dark-lighter border-compliex-gray-dark">
+          <Card className="bg-compilex-dark-lighter border-compilex-gray-dark">
             <CardHeader>
               <CardTitle className="text-lg flex items-center">
                 <Trophy className="mr-2 h-5 w-5 text-yellow-500" />
@@ -367,7 +367,7 @@ const LeaderboardPage: React.FC = () => {
                   <div key={`fame-${user.id}`} className="flex items-center justify-between">
                     <div className="flex items-center">
                       <Avatar className="h-6 w-6 mr-2">
-                        <AvatarFallback className="bg-compliex-gray-dark text-xs">
+                        <AvatarFallback className="bg-compilex-gray-dark text-xs">
                           {user.name.substring(0, 2)}
                         </AvatarFallback>
                       </Avatar>
@@ -380,7 +380,7 @@ const LeaderboardPage: React.FC = () => {
             </CardContent>
           </Card>
           
-          <Card className="bg-compliex-dark-lighter border-compliex-gray-dark">
+          <Card className="bg-compilex-dark-lighter border-compilex-gray-dark">
             <CardHeader>
               <CardTitle className="text-lg flex items-center">
                 <TrendingUp className="mr-2 h-5 w-5 text-green-500" />
@@ -394,7 +394,7 @@ const LeaderboardPage: React.FC = () => {
                   <div key={`improve-${user.id}`} className="flex items-center justify-between">
                     <div className="flex items-center">
                       <Avatar className="h-6 w-6 mr-2">
-                        <AvatarFallback className="bg-compliex-gray-dark text-xs">
+                        <AvatarFallback className="bg-compilex-gray-dark text-xs">
                           {user.name.substring(0, 2)}
                         </AvatarFallback>
                       </Avatar>
@@ -407,7 +407,7 @@ const LeaderboardPage: React.FC = () => {
             </CardContent>
           </Card>
           
-          <Card className="bg-compliex-dark-lighter border-compliex-gray-dark">
+          <Card className="bg-compilex-dark-lighter border-compilex-gray-dark">
             <CardHeader>
               <CardTitle className="text-lg flex items-center">
                 <Award className="mr-2 h-5 w-5 text-amber-500" />
@@ -421,7 +421,7 @@ const LeaderboardPage: React.FC = () => {
                   <div key={`achieve-${user.id}`} className="flex items-center justify-between">
                     <div className="flex items-center">
                       <Avatar className="h-6 w-6 mr-2">
-                        <AvatarFallback className="bg-compliex-gray-dark text-xs">
+                        <AvatarFallback className="bg-compilex-gray-dark text-xs">
                           {user.name.substring(0, 2)}
                         </AvatarFallback>
                       </Avatar>

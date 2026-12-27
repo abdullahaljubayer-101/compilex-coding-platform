@@ -64,8 +64,8 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// ComplieX custom colors
-				compliex: {
+				// CompileX custom colors
+				compilex: {
 					red: '#e94560',
 					'red-dark': '#d41c3c',
 					'red-light': '#ff5e78',

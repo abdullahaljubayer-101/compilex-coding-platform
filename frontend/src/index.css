@@ -58,7 +58,7 @@
   }
 
   body {
-    @apply bg-compliex-dark text-foreground font-sans;
+    @apply bg-compilex-dark text-foreground font-sans;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -72,7 +72,7 @@
 
 @layer components {
   .code-snippet {
-    @apply bg-compliex-dark-lighter rounded-md p-4 font-mono text-sm relative overflow-hidden;
+    @apply bg-compilex-dark-lighter rounded-md p-4 font-mono text-sm relative overflow-hidden;
   }
   
   .code-line {
@@ -80,23 +80,23 @@
   }
   
   .terminal {
-    @apply bg-compliex-dark-lighter rounded-md p-4 font-mono text-sm border border-compliex-gray-light;
+    @apply bg-compilex-dark-lighter rounded-md p-4 font-mono text-sm border border-compilex-gray-light;
   }
 
   .feature-card {
-    @apply bg-compliex-dark-lighter rounded-lg p-6 transition-all duration-300 hover:shadow-md hover:shadow-compliex-red/10 border border-compliex-gray-dark hover:border-compliex-red/50;
+    @apply bg-compilex-dark-lighter rounded-lg p-6 transition-all duration-300 hover:shadow-md hover:shadow-compilex-red/10 border border-compilex-gray-dark hover:border-compilex-red/50;
   }
 
   .feature-icon {
-    @apply bg-compliex-gray-dark p-3 rounded-md text-compliex-red mb-4 inline-flex items-center justify-center;
+    @apply bg-compilex-gray-dark p-3 rounded-md text-compilex-red mb-4 inline-flex items-center justify-center;
   }
 
   .cta-button {
-    @apply bg-compliex-red hover:bg-compliex-red-dark text-white font-medium rounded-md px-5 py-2.5 transition-all duration-200;
+    @apply bg-compilex-red hover:bg-compilex-red-dark text-white font-medium rounded-md px-5 py-2.5 transition-all duration-200;
   }
 
   .secondary-button {
-    @apply bg-compliex-gray-dark hover:bg-compliex-gray-light text-white font-medium rounded-md px-5 py-2.5 transition-all duration-200;
+    @apply bg-compilex-gray-dark hover:bg-compilex-gray-light text-white font-medium rounded-md px-5 py-2.5 transition-all duration-200;
   }
   
   .typing-container {
@@ -104,7 +104,7 @@
   }
   
   .typing-text {
-    @apply font-mono overflow-hidden whitespace-nowrap border-r-2 border-compliex-red pr-1 animate-typing;
+    @apply font-mono overflow-hidden whitespace-nowrap border-r-2 border-compilex-red pr-1 animate-typing;
     animation-delay: 0s;
   }
 }

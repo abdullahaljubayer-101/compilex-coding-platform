@@ -44,7 +44,7 @@ const problemData = {
   attemptCount: 7851,
   successRate: '66.7%',
   averageTime: '15 minutes',
-  authorName: 'CompliexTeam',
+  authorName: 'CompileX Team',
   authorAvatar: 'https://github.com/shadcn.png',
   relatedProblems: ['Three Sum', 'Four Sum', 'Two Sum II'],
   startingCode: {
@@ -111,18 +111,18 @@ const ProblemDetail: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-compliex-dark text-white">
+    <div className="min-h-screen bg-compilex-dark text-white">
       <Navbar />
       
       <div className="container mx-auto px-4 py-8 pt-24">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Problem description column */}
           <div className="lg:col-span-1">
-            <div className="bg-compliex-dark-lighter rounded-lg border border-compliex-gray-dark p-6 sticky top-24">
+            <div className="bg-compilex-dark-lighter rounded-lg border border-compilex-gray-dark p-6 sticky top-24">
               <div className="flex justify-between items-center mb-4">
                 <Badge className="bg-green-700 hover:bg-green-800">{problemData.difficulty}</Badge>
                 <div className="flex space-x-2">
-                  <Button variant="outline" size="sm" className="border-compliex-gray-dark">
+                  <Button variant="outline" size="sm" className="border-compilex-gray-dark">
                     <Star className="h-4 w-4 mr-1" />
                     Favorite
                   </Button>
@@ -146,7 +146,7 @@ const ProblemDetail: React.FC = () => {
                 <div>
                   <h2 className="text-lg font-semibold mb-2">Examples:</h2>
                   {problemData.examples.map((example, i) => (
-                    <div key={i} className="mb-4 bg-compliex-dark p-4 rounded-md border border-compliex-gray-dark">
+                    <div key={i} className="mb-4 bg-compilex-dark p-4 rounded-md border border-compilex-gray-dark">
                       <p className="font-mono text-sm mb-1"><span className="text-gray-400">Input:</span> {example.input}</p>
                       <p className="font-mono text-sm mb-1"><span className="text-gray-400">Output:</span> {example.output}</p>
                       {example.explanation && (
@@ -160,14 +160,14 @@ const ProblemDetail: React.FC = () => {
                   <h2 className="text-lg font-semibold mb-2">Hints:</h2>
                   <div className="space-y-2">
                     {problemData.hints.map((hint, i) => (
-                      <div key={i} className="p-3 bg-compliex-gray-dark/50 rounded text-sm">
+                      <div key={i} className="p-3 bg-compilex-gray-dark/50 rounded text-sm">
                         {hint}
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <Separator className="bg-compliex-gray-dark my-6" />
+                <Separator className="bg-compilex-gray-dark my-6" />
                 
                 <div className="flex items-center justify-between text-sm text-gray-400">
                   <div className="flex items-center">
@@ -196,14 +196,14 @@ const ProblemDetail: React.FC = () => {
           
           {/* Code editor column */}
           <div className="lg:col-span-2">
-            <div className="bg-compliex-dark-lighter rounded-lg border border-compliex-gray-dark overflow-hidden">
-              <div className="border-b border-compliex-gray-dark px-4 py-2">
+            <div className="bg-compilex-dark-lighter rounded-lg border border-compilex-gray-dark overflow-hidden">
+              <div className="border-b border-compilex-gray-dark px-4 py-2">
                 <Tabs 
                   defaultValue="javascript" 
                   onValueChange={(val) => handleLanguageChange(val as 'javascript' | 'python' | 'java')}
                   className="w-full"
                 >
-                  <TabsList className="bg-compliex-dark-lighter border border-compliex-gray-dark w-full justify-start">
+                  <TabsList className="bg-compilex-dark-lighter border border-compilex-gray-dark w-full justify-start">
                     <TabsTrigger value="javascript">JavaScript</TabsTrigger>
                     <TabsTrigger value="python">Python</TabsTrigger>
                     <TabsTrigger value="java">Java</TabsTrigger>
@@ -212,26 +212,26 @@ const ProblemDetail: React.FC = () => {
               </div>
               
               {/* Code editor */}
-              <div className="p-4 bg-compliex-dark">
+              <div className="p-4 bg-compilex-dark">
                 <Textarea
                   value={code}
                   onChange={handleCodeChange}
-                  className="font-mono text-sm bg-compliex-dark border-compliex-gray-dark min-h-[400px] resize-none"
+                  className="font-mono text-sm bg-compilex-dark border-compilex-gray-dark min-h-[400px] resize-none"
                 />
               </div>
               
               {/* Action buttons */}
-              <div className="border-t border-compliex-gray-dark p-4 flex justify-between">
+              <div className="border-t border-compilex-gray-dark p-4 flex justify-between">
                 <Button 
                   variant="outline" 
                   onClick={handleRunCode} 
                   disabled={isRunning || isSubmitting} 
-                  className="border-compliex-gray-dark"
+                  className="border-compilex-gray-dark"
                 >
                   {isRunning ? "Running..." : "Run Code"}
                 </Button>
                 <Button 
-                  className="bg-compliex-red hover:bg-compliex-red-dark" 
+                  className="bg-compilex-red hover:bg-compilex-red-dark" 
                   onClick={handleSubmit} 
                   disabled={isRunning || isSubmitting}
                 >
@@ -242,33 +242,33 @@ const ProblemDetail: React.FC = () => {
             
             {/* Output console */}
             {output && (
-              <div className="mt-4 p-4 bg-compliex-dark-lighter rounded-lg border border-compliex-gray-dark">
+              <div className="mt-4 p-4 bg-compilex-dark-lighter rounded-lg border border-compilex-gray-dark">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-medium">Output</h3>
                   <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => setOutput(null)}
-                    className="h-6 text-xs border-compliex-gray-dark"
+                    className="h-6 text-xs border-compilex-gray-dark"
                   >
                     Clear
                   </Button>
                 </div>
-                <pre className="bg-compliex-dark p-4 rounded text-sm font-mono overflow-auto max-h-[200px] whitespace-pre-wrap">
+                <pre className="bg-compilex-dark p-4 rounded text-sm font-mono overflow-auto max-h-[200px] whitespace-pre-wrap">
                   {output}
                 </pre>
               </div>
             )}
             
             {/* Related problems */}
-            <div className="mt-4 p-4 bg-compliex-dark-lighter rounded-lg border border-compliex-gray-dark">
+            <div className="mt-4 p-4 bg-compilex-dark-lighter rounded-lg border border-compilex-gray-dark">
               <h3 className="font-medium mb-3">Related Problems</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 {problemData.relatedProblems.map((problem, i) => (
                   <Button 
                     key={i} 
                     variant="outline" 
-                    className="justify-start border-compliex-gray-dark hover:border-compliex-red/50 text-left"
+                    className="justify-start border-compilex-gray-dark hover:border-compilex-red/50 text-left"
                   >
                     <Code className="h-4 w-4 mr-2" />
                     {problem}

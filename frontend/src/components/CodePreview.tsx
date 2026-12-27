@@ -3,7 +3,7 @@ import React from 'react';
 
 const CodePreview: React.FC = () => {
   return (
-    <section className="py-20 px-4 bg-compliex-dark-lighter">
+    <section className="py-20 px-4 bg-compilex-dark-lighter">
       <div className="container mx-auto">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">See it in Action</h2>

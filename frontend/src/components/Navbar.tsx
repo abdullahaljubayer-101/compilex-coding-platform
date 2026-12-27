@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 
 const Navbar: React.FC = () => {
   return (
-    <nav className="fixed top-0 left-0 right-0 bg-compliex-dark/90 backdrop-blur-md border-b border-compliex-gray-dark z-50">
+    <nav className="fixed top-0 left-0 right-0 bg-compilex-dark/90 backdrop-blur-md border-b border-compilex-gray-dark z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <Code className="h-7 w-7 text-compliex-red" />
+          <Code className="h-7 w-7 text-compilex-red" />
           <Link to="/" className="text-2xl font-bold text-white tracking-tight">
-            Complie<span className="text-compliex-red">X</span>
+            Compile<span className="text-compilex-red">X</span>
           </Link>
         </div>
 
@@ -48,7 +48,7 @@ const Navbar: React.FC = () => {
           >
             Sign In
           </Button>
-          <Button className="bg-compliex-red hover:bg-compliex-red-dark text-white">
+          <Button className="bg-compilex-red hover:bg-compilex-red-dark text-white">
             <User className="h-4 w-4 mr-2" />
             Sign Up
           </Button>

@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 
 const Index: React.FC = () => {
   useEffect(() => {
-    document.title = "ComplieX - Your All-in-One Coding Platform";
+    document.title = "CompileX - Your All-in-One Coding Platform";
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -31,7 +31,7 @@ const Index: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-compliex-dark text-white">
+    <div className="min-h-screen bg-compilex-dark text-white">
       <Navbar />
       <Hero />
       <Features />
