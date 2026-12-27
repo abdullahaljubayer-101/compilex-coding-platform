@@ -348,12 +348,11 @@ const TutorialCard: React.FC<{ tutorial: Tutorial }> = ({ tutorial }) => {
           ))}
         </div>
         <Button
+          asChild
           variant="link"
           className="text-compliex-red px-0 mt-2"
-          as={Link}
-          to={`/learn/tutorial/${tutorial.id}`}
         >
-          Read Tutorial
+          <Link to={`/learn/tutorial/${tutorial.id}`}>Read Tutorial</Link>
         </Button>
       </CardContent>
     </Card>
