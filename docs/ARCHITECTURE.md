@@ -199,7 +199,7 @@ Someone else's private item gives 404, not 403, so ids cannot be probed.
 
 ## Security headers
 
-`default-src 'none'` with only our own domain added back, no inline scripts, no outside fonts or scripts, `frame-ancestors 'none'`. Fonts are served from our own domain. Markdown is rendered without raw HTML. Logs hold ids, never codes, tokens, emails or user code.
+`default-src 'none'` with only our own domain added back, no inline scripts, no outside fonts or scripts, `frame-ancestors 'none'`. Fonts are served from our own domain. The code editor would add a `<style>` tag, so it lives in a shadow root, where it uses a style sheet object instead. Every browser test fails when a page does something that these headers forbid. Markdown is rendered without raw HTML. Logs hold ids, never codes, tokens, emails or user code.
 
 ## Vercel facts
 
@@ -236,7 +236,8 @@ Checked on npm on 27 December 2026.
 | Express | 5.3 | |
 | Kysely, pg | 0.29, 8.23 | |
 | Zod | 4.6 | |
-| CodeMirror | 6 | smaller than Monaco and works on phones |
+| CodeMirror | 6 | smaller than Monaco and works on phones. Loaded only on pages with an editor |
+| `@vercel/sandbox` | 5.4 | only the live judge uses it |
 | Vitest, Playwright | 5.1, 1.66 | |
 | ESLint | 10.17 | |
 

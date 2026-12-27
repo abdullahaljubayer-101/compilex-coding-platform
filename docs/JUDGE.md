@@ -152,6 +152,12 @@ This happens in the API, in `backend/src/services/judge`. A problem says how its
 
 The problems come with their own pages later. Until then the compiler page has three small tasks, one of each kind: a program in five languages, a JavaScript function and an SQL query. They live in `backend/content/tasks`, with the way to make their hidden tests from the secret.
 
+"Run the examples" uses the visible tests only. "Submit" uses all of them. Nothing is stored about who submitted what: attempts, drafts and points come with the problem pages.
+
+## Saved results
+
+The same code for the same tests always gives the same result, so it is judged only once. The key is a hash of the code, the language, the tests and the mode, separate for the demo and for real accounts. A saved result starts no machine and uses up no run. After "time limit" nothing is saved, because on a busy machine a program can be unlucky. The nightly job removes results after 30 days.
+
 ## Proof
 
 A test runs a right answer in every offered language (must pass) and wrong ones (must fail), for every task and later for every problem. The wrong ones include the starter code, answers that only know the visible examples, and typical mistakes like a number that is too big for its type.

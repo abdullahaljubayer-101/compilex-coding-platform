@@ -93,7 +93,7 @@ Everything else was tested with the same recipe and the same runner script in Do
 
 ### On the live site
 
-1. Open the compiler page and run a small program in each language.
+1. Open the compiler page and run a small program in each language. The page must say "Running your code" at once, before the result. If both appear together, Vercel holds the answer back, which harms nothing.
 2. Look at the project in Vercel, under Sandboxes. Each run is one sandbox with the tag `part: judge`, and none is still running a minute later.
 3. Start an endless loop. After a few seconds the page says that the time limit was reached.
 4. Look at the usage of the account after a few days. It must stay far below 5 hours of processor time and 5,000 sandboxes in 30 days.

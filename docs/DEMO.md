@@ -42,7 +42,8 @@ The demo bar shows the current role and switches it in one click.
 | Emails | "The demo sends no emails. This is the email you would get." with a preview |
 | Password, email codes, two-step sign-in | The real screens, with "Demo accounts have no password, so this cannot be saved here." |
 | Delete account | "Use Leave demo. Your demo data is removed tonight." |
-| Runs or AI used up | "The demo's free runs for today are used up. They start again at 06:00." |
+| Runs used up | "This demo visit has used up its free computing time. Please try again in 5 hours." The same for the network and for the whole demo |
+| AI used up | "The demo's free AI messages for today are used up. They start again at 06:00." |
 
 ## Safety
 
@@ -84,7 +85,8 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Sign-up, email code, forgot and reset password (shown, explained) | - | `/sign-up`, `/sign-in`, `/forgot` | 3 | yes |
 | Change password, two-step, other devices, delete account (shown, explained) | all | `/settings` | 3 | yes |
 | Edit profile | all | `/settings` | 3 | yes |
-| Run code in JavaScript, Python, Java, C, C++ with input | all | `/compiler` | 4 | |
+| Run code in JavaScript, Python, Java, C, C++ with input | all | `/compiler` | 4 | yes |
+| Three small tasks: run the examples, submit with hidden tests | all | `/compiler/:slug` | 4 | yes |
 | Search, filters, four tabs, bookmarks | learner | `/practice` | 5a | |
 | Run and submit, all results, hints, related problems | learner | `/practice/problem/:slug` | 5a | |
 | SQL, backend and frontend problems | learner | `/practice/problem/:slug` | 5a, all 30 in 5b | |
