@@ -69,14 +69,14 @@ Shown short. Every method takes and returns our own types, never a type from an 
 interface AuthProvider {
   createUnconfirmedUser(email): Promise<{ kind: 'created'; subject: string; proof: Proof } | { kind: 'exists' }>;
   createEmailProof(email, purpose: 'sign-in' | 'reset'): Promise<{ subject: string; proof: Proof } | null>;
-  redeemProof(proof): Promise<{ subject: string }>;
+  redeemProof(proof): Promise<{ subject: string } | null>;   // each proof works once
   checkPassword(email, password): Promise<{ subject: string } | null>;
   setPassword(subject, newPassword): Promise<void>;
 }
 
 interface FileStorage {
   put(key, bytes, contentType): Promise<void>;
-  read(key): Promise<ReadableStream>;
+  read(key): Promise<{ content: Uint8Array; contentType: string } | null>;   // files are 2 MB at most
   remove(keys): Promise<void>;
 }
 
@@ -105,6 +105,8 @@ interface Clock { now(): Date; }
 `Repositories` groups one small interface per subject: users, sessions, challenges, problems, submissions, drafts, bookmarks, xp, follows, learning, companies, jobs, applications, files, aiChats, usage, demoVisits, audit.
 
 Repository methods take a `Scope` first: `{ reads: WorkspaceId[], writes: WorkspaceId | null }`. It is made from the session in one place and decides which rows exist for the caller. `DATABASE.md` has the table.
+
+`AuthProvider`, `FileStorage`, `EmailSender` and `Database` exist in `backend/src/ports/`. `CodeRunner` and `AiProvider` follow with the judge and the assistant, because their exact shape depends on what the real services return.
 
 Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions, there with one and with five connections and as a role that owns only the `compilex` schema.
 
