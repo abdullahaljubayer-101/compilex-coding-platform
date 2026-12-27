@@ -13,6 +13,7 @@ import { RunBox } from "@/features/code/RunBox";
 import { useRun } from "@/features/code/use-run";
 import { readDraft, saveDraft } from "@/lib/drafts";
 import { RunReport } from "./RunReport";
+import { TaskLinks } from "./TaskLinks";
 import { starterInput, starters } from "./starters";
 
 export default function CompilerPage() {
@@ -33,6 +34,7 @@ export default function CompilerPage() {
             setLanguage(next);
           }}
         />
+        <TaskLinks />
       </div>
     </Page>
   );

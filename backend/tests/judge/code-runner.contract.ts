@@ -106,7 +106,7 @@ export function describeCodeRunner(name: string, runner: CodeRunner) {
         call("function other() {}", ["[]"]),
       ]);
       expect(later.results[0]!.output).toBe("42\n");
-      expect(broken.results[0]).toMatchObject({ outcome: "crashed", errors: expect.stringContaining("Error: stop") });
+      expect(broken.results[0]).toMatchObject({ outcome: "crashed", errors: "Error: stop\n    at clamp (solution.js:1:26)\n" });
       expect(missing.results[0]!.errors).toContain("clamp is not defined");
     });
   });

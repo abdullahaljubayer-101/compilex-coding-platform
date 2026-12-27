@@ -36,7 +36,7 @@ export function Headline({ Icon, tone, title, children }: HeadlineProps) {
 }
 
 /** The place where the result of a run appears. Screen readers hear each change. */
-export function RunBox<Result>({ state, idle, children }: { state: RunState<Result>; idle: string; children: (result: Result) => ReactNode }) {
+export function RunBox<Result>({ state, idle, children }: { state: RunState<Result>; idle: string; children: (result: Result, isSaved: boolean) => ReactNode }) {
   const box = useRef<HTMLElement>(null);
   const isOver = state.phase === "done" || state.phase === "failed";
   useEffect(() => {
@@ -59,7 +59,7 @@ export function RunBox<Result>({ state, idle, children }: { state: RunState<Resu
       )}
       {state.phase === "running" && <Headline Icon={LoaderCircle} tone="quiet" title="Running your code" />}
       {state.phase === "failed" && <Failure error={state.error} />}
-      {state.phase === "done" && children(state.result)}
+      {state.phase === "done" && children(state.result, state.isSaved)}
     </section>
   );
 }
@@ -91,7 +91,7 @@ export function Printed({ title, text }: { title: string; text: string }) {
         role="region"
         aria-label={title}
         tabIndex={0}
-        className="max-h-80 overflow-auto rounded-md bg-compilex-dark-lighter p-3 text-sm leading-6 text-gray-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+        className="max-h-80 overflow-auto rounded-md bg-black/25 p-3 text-sm leading-6 text-gray-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
       >
         {text}
       </pre>

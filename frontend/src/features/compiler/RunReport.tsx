@@ -1,6 +1,6 @@
-import { languageNames, maxOutputKb, memoryLimitMb, timeLimitSeconds, type Language, type RunResult } from "@compilex/shared";
+import { languageNames, type Language, type RunResult } from "@compilex/shared";
 import { CircleCheck } from "lucide-react";
-import { problems } from "@/features/code/problems";
+import { explainLimit, problems } from "@/features/code/problems";
 import { Headline, Printed, UsedUp } from "@/features/code/RunBox";
 
 /** How a program on the compiler page ended. */
@@ -30,14 +30,10 @@ function explain({ outcome, signal, exitCode }: RunResult, language: Language): 
       return `${languageNames[language]} could not read the code, so nothing ran.`;
     case "runtime_error":
       return whyCrashed(signal, exitCode);
-    case "time_limit":
-      return `It may use ${timeLimitSeconds[language]} seconds of computing time and was stopped. Look for a loop that never ends.`;
-    case "memory_limit":
-      return `It may use ${memoryLimitMb} MB of memory and was stopped. Look for a list that never stops growing.`;
-    case "output_limit":
-      return `It may print ${maxOutputKb} KB and was stopped. This is the beginning.`;
-    default:
+    case "finished":
       return "";
+    default:
+      return explainLimit(outcome, language);
   }
 }
 

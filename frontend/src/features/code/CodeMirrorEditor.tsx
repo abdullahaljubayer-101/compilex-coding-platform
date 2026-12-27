@@ -111,6 +111,8 @@ export default function CodeMirrorEditor({ language, label, initialCode, onChang
         syntaxHighlighting(colors),
         EditorView.contentAttributes.of({
           "aria-label": label,
+          // It can be reached without this too, but not every checking tool knows that.
+          tabindex: "0",
           "aria-description": "Press Escape and then Tab to leave the editor.",
         }),
         EditorView.updateListener.of((update) => {

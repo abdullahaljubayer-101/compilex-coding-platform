@@ -11,6 +11,7 @@ import WelcomePage from "@/features/auth/WelcomePage";
 import AdminUsersPage from "@/features/people/AdminUsersPage";
 import ProfilePage from "@/features/people/ProfilePage";
 import CompilerPage from "@/features/compiler/CompilerPage";
+import TaskPage from "@/features/compiler/TaskPage";
 import SettingsPage from "@/features/settings/SettingsPage";
 import { DemoBar } from "@/features/demo/DemoBar";
 import DemoPage from "@/features/demo/DemoPage";
@@ -42,6 +43,7 @@ const App = () => (
         <Route path="/practice" element={<Practice />} />
         <Route path="/practice/problem/:id" element={<ProblemDetail />} />
         <Route path="/compiler" element={<CompilerPage />} />
+        <Route path="/compiler/:slug" element={<TaskPage />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/sign-in" element={<SignInPage />} />
