@@ -9,7 +9,7 @@
 
 ## Now
 
-The foundation is approved. Accounts are in work: sign-in, emails, sessions, roles, settings and the one-click demo.
+Accounts are finished and wait for approval. The judge is next.
 
 ## Done
 
@@ -20,13 +20,20 @@ The foundation is approved. Accounts are in work: sign-in, emails, sessions, rol
 - **Database:** connection for a pooler, migrations, first tables (`rate_limits`, `task_runs`)
 - **Interfaces with in-memory adapters and contract tests:** database, login, file storage, email
 - **Hosting:** `vercel.json` with both services, security headers and four health check entries. A local production build works
-- **CI:** lint, types, 78 backend tests with a real Postgres, builds, every page in a real browser, visual comparison
+- **CI:** lint, types, backend tests with a real Postgres and a real login server, builds, every page in a real browser, visual comparison, and pictures of all pages on the branch `screenshots`
+- **Accounts:** sign-up with an emailed code, sign-in with a password or a code, forgotten password, change of password, two-step sign-in with an app and recovery codes, list of devices and signing them out, deleting the account
+- **Emails:** our own templates, sent through SMTP. On a computer they become files
+- **Permissions:** one table says who may call each route, and a test calls every route as each kind of caller. The scope of a session decides which rows it reads
+- **People:** profile, public profile page, 40 sample people with a label, list of people for admins
+- **Demo:** one click for each role, a private copy for each visitor, the demo bar, and a nightly clean-up
+- **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done
 
 - The old pages still show made-up data and are not connected to the API
 - `CodeRunner` and `AiProvider` have no interface yet
-- The scope of a session (`DATABASE.md`) is designed but not built. It comes with the first table that people write to
+- The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
+- Nothing ran against the live Supabase project, Gmail or Vercel yet. `HANDOVER.md` lists what to test there
 
 ## Known problems of the old pages
 
@@ -35,13 +42,12 @@ They stay until their page is rebuilt.
 | Problem | Where |
 |---|---|
 | Wider than a phone (630 px and 404 px on a 390 px screen) | `/practice`, `/learn` |
-| No menu on phones | everywhere |
-| Buttons and footer links that do nothing | everywhere |
+| Buttons that do nothing | `/practice`, `/learn`, `/jobs`, `/leaderboard` |
 | Every problem opens "Two Sum", and Run and Submit always pass | `/practice/problem/:id` |
 | `/learn/tutorial/:id` shows the 404 page | `/learn` |
 | "Monthly" and "Friends" are empty | `/leaderboard` |
 | `104` and `-109` instead of 10⁴ and -10⁹ | `/practice/problem/:id` |
-| Sentences that promise too much, like "Join thousands of developers" | `/`, `/jobs` |
+| Sentences that promise features which are not there yet | `/`, `/jobs` |
 
 ## Not checked yet
 
@@ -50,6 +56,7 @@ They stay until their page is rebuilt.
 | Start time of a sandbox, and the real CPU use of each language | with the judge, needs a live key |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
+| Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
 | Gemini's daily limits and today's free models | before the assistant |
 | Whether Groq, OpenRouter and Cloudflare open an account without a card | when the keys are made |
 | How often other apps already use the shared free quotas | by the person who deploys |
@@ -64,6 +71,8 @@ They stay until their page is rebuilt.
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
 | The free Supabase project pauses after a quiet week | Health check four times a day. The docs say that a few requests a day are usually enough |
 | Gmail stops at about 500 emails a day | Own cap of 300 codes a day, limits for each address |
+| Someone with many addresses could use up the 300 codes of a day | Limits for each address and each IP address. Password sign-in and the demo still work |
+| Looking up a login ends an open "forgot password" link of another app for the same person | Only for people who use both, and the other app can send a new link |
 | The Hobby plan is for personal, non-commercial use | No payments and no ads on the site |
 | Real and sample people are read together | One scope rule for every query, and a leak test for every repository method |
 | Correct solutions are public in the repo | Hidden inputs are secret. Accepted for a learning site |
@@ -71,4 +80,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Accounts: sign-in, our own emails, sessions, roles, settings, and the one-click demo with the sample people.
+The judge: a safe place to run code in five languages, the queue, the limits and the compiler page.

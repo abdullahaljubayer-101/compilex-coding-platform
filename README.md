@@ -10,7 +10,7 @@
 
 **CompileX** is an all-in-one coding platform: write and run code, solve problems, climb the leaderboard, follow learning paths and find tech jobs, all in one place. 👨‍💻🏆
 
-It started as a **university team project**, where we designed and built the whole frontend. Right now every page is interactive but runs on mock data.
+It started as a **university team project**, where we designed and built the whole frontend. Accounts and the demo are real now. The older pages are interactive but still run on mock data.
 
 > 🚧 **What's next:** I'm turning CompileX into a **full-stack app**, with a real backend, database, authentication and a working code runner and judge. This README will grow as those pieces land.
 
@@ -26,13 +26,15 @@ It started as a **university team project**, where we designed and built the who
 | 📚 **Learn** | `/learn` | Learning paths (Front-End, Back-End, Full-Stack) and tutorials with progress tracking |
 | 🏆 **Leaderboard** | `/leaderboard` | Global ranking of coders |
 | 💼 **Jobs** | `/jobs` | Job and internship board with search and filters for job type and experience level |
+| 🔑 **Accounts** | `/sign-in`, `/sign-up`, `/settings` | Email codes, passwords, two-step sign-in, devices and your profile |
+| 🎬 **Demo** | `/demo` | One click to look around as a learner, an employer or an admin, without an account |
 
 ### 🗺️ Roadmap
 
 The full-stack version will bring the features the landing page promises:
 
-- [ ] Backend API and database
-- [ ] User accounts and authentication
+- [x] Backend API and database
+- [x] User accounts and authentication
 - [ ] **Multi-language code compiler**
 - [ ] **Automatic judging system** for practice problems
 - [ ] **Ranks and badges** on a real leaderboard
@@ -62,7 +64,9 @@ npm run dev
 
 You need Node.js 24. Then open `http://localhost:5173`.
 
-That starts the website and the API. Without a database, the API keeps its data in memory and forgets it when it stops. To use your own Postgres, copy `backend/.env.example` to `backend/.env`, fill in the two database addresses and run `npm run migrate --workspace backend`.
+That starts the website and the API. Without a database, the API keeps its data in memory and forgets it when it stops. To use your own Postgres, copy `backend/.env.example` to `backend/.env`, fill in the two database addresses and run `npm run migrate --workspace backend`, then `npm run seed --workspace backend` for the sample people.
+
+Emails are not sent from your computer. They become files in `backend/.emails`, and the sign-in codes are in there.
 
 | Command | What it does |
 | ------- | ------------ |

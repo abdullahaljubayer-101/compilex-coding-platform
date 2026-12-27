@@ -78,12 +78,12 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 
 | Feature | Role | Page | Phase | Works |
 |---|---|---|---|---|
-| Enter the demo from hero, header, sign-in, sign-up | - | `/`, `/sign-in`, `/sign-up` | 3 | |
-| Demo bar: switch role, leave, create an account | all | everywhere | 3 | |
+| Enter the demo from hero, header, sign-in, sign-up | - | `/`, `/sign-in`, `/sign-up` | 3 | yes |
+| Demo bar: switch role, leave, create an account | all | everywhere | 3 | yes |
 | Things to try list | all | first page of each role | 10 | |
-| Sign-up, email code, forgot and reset password (shown, explained) | - | `/sign-up`, `/sign-in`, `/forgot` | 3 | |
-| Change password, two-step, other devices, delete account (shown, explained) | all | `/settings` | 3 | |
-| Edit profile | all | `/settings` | 3 | |
+| Sign-up, email code, forgot and reset password (shown, explained) | - | `/sign-up`, `/sign-in`, `/forgot` | 3 | yes |
+| Change password, two-step, other devices, delete account (shown, explained) | all | `/settings` | 3 | yes |
+| Edit profile | all | `/settings` | 3 | yes |
 | Run code in JavaScript, Python, Java, C, C++ with input | all | `/compiler` | 4 | |
 | Search, filters, four tabs, bookmarks | learner | `/practice` | 5a | |
 | Run and submit, all results, hints, related problems | learner | `/practice/problem/:slug` | 5a | |
@@ -104,5 +104,6 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Approve companies and jobs | admin | `/admin/approvals` | 8 | |
 | Assistant: chat, explain, review, convert, problem hints | all | `/assistant`, problem page | 9 | |
 | Manage problems, lessons, tutorials | admin | `/admin/content` | 9 | |
+| Find people, filter by role | admin | `/admin/users` | 3 | yes |
 | Manage users, numbers, audit log | admin | `/admin` | 9 | |
 | About, contact, privacy, terms, 404 | all | footer | 10 | |
