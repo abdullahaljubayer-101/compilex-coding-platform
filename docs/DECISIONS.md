@@ -1,6 +1,6 @@
 # Decisions
 
-Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 44 on the same day. "Proposed" means that a choice waits for an answer.
+Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. "Proposed" means that a choice waits for an answer.
 
 | # | Choice | Reason | Status |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 28 | A real job needs the employer's own approved company, not the starter company | "Other people see it after approval" and "only this employer sees the starter company" cannot both be true for one company | Approved |
 | 29 | Signed-out visitors see the sample world only | Everyone who leaves the demo is signed out, so real names there would weaken the privacy rule of the demo | Approved |
 | 30 | 30 new demo visits a day per IP address. At a limit the visitor stays signed out and can look around | Many people share one address | Given |
-| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) rise to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Approved. 47 would change the runs |
+| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) rise to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Approved. The runs were changed by 47 |
 | 32 | Phase 5 and 7 are split into 5a, 5b, 7a and 7b, with a stop after each | They hold most of the content | Given |
 | 33 | Each phase adds the sample data of its own features | A feature is not finished while its page is empty | Given |
 | 34 | One connection for each API instance, not two | Supabase recommends it for serverless, and 15 are shared by all apps | Approved |
@@ -48,11 +48,11 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 42 | No token of Supabase is kept behind our codes, and a login is created only after the email is proven | A test with the real login server showed that confirming with a token would switch on a password that a stranger had prepared. It is also less code, and no unconfirmed addresses reach the shared user list | Approved |
 | 43 | Account and profile are one table, `users` | They are always read together | Approved |
 | 44 | The admin's list of people comes with the accounts, not with the other admin pages | It is the only place where the privacy of the demo can be tried in a browser: the demo admin must not find a real person there | Approved |
-| 45 | On a computer, code runs in a closed Docker container, not directly on the machine | Mistakes in a test program cannot harm the computer. The same Linux, the same script and the same attacks run on a Mac, in CI and live | Proposed |
-| 46 | The languages come from the packages of Ubuntu, so JavaScript runs on Node.js 22 | One signed source for all five, the same on a computer and live. Node.js 24 would need a second source | Proposed |
-| 47 | Limits for running code count runs and processor time, for each person or visit, each IP address and everyone, for a day and for 30 days. One IP address gets 50 demo runs a day, not 100 as in 31 | With 100 of 150, one visitor could take most of a day from everyone | Proposed |
-| 48 | A run that failed because of the machine does not count for the person, but for the address and the total | Otherwise somebody could break machines on purpose without a limit | Proposed |
-| 49 | No queue. A request waits up to 15 seconds for a free machine and tells the page each step, one JSON object on a line | A queue needs a second service that always runs. With at most 10 machines at once, a short wait is enough | Proposed |
-| 50 | The same answer to the same task is judged once. The saved result is kept for 30 days and uses up no run. The demo and real people have separate ones | It saves the free time, mostly for the starter code. After "time limit" nothing is saved, because a busy machine can be unlucky | Proposed |
-| 51 | Unsaved code stays in the browser tab, also while signing in or entering the demo, and is removed when a real person signs out | Nobody loses code on the way to the demo, and the next person at the same computer finds nothing. Saving it in the account comes with the problem pages | Proposed |
-| 52 | The compiler page keeps three small tasks to try the judge | A visitor sees Submit and hidden tests at once, before the problem pages are there. They can go when those are finished | Proposed |
+| 45 | On a computer, code runs in a closed Docker container, not directly on the machine | Mistakes in a test program cannot harm the computer. The same Linux, the same script and the same attacks run on a Mac, in CI and live | Approved |
+| 46 | The languages come from the packages of Ubuntu, so JavaScript runs on Node.js 22 | One signed source for all five, the same on a computer and live. Node.js 24 would need a second source | Approved |
+| 47 | Limits for running code count runs and processor time, for each person or visit, each IP address and everyone, for a day and for 30 days. One IP address gets 50 demo runs a day, not 100 as in 31 | With 100 of 150, one visitor could take most of a day from everyone | Approved |
+| 48 | A run that failed because of the machine does not count for the person, but for the address and the total | Otherwise somebody could break machines on purpose without a limit | Approved |
+| 49 | No queue. A request waits up to 15 seconds for a free machine and tells the page each step, one JSON object on a line | A queue needs a second service that always runs. With at most 10 machines at once, a short wait is enough | Approved |
+| 50 | The same answer to the same task is judged once. The saved result is kept for 30 days and uses up no run. The demo and real people have separate ones | It saves the free time, mostly for the starter code. After "time limit" nothing is saved, because a busy machine can be unlucky | Approved |
+| 51 | Unsaved code stays in the browser tab, also while signing in or entering the demo, and is removed when a real person signs out | Nobody loses code on the way to the demo, and the next person at the same computer finds nothing. Saving it in the account comes with the problem pages | Approved |
+| 52 | The compiler page keeps three small tasks to try the judge | A visitor sees Submit and hidden tests at once, before the problem pages are there. They can go when those are finished | Approved |

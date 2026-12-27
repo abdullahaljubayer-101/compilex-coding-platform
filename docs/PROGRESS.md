@@ -9,7 +9,7 @@
 
 ## Now
 
-The judge is finished and waits for approval. It works on a computer and in CI. The live part is written, but it can only be tested with a Vercel account: the steps are in `HANDOVER.md`, "The judge".
+The judge is approved. Six problems that a real Vercel Sandbox showed are being fixed, then the problem page and the first 10 problems follow (phase 5a).
 
 ## Done
 
