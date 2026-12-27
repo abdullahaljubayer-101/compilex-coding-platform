@@ -61,6 +61,16 @@ npm run dev
 
 You need Node.js 24. Then open `http://localhost:5173`.
 
+That starts the website and the API. Without a database, the API keeps its data in memory and forgets it when it stops. To use your own Postgres, copy `backend/.env.example` to `backend/.env`, fill in the two database addresses and run `npm run migrate --workspace backend`.
+
+| Command | What it does |
+| ------- | ------------ |
+| `npm run dev` | Starts the website and the API |
+| `npm test` | Runs the backend tests, no database or internet needed |
+| `npm run lint`, `npm run typecheck` | Checks the code |
+| `npm run build` | Builds both apps |
+| `npm run e2e` | Opens every page in a real browser (after a build) |
+
 ## 📁 Project structure
 
 ```text

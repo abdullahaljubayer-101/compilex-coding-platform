@@ -1,10 +1,14 @@
 import { readEnvironment } from "./config/environment.ts";
+import { createContainer } from "./container.ts";
 import { createApp } from "./http/app.ts";
 import { consoleLogger } from "./http/logger.ts";
+import { createRoutes } from "./http/routes/index.ts";
 
 const environment = readEnvironment(process.env);
-const app = createApp({ logger: consoleLogger, routes: [] });
+const container = createContainer(environment, consoleLogger);
+const app = createApp({ logger: consoleLogger, routes: createRoutes(container) });
 
 app.listen(environment.PORT, () => {
-  console.log(`API listening on http://localhost:${environment.PORT}/api`);
+  const storage = environment.DATABASE_URL ? "Postgres" : "memory, so everything is gone after a restart";
+  console.log(`API listening on http://localhost:${environment.PORT}/api, data in ${storage}`);
 });

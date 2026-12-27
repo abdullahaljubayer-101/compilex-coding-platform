@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import { NO_MIGRATIONS } from "kysely/migration";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createPostgresDatabase } from "../../src/adapters/postgres/database.ts";
 import { migrations } from "../../src/adapters/postgres/migrations/index.ts";
 import { createMigrator, migrateToLatest } from "../../src/adapters/postgres/migrator.ts";
 import type { Tables } from "../../src/adapters/postgres/schema.ts";
@@ -31,6 +32,13 @@ describe("migrations", () => {
 
     expect(tables.map((table) => table.name)).toEqual(expect.arrayContaining(["rate_limits", "task_runs"]));
     expect(new Set(tables.map((table) => table.schema))).toEqual(new Set(["compilex"]));
+  });
+
+  it("are missed by the health check until they have run", async () => {
+    const database = createPostgresDatabase(db);
+    await expect(database.check()).rejects.toThrow("does not exist");
+    await migrateToLatest(db);
+    await expect(database.check()).resolves.toBeUndefined();
   });
 
   it("can be undone and run again", async () => {

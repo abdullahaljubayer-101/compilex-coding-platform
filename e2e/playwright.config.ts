@@ -24,10 +24,19 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
   ],
-  webServer: {
-    command: `npm run preview --workspace frontend -- --port ${port} --strictPort`,
-    cwd: "..",
-    url: `http://localhost:${port}`,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: "npm start --workspace backend",
+      cwd: "..",
+      url: "http://localhost:3001/api/health",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // Sends /api to the backend, like the live site.
+      command: `npm run preview --workspace frontend -- --port ${port} --strictPort`,
+      cwd: "..",
+      url: `http://localhost:${port}`,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

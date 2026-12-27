@@ -13,6 +13,8 @@ const certificate = z
 const environmentSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    /** Set by Vercel itself. */
+    VERCEL: z.string().optional(),
     PORT: z.coerce.number().int().min(1).max(65535).default(3001),
     DATABASE_URL: databaseUrl.optional(),
     DATABASE_CA_CERT: certificate.optional(),
