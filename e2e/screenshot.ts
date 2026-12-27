@@ -1,7 +1,12 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
-/** Takes a full-page picture. Sections fade in when they come into view, so it walks down the page first. */
-export async function takeScreenshot(page: Page, path: string): Promise<Buffer> {
+export const maskColor = "#4a4a68";
+
+/**
+ * Takes a full-page picture. Sections fade in when they come into view, so it walks down the page first.
+ * The pictures are public, so codes and keys go into `mask`, although they only belong to made-up accounts.
+ */
+export async function takeScreenshot(page: Page, path: string, mask: Locator[] = []): Promise<Buffer> {
   const height = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y < height; y += 600) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
@@ -18,5 +23,5 @@ export async function takeScreenshot(page: Page, path: string): Promise<Buffer> 
     return picture;
   }
   await page.waitForTimeout(600);
-  return page.screenshot({ path, fullPage: true, animations: "disabled" });
+  return page.screenshot({ path, fullPage: true, animations: "disabled", mask, maskColor });
 }

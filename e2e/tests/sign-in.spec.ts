@@ -71,7 +71,7 @@ test("a person signs in with a code and sets a new password", async ({ page }, {
   await page.getByRole("button", { name: "Send the code" }).click();
   await page.getByLabel("6-digit code").fill(await waitForCode(email, 3));
   await page.getByLabel("New password", { exact: true }).fill("another long password");
-  await takeScreenshot(page, `screenshots/forgot-new-password-${project.name}.png`);
+  await takeScreenshot(page, `screenshots/forgot-new-password-${project.name}.png`, [page.getByLabel("6-digit code")]);
   await page.getByRole("button", { name: "Save and sign in" }).click();
   await expect(account(page)).toBeVisible();
   await expect.poll(() => readMailbox(email).at(-1)?.subject).toBe("Your CompileX password was changed");

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { TOTP, Secret } from "otpauth";
 import { account, enterDemo, password, signOut, signUp } from "../account.ts";
 import { newAddress, readMailbox } from "../mailbox.ts";
-import { takeScreenshot } from "../screenshot.ts";
+import { maskColor, takeScreenshot } from "../screenshot.ts";
 
 const section = (page: Page, name: string) => page.getByRole("region", { name });
 
@@ -100,13 +100,17 @@ test("two-step sign-in: turn on, sign in with the app and a recovery code, delet
   await expect(twoStep.getByLabel("6-digit code")).toHaveAttribute("aria-invalid", "true");
   await twoStep.getByLabel("6-digit code").fill(codeOf(secret));
   await twoStep.scrollIntoViewIfNeeded();
-  await twoStep.screenshot({ path: `screenshots/two-step-setup-${project.name}.png` });
+  await twoStep.screenshot({
+    path: `screenshots/two-step-setup-${project.name}.png`,
+    mask: [twoStep.getByRole("img"), twoStep.getByText(/^([A-Z2-7]{4} ?){8}$/), twoStep.getByLabel("6-digit code")],
+    maskColor,
+  });
   await twoStep.getByRole("button", { name: "Turn it on" }).click();
 
   const codes = twoStep.getByRole("list", { name: "Recovery codes" }).getByRole("listitem");
   await expect(codes).toHaveCount(8);
   const [firstCode] = await codes.allTextContents();
-  await twoStep.screenshot({ path: `screenshots/recovery-codes-${project.name}.png` });
+  await twoStep.screenshot({ path: `screenshots/recovery-codes-${project.name}.png`, mask: [codes], maskColor });
   await twoStep.getByRole("button", { name: "I saved them" }).click();
   await expect(twoStep.getByText("8 recovery codes are left.")).toBeVisible();
   await signOut(page);
@@ -137,7 +141,11 @@ test("two-step sign-in: turn on, sign in with the app and a recovery code, delet
   await remove.getByLabel("Code from the app").fill(firstCode!);
   await remove.getByRole("button", { name: "Delete everything now" }).click();
   await expect(remove.getByLabel("Code from the app")).toHaveAttribute("aria-invalid", "true");
-  await remove.screenshot({ path: `screenshots/delete-account-${project.name}.png` });
+  await remove.screenshot({
+    path: `screenshots/delete-account-${project.name}.png`,
+    mask: [remove.getByLabel("Code from the app")],
+    maskColor,
+  });
 });
 
 test("a deleted account is gone, and the same address starts empty", async ({ page }) => {
