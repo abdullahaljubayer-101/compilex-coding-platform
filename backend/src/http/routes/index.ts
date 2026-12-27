@@ -2,8 +2,9 @@ import type { Services } from "../../services/index.ts";
 import type { Route } from "../route.ts";
 import { healthRoutes } from "./health.ts";
 import { meRoutes } from "./me.ts";
+import { signInRoutes } from "./sign-in.ts";
 
 /** Every route of the API. */
 export function createRoutes(services: Services): Route[] {
-  return [...healthRoutes(services.health), ...meRoutes()];
+  return [...healthRoutes(services.health), ...signInRoutes(services), ...meRoutes()];
 }

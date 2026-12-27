@@ -10,6 +10,20 @@ const certificate = z
   .transform((text) => text.replaceAll("\\n", "\n").trim())
   .pipe(z.string().startsWith("-----BEGIN CERTIFICATE-----"));
 
+/** Without these, a live site would lose its accounts, send no emails or use keys that everyone knows. */
+const neededInProduction = [
+  "DATABASE_URL",
+  "SUPABASE_URL",
+  "SUPABASE_SECRET_KEY",
+  "SESSION_SECRET",
+  "ENCRYPTION_KEY",
+  "GMAIL_USER",
+  "GMAIL_APP_PASSWORD",
+  "APP_URL",
+] as const;
+
+const encryptionKey = z.base64().transform((text) => Buffer.from(text, "base64"));
+
 const environmentSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -20,10 +34,22 @@ const environmentSchema = z
     DATABASE_CA_CERT: certificate.optional(),
     /** Supabase recommends one connection for each serverless instance. */
     DATABASE_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(10).default(1),
+    /** Address of the website. The emails show it. */
+    APP_URL: z.url({ protocol: /^https?$/ }).optional(),
+    SUPABASE_URL: z.url({ protocol: /^https$/ }).optional(),
+    SUPABASE_SECRET_KEY: z.string().optional(),
+    SESSION_SECRET: z.string().min(32).optional(),
+    ENCRYPTION_KEY: encryptionKey.refine((key) => key.length === 32, "Needs 32 bytes").optional(),
+    GMAIL_USER: z.email().optional(),
+    GMAIL_APP_PASSWORD: z.string().optional(),
+    /** Where emails are saved as files when no mail account is set. */
+    EMAIL_FOLDER: z.string().default(".emails"),
   })
   .superRefine((values, context) => {
-    if (values.NODE_ENV === "production" && !values.DATABASE_URL) {
-      context.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "Needed in production" });
+    if (values.NODE_ENV === "production") {
+      for (const name of neededInProduction.filter((name) => !values[name])) {
+        context.addIssue({ code: "custom", path: [name], message: "Needed in production" });
+      }
     }
     requireCertificate(values.DATABASE_URL, values.DATABASE_CA_CERT, context);
   });

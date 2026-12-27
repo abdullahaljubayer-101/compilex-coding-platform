@@ -31,19 +31,21 @@ export function createRouter(routes: Route[], { sessions, sessionCookie, isOnVer
       const caller = await identify(request, cookie.read());
       requirePermission(caller, route.allow);
 
-      const endSession = async () => {
+      const forgetSession = async () => {
         const token = cookie.read();
         if (token) await sessions.end(token);
-        cookie.clear();
       };
       const result = await route.handle({
         body: route.body?.parse(request.body ?? {}),
         query: route.query?.parse(request.query),
         params: request.params as Record<string, string>,
         caller,
-        endSession,
+        async endSession() {
+          await forgetSession();
+          cookie.clear();
+        },
         async startSession(session) {
-          await endSession();
+          await forgetSession();
           cookie.set(session);
         },
       });

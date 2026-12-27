@@ -51,6 +51,8 @@ it("sends from our own address with our name, and fails when the account is refu
   await createSmtpEmailSender({ ...server, ...account }).send(message);
   expect(mails[0]?.from?.value).toEqual([{ name: "CompileX", address: "team@example.com" }]);
 
-  await expect(createSmtpEmailSender({ ...server, ...account, password: "wrong" }).send(message)).rejects.toThrow();
+  await expect(createSmtpEmailSender({ ...server, ...account, password: "wrong" }).send(message)).rejects.toThrow(
+    "The email was not sent (EAUTH, answer 535)",
+  );
   expect(mails).toHaveLength(1);
 });

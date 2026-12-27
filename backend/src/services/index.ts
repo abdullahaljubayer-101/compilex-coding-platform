@@ -1,23 +1,59 @@
+import type { AuthProvider } from "../ports/auth-provider.ts";
+import type { RunInBackground } from "../ports/background.ts";
 import type { Clock } from "../ports/clock.ts";
 import type { Database } from "../ports/database.ts";
+import type { EmailSender } from "../ports/email-sender.ts";
+import { createCodeService } from "./account/codes.ts";
+import { createEntryService } from "./account/entry.ts";
+import { createResetService, type ResetService } from "./account/reset.ts";
+import { createSignInService, type SignInService } from "./account/sign-in.ts";
+import { createSignUpService, type SignUpService } from "./account/sign-up.ts";
 import { createHealthService, type HealthService } from "./health.ts";
+import { createLimiter } from "./limiter.ts";
+import { createMailer } from "./mailer.ts";
+import { createSecrets, type SecretKeys } from "./secrets.ts";
 import { createSessionService, type SessionService } from "./sessions.ts";
 
 /** Everything outside the business rules. `container.ts` picks the real ones and the tests bring their own. */
 export interface Adapters {
   database: Database;
+  auth: AuthProvider;
+  emailSender: EmailSender;
   clock: Clock;
+  runInBackground: RunInBackground;
+}
+
+export interface Settings {
+  keys: SecretKeys;
+  /** Address of the website, for the emails. */
+  siteUrl: string;
   healthTimeoutMs?: number;
 }
 
 export interface Services {
   health: HealthService;
   sessions: SessionService;
+  signUp: SignUpService;
+  signIn: SignInService;
+  reset: ResetService;
 }
 
-export function createServices({ database, clock, healthTimeoutMs }: Adapters): Services {
+export function createServices(adapters: Adapters, settings: Settings): Services {
+  const { database, auth, clock, runInBackground } = adapters;
+  const { repositories } = database;
+
+  const secrets = createSecrets(settings.keys);
+  const limiter = createLimiter(repositories.rateLimits, secrets, clock);
+  const mailer = createMailer(adapters.emailSender, settings.siteUrl);
+  const sessions = createSessionService(database, clock);
+  const codes = createCodeService({ challenges: repositories.challenges, limiter, secrets, clock });
+  const entry = createEntryService({ repositories, sessions, clock });
+
   return {
-    health: createHealthService(database, healthTimeoutMs),
-    sessions: createSessionService(database, clock),
+    health: createHealthService(database, settings.healthTimeoutMs),
+    sessions,
+    signUp: createSignUpService({ auth, codes, entry, mailer, runInBackground }),
+    signIn: createSignInService({ auth, codes, entry, limiter, mailer, runInBackground }),
+    reset: createResetService({ auth, codes, entry, mailer, repositories, runInBackground }),
   };
 }

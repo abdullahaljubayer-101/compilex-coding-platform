@@ -11,6 +11,7 @@ describe("environment", () => {
       NODE_ENV: "development",
       PORT: 3001,
       DATABASE_MAX_CONNECTIONS: 1,
+      EMAIL_FOLDER: ".emails",
     });
   });
 
@@ -20,8 +21,30 @@ describe("environment", () => {
     expect(read).not.toThrow("my-secret");
   });
 
-  it("does not start in production without a database", () => {
-    expect(() => readEnvironment({ NODE_ENV: "production" })).toThrow("DATABASE_URL");
+  describe("in production", () => {
+    const complete = {
+      NODE_ENV: "production",
+      DATABASE_URL: local,
+      SUPABASE_URL: "https://project.example.com",
+      SUPABASE_SECRET_KEY: "sb_secret_example",
+      SESSION_SECRET: "x".repeat(32),
+      ENCRYPTION_KEY: Buffer.alloc(32, 1).toString("base64"),
+      GMAIL_USER: "team@example.com",
+      GMAIL_APP_PASSWORD: "app password",
+      APP_URL: "https://compilex.example.com",
+    };
+
+    it("starts with all settings, and with none of them left out", () => {
+      expect(readEnvironment(complete).ENCRYPTION_KEY).toEqual(Buffer.alloc(32, 1));
+      for (const name of Object.keys(complete).filter((name) => name !== "NODE_ENV")) {
+        expect(() => readEnvironment({ ...complete, [name]: "" })).toThrow(name);
+      }
+    });
+
+    it("refuses keys that are too short", () => {
+      expect(() => readEnvironment({ ...complete, SESSION_SECRET: "short" })).toThrow("SESSION_SECRET");
+      expect(() => readEnvironment({ ...complete, ENCRYPTION_KEY: "c2hvcnQ=" })).toThrow("ENCRYPTION_KEY");
+    });
   });
 
   it("needs the certificate for a remote database only", () => {

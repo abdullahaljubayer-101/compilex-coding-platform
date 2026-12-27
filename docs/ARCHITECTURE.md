@@ -173,7 +173,7 @@ Sources: [generateLink](https://supabase.com/docs/reference/javascript/auth-admi
 
 ## Emails
 
-Sent by Gmail SMTP on port 465. Vercel blocks only port 25 ([guide](https://vercel.com/kb/guide/serverless-functions-and-smtp)). Gmail stops at about 500 emails a day ([limits](https://support.google.com/mail/answer/22839?hl=en)), so the site has its own cap of 300 a day.
+Sent by Gmail SMTP on port 465. Vercel blocks only port 25 ([guide](https://vercel.com/kb/guide/serverless-functions-and-smtp)). Gmail stops at about 500 emails a day ([limits](https://support.google.com/mail/answer/22839?hl=en)), so the site sends at most 300 codes a day. When they are used up, the page says so.
 
 ## Errors
 

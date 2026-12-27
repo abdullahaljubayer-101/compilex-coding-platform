@@ -1,9 +1,13 @@
+import { randomBytes } from "node:crypto";
 import { onTestFinished } from "vitest";
+import { createMemoryAuthProvider, type MemoryLogin } from "../../src/adapters/memory/auth-provider.ts";
 import { createMemoryDatabase } from "../../src/adapters/memory/database.ts";
+import { createMemoryEmailSender } from "../../src/adapters/memory/email-sender.ts";
 import { createRouter } from "../../src/http/router.ts";
 import type { Route } from "../../src/http/route.ts";
 import { createRoutes } from "../../src/http/routes/index.ts";
 import { createCookieJar } from "../../src/http/session-cookie.ts";
+import type { Database } from "../../src/ports/database.ts";
 import type { Session } from "../../src/ports/session-repository.ts";
 import type { NewUser, User } from "../../src/ports/user-repository.ts";
 import type { Scope } from "../../src/ports/scope.ts";
@@ -13,11 +17,30 @@ import { startApp } from "./start-app.ts";
 
 export type Site = Awaited<ReturnType<typeof startSite>>;
 
+interface SiteOptions {
+  database?: Database;
+  /** Logins that another app has made in the shared list. */
+  logins?: MemoryLogin[];
+  extraRoutes?: Route[];
+  healthTimeoutMs?: number;
+}
+
 /** The whole API with adapters that live in memory, a clock that the test moves, and browsers that keep cookies. */
-export async function startSite({ database = createMemoryDatabase(), extraRoutes = [] as Route[], healthTimeoutMs = 5_000 } = {}) {
+export async function startSite(options: SiteOptions = {}) {
+  const { database = createMemoryDatabase(), logins, extraRoutes = [], healthTimeoutMs = 5_000 } = options;
   let now = new Date("2027-01-10T06:00:00.000Z");
   const clock = () => now;
-  const services = createServices({ database, clock, healthTimeoutMs });
+  const auth = createMemoryAuthProvider(logins);
+  const emailSender = createMemoryEmailSender();
+  const background: Promise<void>[] = [];
+  const services = createServices(
+    { database, auth, emailSender, clock, runInBackground: (_name, work) => void background.push(work()) },
+    {
+      siteUrl: "https://compilex.example.com",
+      keys: { hashKey: "only for tests", encryptionKey: randomBytes(32) },
+      healthTimeoutMs,
+    },
+  );
   const routes = [...createRoutes(services), ...extraRoutes];
   const router = createRouter(routes, {
     sessions: services.sessions,
@@ -39,8 +62,22 @@ export async function startSite({ database = createMemoryDatabase(), extraRoutes
     return (await database.repositories.users.find(scope, user.id))!;
   }
 
+  /** Everything that was sent to one address so far. */
+  async function mailbox(address: string) {
+    await Promise.all(background);
+    return emailSender.sent.filter(({ to }) => to === address);
+  }
+
   return {
     database,
+    auth,
+    mailbox,
+    /** The code of the newest email, as a person would read it. */
+    async readCode(address: string) {
+      const code = (await mailbox(address)).at(-1)?.text.match(/^\d{6}$/m)?.[0];
+      if (!code) throw new Error(`No code arrived at ${address}`);
+      return code;
+    },
     services,
     routes,
     log,

@@ -28,7 +28,17 @@ export function createSmtpEmailSender({ host, port, secure, user, password }: Sm
   return {
     async send(message) {
       assertSafeHeaders(message);
-      await transport.sendMail({ from: { name: "CompileX", address: user }, ...message });
+      try {
+        await transport.sendMail({ from: { name: "CompileX", address: user }, ...message });
+      } catch (error) {
+        throw failure(error);
+      }
     },
   };
+}
+
+/** The message of a mail server often repeats the address, and errors end up in the log. So only its codes are kept. */
+function failure(error: unknown): Error {
+  const { code, responseCode } = error as { code?: string; responseCode?: number };
+  return new Error(`The email was not sent (${code ?? "no code"}, answer ${responseCode ?? "none"})`);
 }

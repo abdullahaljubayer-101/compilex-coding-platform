@@ -12,7 +12,7 @@ export interface Limiter {
 /** The counters are in the database, because the instances of the API share no memory. */
 export function createLimiter(rateLimits: RateLimitRepository, secrets: Secrets, clock: Clock): Limiter {
   return {
-    async take({ name, max, seconds }, who) {
+    async take({ name, max, seconds, reason }, who) {
       const now = clock().getTime();
       const length = seconds * 1000;
       const windowStart = new Date(now - (now % length));
@@ -20,15 +20,14 @@ export function createLimiter(rateLimits: RateLimitRepository, secrets: Secrets,
 
       const bucket = `${name}:${secrets.hash("limit", name, who)}`;
       const hits = await rateLimits.hit({ bucket, windowStart, expiresAt });
-      if (hits > max) throw tooMany(Math.ceil((expiresAt.getTime() - now) / 1000));
+      if (hits > max) throw tooMany(Math.ceil((expiresAt.getTime() - now) / 1000), reason);
     },
   };
 }
 
-function tooMany(retryAfterSeconds: number): AppError {
-  return new AppError("too_many_requests", `This was too often. Please try again in ${inWords(retryAfterSeconds)}.`, {
-    retryAfterSeconds,
-  });
+function tooMany(retryAfterSeconds: number, reason = "This was too often."): AppError {
+  const message = `${reason} Please try again in ${inWords(retryAfterSeconds)}.`;
+  return new AppError("too_many_requests", message, { retryAfterSeconds });
 }
 
 function inWords(seconds: number): string {

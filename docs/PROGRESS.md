@@ -63,7 +63,7 @@ They stay until their page is rebuilt.
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
 | The free Supabase project pauses after a quiet week | Health check four times a day. The docs say that a few requests a day are usually enough |
-| Gmail stops at about 500 emails a day | Own cap of 300, limits on codes |
+| Gmail stops at about 500 emails a day | Own cap of 300 codes a day, limits for each address |
 | The Hobby plan is for personal, non-commercial use | No payments and no ads on the site |
 | Real and sample people are read together | One scope rule for every query, and a leak test for every repository method |
 | Correct solutions are public in the repo | Hidden inputs are secret. Accepted for a learning site |
