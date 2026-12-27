@@ -13,5 +13,7 @@ export default defineConfig({
     // Vercel starts only 20 new machines a minute, so most of the time the tests wait for their turn.
     testTimeout: 15 * 60_000,
     maxConcurrency: 200,
+    // Otherwise two files together would ask for more machines than Vercel starts.
+    fileParallelism: false,
   },
 });
