@@ -22,12 +22,13 @@ export interface RouterOptions {
   visitCookie: ReturnType<typeof createCookieJar>;
   /** Without it, the routes for the scheduler stay closed. */
   cronSecret: string | undefined;
-  isOnVercel: boolean;
+  /** Whether the header with the address of the visitor can be believed. */
+  trustsAddressHeader: boolean;
 }
 
 /** Turns the list of routes into an Express router. Every request passes the same checks in the same order. */
 export function createRouter(routes: Route[], options: RouterOptions): Router {
-  const { sessions, sessionCookie, visitCookie, cronSecret, isOnVercel } = options;
+  const { sessions, sessionCookie, visitCookie, cronSecret, trustsAddressHeader } = options;
   const router = Router();
 
   for (const route of routes) {
@@ -66,7 +67,7 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
   return router;
 
   async function identify(request: Request, token: string | null): Promise<Caller> {
-    const visitor = { ip: clientAddress(request, isOnVercel), deviceLabel: deviceLabel(request) };
+    const visitor = { ip: clientAddress(request, trustsAddressHeader), deviceLabel: deviceLabel(request) };
     const current = token ? await sessions.read(token) : null;
     if (!current) return { ...visitor, kind: "signed_out", scope: scopeOf(null), current: null };
 

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../test.ts";
 
 test("the website and the API share one address", async ({ request }) => {
   const health = await request.get("/api/health");

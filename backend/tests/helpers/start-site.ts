@@ -59,7 +59,7 @@ export async function startSite(options: SiteOptions = {}) {
     sessionCookie: createCookieJar("compilex", true),
     visitCookie: createCookieJar("compilex-visit", true),
     cronSecret,
-    isOnVercel: true,
+    trustsAddressHeader: true,
   });
   const { call, log } = await startApp([router]);
   onTestFinished(() => database.close());

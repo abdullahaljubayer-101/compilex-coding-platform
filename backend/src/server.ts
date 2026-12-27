@@ -15,7 +15,8 @@ const router = createRouter(createRoutes(services), {
   sessionCookie: createCookieJar("compilex", isLive),
   visitCookie: createCookieJar("compilex-visit", isLive),
   cronSecret: environment.CRON_SECRET,
-  isOnVercel: environment.VERCEL !== undefined,
+  // On a computer too, so the browser tests can play many visitors from different networks.
+  trustsAddressHeader: environment.VERCEL !== undefined || !isLive,
 });
 // Vercel finds the start file by looking for the import of Express in it.
 const app = setUpApp(express(), { logger: consoleLogger, routes: [router] });

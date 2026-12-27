@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
 import { enterDemo, signUp } from "../account.ts";
 import { newAddress } from "../mailbox.ts";
 import { takeScreenshot } from "../screenshot.ts";
+import { expect, test } from "../test.ts";
 
 test("the demo admin searches people and never meets a real one, not even in a count", async ({ page, browser }, { project }) => {
   await enterDemo(page, "Admin");

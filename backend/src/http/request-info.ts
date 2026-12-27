@@ -3,10 +3,10 @@ import type { Request } from "express";
 
 /**
  * Who sends the request, for limits. Vercel writes the header itself and overwrites what a client sends.
- * Anywhere else the header could be invented, so the connection counts.
+ * On any other live server the header could be invented, so there the connection counts.
  */
-export function clientAddress(request: Request, isOnVercel: boolean): string {
-  const header = isOnVercel ? request.headers["x-real-ip"] : undefined;
+export function clientAddress(request: Request, trustsHeader: boolean): string {
+  const header = trustsHeader ? request.headers["x-real-ip"] : undefined;
   const address = (typeof header === "string" ? header : request.socket.remoteAddress) ?? "unknown";
   return isIPv6(address) ? networkOf(address) : address;
 }

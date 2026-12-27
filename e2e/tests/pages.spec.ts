@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { pages } from "../pages";
 import { takeScreenshot } from "../screenshot";
+import { expect, test } from "../test.ts";
 
 for (const { name, path, heading } of pages) {
   test(`${name} page opens, obeys the security headers and loads nothing from other sites`, async ({ page, baseURL }, testInfo) => {

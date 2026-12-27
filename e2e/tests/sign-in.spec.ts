@@ -1,7 +1,7 @@
-import { expect, test } from "@playwright/test";
 import { account, password, signOut, signUp } from "../account.ts";
 import { newAddress, readMailbox, waitForCode } from "../mailbox.ts";
 import { takeScreenshot } from "../screenshot.ts";
+import { expect, test } from "../test.ts";
 
 test("a person signs up, comes back to the same page, signs out and in again", async ({ page }, { project }) => {
   const email = newAddress("nadia");

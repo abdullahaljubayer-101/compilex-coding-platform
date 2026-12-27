@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
 import { TOTP, Secret } from "otpauth";
 import { account, enterDemo, password, signOut, signUp } from "../account.ts";
 import { newAddress, readMailbox } from "../mailbox.ts";
 import { maskColor, takeScreenshot } from "../screenshot.ts";
+import { expect, test } from "../test.ts";
 
 const section = (page: Page, name: string) => page.getByRole("region", { name });
 

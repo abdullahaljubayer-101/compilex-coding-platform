@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { takeScreenshot } from "../screenshot.ts";
+import { expect, test } from "../test.ts";
 
 test("one click opens the demo, and the bar switches the role and leaves", async ({ page }, { project }) => {
   await page.goto("/leaderboard");
