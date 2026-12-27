@@ -10,7 +10,7 @@ const Hero: React.FC = () => {
           Your All-in-One <span className="text-compilex-red">Coding</span> Platform
         </h1>
         
-        <div className="terminal mb-6 mt-8 max-w-xl mx-auto">
+        <div className="terminal max-w-xl mx-auto">
           <div className="flex items-center justify-start mb-2">
             <div className="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
             <div className="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
@@ -34,7 +34,7 @@ const Hero: React.FC = () => {
           Compile, practice, compete, learn, and grow with our all-in-one platform designed for coding enthusiasts, students, and professional developers.
         </p>
         
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button className="cta-button px-8 py-6 text-lg">Get Started</Button>
           <Button variant="outline" className="secondary-button px-8 py-6 text-lg">Explore Features</Button>
         </div>

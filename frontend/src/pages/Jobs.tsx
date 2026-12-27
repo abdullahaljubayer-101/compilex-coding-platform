@@ -190,13 +190,13 @@ const Jobs: React.FC = () => {
                 
                 <div>
                   <label className="text-sm text-gray-400 mb-1 block">Job Type</label>
-                  <div className="space-y-2">
+                  <div className="flex flex-wrap gap-2">
                     {jobTypes.map(type => (
                       <Button
                         key={type}
                         variant={selectedType === type ? "default" : "outline"}
                         size="sm"
-                        className={`mr-2 mb-2 ${selectedType === type ? 'bg-compilex-red border-compilex-red' : 'text-gray-400'}`}
+                        className={selectedType === type ? 'bg-compilex-red border-compilex-red' : 'text-gray-400'}
                         onClick={() => setSelectedType(selectedType === type ? null : type)}
                       >
                         {type}
@@ -207,13 +207,13 @@ const Jobs: React.FC = () => {
                 
                 <div>
                   <label className="text-sm text-gray-400 mb-1 block">Experience Level</label>
-                  <div className="space-y-2">
+                  <div className="flex flex-wrap gap-2">
                     {experienceLevels.map(level => (
                       <Button
                         key={level}
                         variant={selectedLevel === level ? "default" : "outline"}
                         size="sm"
-                        className={`mr-2 mb-2 ${selectedLevel === level ? 'bg-compilex-red border-compilex-red' : 'text-gray-400'}`}
+                        className={selectedLevel === level ? 'bg-compilex-red border-compilex-red' : 'text-gray-400'}
                         onClick={() => setSelectedLevel(selectedLevel === level ? null : level)}
                       >
                         {level}
