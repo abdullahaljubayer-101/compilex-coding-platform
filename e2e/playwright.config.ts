@@ -1,6 +1,8 @@
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4173;
+export const emailFolder = join(import.meta.dirname, "emails");
 
 export default defineConfig({
   testDir: "tests",
@@ -28,6 +30,8 @@ export default defineConfig({
     {
       command: "npm start --workspace backend",
       cwd: "..",
+      // The emails become files, and the tests read the codes in them.
+      env: { EMAIL_FOLDER: emailFolder },
       url: "http://localhost:3001/api/health",
       reuseExistingServer: !process.env.CI,
     },

@@ -59,6 +59,7 @@
 
   --color-compilex-red: #e94560;
   --color-compilex-red-dark: #d41c3c;
+  --color-compilex-red-darker: #b81733;
   --color-compilex-red-light: #ff5e78;
   --color-compilex-dark: #1a1a2e;
   --color-compilex-dark-lighter: #202040;
@@ -147,14 +148,6 @@
 
   .feature-icon {
     @apply bg-compilex-gray-dark p-3 rounded-md text-compilex-red mb-4 inline-flex items-center justify-center;
-  }
-
-  .cta-button {
-    @apply bg-compilex-red hover:bg-compilex-red-dark text-white font-medium rounded-md px-5 py-2.5 transition-all duration-200;
-  }
-
-  .secondary-button {
-    @apply bg-compilex-gray-dark hover:bg-compilex-gray-light text-white font-medium rounded-md px-5 py-2.5 transition-all duration-200;
   }
 
   .typing-container {

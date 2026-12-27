@@ -1,0 +1,8 @@
+import type { Role } from "@compilex/shared";
+import { Building2, GraduationCap, ShieldCheck, type LucideIcon } from "lucide-react";
+
+export const roleInfo: Record<Role, { label: string; Icon: LucideIcon; about: string }> = {
+  learner: { label: "Learner", Icon: GraduationCap, about: "Solve problems, take lessons and find a job." },
+  employer: { label: "Employer", Icon: Building2, about: "Present a company and post jobs." },
+  admin: { label: "Admin", Icon: ShieldCheck, about: "Look after people, companies and content." },
+};

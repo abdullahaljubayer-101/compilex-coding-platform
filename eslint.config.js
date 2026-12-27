@@ -6,7 +6,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["**/dist", "e2e/results", "e2e/playwright-report", "e2e/comparison"]),
+  globalIgnores(["**/dist", "e2e/results", "e2e/playwright-report", "e2e/comparison", "e2e/emails"]),
   js.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],

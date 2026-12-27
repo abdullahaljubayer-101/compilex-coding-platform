@@ -77,5 +77,7 @@ export function createCodeService({ challenges, limiter, secrets, clock }: Depen
   };
 }
 
-export const wrongCode = () =>
-  new AppError("wrong_code", "This code is wrong, was already used or is too old. Check it, or ask for a new one.");
+export function wrongCode(): AppError {
+  const message = "This code is wrong, was already used or is too old. Check it, or ask for a new one.";
+  return new AppError("wrong_code", message, { fields: { code: message } });
+}

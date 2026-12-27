@@ -10,7 +10,8 @@ const securityHeaders = Object.fromEntries(vercel.headers[0]!.headers.map(({ key
 export default defineConfig({
   server: {
     port: 5173,
-    proxy: { "/api": "http://localhost:3001" },
+    // The API compares the address of the page with its own, so it must see the address that the browser used.
+    proxy: { "/api": { target: "http://localhost:3001", changeOrigin: false } },
   },
   preview: { headers: securityHeaders },
   // Small files would otherwise become `data:` addresses, which the security headers do not allow.

@@ -1,5 +1,6 @@
 
 import type React from 'react';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
 const Hero: React.FC = () => {
@@ -35,8 +36,12 @@ const Hero: React.FC = () => {
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button className="cta-button px-8 py-6 text-lg">Get Started</Button>
-          <Button variant="outline" className="secondary-button px-8 py-6 text-lg">Explore Features</Button>
+          <Button asChild className="px-8 py-6 text-lg">
+            <Link to="/demo">Try the demo</Link>
+          </Button>
+          <Button asChild variant="outline" className="px-8 py-6 text-lg">
+            <Link to="/sign-up">Create an account</Link>
+          </Button>
         </div>
       </div>
       
