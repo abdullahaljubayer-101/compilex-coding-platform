@@ -9,7 +9,7 @@
 
 ## Now
 
-The judge is approved. Six problems that a real Vercel Sandbox showed are being fixed, then the problem page and the first 10 problems follow (phase 5a).
+The judge is approved, and the problems that a real Vercel Sandbox showed are fixed. Now the problem page and the first 10 problems follow (phase 5a).
 
 ## Done
 
@@ -27,7 +27,8 @@ The judge is approved. Six problems that a real Vercel Sandbox showed are being 
 - **People:** profile, public profile page, 40 sample people with a label, list of people for admins
 - **Demo:** one click for each role, a private copy for each visitor, the demo bar, and a nightly clean-up
 - **Judge:** five languages and SQL in a closed machine that is destroyed after each job, hidden tests, 19 kinds of attacks as tests, limits for time, memory, output and files
-- **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free
+- **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
+- **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 December 2026. All languages, SQL and every attack passed. The six problems that it showed are fixed
 - **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and three small tasks with hidden tests
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
@@ -37,7 +38,7 @@ The judge is approved. Six problems that a real Vercel Sandbox showed are being 
 - `AiProvider` has no interface yet
 - Attempts, drafts and points are not stored. They come with the problem pages
 - The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
-- Nothing ran against the live Supabase project, Gmail, Vercel or Vercel Sandbox yet. `HANDOVER.md` lists what to test there
+- Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
 
 ## Known problems of the old pages
 
@@ -57,7 +58,7 @@ They stay until their page is rebuilt.
 
 | What | When |
 |---|---|
-| The judge in a real Vercel Sandbox: its rights, its network, its start time and the real CPU use | with `npm run test:sandbox`, steps in `HANDOVER.md` |
+| The fixes for the judge in a real Vercel Sandbox: the recipe with the link of sudo, the 15 seconds to get ready and the second machine | with a new snapshot and `npm run test:sandbox`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
@@ -70,7 +71,7 @@ They stay until their page is rebuilt.
 | Risk | What we do |
 |---|---|
 | Vercel Services is in beta and may change | Only `vercel.json` depends on it. Both apps also run without it |
-| 5 hours of judge CPU a month is little, mainly for Java | Limits per person, per IP address and in total, saved results, clear messages |
+| 5 hours of judge CPU a month is little: the start of a machine alone takes 3.6 seconds | Limits per person, per IP address and in total, saved results, clear messages |
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
 | The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |

@@ -47,6 +47,20 @@ The demo needs no reset command. Every visitor has a private copy, and the night
 
 **Use a Vercel account on the free Hobby plan, and keep it there.** On Hobby, Vercel stops new sandboxes when the free amount is used up and charges nothing. On a paid plan every run is charged. Our own limits stay below the free amount, but other projects in the same account share it.
 
+### Tested in a real sandbox
+
+The owner of the site ran the steps below on 27 December 2026, with the version before these fixes and one line changed by hand. All five languages, SQL and every attack passed. This is what the test found, and what was done about it:
+
+| Found | Done |
+|---|---|
+| `judge:snapshot` failed, because `/usr/bin/sudo` is a link to `sudo.ws` in the image of Vercel | The recipe keeps the file behind the link (`backend/judge/close.sh`) |
+| Text with half of a character pair stopped the runner | The API refuses it before a machine starts |
+| The start of a machine costs about 3.5 s of processor time | All limits count it, see `JUDGE.md` |
+| One of 87 machines hung for 60 seconds | A machine gets 15 seconds to get ready, then one other is tried |
+| The check of the endless loop failed, with 4.3 to 5.1 s for the whole job | The check allows for the start of the machine |
+
+**The snapshot from that day must be made again**, because files in `backend/judge` have changed.
+
 ### Set it up
 
 Node.js 24 is needed, no Docker. Run everything in the folder of the project.
@@ -71,7 +85,7 @@ Node.js 24 is needed, no Docker. Run everything in the folder of the project.
    JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
    ```
 
-   It runs all five languages and SQL, every attack of `JUDGE.md`, and checks that no sandbox is left. It uses about 90 of the 5,000 sandboxes of a month and less than 2 minutes of the 5 hours.
+   It runs all five languages and SQL, every attack of `JUDGE.md`, and checks that no sandbox is left. It uses about 90 of the 5,000 sandboxes of a month and about 8 minutes of the 5 hours. The last lines tell the exact numbers, and how many machines did not get ready and were replaced. More than one or two of them would be a sign of a problem.
 
 4. Only when all tests pass: add `JUDGE_SNAPSHOT_ID` and `JUDGE_TEST_SEED` to the environment variables of the Vercel project, for Production, and deploy again.
 
@@ -85,11 +99,11 @@ npm run judge:snapshot --workspace backend -- --delete snap_...
 
 ### What only this test can prove
 
-Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers.
+Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers. The points below worked on 27 December 2026. They must work again with the new snapshot.
 
 - The runner script may do in a sandbox what it needs to close the machine. If not, it stops and runs nothing.
 - Vercel's own network rule works, and a program finds nothing of Vercel in the machine.
-- The real time of a run and the real processor time. If the test runs take much longer than 3 seconds, the snapshot may not be cached yet. Try again.
+- The real time of a run and the real processor time. Measured so far: 4.5 to 6.9 seconds from start to end, and 3.5 to 3.6 seconds of processor time. If the runs take much longer, the snapshot may not be cached yet. Try again. If the processor time is above 4 seconds, tell it, because the limits count on it.
 
 ### On the live site
 
