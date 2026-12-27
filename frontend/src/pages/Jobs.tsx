@@ -89,7 +89,7 @@ const jobs: Job[] = [
 ];
 
 const JobCard: React.FC<{ job: Job }> = ({ job }) => (
-  <Card className="bg-compilex-dark-lighter border-compilex-gray-dark hover:border-compilex-red transition-colors mb-4">
+  <Card className="bg-compilex-dark-lighter border-compilex-gray-dark hover:border-compilex-red transition-colors">
     <CardHeader className="pb-3">
       <div className="flex justify-between items-start">
         <div>
