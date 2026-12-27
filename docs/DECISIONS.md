@@ -34,7 +34,7 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 28 | A real job needs the employer's own approved company, not the starter company | "Other people see it after approval" and "only this employer sees the starter company" cannot both be true for one company | Approved |
 | 29 | Signed-out visitors see the sample world only | Everyone who leaves the demo is signed out, so real names there would weaken the privacy rule of the demo | Approved |
 | 30 | 30 new demo visits a day per IP address. At a limit the visitor stays signed out and can look around | Many people share one address | Given |
-| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) rise to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Approved |
+| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) rise to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Approved. 47 would change the runs |
 | 32 | Phase 5 and 7 are split into 5a, 5b, 7a and 7b, with a stop after each | They hold most of the content | Given |
 | 33 | Each phase adds the sample data of its own features | A feature is not finished while its page is empty | Given |
 | 34 | One connection for each API instance, not two | Supabase recommends it for serverless, and 15 are shared by all apps | Approved |
@@ -50,3 +50,5 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 44 | The admin's list of people comes with the accounts, not with the other admin pages | It is the only place where the privacy of the demo can be tried in a browser: the demo admin must not find a real person there | Approved |
 | 45 | On a computer, code runs in a closed Docker container, not directly on the machine | Mistakes in a test program cannot harm the computer. The same Linux, the same script and the same attacks run on a Mac, in CI and live | Proposed |
 | 46 | The languages come from the packages of Ubuntu, so JavaScript runs on Node.js 22 | One signed source for all five, the same on a computer and live. Node.js 24 would need a second source | Proposed |
+| 47 | Limits for running code count runs and processor time, for each person or visit, each IP address and everyone, for a day and for 30 days. One IP address gets 50 demo runs a day, not 100 as in 31 | With 100 of 150, one visitor could take most of a day from everyone | Proposed |
+| 48 | A run that failed because of the machine does not count for the person, but for the address and the total | Otherwise somebody could break machines on purpose without a limit | Proposed |

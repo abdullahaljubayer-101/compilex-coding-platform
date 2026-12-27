@@ -15,6 +15,12 @@ export const errorCodes = [
   "too_many_requests",
   "demo_full",
   "unavailable",
+  /** All machines are taken right now. */
+  "judge_busy",
+  /** The free computing time of everyone is used up. */
+  "judge_used_up",
+  /** Code cannot run here at the moment. */
+  "judge_unavailable",
   "internal_error",
 ] as const;
 

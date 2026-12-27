@@ -10,6 +10,9 @@ const tableNames = Object.keys({
   demo_visits: true,
   rate_limits: true,
   task_runs: true,
+  usage_counters: true,
+  open_runs: true,
+  saved_results: true,
 } satisfies Record<keyof Tables, true>) as (keyof Tables)[];
 
 export async function emptyAllTables(db: Kysely<Tables>): Promise<void> {

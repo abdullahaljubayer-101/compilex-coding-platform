@@ -100,24 +100,32 @@ No image made by Vercel has Java or the C and C++ compilers. The default one has
 
 Vercel gives no number for the start time. A snapshot that is not cached "can take longer". The script measures it.
 
-## Staying inside the free limits
+## It must never cost money
 
-From the [pricing page](https://vercel.com/docs/vercel-sandbox/pricing), dated 16 December 2026, for Hobby: 5 hours of active CPU, 5,000 sandboxes and 420 GB-hours of memory a month, 10 at once. When a limit is reached, new sandboxes are paused. There is no charge.
+From the [pricing page](https://vercel.com/docs/sandbox/pricing), dated 16 December 2026, for the free Hobby plan: 5 hours of processor time, 5,000 sandboxes and 420 GB-hours of memory in 30 days, 10 sandboxes at once. "You will not be charged for any additional usage": new sandboxes are paused until the 30 days are over. **On a paid plan this is different: there, every run is charged.** So the project must stay in a Hobby account.
 
-One more limit matters: new machines start at **20 vCPUs a minute**, rising to 40. With 1 vCPU each, about 20 runs can start in the first minute.
+We do not rely on that alone. Our own limits stop earlier, in `backend/src/policies/run-budgets.ts`:
 
-If all 5,000 sandboxes are used, each may take 3.6 seconds of CPU on average, so CPU is counted too:
+| | Runs a day | Runs in 30 days | Processor time a day | in 30 days | At once |
+|---|---|---|---|---|---|
+| **Real accounts** | | | | | |
+| One person | 30 | 400 | 2 min | 25 min | 1 |
+| One IP address | 60 | 560 | 5 min | 33 min | 3 |
+| Together | 250 | 2,800 | 20 min | 2 h 47 min | 6 |
+| **Demo** | | | | | |
+| One visit | 20 | | 80 s | | 1 |
+| One IP address | 50 | 300 | 200 s | 18 min | 2 |
+| Together | 150 | 2,000 | 11 min 40 s | 2 h | 4 |
 
-| Budget | Sandboxes a month | CPU a month | A day |
-|---|---|---|---|
-| Real accounts | 2,800 | 2.8 h | 30 per person, 250 together |
-| Demo | 2,000 | 2.0 h | 20 per visitor, 100 per IP address, 150 together |
-| Kept free | 200 | 0.2 h | |
-
-- The limits belong to the whole Vercel account, so other projects that use Sandbox share them.
-- If the same code was already judged for the same version of the problem, the saved result is used again and the page says so. This saves a run when many visitors submit the starter code.
-- When the machines are busy, the API waits up to 10 seconds and then asks the person to try again. The attempt is not counted.
-- When a budget is empty, the page says so and when it starts again.
+- Together that is 4,800 sandboxes and 4 hours 47 minutes. Memory stays far below its limit: 160 of 420 GB-hours, when each run counts as one minute with 2 GB.
+- **A month is always the last 30 days**, because Vercel counts from the first use and not from the first of a month. So no 30 days in a row can hold more.
+- **Nobody can use it up alone.** One IP address gets at most 20 percent of a month of the real accounts and 15 percent of the demo, also with many accounts or many demo visits. Processor time counts too, because an endless loop costs a hundred times more than a small program.
+- **What stays possible:** somebody with many IP addresses. 3 are enough for a day of the demo, 5 for a day of the real accounts, 5 to 7 for a whole month. Then the page says that the free time is used up. It never costs money. The two parts do not touch each other.
+- All numbers are checked and raised in one transaction, one request after the other. So requests that arrive together cannot slip through.
+- If the API stops in the middle of a job, its place is free again after 90 seconds, and the longest possible time is counted.
+- If a machine fails, the run does not count for the person. It counts for the address and for everyone, because the machine was used. Otherwise somebody could break machines on purpose without a limit.
+- The limits belong to the whole Vercel account. Other projects there that use Sandbox share them.
+- New machines start at 20 a minute, rising to 40.
 
 ## On your computer
 

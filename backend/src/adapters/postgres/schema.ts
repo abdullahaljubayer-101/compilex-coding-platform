@@ -16,6 +16,9 @@ export interface Tables {
   demo_visits: DemoVisitTable;
   rate_limits: RateLimitTable;
   task_runs: TaskRunTable;
+  usage_counters: UsageTable;
+  open_runs: OpenRunTable;
+  saved_results: SavedResultTable;
 }
 
 /** Read as an object, written as text. */
@@ -92,4 +95,25 @@ interface TaskRunTable {
   started_at: Date;
   finished_at: Date | null;
   result: string | null;
+}
+
+interface UsageTable {
+  bucket: string;
+  day: string;
+  runs: number;
+  /** Postgres sends numbers of this size as text. */
+  cpu_ms: ColumnType<string, number, number>;
+}
+
+interface OpenRunTable {
+  id: string;
+  buckets: string;
+  day: string;
+  ends_by: Date;
+}
+
+interface SavedResultTable {
+  key: string;
+  result: string;
+  created_at: Date;
 }

@@ -1,8 +1,10 @@
 import type { Challenge } from "../../ports/challenge-repository.ts";
 import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
+import type { OpenRun } from "../../ports/open-run-repository.ts";
 import type { Session } from "../../ports/session-repository.ts";
 import type { TaskRun } from "../../ports/task-run-repository.ts";
 import type { TwoFactor } from "../../ports/two-factor-repository.ts";
+import type { DayOfUsage } from "../../ports/usage-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
 
 /** Everything that the in-memory database knows. Only plain data, so that it can be copied for a transaction. */
@@ -15,6 +17,9 @@ export interface Store {
   demoVisits: Map<string, DemoVisit>;
   rateLimits: Map<string, { hits: number; expiresAt: Date }>;
   taskRuns: Map<string, TaskRun>;
+  usage: Map<string, DayOfUsage>;
+  openRuns: Map<string, OpenRun>;
+  savedResults: Map<string, { result: string; createdAt: Date }>;
 }
 
 export function emptyStore(): Store {
@@ -27,6 +32,9 @@ export function emptyStore(): Store {
     demoVisits: new Map(),
     rateLimits: new Map(),
     taskRuns: new Map(),
+    usage: new Map(),
+    openRuns: new Map(),
+    savedResults: new Map(),
   };
 }
 

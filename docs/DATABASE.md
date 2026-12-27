@@ -124,17 +124,19 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 | `ai_chats`, `ai_messages` | chat: id, workspace_id, user_id, problem_id, title; message: chat_id, role, text, provider, created_at | the owner can delete them |
 | `ai_provider_state` | provider, blocked_until, reason | shared by all API instances |
 | `rate_limits` | bucket, window_start, hits, expires_at | key (bucket, window_start), raised in one statement |
-| `usage_counters` | kind, scope, scope_key, period, used, cpu_ms | code runs and AI messages, per day and per month |
+| `usage_counters` | bucket, day, runs, cpu_ms | key (bucket, day). Code runs for each person or demo visit, each IP address and everyone. The assistant will use it too |
+| `open_runs` | id, buckets, day, ends_by | jobs that use a machine right now |
+| `saved_results` | key, result, created_at | results of the judge. The key is a hash of the code and the tests. Deleted after 30 days |
 | `demo_visits` | id, visitor_hash, created_at, last_seen_at | the id is also the workspace of the visit |
 | `task_runs` | task, run_key, started_at, finished_at, result | unique (task, run_key): a second nightly reset does nothing |
 
-IP addresses are stored only as a keyed hash that changes every day.
+IP addresses are stored only as a keyed hash. Limits for minutes and hours are deleted the next night, and the ones for running code after 31 days.
 
 ## The nightly job
 
 1. Moves all dates of the sample world forward by the days since the last move. Totals and streaks of sample people stay the same, and "this week" and "this month" are never empty.
 2. Deletes demo visits that are over, with their files.
-3. Deletes expired sessions, used or expired codes, old counters, and files that belong to a deleted account.
+3. Deletes expired sessions, used or expired codes, old counters, old results of the judge, and files that belong to a deleted account.
 
 It never changes or deletes what a real account did: no submission, follow, XP, application, job or starter copy. A test runs it on a database with real rows and compares them before and after.
 

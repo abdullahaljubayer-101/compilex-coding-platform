@@ -14,6 +14,9 @@ const statusByCode: Record<ErrorCode, number> = {
   too_many_requests: 429,
   demo_full: 503,
   unavailable: 503,
+  judge_busy: 503,
+  judge_used_up: 503,
+  judge_unavailable: 503,
   internal_error: 500,
 };
 

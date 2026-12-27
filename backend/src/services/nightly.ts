@@ -1,5 +1,7 @@
 import type { Clock } from "../ports/clock.ts";
 import type { Database } from "../ports/database.ts";
+import { daysOfMonth } from "../policies/run-budgets.ts";
+import { dayOf, daysLater } from "./days.ts";
 import { removeOldVisits } from "./demo/demo.ts";
 import type { SamplePeople } from "./people/samples.ts";
 
@@ -18,15 +20,15 @@ interface Dependencies {
 }
 
 const task = "nightly";
-const dhakaDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" });
+const daysToKeepResults = 30;
 
 export function createNightlyJob({ database, samplePeople, clock }: Dependencies): NightlyJob {
-  const { taskRuns, sessions, challenges, rateLimits } = database.repositories;
+  const { taskRuns, sessions, challenges, rateLimits, usage, savedResults } = database.repositories;
 
   return {
     async run() {
       const now = clock();
-      const runKey = dhakaDate.format(now);
+      const runKey = dayOf(now);
       const isFirst = await taskRuns.start({ task, runKey, startedAt: now });
       if (!isFirst && (await taskRuns.find(task, runKey))?.finishedAt) return { status: "already_done" };
 
@@ -36,6 +38,8 @@ export function createNightlyJob({ database, samplePeople, clock }: Dependencies
         sessions: await sessions.removeExpired(now),
         codes: await challenges.removeExpired(now),
         counters: await rateLimits.deleteExpired(now),
+        usage: await usage.removeBefore(daysLater(runKey, -daysOfMonth)),
+        savedResults: await savedResults.removeBefore(new Date(now.getTime() - daysToKeepResults * 24 * 60 * 60_000)),
       };
       await taskRuns.finish({ task, runKey, finishedAt: clock(), result: JSON.stringify(removed) });
       return { status: "done" };
