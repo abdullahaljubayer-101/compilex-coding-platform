@@ -1,15 +1,61 @@
 import { z } from "zod";
 
-const environmentSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3001),
-});
+const localHosts = ["localhost", "127.0.0.1", "[::1]"];
+
+const databaseUrl = z.url({ protocol: /^postgres(ql)?$/ });
+
+/** Hosting pages often store a certificate on one line, with `\n` written out. */
+const certificate = z
+  .string()
+  .transform((text) => text.replaceAll("\\n", "\n").trim())
+  .pipe(z.string().startsWith("-----BEGIN CERTIFICATE-----"));
+
+const environmentSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+    DATABASE_URL: databaseUrl.optional(),
+    DATABASE_CA_CERT: certificate.optional(),
+    /** Supabase recommends one connection for each serverless instance. */
+    DATABASE_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(10).default(1),
+  })
+  .superRefine((values, context) => {
+    if (values.NODE_ENV === "production" && !values.DATABASE_URL) {
+      context.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "Needed in production" });
+    }
+    requireCertificate(values.DATABASE_URL, values.DATABASE_CA_CERT, context);
+  });
+
+const migrationEnvironmentSchema = z
+  .object({ MIGRATION_DATABASE_URL: databaseUrl, DATABASE_CA_CERT: certificate.optional() })
+  .superRefine((values, context) => {
+    requireCertificate(values.MIGRATION_DATABASE_URL, values.DATABASE_CA_CERT, context);
+  });
 
 export type Environment = z.infer<typeof environmentSchema>;
+export type MigrationEnvironment = z.infer<typeof migrationEnvironmentSchema>;
 
 /** Reads the settings once at the start, so a wrong value stops the app at once and not in the middle of a request. */
 export function readEnvironment(variables: NodeJS.ProcessEnv): Environment {
-  const result = environmentSchema.safeParse(variables);
+  return parse(environmentSchema, variables);
+}
+
+export function readMigrationEnvironment(variables: NodeJS.ProcessEnv): MigrationEnvironment {
+  return parse(migrationEnvironmentSchema, variables);
+}
+
+/** A database on another computer is only reached with encryption and a checked server. */
+function requireCertificate(url: string | undefined, caCertificate: string | undefined, context: z.RefinementCtx) {
+  const host = url && URL.parse(url)?.hostname;
+  if (host && !localHosts.includes(host) && !caCertificate) {
+    context.addIssue({ code: "custom", path: ["DATABASE_CA_CERT"], message: "Needed for a remote database" });
+  }
+}
+
+function parse<T>(schema: z.ZodType<T>, variables: NodeJS.ProcessEnv): T {
+  // An empty line in an .env file means "not set".
+  const filled = Object.fromEntries(Object.entries(variables).filter(([, value]) => value !== ""));
+  const result = schema.safeParse(filled);
   if (result.success) return result.data;
 
   // Names only. A value could be a secret.

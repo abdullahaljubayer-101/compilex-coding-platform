@@ -37,7 +37,7 @@ There is no backend, no database, no tests and no CI yet. The known problems of 
 | Vercel Services is in beta and may change | Only `vercel.json` depends on it. Both apps also run without it |
 | 5 hours of judge CPU a month is little, mainly for Java | Limits per person and in total, saved results, clear messages |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
-| 15 database connections shared by all apps in the project | 2 for each API instance, short transactions |
+| 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
 | The free Supabase project pauses after a quiet week | Health check four times a day. The docs say that a few requests a day are usually enough |
 | Gmail stops at about 500 emails a day | Own cap of 300, limits on codes |
 | The Hobby plan is for personal, non-commercial use | No payments and no ads on the site |

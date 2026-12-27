@@ -120,7 +120,8 @@ Connections on Supabase:
 | Migrations and seed | session pooler, port 5432 | Kysely takes a session-level lock (`pg_advisory_lock`) while migrating, which transaction mode does not keep |
 
 - Transaction mode does not support prepared statements, so we never name a query. `pg` only prepares named queries.
-- The free plan has a pool of 15 connections, shared by every app in the project. Each API instance opens at most 2.
+- The free plan has a pool of 15 connections, shared by every app in the project. Each API instance opens 1, as Supabase recommends for serverless, and closes it after 5 quiet seconds. So code inside a transaction must use the repositories of that transaction.
+- A remote database is only reached with encryption and with a check of the server. That needs the provider's certificate in `DATABASE_CA_CERT`. Settings like `sslmode` in the address are ignored, so they cannot switch the check off.
 - No session settings are used. Every query names the `compilex` schema through one Kysely plugin.
 - The user name for a custom role on the pooler is `compilex_app.<project-ref>`.
 
@@ -211,4 +212,4 @@ Checked on npm on 27 December 2026.
 
 ## Environment variables
 
-`DATABASE_URL`, `MIGRATION_DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `CRON_SECRET`, `JUDGE_SNAPSHOT_ID`, `JUDGE_TEST_SEED`, `APP_URL`, and one optional key per AI provider. The full table with where to get each one comes with the handover notes.
+`DATABASE_URL`, `MIGRATION_DATABASE_URL`, `DATABASE_CA_CERT`, `DATABASE_MAX_CONNECTIONS`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `CRON_SECRET`, `JUDGE_SNAPSHOT_ID`, `JUDGE_TEST_SEED`, `APP_URL`, and one optional key per AI provider. The full table with where to get each one comes with the handover notes.

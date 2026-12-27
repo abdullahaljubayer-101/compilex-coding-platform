@@ -6,16 +6,21 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "start": "node --env-file-if-exists=.env src/server.ts",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@compilex/shared": "0.0.0",
     "express": "5.3.0",
+    "kysely": "0.29.10",
+    "pg": "8.23.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@types/express": "5.0.6",
+    "@types/pg": "8.23.1",
     "vitest": "5.1.2"
   }
 }
