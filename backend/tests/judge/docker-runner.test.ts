@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { createDockerCodeRunner, judgeImage, openContainer } from "../../src/adapters/runner/docker.ts";
 import { describeAttacks } from "./attacks.contract.ts";
@@ -17,10 +18,14 @@ describe.skipIf(!hasImage)("with Docker", () => {
   describeAttacks("the runner script alone", contractHelpers(createDockerCodeRunner({ NODE_ENV: "test" }, openContainer)));
 
   it("leaves no container behind", async () => {
-    const runner = createDockerCodeRunner({ NODE_ENV: "test" });
-    const containers = () =>
-      spawnSync("docker", ["ps", "--all", "--quiet", "--filter", `ancestor=${judgeImage()}`], { encoding: "utf8" }).stdout;
-    await runner.run({ program: { kind: "program", language: "c", code: "int main(void) { return 0; }" }, inputs: [""], limits: testLimits });
+    // A mark of its own, because the tests of the problems start containers at the same time.
+    const mark = `test=${randomUUID()}`;
+    const runner = createDockerCodeRunner({ NODE_ENV: "test" }, [...openContainer, "--label", mark]);
+    const containers = () => spawnSync("docker", ["ps", "--all", "--quiet", "--filter", `label=${mark}`], { encoding: "utf8" }).stdout;
+    const done = runner.run({ program: { kind: "program", language: "c", code: "int main(void) { return 0; }" }, inputs: [""], limits: testLimits });
+    // Otherwise a wrong mark would look like success.
+    await expect.poll(containers, { interval: 20 }).not.toBe("");
+    await done;
     await expect.poll(containers, { timeout: 5_000 }).toBe("");
   });
 });
