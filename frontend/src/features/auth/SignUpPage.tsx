@@ -1,6 +1,7 @@
 import {
   codeSentSchema,
   confirmCodeSchema,
+  newPasswordRule,
   newPasswordSchema,
   signInResultSchema,
   signUpSchema,
@@ -139,7 +140,7 @@ function PasswordForm({ email, challengeId, code, onStartAgain }: PasswordFormPr
         label="Password"
         autoComplete="new-password"
         autoFocus
-        hint="At least 10 characters. A few random words are easy to remember."
+        hint={newPasswordRule}
         error={errors["password"]}
       />
       <Button type="submit" className="h-11 w-full" disabled={isBusy}>

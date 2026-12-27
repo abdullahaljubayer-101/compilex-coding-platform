@@ -6,7 +6,6 @@ import { emails } from "../emails/contents.ts";
 import type { Mailer } from "../mailer.ts";
 import { wrongCode, type CodeService } from "./codes.ts";
 import type { Entry, EntryService } from "./entry.ts";
-import { refusePassword } from "./refused-password.ts";
 import type { Visitor } from "./sign-in.ts";
 
 export interface ResetService {
@@ -43,8 +42,7 @@ export function createResetService(dependencies: Dependencies): ResetService {
       const login = await auth.findLogin(email);
       if (!login?.isConfirmed) throw wrongCode();
 
-      await codes.use(challengeId);
-      await auth.setPassword(login.subject, password).catch((error: unknown) => refusePassword(error));
+      await codes.useForPassword(challengeId, () => auth.setPassword(login.subject, password));
       const user = await users.findBySubject(login.subject);
       if (user) await sessions.removeOthers(user.id, null);
       runInBackground("tell about a new password", () => mailer.send(email, emails.passwordChanged()));

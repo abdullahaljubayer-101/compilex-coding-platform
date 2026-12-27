@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { startSite } from "../helpers/start-site.ts";
 
 const email = "nadia@example.com";
-const password = "correct horse battery";
+const password = "correct horse battery 9";
 const logins = [{ email, password, isConfirmed: true }];
 
 describe("password sign-in", () => {
@@ -86,7 +86,7 @@ describe("password reset", () => {
     const browser = site.openBrowser();
     const { challengeId } = (await browser.post("/auth/forgot", { email })).body;
     const code = await site.readCode(email);
-    await browser.post("/auth/reset", { challengeId, code, password: "another long password" });
+    await browser.post("/auth/reset", { challengeId, code, password: "another long password 9" });
 
     expect((await browser.get("/me")).body.state).toBe("signed_in");
     expect((await elsewhere.get("/me")).body.state).toBe("signed_out");

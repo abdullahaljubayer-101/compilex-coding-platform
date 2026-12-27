@@ -1,4 +1,4 @@
-import { codeSentSchema, requestCodeSchema, resetPasswordSchema, signInResultSchema } from "@compilex/shared";
+import { codeSentSchema, newPasswordRule, requestCodeSchema, resetPasswordSchema, signInResultSchema } from "@compilex/shared";
 import { useState } from "react";
 import { api } from "@/api/client";
 import { CodeField, Field, PasswordField } from "@/components/Field";
@@ -74,7 +74,7 @@ function NewPasswordForm({ email, challengeId, onStartAgain }: NewPasswordFormPr
         name="password"
         label="New password"
         autoComplete="new-password"
-        hint="At least 10 characters. You will be signed out everywhere else. If you use the same login in another app of our team, its password changes too."
+        hint={`${newPasswordRule} You will be signed out everywhere else. If you use the same login in another app of our team, its password changes too.`}
         error={errors["password"]}
       />
       <Button type="submit" className="h-11 w-full" disabled={isBusy}>

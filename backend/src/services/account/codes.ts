@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { codeMinutes, type SignUpRole } from "@compilex/shared";
 import { AppError } from "../../app-error.ts";
 import { limits, maxTriesPerCode } from "../../policies/limits.ts";
+import { PasswordRefused } from "../../ports/auth-provider.ts";
 import type { ChallengePurpose, ChallengeRepository } from "../../ports/challenge-repository.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Limiter } from "../limiter.ts";
 import { isSame, newCode, type Secrets } from "../secrets.ts";
+import { refusePassword } from "./refused-password.ts";
 
 /** What was asked for together with the code. A sign-up remembers the name and the role. */
 export interface CodeDetails {
@@ -29,6 +31,12 @@ export interface CodeService {
 
   /** Call it before the code opens anything. It throws for everyone but the first caller. */
   use(challengeId: string): Promise<void>;
+
+  /**
+   * Uses the code to save a password. If the login service refuses this password, the code opened nothing and works
+   * for another try. While `save` runs and after every other outcome it stays used, so it never opens anything twice.
+   */
+  useForPassword<T>(challengeId: string, save: () => Promise<T>): Promise<T>;
 }
 
 interface Dependencies {
@@ -74,10 +82,23 @@ export function createCodeService({ challenges, limiter, secrets, clock }: Depen
 
     allowMoreTime: (challengeId) => challenges.allowMoreTime(challengeId, inMinutes(codeMinutes)),
 
-    async use(challengeId) {
-      if (!(await challenges.use(challengeId, clock()))) throw wrongCode();
+    use,
+
+    async useForPassword(challengeId, save) {
+      await use(challengeId);
+      try {
+        return await save();
+      } catch (error) {
+        if (!(error instanceof PasswordRefused)) throw error;
+        await challenges.giveBack(challengeId, inMinutes(codeMinutes));
+        return refusePassword(error);
+      }
     },
   };
+
+  async function use(challengeId: string) {
+    if (!(await challenges.use(challengeId, clock()))) throw wrongCode();
+  }
 }
 
 export function wrongCode(): AppError {

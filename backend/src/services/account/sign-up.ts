@@ -5,7 +5,6 @@ import { emails } from "../emails/contents.ts";
 import type { Mailer } from "../mailer.ts";
 import { wrongCode, type CodeService } from "./codes.ts";
 import type { Entry, EntryService } from "./entry.ts";
-import { refusePassword } from "./refused-password.ts";
 import type { Visitor } from "./sign-in.ts";
 
 export interface SignUpService {
@@ -60,8 +59,7 @@ export function createSignUpService({ auth, codes, entry, mailer, runInBackgroun
         return "choose_password";
       }
 
-      await codes.use(challengeId);
-      const created = await auth.createLogin(email, password).catch((error: unknown) => refusePassword(error));
+      const created = await codes.useForPassword(challengeId, () => auth.createLogin(email, password));
       // Null when the same person confirmed this address somewhere else in the last moment.
       if (!created) throw wrongCode();
       return entry.enter({ ...created, email }, options);

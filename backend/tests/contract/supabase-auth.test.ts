@@ -29,13 +29,13 @@ describe.skipIf(!authServerUrl)("with a real login server", () => {
   it("marks only the logins that it created, and leaves the sessions of other apps open", async () => {
     const auth = createProvider();
     const email = `person-${crypto.randomUUID()}@example.com`;
-    const { subject } = (await auth.createLogin(email, "correct horse battery"))!;
+    const { subject } = (await auth.createLogin(email, "correct horse battery 9"))!;
     const { data } = await otherApp.auth.admin.getUserById(subject);
     expect(data.user?.app_metadata).toMatchObject({ app: "compilex" });
 
     const browser = connectOtherApp();
-    const { data: signedIn } = await browser.auth.signInWithPassword({ email, password: "correct horse battery" });
-    await auth.checkPassword(email, "correct horse battery");
+    const { data: signedIn } = await browser.auth.signInWithPassword({ email, password: "correct horse battery 9" });
+    await auth.checkPassword(email, "correct horse battery 9");
     await auth.findLogin(email);
     expect((await browser.auth.getUser(signedIn.session!.access_token)).error).toBeNull();
   });

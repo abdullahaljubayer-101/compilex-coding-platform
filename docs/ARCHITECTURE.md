@@ -158,6 +158,8 @@ The 6-digit code is ours. We store only its hash, allow 5 tries and 10 minutes, 
 
 **Looking up a login:** Supabase has no "find by email". We use `auth.admin.generateLink({ type: 'recovery' })`, which sends nothing and answers `user_not_found` for unknown addresses. We throw the link away. (`type: 'magiclink'` would create unknown people.) One side effect: a reset link of another app that is still open for the same person stops working.
 
+**A new password** needs 10 characters, a letter from a to z and a digit. The settings of the shared project can ask for that, so we check it before a code is used. If the login service still refuses a password, for example because it is on a list of stolen ones, the same code works for another try. While the service is asked, the code counts as used, and it is only opened again after a clear "refused". So two requests at the same moment never both get in.
+
 **Checking a password** opens a session at Supabase. We end this one session at once, with the scope `local`.
 
 A new password chosen in CompileX changes the shared login, and Supabase then ends the sessions of all apps that use it. The page says so. "Delete my account" removes all CompileX data and keeps the login.

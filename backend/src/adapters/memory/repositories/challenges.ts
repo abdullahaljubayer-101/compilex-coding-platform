@@ -31,6 +31,12 @@ export function createMemoryChallengeRepository(run: RunStep): ChallengeReposito
         return true;
       }),
 
+    giveBack: (id, expiresAt) =>
+      run(({ challenges }) => {
+        const challenge = challenges.get(id);
+        if (challenge) Object.assign(challenge, { expiresAt, tries: 0, usedAt: null });
+      }),
+
     removeExpired: (now) => run(({ challenges }) => removeWhere(challenges, ({ expiresAt }) => expiresAt <= now)),
   };
 }

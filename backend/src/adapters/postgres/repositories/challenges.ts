@@ -60,6 +60,14 @@ export function createChallengeRepository(db: Kysely<Tables>): ChallengeReposito
       return numUpdatedRows === 1n;
     },
 
+    async giveBack(id, expiresAt) {
+      await db
+        .updateTable("email_challenges")
+        .set({ expires_at: expiresAt, tries: 0, used_at: null })
+        .where("id", "=", id)
+        .execute();
+    },
+
     async removeExpired(now) {
       const { numDeletedRows } = await db
         .deleteFrom("email_challenges")

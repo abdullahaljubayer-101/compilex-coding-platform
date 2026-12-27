@@ -5,7 +5,7 @@ import { isAllowed } from "../../src/policies/permissions.ts";
 import { startSite, type Browser, type Site } from "../helpers/start-site.ts";
 
 const email = "nadia@example.com";
-const password = "correct horse battery";
+const password = "correct horse battery 9";
 
 /** What the authenticator app of the person shows. */
 const appCode = (site: Site, secret: string) =>
@@ -107,7 +107,7 @@ describe("two-step sign-in", () => {
     ] as const) {
       const browser = site.openBrowser();
       const { challengeId } = (await browser.post(ask, { email })).body;
-      const input = { challengeId, code: await site.readCode(email), password: "another long password" };
+      const input = { challengeId, code: await site.readCode(email), password: "another long password 9" };
       expect((await browser.post(confirm, input)).body).toEqual({ next: "second_step" });
       expect(await stateOf(browser)).toBe("second_step");
     }

@@ -71,7 +71,7 @@ test("a new password signs out the other devices", async ({ page, browser }, { p
   await signIn(page, email);
   const form = section(other, "Password");
   await form.getByLabel("Current password", { exact: true }).fill("not my password");
-  await form.getByLabel("New password", { exact: true }).fill("a much better password");
+  await form.getByLabel("New password", { exact: true }).fill("a much better password 9");
   await form.getByRole("button", { name: "Change the password" }).click();
   await expect(form.getByLabel("Current password", { exact: true })).toBeFocused();
   await form.getByLabel("Current password", { exact: true }).fill(password);
@@ -84,7 +84,7 @@ test("a new password signs out the other devices", async ({ page, browser }, { p
   await expect(page).toHaveURL("/sign-in?next=%2Fsettings");
   await signIn(page, email);
   await expect(page.getByRole("alert")).toContainText("The email or the password is wrong.");
-  await signIn(page, email, "a much better password");
+  await signIn(page, email, "a much better password 9");
   await expect(page).toHaveURL("/settings");
 });
 

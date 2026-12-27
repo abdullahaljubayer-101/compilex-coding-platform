@@ -45,7 +45,7 @@ Everything here passes with the same login server on a computer (version 2.200.0
 
 1. The migration and the sample people, as `compilex_app`, through the pooler and with the certificate.
 2. Sign up with a new address. The login appears in Supabase with `app_metadata.app = "compilex"`, and Supabase sends no email itself.
-3. A password that is too weak for the rules of the project. The page must say so.
+3. A password that is too weak for the rules of the project. We ask for 10 characters, a letter from a to z and a digit. If the project asks for more, the page says so and another password works with the same code. Check the rules under Authentication, Sign In / Providers, Email. If they ask for more than ours, change `newPasswordSchema` and `newPasswordRule` in `shared/src/account.ts`.
 4. Sign in with a password, with an email code, with two-step sign-in, and reset a password.
 5. Sign in with a login that was made in another app. The page "Welcome to CompileX" opens, and the password still works in the other app.
 6. Change the password here. It also changes in the other app, which may ask for a new sign-in.

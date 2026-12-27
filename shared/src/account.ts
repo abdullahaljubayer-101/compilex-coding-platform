@@ -10,10 +10,18 @@ export const emailSchema = z
   .max(254, "This is too long")
   .pipe(z.email("Enter an email address like name@example.com"));
 
-/** 72 bytes is the most that the login service can check. Everything after them would be ignored. */
+export const newPasswordRule = "At least 10 characters, with a letter from a to z and a number.";
+
+/**
+ * The login service asks for a letter and a digit too, and knows only the plain ones. Checking it here means that
+ * nobody uses up a code from an email with a password that is refused later.
+ * 72 bytes is the most that the service can check. Everything after them would be ignored.
+ */
 export const newPasswordSchema = z
   .string()
   .min(10, "Use at least 10 characters")
+  .regex(/[a-z]/i, "Use at least one letter from a to z")
+  .regex(/[0-9]/, "Use at least one number")
   .refine((text) => new TextEncoder().encode(text).length <= 72, "This is too long");
 
 const passwordSchema = z.string().min(1, "Enter your password").max(200, "This is too long");

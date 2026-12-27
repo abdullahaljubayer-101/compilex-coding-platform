@@ -1,4 +1,4 @@
-import { changePasswordSchema } from "@compilex/shared";
+import { changePasswordSchema, newPasswordRule } from "@compilex/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import type { SignedInUser } from "@/app/SignedInPage";
@@ -33,7 +33,7 @@ function PasswordForm({ email }: { email: string }) {
         name="newPassword"
         label="New password"
         autoComplete="new-password"
-        hint="At least 10 characters. If you use the same login in another app of our team, its password changes too."
+        hint={`${newPasswordRule} If you use the same login in another app of our team, its password changes too.`}
         error={errors["newPassword"]}
       />
       {message && <Notice kind="error">{message}</Notice>}

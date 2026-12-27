@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { createMemoryAuthProvider } from "../../src/adapters/memory/auth-provider.ts";
+import { PasswordRefused } from "../../src/ports/auth-provider.ts";
 import { startSite, type Browser } from "../helpers/start-site.ts";
 
 const email = "nadia@example.com";
-const password = "correct horse battery";
-const newPassword = "another long password";
+const password = "correct horse battery 9";
+const newPassword = "another long password 9";
 
 /** The three places where a code from an email opens something. They must all follow the same rules. */
 const flows = [
@@ -115,6 +117,82 @@ describe.each(flows)("the code of a $name", ({ ask, confirm, hasLogin }) => {
     const { body } = await browser.post(ask, { email: "other@example.com", displayName: "Omar", role: "learner" });
     expect(Object.keys(body)).toEqual(["challengeId"]);
     expect(JSON.stringify(site.log)).not.toContain(code);
+  });
+});
+
+describe.each(flows.filter(({ name }) => name !== "code sign-in"))("the password of a $name", ({ ask, confirm, hasLogin }) => {
+  const refusedByService = "password 1234";
+
+  /** A login service that also knows a list of bad passwords, and takes its time. */
+  async function start() {
+    const auth = createMemoryAuthProvider(hasLogin ? [{ email, password, isConfirmed: true }] : []);
+    const refuse = async (word: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      if (word === refusedByService) throw new PasswordRefused();
+    };
+    const site = await startSite({
+      auth: {
+        ...auth,
+        createLogin: async (address, word) => (await refuse(word), auth.createLogin(address, word)),
+        setPassword: async (subject, word) => (await refuse(word), auth.setPassword(subject, word)),
+      },
+    });
+    const browser = site.openBrowser();
+    const { challengeId } = (await browser.post(ask, { email, displayName: "Nadia", role: "learner" })).body;
+    const code = await site.readCode(email);
+    const answer = (word: string, by = browser) => by.post(confirm, { challengeId, code, password: word });
+    const canSignIn = async (word: string) =>
+      (await site.openBrowser().post("/auth/sign-in", { email, password: word })).status === 200;
+    return { site, browser, answer, canSignIn };
+  }
+
+  it("needs a letter and a number, which is checked before the code is used", async () => {
+    const { answer, canSignIn } = await start();
+    for (const weak of ["a few random words", "123456789012", "পাসওয়ার্ড 1234"]) {
+      const { status, body } = await answer(weak);
+      expect([status, Object.keys(body.error.fields)]).toEqual([400, ["password"]]);
+    }
+    expect((await answer(newPassword)).body).toEqual({ next: "done" });
+    expect(await canSignIn(newPassword)).toBe(true);
+  });
+
+  it("can be chosen again with the same code when the login service refuses it", async () => {
+    const { browser, answer, canSignIn } = await start();
+    for (let count = 0; count < 6; count++) {
+      const { status, body } = await answer(refusedByService);
+      expect([status, Object.keys(body.error.fields)]).toEqual([400, ["password"]]);
+      expect((await browser.get("/me")).body.state).toBe("signed_out");
+    }
+    expect((await answer(newPassword)).body).toEqual({ next: "done" });
+    expect(await canSignIn(newPassword)).toBe(true);
+    expect((await answer("one more password 9")).body.error.code).toBe("wrong_code");
+    expect(await canSignIn("one more password 9")).toBe(false);
+  });
+
+  it("is saved once, also when a refused and two good ones arrive together", async () => {
+    for (const together of [
+      [newPassword, "one more password 9"],
+      [refusedByService, newPassword, "one more password 9"],
+      [newPassword, refusedByService, "one more password 9"],
+    ]) {
+      const { site, answer, canSignIn } = await start();
+      await answer(refusedByService);
+      const answers = await Promise.all(together.map((word) => answer(word, site.openBrowser())));
+      const later = await Promise.all(["third password 9", "fourth password 9"].map((word) => answer(word)));
+      const opened = [...answers, ...later].filter(({ status }) => status === 200);
+      expect(opened).toHaveLength(1);
+
+      const words = [newPassword, "one more password 9", "third password 9", "fourth password 9"];
+      expect((await Promise.all(words.map(canSignIn))).filter(Boolean)).toHaveLength(1);
+    }
+  });
+
+  it("does not open the code again when the service fails in another way", async () => {
+    const { site, answer } = await start();
+    const broken = () => Promise.reject(new Error("The connection was lost"));
+    Object.assign(site.auth, { createLogin: broken, setPassword: broken });
+    expect((await answer(newPassword)).status).toBe(500);
+    expect((await answer(newPassword)).body.error.code).toBe("wrong_code");
   });
 });
 

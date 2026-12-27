@@ -28,6 +28,10 @@ test("a person signs up, comes back to the same page, signs out and in again", a
   await page.getByLabel("Password", { exact: true }).fill("short");
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page.getByText("Use at least 10 characters")).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill("a few random words");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByText("Use at least one number")).toBeVisible();
+  await expect(page.getByText("At least 10 characters, with a letter from a to z and a number.")).toBeVisible();
   await takeScreenshot(page, `screenshots/sign-up-password-${project.name}.png`);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Create my account" }).click();
@@ -70,7 +74,7 @@ test("a person signs in with a code and sets a new password", async ({ page }, {
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send the code" }).click();
   await page.getByLabel("6-digit code").fill(await waitForCode(email, 3));
-  await page.getByLabel("New password", { exact: true }).fill("another long password");
+  await page.getByLabel("New password", { exact: true }).fill("another long password 9");
   await takeScreenshot(page, `screenshots/forgot-new-password-${project.name}.png`, [page.getByLabel("6-digit code")]);
   await page.getByRole("button", { name: "Save and sign in" }).click();
   await expect(account(page)).toBeVisible();

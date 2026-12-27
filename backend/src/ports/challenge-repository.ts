@@ -29,5 +29,11 @@ export interface ChallengeRepository {
   /** Returns true for exactly one caller. */
   use(id: string, now: Date): Promise<boolean>;
 
+  /**
+   * Opens a used code again, with new tries and more time. Only for the caller who used it, and only when it
+   * opened nothing.
+   */
+  giveBack(id: string, expiresAt: Date): Promise<void>;
+
   removeExpired(now: Date): Promise<number>;
 }

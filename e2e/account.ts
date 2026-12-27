@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { waitForCode } from "./mailbox.ts";
 
-export const password = "correct horse battery";
+export const password = "correct horse battery 9";
 
 export async function signUp(page: Page, email: string, start = "/sign-up") {
   await page.goto(start);

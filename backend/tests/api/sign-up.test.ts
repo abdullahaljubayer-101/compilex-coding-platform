@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { startSite, type Browser } from "../helpers/start-site.ts";
 
 const email = "nadia@example.com";
-const password = "correct horse battery";
+const password = "correct horse battery 9";
 const form = { email, displayName: "Nadia Khan", role: "learner" };
 
 async function askForCode(browser: Browser, input: object = form) {
@@ -56,7 +56,7 @@ describe("sign-up", () => {
   });
 
   describe("with an address that already has a login from another app", () => {
-    const logins = [{ email, password: "the old password", isConfirmed: true }];
+    const logins = [{ email, password: "the old password 9", isConfirmed: true }];
 
     it("gives the same answer, says so only in the mailbox, and never changes the password", async () => {
       const site = await startSite({ logins });
@@ -71,16 +71,16 @@ describe("sign-up", () => {
 
       const { challengeId } = knownAnswer.body;
       const code = await site.readCode(email);
-      expect((await confirm(known, { challengeId, code, password: "a stranger's wish" })).body).toEqual({ next: "done" });
+      expect((await confirm(known, { challengeId, code, password: "a stranger's wish 9" })).body).toEqual({ next: "done" });
       expect((await known.get("/me")).body.user).toMatchObject({ displayName: "Nadia Khan", needsWelcome: false });
-      expect(await site.auth.checkPassword(email, "the old password")).not.toBeNull();
-      expect(await site.auth.checkPassword(email, "a stranger's wish")).toBeNull();
+      expect(await site.auth.checkPassword(email, "the old password 9")).not.toBeNull();
+      expect(await site.auth.checkPassword(email, "a stranger's wish 9")).toBeNull();
     });
 
     it("does not change an account that is already here", async () => {
       const site = await startSite({ logins });
       const first = site.openBrowser();
-      await first.post("/auth/sign-in", { email, password: "the old password" });
+      await first.post("/auth/sign-in", { email, password: "the old password 9" });
       const { username } = (await first.get("/me")).body.user;
 
       const second = site.openBrowser();
@@ -91,14 +91,14 @@ describe("sign-up", () => {
   });
 
   it("does not let a password work that a stranger prepared for this address", async () => {
-    const site = await startSite({ logins: [{ email, password: "prepared by a stranger", isConfirmed: false }] });
+    const site = await startSite({ logins: [{ email, password: "prepared by a stranger 9", isConfirmed: false }] });
     const browser = site.openBrowser();
     const challengeId = await askForCode(browser);
     const code = await site.readCode(email);
     expect((await confirm(browser, { challengeId, code })).body).toEqual({ next: "choose_password" });
     await confirm(browser, { challengeId, code, password });
 
-    expect((await site.openBrowser().post("/auth/sign-in", { email, password: "prepared by a stranger" })).status).toBe(401);
+    expect((await site.openBrowser().post("/auth/sign-in", { email, password: "prepared by a stranger 9" })).status).toBe(401);
     expect((await site.openBrowser().post("/auth/sign-in", { email, password })).status).toBe(200);
   });
 });

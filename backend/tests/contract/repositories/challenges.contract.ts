@@ -54,6 +54,14 @@ export function describeChallenges(database: () => Database) {
       expect(await challenges.claimTry(id, "sign-in", { ...limits, now: at(15) })).toMatchObject({ tries: 1 });
     });
 
+    it("can be given back by the caller who used them, and then work once more", async () => {
+      for (let count = 0; count < 3; count++) await challenges.claimTry(id, "sign-in", limits);
+      expect(await challenges.use(id, at(1))).toBe(true);
+      await challenges.giveBack(id, at(20));
+      expect(await challenges.claimTry(id, "sign-in", { ...limits, now: at(15) })).toMatchObject({ tries: 1, usedAt: null });
+      expect((await Promise.all([1, 2, 3].map(() => challenges.use(id, at(15))))).filter(Boolean)).toHaveLength(1);
+    });
+
     it("are deleted when they are over", async () => {
       await challenges.create({ ...challenge, id: randomUUID(), expiresAt: at(30) });
       expect(await challenges.removeExpired(at(10))).toBe(1);

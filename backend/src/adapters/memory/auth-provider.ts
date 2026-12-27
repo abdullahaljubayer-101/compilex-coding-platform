@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AuthProvider } from "../../ports/auth-provider.ts";
+import { PasswordRefused, type AuthProvider } from "../../ports/auth-provider.ts";
 
 export interface MemoryLogin {
   email: string;
@@ -23,6 +23,7 @@ export function createMemoryAuthProvider(existing: MemoryLogin[] = []): AuthProv
       const found = findByEmail(email);
       if (found?.[1].isConfirmed) return Promise.resolve(null);
 
+      if (isRefused(password)) return Promise.reject(new PasswordRefused());
       const subject = found?.[0] ?? randomUUID();
       logins.set(subject, { email: normalize(email), password, isConfirmed: true });
       return Promise.resolve({ subject });
@@ -37,10 +38,14 @@ export function createMemoryAuthProvider(existing: MemoryLogin[] = []): AuthProv
     setPassword(subject, newPassword) {
       const login = logins.get(subject);
       if (!login) return Promise.reject(new Error("There is no login with this subject"));
+      if (isRefused(newPassword)) return Promise.reject(new PasswordRefused());
       login.password = newPassword;
       return Promise.resolve();
     },
   };
 }
+
+/** The rule "letters and digits", which a Supabase project can switch on. */
+const isRefused = (password: string) => !/[a-z]/i.test(password) || !/[0-9]/.test(password);
 
 const normalize = (email: string) => email.trim().toLowerCase();

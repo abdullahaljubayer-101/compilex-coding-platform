@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { startSite, type Browser } from "../helpers/start-site.ts";
 
 const email = "nadia@example.com";
-const password = "correct horse battery";
-const newPassword = "another long password";
+const password = "correct horse battery 9";
+const newPassword = "another long password 9";
 
 async function start() {
   const site = await startSite({

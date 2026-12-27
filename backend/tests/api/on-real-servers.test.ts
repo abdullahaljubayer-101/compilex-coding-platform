@@ -32,7 +32,7 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     await site.services.samplePeople.save();
 
     const email = `nadia-${randomUUID()}@example.com`;
-    const [password, newPassword] = ["correct horse battery", "another long password"];
+    const [password, newPassword] = ["correct horse battery 9", "another long password 9"];
     const owner = site.openBrowser();
 
     const { challengeId } = (await owner.post("/auth/sign-up", { email, displayName: "Nadia", role: "learner" })).body;
