@@ -156,7 +156,7 @@ const Jobs: React.FC = () => {
   return (
     <div className="flex flex-col min-h-screen bg-compilex-dark">
       <Navbar />
-      <div className="container mx-auto px-4 py-24 flex-grow">
+      <div className="container mx-auto px-4 py-24 grow">
         <div className="mb-8 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">
             Tech <span className="text-compilex-red">Jobs</span> Board

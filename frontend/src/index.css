@@ -1,46 +1,116 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
 
-@layer base {
-  :root {
-    --background: 227 15% 12%;
-    --foreground: 0 0% 90%;
+:root {
+  --background: 227 15% 12%;
+  --foreground: 0 0% 90%;
 
-    --card: 227 15% 15%;
-    --card-foreground: 0 0% 90%;
+  --card: 227 15% 15%;
+  --card-foreground: 0 0% 90%;
 
-    --popover: 227 15% 12%;
-    --popover-foreground: 0 0% 90%;
+  --popover: 227 15% 12%;
+  --popover-foreground: 0 0% 90%;
 
-    --primary: 350 79% 54%;
-    --primary-foreground: 0 0% 98%;
+  --primary: 350 79% 54%;
+  --primary-foreground: 0 0% 98%;
 
-    --secondary: 227 15% 18%;
-    --secondary-foreground: 0 0% 90%;
+  --secondary: 227 15% 18%;
+  --secondary-foreground: 0 0% 90%;
 
-    --muted: 227 10% 30%;
-    --muted-foreground: 0 0% 70%;
+  --muted: 227 10% 30%;
+  --muted-foreground: 0 0% 70%;
 
-    --accent: 350 79% 54%;
-    --accent-foreground: 0 0% 98%;
+  --accent: 350 79% 54%;
+  --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
 
-    --border: 227 15% 20%;
-    --input: 227 15% 20%;
-    --ring: 350 79% 54%;
+  --border: 227 15% 20%;
+  --input: 227 15% 20%;
+  --ring: 350 79% 54%;
 
-    --radius: 0.5rem;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-compilex-red: #e94560;
+  --color-compilex-red-dark: #d41c3c;
+  --color-compilex-red-light: #ff5e78;
+  --color-compilex-dark: #1a1a2e;
+  --color-compilex-dark-lighter: #202040;
+  --color-compilex-gray-dark: #2d2d42;
+  --color-compilex-gray-light: #535367;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-typing: typing 4s steps(40) infinite;
+  --animate-fadeIn: fadeIn 0.5s ease-out forwards;
+  --animate-glow: glow 2s ease-in-out infinite;
+
+  @keyframes typing {
+    0%, 100% { width: 0; }
+    50% { width: 100%; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 10px 2px #e9456033; }
+    50% { box-shadow: 0 0 20px 5px #e9456066; }
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
   }
 }
 
 @layer base {
-  * {
+  *,
+  ::before,
+  ::after {
     @apply border-border;
   }
-  
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
   html {
     @apply scroll-smooth;
   }
@@ -62,11 +132,11 @@
   .code-snippet {
     @apply bg-compilex-dark-lighter rounded-md p-4 font-mono text-sm relative overflow-hidden;
   }
-  
+
   .code-line {
     @apply block;
   }
-  
+
   .terminal {
     @apply bg-compilex-dark-lighter rounded-md p-4 font-mono text-sm border border-compilex-gray-light;
   }
@@ -86,11 +156,11 @@
   .secondary-button {
     @apply bg-compilex-gray-dark hover:bg-compilex-gray-light text-white font-medium rounded-md px-5 py-2.5 transition-all duration-200;
   }
-  
+
   .typing-container {
     @apply inline-block;
   }
-  
+
   .typing-text {
     @apply font-mono overflow-hidden whitespace-nowrap border-r-2 border-compilex-red pr-1 animate-typing;
     animation-delay: 0s;
