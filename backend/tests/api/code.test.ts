@@ -319,7 +319,7 @@ describe("waiting", () => {
     await expect.poll(() => judge.jobs.length).toBe(1);
     const { body } = await browser.post("/compiler/run", hello);
     // How often it says "waiting" depends on the clock of the computer.
-    expect(namesOf(body.slice(0, -1)).every((event) => event === "waiting")).toBe(true);
+    expect(new Set(namesOf(body))).toEqual(new Set(["waiting", "failed"]));
     expect(lastEvent(body)).toMatchObject({
       event: "failed",
       error: { code: "judge_busy", message: "Your last run has not finished yet. Please try again in a moment." },
