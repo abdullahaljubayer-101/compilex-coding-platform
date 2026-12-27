@@ -13,14 +13,17 @@
     "seed": "node --env-file-if-exists=.env scripts/seed.ts",
     "make-admin": "node --env-file-if-exists=.env scripts/make-admin.ts",
     "judge:image": "node scripts/judge-image.ts",
+    "judge:snapshot": "node --env-file=../.env.local scripts/judge-snapshot.ts",
     "auth-server": "docker compose --file tests/auth-server/compose.yaml up --detach --wait",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:sandbox": "vitest run --config vitest.sandbox.config.ts"
   },
   "dependencies": {
     "@compilex/shared": "0.0.0",
     "@supabase/supabase-js": "2.121.0",
     "@vercel/functions": "4.0.8",
+    "@vercel/sandbox": "5.4.1",
     "express": "5.3.0",
     "kysely": "0.29.10",
     "nodemailer": "10.6.11",

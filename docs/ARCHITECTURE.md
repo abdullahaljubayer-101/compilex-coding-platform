@@ -47,8 +47,8 @@ backend/
       memory/            in-memory version of every interface
   judge/                 the machine that runs code of visitors: recipe and runner script
   content/               problems, lessons and tutorials as readable files
-  scripts/               migrate, seed, demo reset, judge image, make admin
-  tests/                 contract, service, api, judge
+  scripts/               migrate, seed, judge image, judge snapshot, make admin
+  tests/                 contract, service, api, judge, live (only by hand)
 e2e/                     browser tests
 docs/
 ```

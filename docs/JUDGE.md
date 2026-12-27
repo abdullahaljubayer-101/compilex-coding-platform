@@ -59,7 +59,7 @@ Each row is a test in `backend/tests/judge/attacks.contract.ts`.
 
 ### What these tests prove, and what they do not
 
-They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys.
+They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys (`npm run test:sandbox`).
 
 - The open container has a network and all rights before the runner starts. So this run proves that **the runner itself** closes everything, without help from Docker.
 - Each of 12 protections of the runner was switched off once, and each time a test failed.
@@ -86,19 +86,26 @@ Measured on a computer, compiler and one small test together: Python, C and SQL 
 
 Everything comes from the packages of Ubuntu 26.04: Node.js 22, Python 3.14 (with SQLite 3.46), Java 25 and GCC 15 for C (C17) and C++ (C++20). One source with signed packages is easier to keep safe than five. A Java program needs a class named `Main`.
 
-## The sandbox image
+## The live machine
 
-No image made by Vercel has Java or the C and C++ compilers. The default one has Node.js 24 and Python 3.14 ([images](https://vercel.com/docs/sandbox/concepts/images)). There are two ways to add them:
+No image made by Vercel has Java or the C and C++ compilers ([images](https://vercel.com/docs/sandbox/concepts/images)). So a command makes a **snapshot**, once: it starts a sandbox from Vercel's plain Ubuntu 26.04, runs our recipe in it, and saves its files. Every job starts from this snapshot. `HANDOVER.md` has the steps.
 
-| | Snapshot of a prepared sandbox | Own image in Vercel's registry |
+- **Why not an own image:** Vercel's registry costs $0.10 per GB a month and lists no free amount ([pricing](https://vercel.com/docs/container-registry/limits-and-pricing)). 15 GB of snapshots are free.
+- It never expires. Snapshots normally disappear 30 days after their last use.
+- It works only in the region where it was made, `iad1`. Sandboxes always start there, wherever the API runs.
+- Each sandbox has one processor, 2 GB of memory and no network, gets no environment variables, and lives for 60 seconds at most. Its files are not saved when it stops.
+- The API needs no key: on Vercel, the library uses the short-lived token that Vercel gives to each request.
+
+What Vercel answers when a sandbox cannot start decides what the visitor reads:
+
+| Answer | Page | Counts for the limits |
 |---|---|---|
-| Cost on Hobby | 15 GB of snapshots included ([pricing](https://vercel.com/docs/vercel-sandbox/pricing)) | $0.10 per GB a month, no free amount listed ([pricing](https://vercel.com/docs/container-registry/limits-and-pricing)) |
-| Expires | 30 days after last use, or never if we say so | no |
-| Region | only where it was made | - |
+| 402, the free amount is used up | The free time is used up | no |
+| 429, too many at once | The judge is busy, please wait | no |
+| Anything else | The judge is not available | no |
+| The sandbox started and then failed | The judge is not available | for the address and for everyone, not for the person |
 
-**Choice: a snapshot that never expires.** A script installs Java, GCC and G++ in a sandbox, runs a small program in every language, saves the snapshot and prints its id for `JUDGE_SNAPSHOT_ID`. SQLite comes with Python.
-
-Vercel gives no number for the start time. A snapshot that is not cached "can take longer". The script measures it.
+Vercel gives no number for the start time ("A snapshot that isn't cached can take longer to restore"). The command measures it.
 
 ## It must never cost money
 

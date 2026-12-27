@@ -66,9 +66,12 @@ export class RunnerUnavailable extends Error {
   override readonly name = "RunnerUnavailable";
   /** `busy`: try again soon. `used_up`: the free time of this month is gone. `broken`: anything else. */
   readonly reason: "busy" | "used_up" | "broken";
+  /** False when there was no machine at all, so nothing was used up. */
+  readonly hadMachine: boolean;
 
-  constructor(reason: RunnerUnavailable["reason"], message: string, options?: ErrorOptions) {
+  constructor(reason: RunnerUnavailable["reason"], message: string, options: ErrorOptions & { hadMachine?: boolean } = {}) {
     super(message, options);
     this.reason = reason;
+    this.hadMachine = options.hadMachine ?? true;
   }
 }

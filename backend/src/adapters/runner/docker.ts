@@ -1,12 +1,9 @@
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { promisify } from "node:util";
 import { RunnerUnavailable, type CodeRunner } from "../../ports/code-runner.ts";
+import { readJudgeFiles } from "./judge-files.ts";
 import { talk } from "./talk.ts";
-
-export const judgeFolder = join(import.meta.dirname, "../../../judge");
 
 /** The most that one job may take, for the case that the runner script itself hangs. */
 const longestJobMs = 60_000;
@@ -75,10 +72,6 @@ const always = ["--rm", "--interactive", "--pull", "never", "--log-driver", "non
 /** The name follows from the files of the judge, so a changed file never runs in an old image. */
 export function judgeImage(): string {
   const hash = createHash("sha256");
-  const files = readdirSync(judgeFolder, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.parentPath.includes("__pycache__"))
-    .map((entry) => join(entry.parentPath, entry.name))
-    .toSorted();
-  for (const file of files) hash.update(file.slice(judgeFolder.length)).update("\0").update(readFileSync(file));
+  for (const { path, content } of readJudgeFiles()) hash.update(path).update("\0").update(content);
   return `compilex-judge:${hash.digest("hex").slice(0, 16)}`;
 }

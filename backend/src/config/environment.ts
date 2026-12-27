@@ -45,6 +45,10 @@ const environmentSchema = z
     GMAIL_APP_PASSWORD: z.string().optional(),
     /** Vercel sends it with each call of the nightly job. */
     CRON_SECRET: z.string().min(16).optional(),
+    /** The prepared machine for code of visitors. Without it, the live site says that running code is not available. */
+    JUDGE_SNAPSHOT_ID: z.string().optional(),
+    /** The hidden tests are made from it. */
+    JUDGE_TEST_SEED: z.string().min(32).optional(),
     /** Where emails are saved as files when no mail account is set. */
     EMAIL_FOLDER: z.string().default(".emails"),
   })
@@ -53,6 +57,9 @@ const environmentSchema = z
       for (const name of neededInProduction.filter((name) => !values[name])) {
         context.addIssue({ code: "custom", path: [name], message: "Needed in production" });
       }
+    }
+    if (values.JUDGE_SNAPSHOT_ID && !values.JUDGE_TEST_SEED) {
+      context.addIssue({ code: "custom", path: ["JUDGE_TEST_SEED"], message: "Needed together with JUDGE_SNAPSHOT_ID" });
     }
     requireCertificate(values.DATABASE_URL, values.DATABASE_CA_CERT, context);
   });

@@ -24,6 +24,8 @@ All of them belong to the backend. "Where" says where to get the value. Never wr
 | `GMAIL_USER` | Mail account that sends the codes | the Gmail address | no |
 | `GMAIL_APP_PASSWORD` | App password of that account, not the normal password. Google offers it only with 2-Step Verification | Google account, Security | yes |
 | `CRON_SECRET` | Lets only Vercel start the nightly job | any random text with 16 characters or more | yes |
+| `JUDGE_SNAPSHOT_ID` | The prepared machine that runs code of visitors. Without it, the site works, but says that running code is not available | the command `judge:snapshot`, see "The judge" below | no |
+| `JUDGE_TEST_SEED` | The hidden tests are made from it. Needed together with `JUDGE_SNAPSHOT_ID`. Keep it the same, so results stay comparable | `openssl rand -hex 32` | yes |
 
 `DATABASE_MAX_CONNECTIONS` is optional and 1 by default, which is right for Vercel. `PORT` and `EMAIL_FOLDER` are only for a computer. In production the API does not start when something is missing, and names what it misses.
 
@@ -37,7 +39,64 @@ They read `backend/.env`.
 | `npm run seed --workspace backend` | Adds the sample people, or brings them up to date. It can run again at any time |
 | `npm run make-admin --workspace backend -- name@example.com` | Makes an existing CompileX account an admin. Two-step sign-in is needed before the admin pages open |
 
+The commands of the judge are in the next section.
+
 The demo needs no reset command. Every visitor has a private copy, and the nightly job removes old ones.
+
+## The judge
+
+**Use a Vercel account on the free Hobby plan, and keep it there.** On Hobby, Vercel stops new sandboxes when the free amount is used up and charges nothing. On a paid plan every run is charged. Our own limits stay below the free amount, but other projects in the same account share it.
+
+### Set it up
+
+Node.js 24 is needed, no Docker. Run everything in the folder of the project.
+
+1. Connect the folder with the Vercel project and get a key that works for 12 hours. It is saved in `.env.local`, which git ignores.
+
+   ```bash
+   npm ci
+   npx vercel link
+   npx vercel env pull .env.local
+   ```
+
+2. Make the machine. It takes a few minutes, and prints a line with `JUDGE_SNAPSHOT_ID=...` and how long three small runs took.
+
+   ```bash
+   npm run judge:snapshot --workspace backend
+   ```
+
+3. Test it, with the id from step 2. It takes 5 to 10 minutes, because Vercel starts only 20 new machines a minute.
+
+   ```bash
+   JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
+   ```
+
+   It runs all five languages and SQL, every attack of `JUDGE.md`, and checks that no sandbox is left. It uses about 90 of the 5,000 sandboxes of a month and less than 2 minutes of the 5 hours.
+
+4. Only when all tests pass: add `JUDGE_SNAPSHOT_ID` and `JUDGE_TEST_SEED` to the environment variables of the Vercel project, for Production, and deploy again.
+
+If a test fails, do not set `JUDGE_SNAPSHOT_ID`. The site then says that running code is not available, and nothing runs.
+
+Repeat steps 1 to 4 when a file in `backend/judge` changes, and every few months for new security updates of Ubuntu. Delete the old snapshot afterwards, because the free 15 GB are for all of them together:
+
+```bash
+npm run judge:snapshot --workspace backend -- --delete snap_...
+```
+
+### What only this test can prove
+
+Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers.
+
+- The runner script may do in a sandbox what it needs to close the machine. If not, it stops and runs nothing.
+- Vercel's own network rule works, and a program finds nothing of Vercel in the machine.
+- The real time of a run and the real processor time. If the test runs take much longer than 3 seconds, the snapshot may not be cached yet. Try again.
+
+### On the live site
+
+1. Open the compiler page and run a small program in each language.
+2. Look at the project in Vercel, under Sandboxes. Each run is one sandbox with the tag `part: judge`, and none is still running a minute later.
+3. Start an endless loop. After a few seconds the page says that the time limit was reached.
+4. Look at the usage of the account after a few days. It must stay far below 5 hours of processor time and 5,000 sandboxes in 30 days.
 
 ## To test with the real Supabase project
 

@@ -42,6 +42,12 @@ describe("environment", () => {
       }
     });
 
+    it("starts without a judge, but not with a judge whose hidden tests everybody could make", () => {
+      const judge = { JUDGE_SNAPSHOT_ID: "snap_1", JUDGE_TEST_SEED: "x".repeat(32) };
+      expect(readEnvironment({ ...complete, ...judge })).toMatchObject(judge);
+      expect(() => readEnvironment({ ...complete, ...judge, JUDGE_TEST_SEED: "" })).toThrow("JUDGE_TEST_SEED");
+    });
+
     it("refuses keys that are too short", () => {
       expect(() => readEnvironment({ ...complete, SESSION_SECRET: "short" })).toThrow("SESSION_SECRET");
       expect(() => readEnvironment({ ...complete, ENCRYPTION_KEY: "c2hvcnQ=" })).toThrow("ENCRYPTION_KEY");

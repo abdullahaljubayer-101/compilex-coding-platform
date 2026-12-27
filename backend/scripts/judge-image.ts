@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { judgeFolder, judgeImage } from "../src/adapters/runner/docker.ts";
+import { judgeImage } from "../src/adapters/runner/docker.ts";
+import { judgeFolder } from "../src/adapters/runner/judge-files.ts";
 
 // Builds the image that runs code on this computer. It takes a minute or two and needs about 1.5 GB.
 const image = judgeImage();
