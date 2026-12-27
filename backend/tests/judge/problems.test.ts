@@ -1,12 +1,13 @@
 import { spawnSync } from "node:child_process";
 import type { Language } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
+import { demoSubmissions } from "../../content/demo-history.ts";
 import { problems } from "../../content/problems/index.ts";
 import type { Problem } from "../../content/problems/problem.ts";
 import { createDockerCodeRunner, judgeImage } from "../../src/adapters/runner/docker.ts";
 import { limitsFor } from "../../src/policies/run-limits.ts";
 import type { CodeRunner } from "../../src/ports/code-runner.ts";
-import { giveVerdict, jobFor, type Answer } from "../../src/services/judge/judge.ts";
+import { giveVerdict, jobFor, languagesOf, type Answer } from "../../src/services/judge/judge.ts";
 import { prepareProblem } from "../../src/services/judge/prepare.ts";
 import { answersFor } from "./problems/index.ts";
 
@@ -15,9 +16,6 @@ const runner = hasImage ? createDockerCodeRunner({ NODE_ENV: "test" }) : (null a
 
 /** A right answer may use this part of its time limit here. So a slower machine is no danger for it. */
 const fairShare = 0.4;
-
-const languagesOf = ({ kind }: Problem): Answer["language"][] =>
-  kind.type === "program" ? [...kind.languages] : [kind.type === "sql" ? "sql" : "javascript"];
 
 /** Prints the outputs of the examples, and one of them for every other input. Queries need one by hand. */
 function answerThatKnowsTheExamples({ kind, examples }: Problem): Answer {
@@ -41,8 +39,7 @@ describe("the problems", () => {
 
   it.each(problems)("$slug has everything that a learner needs", (problem) => {
     const { slug, category, tags, examples, hints, statement, given, wanted, limits, summary, title, starters } = problem;
-    // "weekly" is an address of its own.
-    expect(slug).toMatch(/^(?!weekly$)[a-z]+(-[a-z]+)*$/);
+    expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/);
     // Something to go on with afterwards.
     const isRelated = (other: Problem) => other.category === category || other.tags.some((tag) => tags.includes(tag));
     expect(problems.some((other) => other !== problem && isRelated(other))).toBe(true);
@@ -119,5 +116,13 @@ describe.skipIf(!hasImage).each(problems)("the judge and the problem $slug", (pr
 
   it.runIf(problem.kind.type === "sql")("have a query that only knows the examples", () => {
     expect(wrong.some(({ mistake }) => mistake === "knows only the examples")).toBe(true);
+  });
+});
+
+describe.skipIf(!hasImage)("the example history of a demo visit", () => {
+  it.concurrent.each(demoSubmissions)("tells the truth about the answer to $slug that is $verdict", async ({ slug, language, code, verdict }) => {
+    const prepared = prepareProblem(problems.find((problem) => problem.slug === slug)!, "only for tests");
+    const report = await runner.run(jobFor(prepared, { language, code }, prepared.tests));
+    expect(giveVerdict(prepared, prepared.tests, report).verdict).toBe(verdict);
   });
 });

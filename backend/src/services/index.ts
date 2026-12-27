@@ -15,13 +15,20 @@ import { createTwoStepService, type TwoStepService } from "./account/two-step.ts
 import { createDemoService, type DemoService } from "./demo/demo.ts";
 import { createCodeRunService, type CodeRunService } from "./judge/code-runs.ts";
 import { createQuota } from "./judge/quota.ts";
+import { createAnswerJudge } from "./judge/answers.ts";
 import { createTaskService, type TaskService } from "./judge/tasks.ts";
 import { createNightlyJob, type NightlyJob } from "./nightly.ts";
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
 import { createPeopleService, type PeopleService } from "./people/people.ts";
-import { createSamplePeople, type SamplePeople } from "./people/samples.ts";
+import { createCatalog } from "./practice/catalog.ts";
+import { createDemoHistory } from "./practice/demo-history.ts";
+import { createOwnWorkService, type OwnWorkService } from "./practice/own-work.ts";
+import { createPracticeService, type PracticeService } from "./practice/practice.ts";
+import { createSolutionService, type SolutionService } from "./practice/solutions.ts";
+import { createWeeklyChallenges } from "./practice/weekly.ts";
+import { createSampleWorld, type SampleWorld } from "./sample-world.ts";
 import { createSecrets, type SecretKeys } from "./secrets.ts";
 import { createSessionService, type SessionService } from "./sessions.ts";
 
@@ -55,10 +62,13 @@ export interface Services {
   twoStep: TwoStepService;
   account: AccountService;
   people: PeopleService;
-  samplePeople: SamplePeople;
+  sampleWorld: SampleWorld;
   demo: DemoService;
   codeRuns: CodeRunService;
   tasks: TaskService;
+  practice: PracticeService;
+  solutions: SolutionService;
+  ownWork: OwnWorkService;
   nightly: NightlyJob;
 }
 
@@ -85,13 +95,17 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     runInBackground,
   });
 
-  const samplePeople = createSamplePeople(repositories, clock);
   const codeRuns = createCodeRunService({
     codeRunner: adapters.codeRunner,
     quota: createQuota(database, secrets, clock),
     limiter,
     waitForMachineMs: settings.waitForMachineMs,
   });
+
+  const answers = createAnswerJudge({ codeRuns, savedResults: repositories.savedResults, secrets, clock });
+  const catalog = createCatalog(settings.testSeed);
+  const weekly = createWeeklyChallenges(catalog, repositories);
+  const sampleWorld = createSampleWorld(database, catalog, weekly, clock);
 
   return {
     health: createHealthService(database, settings.healthTimeoutMs),
@@ -102,10 +116,13 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     twoStep,
     account: createAccountService({ repositories, auth, twoStep, mailer, clock, requirePassword, runInBackground }),
     people: createPeopleService(repositories, clock),
-    samplePeople,
-    demo: createDemoService({ database, sessions, limiter, secrets, clock }),
+    sampleWorld,
+    demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog) }),
     codeRuns,
-    tasks: createTaskService({ codeRuns, savedResults: repositories.savedResults, secrets, clock, testSeed: settings.testSeed }),
-    nightly: createNightlyJob({ database, samplePeople, clock }),
+    tasks: createTaskService(answers, settings.testSeed),
+    practice: createPracticeService({ catalog, weekly, repositories, clock }),
+    solutions: createSolutionService({ catalog, weekly, answers, database, secrets, clock }),
+    ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),
+    nightly: createNightlyJob({ database, sampleWorld, clock }),
   };
 }

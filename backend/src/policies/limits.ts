@@ -30,6 +30,8 @@ export const limits = {
   passwordChecksPerUser: { name: "password-checks:user", max: 10, seconds: minutes(15) },
   /** Saved results cost nothing, but they must not come without an end. The free computing time has its own limits. */
   runsPerUser: { name: "runs:user", max: 30, seconds: minutes(1) },
+  /** The editor saves a draft about every two seconds while somebody types. */
+  savesPerUser: { name: "saves:user", max: 60, seconds: minutes(1) },
   demoVisitsPerIp: { name: "demo-visits:ip", max: 30, seconds: day },
 } as const satisfies Record<string, Limit>;
 

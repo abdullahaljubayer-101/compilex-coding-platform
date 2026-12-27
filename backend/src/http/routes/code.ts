@@ -1,8 +1,6 @@
 import { answerSchema, runCodeSchema } from "@compilex/shared";
 import type { Services } from "../../services/index.ts";
-import { route, sessionOf, type Caller } from "../route.ts";
-
-const runnerOf = (caller: Caller) => ({ user: sessionOf(caller).user, ip: caller.ip });
+import { route, runnerOf } from "../route.ts";
 
 export const codeRoutes = ({ codeRuns, tasks }: Pick<Services, "codeRuns" | "tasks">) => [
   route({

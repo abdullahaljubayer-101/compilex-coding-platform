@@ -55,6 +55,12 @@ export function route<Body extends z.ZodType = z.ZodUndefined, Query extends z.Z
   return definition;
 }
 
+/** Who looks at the page. Before the second step of a sign-in, that is a stranger. */
+export const readerOf = ({ kind, current }: Caller) => (kind === "half_signed_in" ? null : (current?.user ?? null));
+
+/** Who pays for running code. */
+export const runnerOf = (caller: Caller) => ({ user: sessionOf(caller).user, ip: caller.ip });
+
 /** For routes whose action needs a session, so the check can never be forgotten silently. */
 export function sessionOf({ current }: Caller): CurrentSession {
   if (!current) throw new Error("This route must not be open for signed-out visitors");

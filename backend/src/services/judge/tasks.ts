@@ -1,13 +1,9 @@
-import { judgeResultSchema, type Answer, type JobEvent, type JudgeResult, type TaskDetails, type TaskList } from "@compilex/shared";
+import type { Answer, JobEvent, JudgeResult, TaskDetails, TaskList } from "@compilex/shared";
 import { tasks as allTasks } from "../../../content/tasks/index.ts";
 import type { Task } from "../../../content/tasks/task.ts";
 import { AppError } from "../../app-error.ts";
-import { isDemoUser } from "../../policies/permissions.ts";
-import type { Clock } from "../../ports/clock.ts";
-import type { SavedResultRepository } from "../../ports/saved-result-repository.ts";
-import type { Secrets } from "../secrets.ts";
-import type { CodeRunService } from "./code-runs.ts";
-import { giveVerdict, jobFor } from "./judge.ts";
+import type { AnswerJudge } from "./answers.ts";
+import { languagesOf } from "./judge.ts";
 import { prepareTask } from "./prepare.ts";
 import type { ProblemToJudge } from "./problem.ts";
 import type { Runner } from "./quota.ts";
@@ -20,18 +16,7 @@ export interface TaskService {
   judge(runner: Runner, slug: string, answer: Answer, mode: "examples" | "all"): AsyncIterable<JobEvent<JudgeResult>>;
 }
 
-interface Parts {
-  codeRuns: CodeRunService;
-  savedResults: SavedResultRepository;
-  secrets: Secrets;
-  clock: Clock;
-  testSeed: string;
-}
-
-/** On a busy machine, a program can miss the time limit by bad luck. Then the next try must run again. */
-const worthSaving = (result: JudgeResult) => result.verdict !== "time_limit";
-
-export function createTaskService({ codeRuns, savedResults, secrets, clock, testSeed }: Parts): TaskService {
+export function createTaskService(answers: AnswerJudge, testSeed: string): TaskService {
   const tasks = new Map(allTasks.map((task) => [task.slug, { task, problem: prepareTask(task, testSeed) }]));
 
   function find(slug: string): { task: Task; problem: ProblemToJudge } {
@@ -54,30 +39,6 @@ export function createTaskService({ codeRuns, savedResults, secrets, clock, test
       };
     },
 
-    async *judge(runner, slug, answer, mode) {
-      const { problem } = find(slug);
-      const tests = problem.tests.filter(({ isHidden }) => mode === "all" || !isHidden);
-      const job = jobFor(problem, answer, tests);
-      await codeRuns.countRequest(runner);
-
-      // Demo visitors and real people never share anything, not even how fast an answer comes.
-      const pool = isDemoUser(runner.user) ? "demo" : "live";
-      const key = secrets.hash("saved-result", pool, problem.version, mode, answer.language, answer.code);
-      const saved = await savedResults.find(key);
-      if (saved) {
-        const result = judgeResultSchema.parse(JSON.parse(saved));
-        yield { event: "done", result, isSaved: true, runsLeftToday: await codeRuns.runsLeftToday(runner) };
-        return;
-      }
-
-      yield* codeRuns.start(runner, job, async (report) => {
-        const result = giveVerdict(problem, tests, report);
-        if (worthSaving(result)) await savedResults.save(key, JSON.stringify(result), clock());
-        return result;
-      });
-    },
+    judge: (runner, slug, answer, mode) => answers.judge({ runner, problem: find(slug).problem, answer, mode }, (result) => result),
   };
 }
-
-const languagesOf = ({ kind }: Task): TaskList["tasks"][number]["languages"] =>
-  kind.type === "program" ? [...kind.languages] : [kind.type === "sql" ? "sql" : "javascript"];

@@ -86,11 +86,11 @@ describe("the sample people", () => {
 
   it("can be saved again without doubles, and their dates move along", async () => {
     const site = await startSite();
-    await site.services.samplePeople.save();
+    await site.services.sampleWorld.save();
     const joinedAt = async () => (await site.openBrowser().get("/people/mira-joshi-sample")).body.joinedAt as string;
     const before = await joinedAt();
     site.passTime(24 * 60);
-    await site.services.samplePeople.save();
+    await site.services.sampleWorld.save();
 
     expect(new Date(await joinedAt()).getTime() - new Date(before).getTime()).toBe(24 * 60 * 60_000);
     const { total } = await site.database.repositories.users.list({ reads: ["sample"], writes: null }, { limit: 1, offset: 0 });
@@ -101,7 +101,7 @@ describe("the sample people", () => {
 describe("who can see a real person", () => {
   async function start() {
     const site = await startSite();
-    await site.services.samplePeople.save();
+    await site.services.sampleWorld.save();
     await site.addUser({ username: "real-one", displayName: "Real Person", email: "real-one@mail.example" });
     await site.addUser({ username: "real-two", displayName: "Real Person", email: "real-two@mail.example" });
     await site.addDemoUser(otherVisitId, { username: "other-visitor", displayName: "Other Visitor" });

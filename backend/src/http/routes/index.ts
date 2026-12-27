@@ -7,6 +7,7 @@ import { healthRoutes } from "./health.ts";
 import { meRoutes } from "./me.ts";
 import { nightlyRoutes } from "./nightly.ts";
 import { peopleRoutes } from "./people.ts";
+import { practiceRoutes } from "./practice.ts";
 import { signInRoutes } from "./sign-in.ts";
 import { twoStepRoutes } from "./two-step.ts";
 
@@ -21,6 +22,7 @@ export function createRoutes(services: Services): Route[] {
     ...peopleRoutes(services),
     ...demoRoutes(services),
     ...codeRoutes(services),
+    ...practiceRoutes(services),
     ...nightlyRoutes(services),
   ];
 }

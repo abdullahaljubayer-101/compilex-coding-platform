@@ -44,7 +44,7 @@ export function createContainer(environment: Environment, logger: Logger): Servi
     },
   );
   // A real database gets its sample world from `npm run seed`. The one in memory starts empty each time.
-  if (!environment.DATABASE_URL) runInBackground("add the sample world", () => services.samplePeople.save());
+  if (!environment.DATABASE_URL) runInBackground("add the sample world", () => services.sampleWorld.save());
   return services;
 }
 

@@ -38,6 +38,11 @@ export const permissions = {
   "tasks.read": everyone,
   /** The compiler and the tasks. Demo visitors have their own part of the free computing time. */
   "code.run": signedIn,
+  "practice.read": everyone,
+  /** Employers look for people here. Only learners and admins hand in answers and get points. */
+  "practice.solve": ["learner", "admin", "demo_learner", "demo_admin"],
+  /** Own drafts, bookmarks and past answers. */
+  "practice.keep": signedIn,
   "demo.enter": everyone,
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],

@@ -9,6 +9,7 @@ import type { Scope } from "../../ports/scope.ts";
 import type { NewUser, User } from "../../ports/user-repository.ts";
 import type { Limiter } from "../limiter.ts";
 import { sampleId } from "../people/samples.ts";
+import type { DemoHistory } from "../practice/demo-history.ts";
 import { newToken, type Secrets } from "../secrets.ts";
 import type { OpenSession, SessionService } from "../sessions.ts";
 
@@ -34,11 +35,13 @@ interface Dependencies {
   limiter: Limiter;
   secrets: Secrets;
   clock: Clock;
+  addHistory: DemoHistory;
 }
 
 const hour = 60 * 60_000;
 
-export function createDemoService({ database, sessions, limiter, secrets, clock }: Dependencies): DemoService {
+export function createDemoService(dependencies: Dependencies): DemoService {
+  const { database, sessions, limiter, secrets, clock, addHistory } = dependencies;
   const { users, demoVisits } = database.repositories;
   const hashVisitor = (token: string) => secrets.hash("demo-visitor", token);
 
@@ -62,7 +65,9 @@ export function createDemoService({ database, sessions, limiter, secrets, clock 
     const visit = { id: randomUUID(), visitorHash: hashVisitor(token), createdAt: now, lastSeenAt: now };
     await database.transaction(async (repositories) => {
       await repositories.demoVisits.create(visit);
-      for (const role of roles) await repositories.users.create(visitScope(visit.id), aDemoUser(visit, role));
+      const scope = visitScope(visit.id);
+      for (const role of roles) await repositories.users.create(scope, aDemoUser(visit, role));
+      await addHistory(repositories, scope, aDemoUser(visit, "learner"));
     });
     return { token, visit };
   }

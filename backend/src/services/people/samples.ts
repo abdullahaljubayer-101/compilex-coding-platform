@@ -1,20 +1,9 @@
 import { createHash } from "node:crypto";
 import { noLinks, sampleEnding } from "@compilex/shared";
 import { samplePeople } from "../../../content/sample-people.ts";
-import type { Clock } from "../../ports/clock.ts";
-import type { Repositories } from "../../ports/database.ts";
 import type { NewUser } from "../../ports/user-repository.ts";
 
-export interface SamplePeople {
-  /** Creates them or brings them up to date. Their dates move along, so the sample world never looks old. */
-  save(): Promise<void>;
-}
-
 const day = 24 * 60 * 60_000;
-
-export function createSamplePeople({ users }: Repositories, clock: Clock): SamplePeople {
-  return { save: () => users.saveSamples(describeSamplePeople(clock())) };
-}
 
 export function describeSamplePeople(now: Date): NewUser[] {
   return samplePeople.map(({ name, role = "learner", bio, joinedDaysAgo }) => {

@@ -10,6 +10,12 @@ export interface Answer {
   code: string;
 }
 
+/** The languages in which a problem can be answered. */
+export function languagesOf({ kind }: Pick<ProblemToJudge, "kind">): Answer["language"][] {
+  if (kind.type === "program") return [...kind.languages];
+  return [kind.type === "sql" ? "sql" : "javascript"];
+}
+
 /** Turns an answer into a job for the runner. The expected outputs are not part of it. */
 export function jobFor(problem: ProblemToJudge, answer: Answer, tests: ProblemTest[]): RunJob {
   const program = programFor(problem, answer);

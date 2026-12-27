@@ -13,7 +13,7 @@ const aProfile = {
 
 async function start() {
   const site = await startSite();
-  await site.services.samplePeople.save();
+  await site.services.sampleWorld.save();
   const enter = async (role: (typeof roles)[number] = "learner", browser = site.openBrowser()) => {
     const { status, body } = await browser.post("/demo/enter", { role });
     return { browser, status, body };

@@ -3,7 +3,7 @@ import type { Database } from "../ports/database.ts";
 import { daysOfMonth } from "../policies/run-budgets.ts";
 import { dayOf, daysLater } from "./days.ts";
 import { removeOldVisits } from "./demo/demo.ts";
-import type { SamplePeople } from "./people/samples.ts";
+import type { SampleWorld } from "./sample-world.ts";
 
 export interface NightlyJob {
   /**
@@ -15,14 +15,14 @@ export interface NightlyJob {
 
 interface Dependencies {
   database: Database;
-  samplePeople: SamplePeople;
+  sampleWorld: SampleWorld;
   clock: Clock;
 }
 
 const task = "nightly";
 const daysToKeepResults = 30;
 
-export function createNightlyJob({ database, samplePeople, clock }: Dependencies): NightlyJob {
+export function createNightlyJob({ database, sampleWorld, clock }: Dependencies): NightlyJob {
   const { taskRuns, sessions, challenges, rateLimits, usage, savedResults } = database.repositories;
 
   return {
@@ -32,7 +32,7 @@ export function createNightlyJob({ database, samplePeople, clock }: Dependencies
       const isFirst = await taskRuns.start({ task, runKey, startedAt: now });
       if (!isFirst && (await taskRuns.find(task, runKey))?.finishedAt) return { status: "already_done" };
 
-      await samplePeople.save();
+      await sampleWorld.save();
       const removed = {
         visits: await database.transaction((repositories) => removeOldVisits(repositories, now)),
         sessions: await sessions.removeExpired(now),

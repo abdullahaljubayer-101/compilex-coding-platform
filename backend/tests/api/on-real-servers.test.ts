@@ -5,8 +5,11 @@ import { createKyselyForPool, createPool } from "../../src/adapters/postgres/con
 import { createPostgresDatabase } from "../../src/adapters/postgres/database.ts";
 import { migrateToLatest } from "../../src/adapters/postgres/migrator.ts";
 import { createSupabaseAuthProvider } from "../../src/adapters/supabase/auth-provider.ts";
+import { twoSum } from "../../content/problems/two-sum.ts";
+import { prepareProblem } from "../../src/services/judge/prepare.ts";
 import { createPreparedDatabase, testServerUrl } from "../helpers/real-postgres.ts";
 import { startSite } from "../helpers/start-site.ts";
+import { reportOf } from "../helpers/test-code-runner.ts";
 import { authServerKey, authServerUrl, startGateway } from "../helpers/supabase-auth-server.ts";
 
 /** The other API tests use adapters in memory. This one tells a whole story on a real Postgres and a real login server. */
@@ -29,7 +32,7 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     await migrateToLatest(db);
     const auth = createSupabaseAuthProvider({ url: gateway.url, secretKey: authServerKey });
     const site = await startSite({ database: createPostgresDatabase(db), auth });
-    await site.services.samplePeople.save();
+    await site.services.sampleWorld.save();
 
     const email = `nadia-${randomUUID()}@example.com`;
     const [password, newPassword] = ["correct horse battery 9", "another long password 9"];
@@ -65,6 +68,23 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     expect((await demo.get("/admin/users")).body.total).toBe(43);
     expect((await demo.get("/admin/users?search=nadia")).body.total).toBe(0);
     expect((await demo.get("/admin/users?search=nadia%00")).status).toBe(400);
+
+    // Solving a problem writes several rows together, and with one connection nothing may wait for a second one.
+    const expected = new Map(prepareProblem(twoSum, "only for tests").tests.map((test) => [test.input, test.expected]));
+    site.judge.answerWith(({ inputs }) => reportOf(inputs.map((input) => ({ output: expected.get(input)! }))));
+    for (const browser of [demo, reset]) {
+      const solve = () => browser.post("/problems/two-sum/submissions", { language: "c", code: "right" });
+      const done = (result: object) => expect.arrayContaining([expect.objectContaining({ event: "done", result: expect.objectContaining(result) })]);
+      expect((await solve()).body).toEqual(done({ verdict: "accepted", xp: 50 }));
+      const again = await Promise.all([solve(), solve(), solve()]);
+      for (const { body } of again) expect(body).toEqual(done({ verdict: "accepted", xp: 0, bonusXp: 0 }));
+      expect((await browser.send("PUT", "/problems/two-sum/drafts/c", { code: "right" })).status).toBe(204);
+      expect((await browser.send("PUT", "/bookmarks/problem/two-sum")).status).toBe(204);
+      const { problems, progress } = (await browser.get("/problems")).body;
+      expect(problems[0]).toMatchObject({ slug: "two-sum", state: "solved", isBookmarked: true });
+      expect(progress.solved).toBe(1);
+      expect((await browser.get("/problems/two-sum")).body.lastSolvers).toHaveLength(5);
+    }
 
     site.passTime(1);
     expect((await reset.post("/me/delete", { password: newPassword, code: appCode() })).status).toBe(204);
