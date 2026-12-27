@@ -123,6 +123,20 @@ If all 5,000 sandboxes are used, each may take 3.6 seconds of CPU on average, so
 
 `npm run judge:image --workspace backend` builds the image. It needs Docker, takes a minute or two, and about 1.5 GB. The name of the image follows from the files of the judge, so a changed file never runs in an old image. Without the image, the page says that running code is not available, and the tests of the judge are skipped. CI builds it each time and skips nothing.
 
-## Proof for every problem
+## Comparing the answers
 
-`npm run test:problems` runs a correct solution in every offered language (must pass) and a wrong one (must fail), for every problem, on every push.
+This happens in the API, in `backend/src/services/judge`. A problem says how its outputs are compared:
+
+- **text:** the same lines. Spaces and empty lines at the end do not matter.
+- **json:** the same value, for problems with a function.
+- **rows** and **ordered rows:** for SQL. The names of the columns are free, and the order counts only when the problem asks for it.
+
+"Accepted" needs a right output for every single test. A test that did not run is never a success.
+
+## Three small tasks to try it
+
+The problems come with their own pages later. Until then the compiler page has three small tasks, one of each kind: a program in five languages, a JavaScript function and an SQL query. They live in `backend/content/tasks`, with the way to make their hidden tests from the secret.
+
+## Proof
+
+A test runs a right answer in every offered language (must pass) and wrong ones (must fail), for every task and later for every problem. The wrong ones include the starter code, answers that only know the visible examples, and typical mistakes like a number that is too big for its type.
