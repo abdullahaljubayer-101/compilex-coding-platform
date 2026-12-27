@@ -35,6 +35,10 @@ test("the demo admin searches people and never meets a real one, not even in a c
   await expect(page).toHaveURL("/admin/users?role=employer");
   await expect(page.getByRole("row", { name: /Demo Employer/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Demo Learner/ })).toBeHidden();
+
+  await page.goBack();
+  await expect(search).toHaveValue("nadia khan");
+  await expect(page.getByRole("combobox", { name: "Role" })).toHaveValue("");
 });
 
 test("the list has pages, and a sample person has a profile with a label", async ({ page }, { project }) => {

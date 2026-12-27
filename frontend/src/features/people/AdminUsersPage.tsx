@@ -2,7 +2,7 @@ import { roleSchema, roles, userListSchema, type UserList } from "@compilex/shar
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import type { FormEvent } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, NavigationType, useNavigationType, useSearchParams } from "react-router";
 import { api } from "@/api/client";
 import { SignedInPage } from "@/app/SignedInPage";
 import { LoadFailed } from "@/components/LoadFailed";
@@ -47,6 +47,9 @@ function People() {
   const role = roleSchema.safeParse(params.get("role")).data ?? "";
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
 
+  // Back and forward fill the form again. After a search it stays as it is, so nothing typed meanwhile gets lost.
+  const formKey = useNavigationType() === NavigationType.Pop ? `${search} ${role}` : "typed";
+
   const query = new URLSearchParams({ search, page: String(page), ...(role && { role }) }).toString();
   const { data, error, refetch } = useQuery({
     queryKey: ["people", query],
@@ -62,7 +65,7 @@ function People() {
 
   return (
     <div className="space-y-6">
-      <form key={`${search} ${role}`} onSubmit={onSearch} role="search" className="grid gap-3 sm:grid-cols-[1fr_12rem_auto]">
+      <form key={formKey} onSubmit={onSearch} role="search" className="grid gap-3 sm:grid-cols-[1fr_12rem_auto]">
         <Input name="search" type="search" aria-label="Name, username or email" placeholder="Name, username or email" defaultValue={search} className="h-11 bg-compilex-dark-lighter" />
         <select
           name="role"
