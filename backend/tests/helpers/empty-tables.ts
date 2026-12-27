@@ -2,6 +2,12 @@ import type { Kysely } from "kysely";
 import type { Tables } from "../../src/adapters/postgres/schema.ts";
 
 const tableNames = Object.keys({
+  recovery_codes: true,
+  two_factor: true,
+  sessions: true,
+  users: true,
+  email_challenges: true,
+  demo_visits: true,
   rate_limits: true,
   task_runs: true,
 } satisfies Record<keyof Tables, true>) as (keyof Tables)[];

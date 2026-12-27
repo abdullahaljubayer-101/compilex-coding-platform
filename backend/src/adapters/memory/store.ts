@@ -1,13 +1,33 @@
+import type { Challenge } from "../../ports/challenge-repository.ts";
+import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
+import type { Session } from "../../ports/session-repository.ts";
 import type { TaskRun } from "../../ports/task-run-repository.ts";
+import type { TwoFactor } from "../../ports/two-factor-repository.ts";
+import type { User } from "../../ports/user-repository.ts";
 
 /** Everything that the in-memory database knows. Only plain data, so that it can be copied for a transaction. */
 export interface Store {
+  users: Map<string, User>;
+  sessions: Map<string, Session>;
+  challenges: Map<string, Challenge>;
+  twoFactor: Map<string, TwoFactor>;
+  recoveryCodes: Map<string, { userId: string; codeHash: string; usedAt: Date | null }>;
+  demoVisits: Map<string, DemoVisit>;
   rateLimits: Map<string, { hits: number; expiresAt: Date }>;
   taskRuns: Map<string, TaskRun>;
 }
 
 export function emptyStore(): Store {
-  return { rateLimits: new Map(), taskRuns: new Map() };
+  return {
+    users: new Map(),
+    sessions: new Map(),
+    challenges: new Map(),
+    twoFactor: new Map(),
+    recoveryCodes: new Map(),
+    demoVisits: new Map(),
+    rateLimits: new Map(),
+    taskRuns: new Map(),
+  };
 }
 
 /** How a repository reaches the store: at once inside a transaction, or in order with all other steps outside. */
@@ -16,4 +36,19 @@ export type RunStep = <T>(step: (store: Store) => T) => Promise<T>;
 /** Joins the parts of a key so that ("a", "b:c") and ("a:b", "c") stay different. */
 export function keyOf(...parts: (string | Date)[]): string {
   return JSON.stringify(parts);
+}
+
+/** Deletes the matching entries and returns how many there were. */
+export function removeWhere<T>(map: Map<string, T>, matches: (value: T) => boolean): number {
+  const keys = [...map].filter(([, value]) => matches(value)).map(([key]) => key);
+  for (const key of keys) map.delete(key);
+  return keys.length;
+}
+
+/** Like deleting a user in Postgres, where everything that belongs to the user goes too. */
+export function removeUser(store: Store, id: string): void {
+  store.users.delete(id);
+  store.twoFactor.delete(id);
+  removeWhere(store.sessions, (session) => session.userId === id);
+  removeWhere(store.recoveryCodes, (code) => code.userId === id);
 }

@@ -1,6 +1,11 @@
 import type { Database, Repositories } from "../../ports/database.ts";
+import { createMemoryChallengeRepository } from "./repositories/challenges.ts";
+import { createMemoryDemoVisitRepository } from "./repositories/demo-visits.ts";
 import { createMemoryRateLimitRepository } from "./repositories/rate-limits.ts";
+import { createMemorySessionRepository } from "./repositories/sessions.ts";
 import { createMemoryTaskRunRepository } from "./repositories/task-runs.ts";
+import { createMemoryTwoFactorRepository } from "./repositories/two-factor.ts";
+import { createMemoryUserRepository } from "./repositories/users.ts";
 import { emptyStore, type RunStep } from "./store.ts";
 
 /** Keeps everything in this process and forgets it at the end. For tests and for a first look without a database. */
@@ -31,6 +36,11 @@ export function createMemoryDatabase(): Database {
 
 function createRepositories(run: RunStep): Repositories {
   return {
+    users: createMemoryUserRepository(run),
+    sessions: createMemorySessionRepository(run),
+    challenges: createMemoryChallengeRepository(run),
+    twoFactor: createMemoryTwoFactorRepository(run),
+    demoVisits: createMemoryDemoVisitRepository(run),
     rateLimits: createMemoryRateLimitRepository(run),
     taskRuns: createMemoryTaskRunRepository(run),
   };

@@ -1,8 +1,18 @@
+import type { ChallengeRepository } from "./challenge-repository.ts";
+import type { DemoVisitRepository } from "./demo-visit-repository.ts";
 import type { RateLimitRepository } from "./rate-limit-repository.ts";
+import type { SessionRepository } from "./session-repository.ts";
 import type { TaskRunRepository } from "./task-run-repository.ts";
+import type { TwoFactorRepository } from "./two-factor-repository.ts";
+import type { UserRepository } from "./user-repository.ts";
 
 /** All repositories, grouped so that a service gets them together and a transaction can hand out its own set. */
 export interface Repositories {
+  users: UserRepository;
+  sessions: SessionRepository;
+  challenges: ChallengeRepository;
+  twoFactor: TwoFactorRepository;
+  demoVisits: DemoVisitRepository;
   rateLimits: RateLimitRepository;
   taskRuns: TaskRunRepository;
 }

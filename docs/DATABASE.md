@@ -42,13 +42,14 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 
 | Table | Main columns | Notes |
 |---|---|---|
-| `users` | id, workspace_id, auth_subject, email, role, status, is_sample, created_at, last_seen_at | `auth_subject` is the login's id at the auth provider, empty for demo and sample people. Unique (auth_subject) |
-| `profiles` | user_id, username, display_name, bio, links, preferred_language, is_public | username unique inside a workspace, and `-sample` at the end is reserved |
-| `sessions` | token_hash, user_id, workspace_id, state, created_at, last_used_at, expires_at, device_label | `state` is `pending_second_step` or `active` |
-| `email_challenges` | id, purpose, email_hash, email_encrypted, code_hash, proof_encrypted, tries, expires_at, used_at | sign-up, sign-in code and password reset |
+| `users` | id, workspace_id, auth_subject, email, role, status, is_sample, username, display_name, bio, links, is_public, welcomed_at, created_at | One table for account and profile, because they are always read together. `auth_subject` is the login's id at the auth provider, empty for demo and sample people. Unique (auth_subject) and (workspace_id, username). The end `-sample` is reserved |
+| `sessions` | token_hash, user_id, state, created_at, last_used_at, expires_at, device_label | `state` is `pending_second_step` or `active`. Only the hash of the token is kept |
+| `email_challenges` | id, purpose, code_hash, details_encrypted, tries, created_at, expires_at, used_at | sign-up, sign-in and password reset. A row is also written for an unknown address, so nobody can tell the difference |
 | `two_factor` | user_id, secret_encrypted, enabled_at, last_used_step | the last step stops a code from being used twice |
 | `recovery_codes` | user_id, code_hash, used_at | |
-| `audit_log` | id, workspace_id, actor_id, action, target_type, target_id, created_at | approvals, role changes, CV views |
+| `audit_log` | id, workspace_id, actor_id, action, target_type, target_id, created_at | approvals, role changes, CV views. Comes with the first approvals |
+
+`sessions`, `two_factor` and `recovery_codes` disappear with their user.
 
 ## Practice
 
@@ -124,7 +125,7 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 | `ai_provider_state` | provider, blocked_until, reason | shared by all API instances |
 | `rate_limits` | bucket, window_start, hits, expires_at | key (bucket, window_start), raised in one statement |
 | `usage_counters` | kind, scope, scope_key, period, used, cpu_ms | code runs and AI messages, per day and per month |
-| `demo_visits` | id, visitor_hash, ip_hash, created_at, last_seen_at, content_version | |
+| `demo_visits` | id, visitor_hash, created_at, last_seen_at | the id is also the workspace of the visit |
 | `task_runs` | task, run_key, started_at, finished_at, result | unique (task, run_key): a second nightly reset does nothing |
 
 IP addresses are stored only as a keyed hash that changes every day.
