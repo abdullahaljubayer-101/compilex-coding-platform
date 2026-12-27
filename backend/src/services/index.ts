@@ -14,6 +14,8 @@ import { createTwoStepService, type TwoStepService } from "./account/two-step.ts
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
+import { createPeopleService, type PeopleService } from "./people/people.ts";
+import { createSamplePeople, type SamplePeople } from "./people/samples.ts";
 import { createSecrets, type SecretKeys } from "./secrets.ts";
 import { createSessionService, type SessionService } from "./sessions.ts";
 
@@ -41,6 +43,8 @@ export interface Services {
   reset: ResetService;
   twoStep: TwoStepService;
   account: AccountService;
+  people: PeopleService;
+  samplePeople: SamplePeople;
 }
 
 export function createServices(adapters: Adapters, settings: Settings): Services {
@@ -74,5 +78,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     reset: createResetService({ auth, codes, entry, mailer, repositories, runInBackground }),
     twoStep,
     account: createAccountService({ repositories, auth, twoStep, mailer, clock, requirePassword, runInBackground }),
+    people: createPeopleService(repositories, clock),
+    samplePeople: createSamplePeople(repositories, clock),
   };
 }

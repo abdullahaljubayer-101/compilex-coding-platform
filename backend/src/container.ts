@@ -20,13 +20,14 @@ import { createServices, type Services } from "./services/index.ts";
  * What is not set gets a stand-in for development. The settings check makes sure that this never happens in production.
  */
 export function createContainer(environment: Environment, logger: Logger): Services {
-  return createServices(
+  const runInBackground = createBackgroundRunner(environment, logger);
+  const services = createServices(
     {
       database: chooseDatabase(environment, logger),
       auth: chooseAuthProvider(environment),
       emailSender: chooseEmailSender(environment),
       clock: () => new Date(),
-      runInBackground: createBackgroundRunner(environment, logger),
+      runInBackground,
     },
     {
       siteUrl: environment.APP_URL ?? "http://localhost:5173",
@@ -36,6 +37,9 @@ export function createContainer(environment: Environment, logger: Logger): Servi
       },
     },
   );
+  // A real database gets its sample world from `npm run seed`. The one in memory starts empty each time.
+  if (!environment.DATABASE_URL) runInBackground("add the sample world", () => services.samplePeople.save());
+  return services;
 }
 
 function chooseDatabase(environment: Environment, logger: Logger): Database {

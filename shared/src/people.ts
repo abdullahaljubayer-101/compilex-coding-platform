@@ -24,3 +24,66 @@ export const profileLinksSchema = z.object({ website: link, github: link, linked
 export type ProfileLinks = z.infer<typeof profileLinksSchema>;
 
 export const noLinks: ProfileLinks = { website: null, github: null, linkedin: null };
+
+/** Sample people have names like "maya-sample", so everyone sees at once that they are made up. */
+export const sampleEnding = "-sample";
+const reservedUsernames = ["admin", "administrator", "compilex", "support", "help", "team", "system", "root", "me", "demo"];
+
+export const usernameSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, "Use at least 3 characters")
+  .max(30, "Use at most 30 characters")
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Use letters, numbers and single hyphens")
+  .refine((name) => !name.endsWith(sampleEnding), "Only sample people have names that end like this")
+  .refine((name) => !reservedUsernames.includes(name), "This name is reserved");
+
+export const profileSchema = z.object({
+  displayName: displayNameSchema,
+  username: usernameSchema,
+  bio: z.string().trim().max(300, "Use at most 300 characters"),
+  links: profileLinksSchema,
+  isPublic: z.boolean(),
+});
+export type ProfileInput = z.infer<typeof profileSchema>;
+
+/** The first page for someone who already had a login from another app. */
+export const welcomeSchema = z.object({ displayName: displayNameSchema, role: signUpRoleSchema });
+
+/** What everyone may see of a person. An email address is never part of it. */
+export const publicProfileSchema = z.object({
+  username: z.string(),
+  displayName: z.string(),
+  role: roleSchema,
+  bio: z.string(),
+  links: profileLinksSchema,
+  isSample: z.boolean(),
+  isYou: z.boolean(),
+  joinedAt: z.iso.datetime(),
+});
+export type PublicProfile = z.infer<typeof publicProfileSchema>;
+
+export const userListQuerySchema = z.object({
+  search: z.string().trim().max(100).default(""),
+  role: roleSchema.optional(),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+export type UserListQuery = z.infer<typeof userListQuerySchema>;
+
+export const userListSchema = z.object({
+  users: z.array(
+    z.object({
+      username: z.string(),
+      displayName: z.string(),
+      email: z.string(),
+      role: roleSchema,
+      status: z.enum(["active", "suspended"]),
+      isSample: z.boolean(),
+      joinedAt: z.iso.datetime(),
+    }),
+  ),
+  total: z.number(),
+  pageSize: z.number(),
+});
+export type UserList = z.infer<typeof userListSchema>;

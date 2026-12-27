@@ -1,5 +1,6 @@
 import { Secret, TOTP } from "otpauth";
 import { describe, expect, it } from "vitest";
+import { isAllowed } from "../../src/policies/permissions.ts";
 import { startSite, type Browser, type Site } from "../helpers/start-site.ts";
 
 const email = "nadia@example.com";
@@ -66,9 +67,8 @@ describe("two-step sign-in", () => {
     expect(await stateOf(browser)).toBe("second_step");
     expect((await browser.get("/me")).body.user).toBeNull();
 
-    const openToAll = ["health.check", "account.look", "account.sign_in", "account.second_step", "account.sign_out"];
-    const closed = site.routes.filter(({ allow }) => !openToAll.includes(allow));
-    expect(closed.length).toBeGreaterThan(0);
+    const closed = site.routes.filter(({ allow }) => !isAllowed("half_signed_in", allow));
+    expect(closed.length).toBeGreaterThan(8);
     for (const { method, path } of closed) {
       const { status, body } = await browser.send(method.toUpperCase(), path, method === "get" ? undefined : {});
       expect([path, status, body.error.code]).toEqual([path, 401, "second_step_needed"]);
