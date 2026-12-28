@@ -65,7 +65,7 @@ describe("the problems", () => {
     const hidden = prepared.tests.filter(({ isHidden }) => isHidden);
     expect(hidden.length).toBeGreaterThanOrEqual(6);
     expect(new Set(prepared.tests.map(({ input }) => input)).size).toBe(prepared.tests.length);
-    expect(hidden.reduce((size, { input }) => size + input.length, 0)).toBeLessThan(1_500_000);
+    expect(hidden.reduce((size, { input }) => size + input.length, 0)).toBeLessThan(2_000_000);
     // Everything must fit into the 64 KB that a program may print, also with other spaces.
     for (const { expected } of prepared.tests) expect(expected.length).toBeLessThan(45_000);
   });

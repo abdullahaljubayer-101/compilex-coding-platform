@@ -13,12 +13,14 @@ import { paginateAList } from "./paginate-a-list.ts";
 import { parseQuery } from "./parse-query.ts";
 import type { Problem } from "./problem.ts";
 import { queueFromTwoStacks } from "./queue-from-two-stacks.ts";
+import { recentItemsCache } from "./recent-items-cache.ts";
 import { relativeTime } from "./relative-time.ts";
 import { responsiveDashboard } from "./responsive-dashboard.ts";
 import { restfulApi } from "./restful-api.ts";
 import { secondHighestSalary } from "./second-highest-salary.ts";
 import { sqlOptimization } from "./sql-optimization.ts";
 import { threeSum } from "./three-sum.ts";
+import { topKNumbers } from "./top-k-numbers.ts";
 import { twoSum } from "./two-sum.ts";
 import { undoAndRedo } from "./undo-and-redo.ts";
 import { validateSignUp } from "./validate-sign-up.ts";
@@ -43,10 +45,12 @@ export const problems: Problem[] = [
   paginateAList,
   monthlySales,
   meetingRooms,
+  recentItemsCache,
   undoAndRedo,
   validateSignUp,
   secondHighestSalary,
   coinChange,
+  topKNumbers,
   virtualList,
   restfulApi,
   sqlOptimization,

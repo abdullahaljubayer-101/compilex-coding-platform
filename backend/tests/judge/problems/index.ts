@@ -8,7 +8,9 @@ import { longestCommonStartAnswers } from "./longest-common-start.ts";
 import { meetingRoomsAnswers } from "./meeting-rooms.ts";
 import { customersWithoutOrdersAnswers, employeesByDepartmentAnswers, monthlySalesAnswers, secondHighestSalaryAnswers, sqlOptimizationAnswers } from "./queries.ts";
 import { queueFromTwoStacksAnswers } from "./queue-from-two-stacks.ts";
+import { recentItemsCacheAnswers } from "./recent-items-cache.ts";
 import { threeSumAnswers } from "./three-sum.ts";
+import { topKNumbersAnswers } from "./top-k-numbers.ts";
 import { twoSumAnswers } from "./two-sum.ts";
 
 /** For each problem, by its slug. */
@@ -30,10 +32,12 @@ export const answersFor: Record<string, Answers> = {
   "paginate-a-list": paginateAListAnswers,
   "monthly-sales": monthlySalesAnswers,
   "meeting-rooms": meetingRoomsAnswers,
+  "recent-items-cache": recentItemsCacheAnswers,
   "undo-and-redo-state": undoAndRedoAnswers,
   "validate-a-sign-up-request": validateSignUpAnswers,
   "second-highest-salary-per-team": secondHighestSalaryAnswers,
   "coin-change": coinChangeAnswers,
+  "top-k-numbers": topKNumbersAnswers,
   "virtual-list-window": virtualListAnswers,
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,
