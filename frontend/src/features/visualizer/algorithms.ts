@@ -1,3 +1,5 @@
+import type { AlgorithmId } from "@compilex/shared";
+
 /** What the page says about each algorithm. */
 export const algorithms = [
   {
@@ -42,7 +44,6 @@ export const algorithms = [
     about: "It follows one way as far as it goes. When there is nothing new, it goes back to the last point that has another way.",
     speed: "Good for finding any way out, like in a maze. It looks at each connection at most twice.",
   },
-] as const;
+] as const satisfies { id: AlgorithmId; [text: string]: string }[];
 
 export type Algorithm = (typeof algorithms)[number];
-export type AlgorithmId = Algorithm["id"];

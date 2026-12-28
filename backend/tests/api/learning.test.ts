@@ -39,6 +39,13 @@ describe("the learning pages", () => {
     expect(read.map(({ following }) => following?.slug)).toEqual([...slugs.slice(1), undefined]);
   });
 
+  it("offer problems and algorithms that fit the lesson", async () => {
+    const { site } = await startPracticeSite();
+    const read = await lessonOf(site.openBrowser(), python.slug, "lists-and-loops");
+    expect(read).toMatchObject({ practice: [{ slug: "longest-common-start", title: "Longest Common Start", difficulty: "easy" }], watch: ["bubble-sort"] });
+    expect(await lessonOf(site.openBrowser(), python.slug, first)).toMatchObject({ practice: [], watch: [] });
+  });
+
   it("say when something does not exist", async () => {
     const { signedIn } = await startPracticeSite();
     const browser = await signedIn();

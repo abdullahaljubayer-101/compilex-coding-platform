@@ -1,4 +1,4 @@
-import type { CourseLevel, ExampleLanguage } from "@compilex/shared";
+import type { AlgorithmId, CourseLevel, ExampleLanguage } from "@compilex/shared";
 
 /** A course of the learning pages. Every text is written for CompileX. */
 export interface Course {
@@ -22,6 +22,10 @@ export interface Lesson {
   /** One sentence for the list of lessons. */
   summary: string;
   sections: Section[];
+  /** The slugs of problems that ask for what the lesson has shown. */
+  practice?: string[];
+  /** Algorithms of the lesson that the visualizer can show. */
+  watch?: AlgorithmId[];
   quiz: Question[];
 }
 

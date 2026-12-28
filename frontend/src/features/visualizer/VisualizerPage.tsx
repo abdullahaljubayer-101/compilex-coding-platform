@@ -1,3 +1,4 @@
+import type { AlgorithmId } from "@compilex/shared";
 import { useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { Field } from "@/components/Field";
@@ -6,7 +7,7 @@ import { Tabs } from "@/components/Tabs";
 import { TextButton, TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
-import { algorithms, type Algorithm, type AlgorithmId } from "./algorithms";
+import { algorithms, type Algorithm } from "./algorithms";
 import { breadthFirst, depthFirst } from "./graphs";
 import { inOrder, limits, parseGraph, parseNumbers, parseSortedNumbers, parseStart, parseWanted } from "./input";
 import { graphLegend, pivotLegend, searchLegend, sortLegend } from "./legends";

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Lesson } from "../../content/courses/course.ts";
 import { courses, paths, tutorials } from "../../content/courses/index.ts";
+import { problems } from "../../content/problems/index.ts";
 import { codeIn, examplesOf, expectOnlyTheRightOption, lessons } from "./examples.ts";
 import { compile, run } from "./typescript.ts";
 
@@ -67,6 +68,16 @@ describe.each(lessons)("the lesson $name", ({ course, lesson, name }) => {
     }
     // Always choosing the same place must not be a way to pass.
     expect(new Set(lesson.quiz.map(({ options }) => options.findIndex(({ isRight }) => isRight))).size).toBe(3);
+  });
+});
+
+describe("the links of the lessons", () => {
+  it("lead to problems that exist, and never twice to the same one from one lesson", () => {
+    for (const { lesson, name } of lessons) {
+      const { practice = [], watch = [] } = lesson;
+      for (const slug of practice) expect([name, problems.some((problem) => problem.slug === slug)]).toEqual([name, true]);
+      for (const links of [practice, watch]) expect(new Set(links).size).toBe(links.length);
+    }
   });
 });
 

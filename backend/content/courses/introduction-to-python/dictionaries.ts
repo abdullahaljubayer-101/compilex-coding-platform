@@ -91,6 +91,7 @@ print(count_words("tea milk tea sugar tea"))`,
       ],
     },
   ],
+  practice: ["two-sum"],
   quiz: [
     {
       prompt: "What does this program print?",

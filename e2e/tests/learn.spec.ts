@@ -77,6 +77,15 @@ test("a visitor without an account reads a lesson, chooses answers, enters the d
   await expect(page.getByRole("region", { name: "Points" })).toContainText("180");
 });
 
+test("a lesson leads to a fitting problem and to the visualizer", async ({ page }) => {
+  await openLesson(page, third);
+  await page.getByRole("link", { name: "Watch bubble sort step by step" }).click();
+  await expect(page.getByRole("region", { name: "Bubble sort" })).toBeVisible();
+  await page.goBack();
+  await page.getByRole("link", { name: "Solve Longest Common Start" }).click();
+  await expect(page.getByRole("heading", { name: "Longest Common Start", level: 1 })).toBeVisible();
+});
+
 test("a quiz works with the keyboard only, and says what is missing", async ({ page }) => {
   await enterDemo(page, "Learner");
   await openLesson(page, third);

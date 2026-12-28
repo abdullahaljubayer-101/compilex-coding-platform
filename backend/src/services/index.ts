@@ -134,7 +134,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     practice: createPracticeService({ catalog, weekly, ranking, repositories, clock }),
     solutions: createSolutionService({ catalog, weekly, answers, rewards, database, secrets, clock }),
     ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),
-    learning: createLearningService({ repositories, limiter, clock }),
+    learning: createLearningService({ catalog, repositories, limiter, clock }),
     quizzes: createQuizService({ rewards, database, limiter, clock }),
     nightly: createNightlyJob({ database, sampleWorld, clock }),
   };

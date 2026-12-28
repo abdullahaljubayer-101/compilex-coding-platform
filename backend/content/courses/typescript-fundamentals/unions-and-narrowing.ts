@@ -107,6 +107,7 @@ Sorry: no connection`,
       ],
     },
   ],
+  practice: ["class-name-builder"],
   quiz: [
     {
       prompt: "`value` has the type `string | number`. What may you do with it before any check?",

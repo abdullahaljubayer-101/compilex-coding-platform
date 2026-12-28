@@ -87,7 +87,7 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 |---|---|---|
 | `GET /learning` | P | all paths, courses and tutorials, with the own progress and the lesson to go on with |
 | `GET /courses/:slug` | P | the lessons of a course, and who was active in it last. People who hide their profile are not shown and not counted |
-| `GET /courses/:slug/lessons/:lesson` | P | the whole lesson with its questions, but without anything about which option is right |
+| `GET /courses/:slug/lessons/:lesson` | P | the whole lesson with its questions, but without anything about which option is right, and with links to fitting problems and algorithms |
 | `POST /courses/:slug/lessons/:lesson/quiz` | S own | checks the answers. For each question it tells only whether the chosen option is right, and why. With three right answers the lesson is passed. The first time, learners get their points, the day for the streak and badges |
 | `PUT`, `DELETE /enrollments/path/:slug`, `/enrollments/course/:slug` | S own | doing it twice changes nothing. Passed lessons stay after leaving |
 | `PUT`, `DELETE /bookmarks/course/:slug` | S own | also for courses that are not ready yet |

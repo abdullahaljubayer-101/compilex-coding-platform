@@ -9,6 +9,7 @@ import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { dayOf } from "../days.ts";
 import type { Limiter } from "../limiter.ts";
+import type { Catalog } from "../practice/catalog.ts";
 import { library } from "./library.ts";
 
 /** The learning pages, and what somebody starts or saves on them. Everything can be read by everyone. */
@@ -22,6 +23,7 @@ export interface LearningService {
 }
 
 interface Parts {
+  catalog: Catalog;
   repositories: Pick<Repositories, "learning" | "bookmarks">;
   limiter: Limiter;
   clock: Clock;
@@ -36,7 +38,7 @@ interface Progress {
 
 const learnersShown = 5;
 
-export function createLearningService({ repositories: { learning, bookmarks }, limiter, clock }: Parts): LearningService {
+export function createLearningService({ catalog, repositories: { learning, bookmarks }, limiter, clock }: Parts): LearningService {
   async function progressOf(reader: User | null): Promise<Progress> {
     if (!reader) return { enrollments: [], passed: [], saved: [] };
     const [enrollments, passed, saved] = await Promise.all([
@@ -95,6 +97,11 @@ export function createLearningService({ repositories: { learning, bookmarks }, l
         minutes: library.minutesOf(lesson),
         sections: lesson.sections,
         quiz: lesson.quiz.map(({ prompt, code = null, options }) => ({ prompt, code, options: options.map(({ text }) => text) })),
+        practice: (lesson.practice ?? []).map((problem) => {
+          const { slug, title, difficulty } = catalog.find(problem);
+          return { slug, title, difficulty };
+        }),
+        watch: lesson.watch ?? [],
         passed: passedState(reader, reader ? await learning.passed(reader.id) : [], course, lesson),
         previous: previous ? nameOf(previous) : null,
         following: following ? nameOf(following) : null,

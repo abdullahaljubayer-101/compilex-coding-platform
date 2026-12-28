@@ -104,6 +104,8 @@ print(even)`,
       ],
     },
   ],
+  practice: ["longest-common-start"],
+  watch: ["bubble-sort"],
   quiz: [
     {
       prompt: "What does this program print?",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { difficultySchema } from "./practice.ts";
 import { badgeSchema } from "./ranking.ts";
 
 /** From easy to hard. */
@@ -17,6 +18,20 @@ export const exampleLanguageSchema = z.enum(exampleLanguages);
 export type ExampleLanguage = z.infer<typeof exampleLanguageSchema>;
 
 export const exampleLanguageNames: Record<ExampleLanguage, string> = { python: "Python", typescript: "TypeScript" };
+
+/** What the visualizer can show. */
+export const algorithmIds = ["bubble-sort", "merge-sort", "quick-sort", "binary-search", "breadth-first", "depth-first"] as const;
+export const algorithmIdSchema = z.enum(algorithmIds);
+export type AlgorithmId = z.infer<typeof algorithmIdSchema>;
+
+export const algorithmNames: Record<AlgorithmId, string> = {
+  "bubble-sort": "bubble sort",
+  "merge-sort": "merge sort",
+  "quick-sort": "quick sort",
+  "binary-search": "binary search",
+  "breadth-first": "breadth first search",
+  "depth-first": "depth first search",
+};
 
 /** Points for a quiz that is passed for the first time. */
 export const lessonQuizXp = 10;
@@ -117,6 +132,10 @@ export const lessonSchema = named.extend({
   minutes: z.number(),
   sections: z.array(z.object({ title: z.string(), content: z.array(z.union([z.string(), codeExampleSchema])) })),
   quiz: z.array(questionSchema),
+  /** Problems that ask for what the lesson has shown. */
+  practice: z.array(named.extend({ difficulty: difficultySchema })),
+  /** The algorithms of the lesson that the visualizer can show. */
+  watch: z.array(algorithmIdSchema),
   passed: passedSchema,
   previous: named.nullable(),
   following: named.nullable(),

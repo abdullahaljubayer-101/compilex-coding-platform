@@ -14,6 +14,7 @@ import { lessonPath } from "./describe";
 import { PassedMark } from "./labels";
 import { NotFoundHere } from "./NotFoundHere";
 import { Quiz } from "./Quiz";
+import { TryIt } from "./TryIt";
 
 export default function LessonPage() {
   const { slug = "", lesson = "" } = useParams();
@@ -31,6 +32,7 @@ export default function LessonPage() {
             <Lesson lesson={data} />
             {/* Another lesson has other questions, and another person has other answers. */}
             <Quiz key={`${data.course.slug} ${data.slug} ${user?.username ?? ""}`} lesson={data} />
+            <TryIt {...data} />
             <Neighbors lesson={data} />
           </div>
         )}

@@ -102,6 +102,7 @@ cheapest([{ name: "Gift" }]);`,
       ],
     },
   ],
+  practice: ["paginate-a-list"],
   quiz: [
     {
       prompt: "`function first<T>(values: T[]): T | undefined`. Which type does `first([true, false])` have?",
