@@ -154,7 +154,7 @@ ${body.replaceAll(/^(?=.)/gm, "    ")}
         "The third file is the one that you will change again and again. The browser asks for it already, but it was missing until now:",
         layout(columns),
         "Save it and reload the page:",
-        picture("Three columns, and the fourth card begins a new row.", "Three cards stand next to each other, and the fourth one stands alone below them.", columns),
+        picture("Three columns, and the fourth card begins a new row. On a phone, they do not fit into the page. The next part repairs that.", "Three cards stand next to each other, and the fourth one stands alone below them.", columns),
         "`display: grid` makes `main` a **grid container**. Only its direct children are placed on the grid, so the four cards, but not the texts inside of them.",
         "`grid-template-columns` has one value for each column. `1fr` means one part of the free space, so three times `1fr` are three equal columns. With `2fr 1fr`, the first of two columns would get twice as much. `gap` is the space between them, and never at the edge.",
         "You never said how many rows there are. The browser adds a row whenever it needs one.",
