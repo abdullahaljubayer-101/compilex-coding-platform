@@ -97,10 +97,10 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | XP, level, streak, badges | learner | `/people/:username`, `/practice` | 6 | yes |
 | Leaderboard: all time, monthly, friends, weekly improvers | learner, others can look | `/leaderboard` | 6 | yes |
 | Follow people, public profile | learner | `/people/:username` | 6 | yes |
-| Paths, courses, enroll, continue, save | learner | `/learn` | 7a, all six courses in 7b | |
-| Lessons and quizzes | learner | `/learn/course/:slug` | 7a | |
+| Paths, courses, enroll, continue, save | all, others can look | `/learn` | 7a, all six courses in 7b | yes |
+| Lessons and quizzes | all, points for learners | `/learn/course/:slug/:lesson` | 7a | yes |
 | Tutorials | all | `/learn/tutorial/:slug` | 7b | |
-| Visualizer: six algorithms, own input, speed | all | `/visualizer` | 7a | |
+| Visualizer: six algorithms, own input, speed, single steps | all | `/visualizer` | 7a | yes |
 | Job search, filters, CSV export | all | `/jobs` | 8 | |
 | Apply with the sample CV or an own PDF, follow the automatic answers of a sample job | learner | `/jobs/:id`, `/applications` | 8 | |
 | Company, post and edit a job | employer | `/employer` | 8 | |

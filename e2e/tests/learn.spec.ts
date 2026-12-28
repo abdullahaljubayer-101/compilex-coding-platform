@@ -26,7 +26,9 @@ async function choose(page: Page, places: number[]) {
 test("a visitor without an account reads a lesson, chooses answers, enters the demo and passes the quiz", async ({ page }, { project }) => {
   const answers: string[] = [];
   page.on("response", (response) => {
-    if (response.url().includes("/api/courses/") && response.request().method() === "GET") void response.text().then((text) => answers.push(text));
+    if (!response.url().includes("/api/courses/") || response.request().method() !== "GET") return;
+    // The browser throws an answer away when the page is left before. The tests of the API look at every one of them.
+    response.text().then((text) => answers.push(text), () => {});
   });
   await page.goto("/learn");
   await page.getByRole("link", { name: python.title }).first().click();
@@ -130,7 +132,7 @@ test("a new account starts with nothing, but with a first step, and finishes a c
   await quiz(page).getByRole("link", { name: "Back to the course" }).click();
   await expect(page.getByText("You have passed every lesson of this course.")).toBeVisible();
   await expect(page.getByText("Passed on")).toHaveCount(5);
-  await expect(page.getByRole("region", { name: /learners?$/ }).getByText("Nadia Khan")).toBeVisible();
+  await expect(page.getByRole("region", { name: /learners?$/ }).getByText("Nadia Khan").first()).toBeVisible();
 });
 
 test("the demo learner goes on with a course, saves another one, and starts and leaves a path", async ({ page }, { project }) => {
@@ -139,9 +141,9 @@ test("the demo learner goes on with a course, saves another one, and starts and 
   await expect(page.getByRole("region", { name: `Go on with ${python.title}` })).toContainText(`Lesson 3 of 5: ${third.title}`);
   await takeScreenshot(page, `screenshots/learn-demo-${project.name}.png`);
 
-  const start = page.getByRole("button", { name: "Start the path Front-End Developer" });
+  const start = page.getByRole("button", { name: /^Start this path ?: Front-End Developer$/ });
   await start.click();
-  await page.getByRole("button", { name: "Leave the path Front-End Developer" }).click();
+  await page.getByRole("button", { name: /^Leave this path ?: Front-End Developer$/ }).click();
   await expect(start).toBeVisible();
 
   await page.getByRole("button", { name: "Saved" }).click();

@@ -107,7 +107,7 @@ function Actions({ course }: { course: CourseDetails }) {
   const { me, user } = useMe();
   const location = useLocation();
   const navigate = useNavigate();
-  const { slug, title, lessons, passed, next, isEnrolled } = course;
+  const { slug, lessons, passed, next, isEnrolled } = course;
   const enroll = useEnroll("course", slug);
 
   if (!me) return <div className="h-10" />;
@@ -163,7 +163,7 @@ function Actions({ course }: { course: CourseDetails }) {
           </Button>
         )}
         {isEnrolled && (
-          <TextButton className="text-sm" aria-label={`Leave the course ${title}`} onClick={() => !enroll.isPending && enroll.mutate(false)}>
+          <TextButton className="text-sm" onClick={() => !enroll.isPending && enroll.mutate(false)}>
             Leave this course
           </TextButton>
         )}

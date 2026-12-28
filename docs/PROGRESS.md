@@ -9,9 +9,7 @@
 
 ## Now
 
-Phase 7a: learning pages, the visualizer and the first 2 courses. Before that, three points of the ranking are corrected: the same code does not count for the streak twice, the day of a streak badge is right in every time zone, and every end time says whose time it is.
-
-Phase 6, the ranking, is finished and approved. The owner of the site ran all 1,397 backend tests on their own computer on 28 December 2026. They pass, and lint, types and builds are clean.
+Phase 7a is finished and waits for an answer: the learning pages, the visualizer and the first 2 courses. The new choices are 74 to 85 in `DECISIONS.md`.
 
 ## Done
 
@@ -40,10 +38,15 @@ Phase 6, the ranking, is finished and approved. The owner of the site ran all 1,
 - **Badges:** all eight can be earned
 - **Leaderboard:** all time, this month, friends and weekly improvers, each with the own place or a first step
 - **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with their streaks, badges and follows, and with dates that move on every night
+- **Learning pages:** three paths and six courses, of which Introduction to Python and TypeScript Fundamentals are ready, with 5 lessons each. Starting, continuing, leaving and saving work, and what is not written yet says so
+- **Lessons:** our own texts. A test runs every code example, and every question about code
+- **Quizzes:** three questions for each lesson. The right answers never reach the browser before an attempt. Points, the day for the streak and Course Finisher come once, also when many attempts arrive at the same moment
+- **Visualizer:** bubble, merge and quick sort, binary search, BFS and DFS with own input, three speeds, pause, and single steps forward and back. It works with the keyboard, and nothing slides for people who do not want movement
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done
 
+- The other four courses and the six tutorials (part 7b)
 - The old pages still show made-up data and are not connected to the API
 - `AiProvider` has no interface yet
 - The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
@@ -55,16 +58,14 @@ They stay until their page is rebuilt.
 
 | Problem | Where |
 |---|---|
-| Wider than a phone (404 px on a 390 px screen) | `/learn` |
-| Buttons that do nothing | `/learn`, `/jobs` |
-| `/learn/tutorial/:id` shows the 404 page | `/learn` |
+| Buttons that do nothing | `/jobs` |
 | Sentences that promise features which are not there yet | `/`, `/jobs` |
 
 ## Not checked yet
 
 | What | When |
 |---|---|
-| The new tables of the practice pages and of the ranking in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
+| The new tables of the practice pages, the ranking and the learning pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
@@ -95,4 +96,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Phase 7a: learning pages, the visualizer and the first 2 courses.
+Phase 7b: the other four courses and the six tutorials.

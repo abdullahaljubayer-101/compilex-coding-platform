@@ -41,7 +41,7 @@ export function PathCard({ path, courses }: { path: PathSummary; courses: Course
         <div className="space-y-2">
           <Meter part={passed / lessons} />
           <p className="text-sm text-gray-300">
-            {passed} of {lessons} lessons passed that are ready
+            {passed} of the {lessons} ready lessons passed
           </p>
         </div>
       )}
@@ -81,8 +81,9 @@ function Actions({ slug, title, isEnrolled, next }: ActionsProps) {
   if (!user) {
     return (
       <Button asChild variant="outline">
-        <Link to={withNext("/demo", location)} aria-label={`Start in the demo: ${title}`}>
+        <Link to={withNext("/demo", location)}>
           Start in the demo
+          <ForReaders title={title} />
         </Link>
       </Button>
     );
@@ -94,25 +95,27 @@ function Actions({ slug, title, isEnrolled, next }: ActionsProps) {
           <>
             {next ? (
               <Button asChild>
-                <Link to={`/learn/course/${next.slug}`} aria-label={`Go on with ${next.title} in the path ${title}`}>
+                <Link to={`/learn/course/${next.slug}`}>
                   Go on
+                  <ForReaders title={title} />
                 </Link>
               </Button>
             ) : (
               <p className="text-sm text-emerald-300">You have finished everything that is ready.</p>
             )}
-            <TextButton className="text-sm" aria-label={`Leave the path ${title}`} onClick={() => !enroll.isPending && enroll.mutate(false)}>
+            <TextButton className="text-sm" onClick={() => !enroll.isPending && enroll.mutate(false)}>
               Leave this path
+              <ForReaders title={title} />
             </TextButton>
           </>
         ) : (
           <Button
             variant="outline"
-            aria-label={`Start the path ${title}`}
             aria-disabled={enroll.isPending}
             onClick={() => !enroll.isPending && enroll.mutate(true)}
           >
             Start this path
+            <ForReaders title={title} />
           </Button>
         )}
       </div>
@@ -124,3 +127,6 @@ function Actions({ slug, title, isEnrolled, next }: ActionsProps) {
     </div>
   );
 }
+
+/** The same button stands on every path, so a screen reader also hears which path it belongs to. */
+const ForReaders = ({ title }: { title: string }) => <span className="sr-only">: {title}</span>;

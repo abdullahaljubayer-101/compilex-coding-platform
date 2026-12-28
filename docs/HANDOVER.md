@@ -138,7 +138,7 @@ Everything else was tested with the same recipe and the same runner script in Do
 
 Everything here passes with the same login server on a computer (version 2.200.0) and a local Postgres 17. The live project may answer differently.
 
-1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate. The ranking added the tables `activity_days`, `user_badges` and `follows`, so a database from before needs both commands again.
+1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate. The ranking added the tables `activity_days`, `user_badges` and `follows`, and the learning pages added `enrollments` and `passed_lessons`, so a database from before needs both commands again.
 2. Sign up with a new address. The login appears in Supabase with `app_metadata.app = "compilex"`, and Supabase sends no email itself.
 3. A password that is too weak for the rules of the project. We ask for 10 characters, a letter from a to z and a digit. If the project asks for more, the page says so and another password works with the same code. Check the rules under Authentication, Sign In / Providers, Email. If they ask for more than ours, change `newPasswordSchema` and `newPasswordRule` in `shared/src/account.ts`.
 4. Sign in with a password, with an email code, with two-step sign-in, and reset a password.
@@ -155,7 +155,10 @@ Everything here passes with the same login server on a computer (version 2.200.0
 4. The nightly job runs: Vercel shows a call to `/api/cron/nightly` with the answer 200, between 00:00 and 01:00 in Dhaka.
 5. Open the leaderboard signed out and as a demo learner. All four boards have people, all with the label "Sample".
 6. Solve a problem with a real account. The points and the place change at once, and a demo visitor does not see this account anywhere.
-7. Look at "Monthly" on the first day of a month, and at "Weekly improvers" on a Monday. After the nightly job, both have sample people again.
+7. Open a lesson signed out and choose answers. Then enter the demo from there: the answers are still chosen. Pass the quiz twice: only the first time brings 10 XP.
+8. Open a course as a real account. A demo visitor sees neither this account nor a higher number of learners.
+9. Open `/learn` and `/visualizer` on a real phone, and change the algorithm, the numbers and the speed.
+10. Look at "Monthly" on the first day of a month, and at "Weekly improvers" on a Monday. After the nightly job, both have sample people again.
 
 ## Vercel settings
 

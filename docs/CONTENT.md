@@ -46,7 +46,9 @@ The six titles on the site today stay: REST API with Node.js and Express, CSS Gr
 
 ## Visualizer (6)
 
-Bubble, merge and quick sort, binary search, BFS and DFS.
+Bubble, merge and quick sort, binary search, BFS and DFS, on `/visualizer`. Each algorithm is a small function that gives back a list of pictures, one for each step, with one sentence about it. The page only goes through this list, so playing, pausing and going back work the same for all six. Tests check for many inputs that every picture is true: no number gets lost, what is called finished never moves again, and the end is right.
+
+Own input: 2 to 12 whole numbers from 1 to 99, or up to 10 points with 20 connections, like "A-B, B-C". Anything else gets a message that says what to change, and the picture stays as it was.
 
 ## Badges
 
