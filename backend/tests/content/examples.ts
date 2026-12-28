@@ -1,0 +1,28 @@
+import type { ExampleLanguage } from "@compilex/shared";
+import { expect } from "vitest";
+import type { CodeExample, Lesson, Question } from "../../content/courses/course.ts";
+import { courses } from "../../content/courses/index.ts";
+
+export const lessons = courses.flatMap((course) => course.lessons.map((lesson) => ({ course, lesson, name: `${course.slug}/${lesson.slug}` })));
+
+export const examplesOf = ({ sections }: Lesson): CodeExample[] =>
+  sections.flatMap(({ content }) => content.filter((part) => typeof part !== "string"));
+
+/** Everything in the lessons that is code in this language: what the texts show, and what the questions ask about. */
+export function codeIn(language: ExampleLanguage) {
+  return {
+    examples: lessons
+      .flatMap(({ name, lesson }) => examplesOf(lesson).map((example, index) => ({ name: `${name}, example ${index + 1}`, example })))
+      .filter(({ example }) => example.language === language),
+    questions: lessons
+      .flatMap(({ name, lesson }) =>
+        lesson.quiz.map((question, index) => ({ name: `${name}, question ${index + 1}`, question, code: question.code?.text ?? "" })),
+      )
+      .filter(({ question }) => question.code?.language === language),
+  };
+}
+
+/** What the program really prints must be the right option, and none of the others. */
+export function expectOnlyTheRightOption({ options }: Question, output: string): void {
+  expect(options.filter(({ text }) => text === output)).toEqual([expect.objectContaining({ isRight: true })]);
+}

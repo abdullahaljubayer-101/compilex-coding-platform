@@ -1,6 +1,6 @@
 # Decisions
 
-Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. 53 to 73 followed on 28 December. "Proposed" means that a choice waits for an answer.
+Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. 53 to 73 followed on 28 December, and 74 and later wait for an answer. "Proposed" means that a choice waits for an answer.
 
 | # | Choice | Reason | Status |
 |---|---|---|---|
@@ -77,3 +77,4 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 71 | A few sample people already have points for lesson quizzes (10 to 40 XP), although the lessons open later. Their profile says where the points come from | The plan wants people below 50 XP, so that one easy problem is enough to pass somebody. Problems alone bring at least 50 | Approved |
 | 72 | "Weekly improvers" are the people with the most points since Monday, with the number of places that they have won on the board of all time since then. "Friends" compares all points, also of friends who have none | The old page called it "highest weekly gains". Comparing with the week before would show only losses every Monday | Approved |
 | 73 | The nightly job runs between 00:00 and 01:00 in Dhaka, and not between 02:00 and 03:00 | A new month starts at midnight, and until the job has run, the sample people have no points in it. Now that takes minutes and not up to three hours. The free plan allows one run a day and no exact minute, so it cannot be shorter | Approved |
+| 74 | Lessons and quizzes are files in the repo and not rows of the database, like the problems. The database keeps only what people do: enrolments, passed lessons and saved courses. This replaces the tables for courses and lessons in the first plan | Text, code and quiz stay together, are reviewed like code, and tests run every example before it goes live. An admin will edit them on the site later, as changes on top | Proposed |

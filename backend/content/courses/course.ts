@@ -1,0 +1,74 @@
+import type { CourseLevel, ExampleLanguage } from "@compilex/shared";
+
+/** A course of the learning pages. Every text is written for CompileX. */
+export interface Course {
+  /** Part of the address of the page. It never changes, because the progress of people belongs to it. */
+  slug: string;
+  title: string;
+  level: CourseLevel;
+  tags: string[];
+  /** One or two sentences for the card. */
+  summary: string;
+  /** What somebody can do afterwards. */
+  goals: string[];
+  /** Empty as long as nobody has written them. The site then says that the course is not ready. */
+  lessons: Lesson[];
+}
+
+export interface Lesson {
+  /** Unique inside its course. It never changes either. */
+  slug: string;
+  title: string;
+  /** One sentence for the list of lessons. */
+  summary: string;
+  sections: Section[];
+  quiz: Question[];
+}
+
+export interface Section {
+  title: string;
+  /**
+   * Paragraphs and code in the order of reading. Words between backticks are shown as code, "**important**" words
+   * are bold, and lines that start with "- " become a list.
+   */
+  content: (string | CodeExample)[];
+}
+
+/** A whole little program. A test runs every one of them, so no lesson shows code that does not work. */
+export type CodeExample = { language: ExampleLanguage; code: string } & (
+  | { prints: string }
+  /** The last line of what Python says, or what the TypeScript compiler says. */
+  | { fails: string }
+);
+
+export interface Question {
+  prompt: string;
+  /** With code, the question is always what it prints. So a test can run it and find the right option itself. */
+  code?: { language: ExampleLanguage; text: string };
+  options: Option[];
+}
+
+export interface Option {
+  text: string;
+  /** Exactly one option of a question has it. It never leaves the backend. */
+  isRight?: true;
+  /** Why it is right or wrong. A learner reads it after choosing this option. */
+  why: string;
+}
+
+/** Several courses in a good order. */
+export interface Path {
+  slug: string;
+  title: string;
+  level: CourseLevel;
+  summary: string;
+  courses: string[];
+}
+
+/** Only the plan so far. They get their texts after the courses. */
+export interface PlannedTutorial {
+  slug: string;
+  title: string;
+  summary: string;
+  tags: string[];
+}

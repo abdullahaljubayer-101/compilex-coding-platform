@@ -31,7 +31,14 @@ Each course has 5 short lessons with a quiz of 3 questions.
 | Advanced React Patterns | Advanced | Front-End, Full-Stack |
 | Machine Learning Basics | Intermediate | none, stands alone |
 
-The first two are Introduction to Python and TypeScript Fundamentals, so every path has at least one course from the start. The other four and the tutorials come after them (part 7b).
+The first two are Introduction to Python and TypeScript Fundamentals, so every path has at least one course from the start. The other four and the tutorials come after them (part 7b). Until then, the site says that they are not ready.
+
+Each lesson is a file in `backend/content/courses`. Tests check for every lesson:
+
+- Every example is a whole program. Python runs in the machine of the judge, and TypeScript goes through the compiler and then through Node.js. The output must be exactly the one in the lesson. Examples that show a mistake must bring exactly the message in the lesson.
+- Every question has three options, exactly one of them is right, and each one says why. When a question asks what a program prints, the test runs it: the right option must be the output, and no other option may be.
+- Questions without code were checked by hand.
+- The right options stand at different places, so always choosing the first one never passes a quiz.
 
 ## Tutorials (6)
 

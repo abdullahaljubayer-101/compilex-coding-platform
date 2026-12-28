@@ -5,3 +5,4 @@ export * from "./account.ts";
 export * from "./judge.ts";
 export * from "./ranking.ts";
 export * from "./practice.ts";
+export * from "./learning.ts";
