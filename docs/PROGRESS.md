@@ -82,6 +82,7 @@ They stay until their page is rebuilt.
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
 | About 3 of 100 machines do not get ready, and rarely the second one does not either | Another machine is tried after 15 seconds. When that fails too, the page asks to try again, and the run does not count for the visitor |
 | A Docker machine of the tests can hang on the computers of GitHub. It happened once, on 28 December, with a Java answer that normally takes 3 seconds | The same answer passed 100 of 100 times on another computer, so no limit was changed. The live site does not use Docker. If it happens again, look for the cause |
+| The slow C and C++ answers of Three Sum and Range Sum with Updates need 3.0 to 3.8 times the time limit on a fast computer, and the test asks for 3 times. So it can fail there now and then, as in one of two full runs on 28 December | The site stops them at one time the limit, so there is still much room. Bigger hidden tests would be the way to change it |
 | The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |

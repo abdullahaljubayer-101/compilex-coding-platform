@@ -194,7 +194,9 @@ function Courses({ courses, isYou }: { courses: LearnerProfile["courses"]; isYou
       <ul className="space-y-4 empty:hidden">
         {courses.map(({ slug, title, lessons, passed }) => (
           <li key={slug} className="space-y-2">
-            <TextLink to={`/learn/course/${slug}`}>{title}</TextLink>
+            <p>
+              <TextLink to={`/learn/course/${slug}`}>{title}</TextLink>
+            </p>
             <Meter part={passed / lessons} />
             <p className="text-sm text-muted-foreground">{passed === lessons ? "Finished" : `${passed} of ${lessons} lessons passed`}</p>
           </li>
