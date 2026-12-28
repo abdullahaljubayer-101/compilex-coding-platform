@@ -159,7 +159,7 @@ function Learner({ learner, isYou }: { learner: LearnerProfile; isYou: boolean }
             </ul>
           )}
           {lastSolved.length === 0 && !isYou && (
-            <p className="text-muted-foreground">Nothing yet.{xp > 0 && " These points come from quizzes in the lessons, which open later."}</p>
+            <p className="text-muted-foreground">Nothing yet.{xp > 0 && " These points come from quizzes in the lessons."}</p>
           )}
           {lastSolved.length === 0 && isYou && (
             <>

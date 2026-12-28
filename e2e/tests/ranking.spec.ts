@@ -9,14 +9,14 @@ test("the own profile shows points, the streak, and every badge with the way to 
   await enterDemo(page, "Learner");
   await page.goto("/people/demo-learner");
   const points = page.getByRole("region", { name: "Points" });
-  await expect(points).toContainText("150");
+  await expect(points).toContainText("170");
   await expect(points).toContainText("Level 2");
   await expect(points).toContainText("Your streak of 3 days is alive");
 
   const list = page.getByRole("region", { name: "Badges" });
   await expect(list.getByRole("listitem")).toHaveCount(badges.length);
   await expect(list.getByRole("listitem").filter({ hasText: "not earned yet" })).toHaveCount(badges.length - 1);
-  await expect(list.getByRole("listitem").filter({ hasText: badgeInfo.course_finisher.name })).toContainText("Nobody can earn it yet");
+  await expect(list.getByRole("listitem").filter({ hasText: badgeInfo.course_finisher.name })).toContainText(badgeInfo.course_finisher.rule);
   await takeScreenshot(page, `screenshots/own-profile-${project.name}.png`);
 });
 

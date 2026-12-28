@@ -1,4 +1,4 @@
-import { badges, badgeInfo, badgesForLater, type Badge, type LearnerProfile } from "@compilex/shared";
+import { badges, badgeInfo, type Badge, type LearnerProfile } from "@compilex/shared";
 import type { ReactNode } from "react";
 import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ export function BadgeList({ earned, withMissing = false }: { earned: LearnerProf
       ))}
       {missing.map((badge) => (
         <BadgeCard key={badge} badge={badge}>
-          {badgesForLater.includes(badge) ? "Nobody can earn it yet. It comes with the courses." : badgeInfo[badge].rule}
+          {badgeInfo[badge].rule}
         </BadgeCard>
       ))}
     </ul>

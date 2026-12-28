@@ -71,7 +71,7 @@ The problems themselves are files in `backend/content/problems`, with their text
 | Table | Main columns | Notes |
 |---|---|---|
 | `xp_events` | user_id, reason, ref, workspace_id, amount, created_at | key (user_id, reason, ref): this alone makes XP count once, even when two submissions arrive together. `ref` is the slug of the problem, also for the weekly bonus |
-| `activity_days` | user_id, day | key (user_id, day), Dhaka date. A day with at least one right answer, also to a problem that was solved before. Code that was already accepted for the same problem brings no day. Spaces, line breaks and the chosen language are ignored in this comparison |
+| `activity_days` | user_id, day | key (user_id, day), Dhaka date. A day with at least one right answer, also to a problem that was solved before, or with a quiz that was passed for the first time. Code that was already accepted for the same problem brings no day. Spaces, line breaks and the chosen language are ignored in this comparison |
 | `user_badges` | user_id, badge, earned_at | key (user_id, badge), so a badge counts once and keeps its date. The API sends only the date in Dhaka, so every visitor sees the same day. The rules live in `services/ranking/badges.ts` |
 | `follows` | follower_id, followed_id, created_at | key (follower_id, followed_id), and nobody follows themselves. It belongs to the world of the follower |
 
@@ -80,7 +80,7 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 - XP: Easy 50, Medium 100, Hard 150, weekly challenge bonus 50, lesson quiz passed 10.
 - Level n starts at `50 * n * (n - 1)` XP: level 2 at 100, level 3 at 300, level 5 at 1,000.
 - The week runs Monday 00:00 to Sunday 23:59 in Dhaka. The month starts at 00:00 on its first day there.
-- A streak counts days in a row up to today. When today has no right answer yet, it counts up to yesterday, so it is only lost after a whole day without one.
+- A streak counts days in a row up to today. When today does not count yet, it counts up to yesterday, so it is only lost after a whole day without one.
 - Only learners get points, days and badges. The place of a person is 1 plus the number of people with more points, so equal points mean the same place.
 - Sample people have XP from very low to high. The lowest have 10, 20 and 40 XP, so one easy problem is enough to pass someone on the first day. The boards of the month and of the week follow the same rule, also on their first day. These few points come from the quizzes of the first lessons.
 - Hidden and suspended people do not exist for others: not on a board, not in a place, not as a follower and not in a count. A hidden person still sees the own place.

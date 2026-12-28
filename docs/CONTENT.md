@@ -52,7 +52,7 @@ Bubble, merge and quick sort, binary search, BFS and DFS.
 
 First Solve, 7 Day Streak, 30 Day Streak, Five Languages, All Categories, Weekly Winner (solved a weekly challenge), Course Finisher, 1,000 XP.
 
-A badge stays, also when the streak behind it is over. Course Finisher cannot be earned before the courses are there, and the page says so.
+A badge stays, also when the streak behind it is over. Course Finisher comes with the last missing quiz of a course, whatever the order is. A course that is not written yet cannot be finished.
 
 ## Sample world
 

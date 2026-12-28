@@ -37,7 +37,7 @@ Phase 6, the ranking, is finished and approved. The owner of the site ran all 1,
 - **Problem page:** examples with tables for queries, hints one by one, Run and Submit, drafts in the account for each language, past answers with code and result, people who solved it, related problems, and a button to the editor on small screens
 - **Points:** once for each problem and person, also when two answers arrive at the same moment
 - **Levels, streaks and places:** calculated for learners when somebody looks, with days, weeks and months of Dhaka, and shown on the practice page
-- **Badges:** seven of the eight can be earned. Course Finisher waits for the courses
+- **Badges:** all eight can be earned
 - **Leaderboard:** all time, this month, friends and weekly improvers, each with the own place or a first step
 - **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with their streaks, badges and follows, and with dates that move on every night
 - **Pages:** header with a phone menu and an account menu, footer without dead links

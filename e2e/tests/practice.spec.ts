@@ -77,7 +77,7 @@ test("a visitor without an account writes an answer, enters the demo and solves 
   await page.getByRole("link", { name: "Practice" }).last().click();
   const progress = page.getByRole("region", { name: "Your progress" });
   await expect(progress).toContainText(`4 of ${problems.length}`);
-  await expect(progress).toContainText(/2[05]0/);
+  await expect(progress).toContainText(/2[27]0/);
 });
 
 test("the first right answer of a new account tells about the new level and the new badge", async ({ page }, { project }) => {
