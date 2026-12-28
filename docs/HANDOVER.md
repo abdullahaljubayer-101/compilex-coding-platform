@@ -83,13 +83,13 @@ Node.js 24 is needed, no Docker. Run everything in the folder of the project.
    npm run judge:snapshot --workspace backend
    ```
 
-3. Test it, with the id from step 2. It takes 10 to 15 minutes, because Vercel starts only 20 new machines a minute.
+3. Test it, with the id from step 2. It takes 15 to 20 minutes, because Vercel starts only 20 new machines a minute.
 
    ```bash
    JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
    ```
 
-   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to the 10 problems, and checks that no sandbox is left. It uses about 130 of the 5,000 sandboxes of a month and about 12 minutes of the 5 hours. At the end it prints the exact numbers, how many machines did not get ready and were replaced, and the answers that come closest to their time limit. More than one or two replaced machines would be a sign of a problem. The same lines stay in `backend/sandbox-report.txt`, which git ignores, until the next run.
+   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to all 30 problems, and checks that no sandbox is left. It uses about 240 of the 5,000 sandboxes of a month and about 23 minutes of the 5 hours. At the end it prints the exact numbers, how many machines did not get ready and were replaced, and the answers that come closest to their time limit. More than one or two replaced machines would be a sign of a problem. The same lines stay in `backend/sandbox-report.txt`, which git ignores, until the next run.
 
 4. Only when all tests pass: add `JUDGE_SNAPSHOT_ID` and `JUDGE_TEST_SEED` to the environment variables of the Vercel project, for Production, and deploy again.
 
@@ -111,13 +111,25 @@ JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- two
 
 Before it starts, it prints how many machines and how much processor time it is going to use. A problem in all five languages that asks for a fast answer needs 10 machines and about 1 minute of processor time, one in a single language 1 to 3 machines. A name with a typo stops the command before anything is used.
 
+**Still to do for the last 20 problems.** They have only been tested in Docker, and C and C++ have a new limit of 1 second since the last test in a real sandbox. This command tests them:
+
+```bash
+JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- \
+  balanced-brackets queue-from-two-stacks class-name-builder health-endpoint customers-without-orders \
+  longest-common-start paginate-a-list monthly-sales meeting-rooms recent-items-cache \
+  undo-and-redo-state validate-a-sign-up-request second-highest-salary-per-team coin-change top-k-numbers \
+  shortest-path-in-a-grid range-sum-with-updates virtual-list-window text-edit-distance word-search-tree
+```
+
+It starts 109 machines, takes about 6 minutes and uses about 11 minutes of processor time.
+
 ### What only this test can prove
 
 Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers. The points below worked on 28 December 2026. They must work again with every new snapshot.
 
 - The runner script may do in a sandbox what it needs to close the machine. If not, it stops and runs nothing.
 - Vercel's own network rule works, and a program finds nothing of Vercel in the machine.
-- The time limits of the problems are fair for Java and Python. The test prints the eight right answers that need the biggest part of their time. In Docker the first one needs 13 percent, and less than 40 percent on the slower computers of GitHub. If one needs more than 60 percent, the test fails: then tell it, because the problem or the limit has to change.
+- The time limits of the problems are fair for Java and Python. The test prints the eight right answers that need the biggest part of their time. In Docker the first one needs 26 percent, and less than 40 percent on the slower computers of GitHub. If one needs more than 60 percent, the test fails: then tell it, because the problem or the limit has to change.
 - The real time of a run and the real processor time. Measured so far: 4.5 to 6.9 seconds from start to end, and 3.5 to 3.6 seconds of processor time. If the runs take much longer, the snapshot may not be cached yet. Try again. If the processor time is above 4 seconds, tell it, because the limits count on it.
 
 ### On the live site

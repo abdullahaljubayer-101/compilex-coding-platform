@@ -4,7 +4,7 @@ All texts are written for CompileX. Nothing is copied from another site. Titles 
 
 ## Problems (30)
 
-All five languages for Algorithms and Data Structures, SQL for Database, JavaScript for Frontend and Backend. Names marked * are on the site today.
+All five languages for Algorithms and Data Structures, SQL for Database, JavaScript for Frontend and Backend. Names marked * were already on the old practice page.
 
 | Category | Easy | Medium | Hard |
 |---|---|---|---|
@@ -16,7 +16,7 @@ All five languages for Algorithms and Data Structures, SQL for Database, JavaScr
 
 "Three Sum" and "Two Sum" are common exercise names. The story, examples and tests are our own.
 
-The first ten cover every category and every kind of check: Two Sum, Three Sum, Linked List, Binary Search Tree, Format a Relative Time, Responsive Dashboard, Parse a Query String, RESTful API, Employees by Department, SQL Optimization. They are ready. The other twenty come after them (part 5b).
+All 30 are ready, the easy ones first. Each one is a file in `backend/content/problems`, and its proofs are in `backend/tests/judge/problems`.
 
 ## Courses (6) and lessons (30)
 

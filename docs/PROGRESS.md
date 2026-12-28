@@ -9,7 +9,7 @@
 
 ## Now
 
-Part 5a is finished and approved: the problem page and the first 10 problems, with attempts, drafts, bookmarks and the weekly challenge. Part 5b is in work: the other 20 problems.
+Phase 5 is finished: the problem page and all 30 problems, with attempts, drafts, bookmarks and the weekly challenge. The choices from 61 on in `DECISIONS.md` wait for an answer.
 
 ## Done
 
@@ -30,18 +30,18 @@ Part 5a is finished and approved: the problem page and the first 10 problems, wi
 - **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
 - **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 and 28 December 2026. All languages, SQL and every attack passed. The six problems of the first test are fixed, and the second one passed with 106 of 106 tests, with the time limits of the first 10 problems
 - **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and a next step to three fitting problems
-- **First 10 problems:** two for each category, with our own texts, examples, hints and hidden tests. Each one is proven with right, wrong, slow and starter answers in every language it offers
+- **30 problems:** five categories, from easy to hard, with our own texts, examples, hints and hidden tests. Each one is proven with right, wrong, slow and starter answers in every language it offers
 - **Practice page:** search, filters, four lists (all, recommended, completed, bookmarked), points, and the challenge of the week with a real end time
-- **Problem page:** examples with tables for queries, hints one by one, Run and Submit, drafts in the account for each language, past answers with code and result, people who solved it, related problems
+- **Problem page:** examples with tables for queries, hints one by one, Run and Submit, drafts in the account for each language, past answers with code and result, people who solved it, related problems, and a button to the editor on small screens
 - **Points:** once for each problem and person, also when two answers arrive at the same moment
-- **Sample activity:** what 32 sample learners have solved, from nothing to all ten, with dates that move on every night
+- **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with dates that move on every night
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done
 
 - The old pages still show made-up data and are not connected to the API
 - `AiProvider` has no interface yet
-- The other 20 problems (part 5b). Levels, streaks, badges and the real leaderboard come with the ranking phase
+- Levels, streaks, badges and the real leaderboard come with the ranking phase
 - The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
 - Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
 
@@ -62,6 +62,7 @@ They stay until their page is rebuilt.
 | What | When |
 |---|---|
 | The 15 seconds to get ready and the second machine, with a real sandbox that hangs. It is rare, 1 of 87 so far | `npm run test:sandbox` tells whether it happened, steps in `HANDOVER.md` |
+| The time limits of the last 20 problems, and 1 second for C and C++, in a real sandbox | `npm run test:sandbox:times` with their names, command in `HANDOVER.md` |
 | The new tables of the practice pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
@@ -91,4 +92,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-The rest of part 5b.
+Phase 6: ranking, with levels, streaks, badges and the real leaderboard.
