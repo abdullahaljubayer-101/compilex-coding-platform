@@ -220,7 +220,8 @@ describe("starting, continuing and saving", () => {
     const browser = await signedIn();
     expect((await put(browser, "/enrollments/path/back-end-developer")).status).toBe(204);
     expect((await learningOf(browser)).paths.filter(({ isEnrolled }) => isEnrolled).map(({ slug }) => slug)).toEqual(["back-end-developer"]);
-    for (const { slug, lessons } of ready) {
+    const { courses: steps } = paths.find(({ slug }) => slug === "back-end-developer")!;
+    for (const { slug, lessons } of ready.filter((course) => steps.includes(course.slug))) {
       expect((await learningOf(browser)).next?.course.slug).toBe(slug);
       for (const lesson of lessons) await answer(browser, slug, lesson.slug);
     }

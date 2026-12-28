@@ -1,6 +1,7 @@
 import type { Course, Path, PlannedTutorial } from "./course.ts";
 import { dataStructuresAndAlgorithms } from "./data-structures-and-algorithms/index.ts";
 import { introductionToPython } from "./introduction-to-python/index.ts";
+import { machineLearningBasics } from "./machine-learning-basics/index.ts";
 import { typescriptFundamentals } from "./typescript-fundamentals/index.ts";
 
 /** The ones that are ready stand first. */
@@ -8,6 +9,7 @@ export const courses: Course[] = [
   introductionToPython,
   typescriptFundamentals,
   dataStructuresAndAlgorithms,
+  machineLearningBasics,
   {
     slug: "advanced-react-patterns",
     title: "Advanced React Patterns",
@@ -23,15 +25,6 @@ export const courses: Course[] = [
     level: "beginner",
     tags: ["Design", "Frontend"],
     summary: "Make pages that people understand at once, with contrast, space, clear words and honest buttons.",
-    goals: [],
-    lessons: [],
-  },
-  {
-    slug: "machine-learning-basics",
-    title: "Machine Learning Basics",
-    level: "intermediate",
-    tags: ["Python", "Data"],
-    summary: "Understand how a program can learn from examples, and how to notice when it has learned the wrong thing.",
     goals: [],
     lessons: [],
   },
