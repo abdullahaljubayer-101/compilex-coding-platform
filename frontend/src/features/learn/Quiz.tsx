@@ -42,6 +42,8 @@ export function Quiz({ lesson }: { lesson: LessonDetails }) {
     setChosen(next);
     saveDraft(draft, JSON.stringify(next));
     setFeedback(feedback.map((entry, index) => (index === question ? null : entry)));
+    // The old result belongs to the old answers.
+    attempt.reset();
     if (!next.includes(null)) setIsIncomplete(false);
   }
 

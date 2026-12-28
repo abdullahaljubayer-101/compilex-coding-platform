@@ -57,10 +57,16 @@ test("a visitor without an account reads a lesson, chooses answers, enters the d
 
   await choose(page, right);
   await expect(quiz(page).getByText("Not right", { exact: true })).toHaveCount(0);
+  // The result belongs to the old answers, so it is gone until the next check.
+  await expect(quiz(page).getByText("of 3 answers are right")).toHaveCount(0);
   await check(page).click();
   await expect(quiz(page).getByText("Passed: +10 XP")).toBeVisible();
   await expect(page.getByText("Passed on")).toBeVisible();
   await takeScreenshot(page, `screenshots/quiz-passed-${project.name}.png`);
+  await choose(page, wrong);
+  await expect(quiz(page).getByText("Passed: +10 XP")).toHaveCount(0);
+  await expect(quiz(page).getByRole("link", { name: /^Next lesson/ })).toHaveCount(0);
+  await choose(page, right);
   await check(page).click();
   await expect(quiz(page).getByText("it brings no new points")).toBeVisible();
 
