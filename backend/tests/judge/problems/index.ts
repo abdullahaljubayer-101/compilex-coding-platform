@@ -1,9 +1,11 @@
 import type { Answers } from "./answers.ts";
 import { balancedBracketsAnswers } from "./balanced-brackets.ts";
 import { binarySearchTreeAnswers } from "./binary-search-tree.ts";
+import { coinChangeAnswers } from "./coin-change.ts";
 import { classNameBuilderAnswers, healthEndpointAnswers, paginateAListAnswers, parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers, undoAndRedoAnswers, validateSignUpAnswers, virtualListAnswers } from "./functions.ts";
 import { linkedListAnswers } from "./linked-list.ts";
 import { longestCommonStartAnswers } from "./longest-common-start.ts";
+import { meetingRoomsAnswers } from "./meeting-rooms.ts";
 import { customersWithoutOrdersAnswers, employeesByDepartmentAnswers, monthlySalesAnswers, secondHighestSalaryAnswers, sqlOptimizationAnswers } from "./queries.ts";
 import { queueFromTwoStacksAnswers } from "./queue-from-two-stacks.ts";
 import { threeSumAnswers } from "./three-sum.ts";
@@ -27,9 +29,11 @@ export const answersFor: Record<string, Answers> = {
   "responsive-dashboard": responsiveDashboardAnswers,
   "paginate-a-list": paginateAListAnswers,
   "monthly-sales": monthlySalesAnswers,
+  "meeting-rooms": meetingRoomsAnswers,
   "undo-and-redo-state": undoAndRedoAnswers,
   "validate-a-sign-up-request": validateSignUpAnswers,
   "second-highest-salary-per-team": secondHighestSalaryAnswers,
+  "coin-change": coinChangeAnswers,
   "virtual-list-window": virtualListAnswers,
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,

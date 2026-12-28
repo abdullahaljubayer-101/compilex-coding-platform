@@ -1,11 +1,13 @@
 import { balancedBrackets } from "./balanced-brackets.ts";
 import { binarySearchTree } from "./binary-search-tree.ts";
 import { classNameBuilder } from "./class-name-builder.ts";
+import { coinChange } from "./coin-change.ts";
 import { customersWithoutOrders } from "./customers-without-orders.ts";
 import { employeesByDepartment } from "./employees-by-department.ts";
 import { healthEndpoint } from "./health-endpoint.ts";
 import { linkedList } from "./linked-list.ts";
 import { longestCommonStart } from "./longest-common-start.ts";
+import { meetingRooms } from "./meeting-rooms.ts";
 import { monthlySales } from "./monthly-sales.ts";
 import { paginateAList } from "./paginate-a-list.ts";
 import { parseQuery } from "./parse-query.ts";
@@ -40,9 +42,11 @@ export const problems: Problem[] = [
   responsiveDashboard,
   paginateAList,
   monthlySales,
+  meetingRooms,
   undoAndRedo,
   validateSignUp,
   secondHighestSalary,
+  coinChange,
   virtualList,
   restfulApi,
   sqlOptimization,
