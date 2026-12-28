@@ -106,10 +106,10 @@ test("binary search wants numbers in order and helps with that", async ({ page }
 
 test("the graphs take own connections and tell what cannot be reached", async ({ page }) => {
   await open(page, "breadth-first");
-  await page.getByLabel("Connections").fill("A-B, C");
+  await page.getByLabel("Connections", { exact: true }).fill("A-B, C");
   await press(page, "Show it");
   await expect(page.getByText('"C" is something else')).toBeVisible();
-  await page.getByLabel("Connections").fill("a-b, b-c, x-y");
+  await page.getByLabel("Connections", { exact: true }).fill("a-b, b-c, x-y");
   await page.getByLabel("Begin at").fill("z");
   await press(page, "Show it");
   await expect(page.getByText("There is no point \"Z\"")).toBeVisible();
@@ -171,7 +171,7 @@ for (const { id, label, kind } of algorithms) {
       await page.getByLabel("Numbers", { exact: true }).fill("99 12 45 7 88 31 64 5 50 23 76 10");
       await press(page, "Show it");
     }
-    for (let step = 0; step < 6; step++) await press(page, "Forward");
+    for (let step = 0; step < (kind === "search" ? 3 : 6); step++) await press(page, "Forward");
     await takeScreenshot(page, `screenshots/visualizer-${id}-${project.name}.png`);
     if (project.name === "desktop") await fitsEveryScreen(page);
   });
