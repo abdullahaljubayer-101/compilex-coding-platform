@@ -14,6 +14,7 @@ import { paginateAList } from "./paginate-a-list.ts";
 import { parseQuery } from "./parse-query.ts";
 import type { Problem } from "./problem.ts";
 import { queueFromTwoStacks } from "./queue-from-two-stacks.ts";
+import { rangeSum } from "./range-sum.ts";
 import { recentItemsCache } from "./recent-items-cache.ts";
 import { relativeTime } from "./relative-time.ts";
 import { responsiveDashboard } from "./responsive-dashboard.ts";
@@ -54,6 +55,7 @@ export const problems: Problem[] = [
   coinChange,
   topKNumbers,
   shortestPath,
+  rangeSum,
   virtualList,
   restfulApi,
   sqlOptimization,

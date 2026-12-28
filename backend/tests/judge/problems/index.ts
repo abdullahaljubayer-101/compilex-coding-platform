@@ -9,6 +9,7 @@ import { longestCommonStartAnswers } from "./longest-common-start.ts";
 import { meetingRoomsAnswers } from "./meeting-rooms.ts";
 import { customersWithoutOrdersAnswers, employeesByDepartmentAnswers, monthlySalesAnswers, secondHighestSalaryAnswers, sqlOptimizationAnswers } from "./queries.ts";
 import { queueFromTwoStacksAnswers } from "./queue-from-two-stacks.ts";
+import { rangeSumAnswers } from "./range-sum.ts";
 import { recentItemsCacheAnswers } from "./recent-items-cache.ts";
 import { shortestPathAnswers } from "./shortest-path.ts";
 import { threeSumAnswers } from "./three-sum.ts";
@@ -41,6 +42,7 @@ export const answersFor: Record<string, Answers> = {
   "coin-change": coinChangeAnswers,
   "top-k-numbers": topKNumbersAnswers,
   "shortest-path-in-a-grid": shortestPathAnswers,
+  "range-sum-with-updates": rangeSumAnswers,
   "virtual-list-window": virtualListAnswers,
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,
