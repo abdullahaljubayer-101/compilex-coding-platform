@@ -281,8 +281,16 @@ describe("handing in an answer", () => {
     await expectRefused(await signedIn({ role: "employer" }), 403);
     await expectRefused(await demo("employer"), 403);
     expect(judge.jobs).toEqual([]);
-    expect(await submit(await signedIn({ role: "admin" }), "two-sum")).toMatchObject({ verdict: "accepted" });
-    expect(await submit(await demo("admin"), "two-sum")).toMatchObject({ verdict: "accepted" });
+  });
+
+  it("brings no points to an admin, also not for the challenge of the week", async () => {
+    const { signedIn, demo } = await start();
+    for (const admin of [await signedIn({ role: "admin" }), await demo("admin")]) {
+      const { weekly } = await listOf(admin);
+      const answer = solution("right", languageOf(weekly.slug));
+      expect(await submit(admin, weekly.slug, answer)).toMatchObject({ verdict: "accepted", xp: 0, bonusXp: 0 });
+      expect((await listOf(admin)).progress).toEqual({ solved: 1, xp: 0 });
+    }
   });
 });
 

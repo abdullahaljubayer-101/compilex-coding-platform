@@ -163,7 +163,15 @@ function DraftNote({ state }: { state: DraftState }) {
 }
 
 function Earned({ result: { verdict, xp, bonusXp } }: { result: SubmissionResult }) {
+  const { user } = useMe();
   if (verdict !== "accepted") return null;
+  if (user?.role === "admin") {
+    return (
+      <Headline Icon={Trophy} tone="quiet" title="Solved">
+        Admins get no points, because the leaderboard belongs to learners.
+      </Headline>
+    );
+  }
   if (xp + bonusXp === 0) {
     return (
       <Headline Icon={Trophy} tone="quiet" title="Solved again">

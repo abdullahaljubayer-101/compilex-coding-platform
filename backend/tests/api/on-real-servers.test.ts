@@ -72,10 +72,10 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     // Solving a problem writes several rows together, and with one connection nothing may wait for a second one.
     const expected = new Map(prepareProblem(twoSum, "only for tests").tests.map((test) => [test.input, test.expected]));
     site.judge.answerWith(({ inputs }) => reportOf(inputs.map((input) => ({ output: expected.get(input)! }))));
-    for (const browser of [demo, reset]) {
+    for (const [browser, xp] of [[demo, 0], [reset, 50]] as const) {
       const solve = () => browser.post("/problems/two-sum/submissions", { language: "c", code: "right" });
       const done = (result: object) => expect.arrayContaining([expect.objectContaining({ event: "done", result: expect.objectContaining(result) })]);
-      expect((await solve()).body).toEqual(done({ verdict: "accepted", xp: 50 }));
+      expect((await solve()).body).toEqual(done({ verdict: "accepted", xp }));
       const again = await Promise.all([solve(), solve(), solve()]);
       for (const { body } of again) expect(body).toEqual(done({ verdict: "accepted", xp: 0, bonusXp: 0 }));
       expect((await browser.send("PUT", "/problems/two-sum/drafts/c", { code: "right" })).status).toBe(204);

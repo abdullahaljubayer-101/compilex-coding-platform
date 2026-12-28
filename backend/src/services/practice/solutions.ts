@@ -11,6 +11,7 @@ import {
 } from "@compilex/shared";
 import type { z } from "zod";
 import { AppError } from "../../app-error.ts";
+import { canEarn } from "../../policies/permissions.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Database } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
@@ -76,12 +77,12 @@ export function createSolutionService({ catalog, weekly, answers, database, secr
           });
           const award = async (reason: "problem_solved" | "weekly_bonus", amount: number) =>
             (await repositories.xp.add(scope, { userId: user.id, reason, ref: slug, amount, createdAt })) ? amount : 0;
-          const isRight = result.verdict === "accepted";
+          const earnsPoints = result.verdict === "accepted" && canEarn(user);
           return {
             ...result,
             submissionId,
-            xp: isRight ? await award("problem_solved", xpFor[difficulty]) : 0,
-            bonusXp: isRight && challenge.problemSlug === slug ? await award("weekly_bonus", challenge.bonusXp) : 0,
+            xp: earnsPoints ? await award("problem_solved", xpFor[difficulty]) : 0,
+            bonusXp: earnsPoints && challenge.problemSlug === slug ? await award("weekly_bonus", challenge.bonusXp) : 0,
           };
         }),
       );

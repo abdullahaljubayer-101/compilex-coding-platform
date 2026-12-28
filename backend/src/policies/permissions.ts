@@ -38,7 +38,7 @@ export const permissions = {
   /** The compiler page. Demo visitors have their own part of the free computing time. */
   "code.run": signedIn,
   "practice.read": everyone,
-  /** Employers look for people here. Only learners and admins hand in answers and get points. */
+  /** Employers look for people here. Only learners and admins hand in answers. Who gets points is said by `canEarn`. */
   "practice.solve": ["learner", "admin", "demo_learner", "demo_admin"],
   /** Own drafts, bookmarks and past answers. */
   "practice.keep": signedIn,
@@ -63,6 +63,9 @@ export function isOnlyForRealAccounts(kind: CallerKind, action: Action): boolean
 export function needsTwoStepFirst(kind: CallerKind, action: Action, hasTwoStep: boolean): boolean {
   return kind === "admin" && action.startsWith("admin.") && !hasTwoStep;
 }
+
+/** Points, badges and a place on the leaderboard are for learners. Admins try the problems to look after them. */
+export const canEarn = ({ role }: Pick<User, "role">) => role === "learner";
 
 export const isDemoUser = (user: User) => user.workspaceId !== liveWorkspace;
 
