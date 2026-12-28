@@ -2,12 +2,13 @@ import { roleSchema, roles, userListSchema, type UserList } from "@compilex/shar
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import type { FormEvent } from "react";
-import { Link, NavigationType, useNavigationType, useSearchParams } from "react-router";
+import { NavigationType, useNavigationType, useSearchParams } from "react-router";
 import { api } from "@/api/client";
 import { SignedInPage } from "@/app/SignedInPage";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Notice } from "@/components/Notice";
 import { Loading, PageHeading } from "@/components/Page";
+import { Pages } from "@/components/Pages";
 import { Initials, RoleBadge, SampleBadge } from "@/components/PersonBadges";
 import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
@@ -95,7 +96,6 @@ const withoutEmpty = (values: Record<string, FormDataEntryValue | null>) =>
   new URLSearchParams(Object.entries(values).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[1] !== ""));
 
 function Results({ users, total, pageSize, page, toPage }: UserList & { page: number; toPage: (page: number) => string }) {
-  const lastPage = Math.max(1, Math.ceil(total / pageSize));
   return (
     <>
       <p role="status" className="text-sm text-muted-foreground">
@@ -122,15 +122,7 @@ function Results({ users, total, pageSize, page, toPage }: UserList & { page: nu
           </table>
         </Panel>
       )}
-      {lastPage > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-between gap-4 text-sm">
-          <PageButton to={toPage(page - 1)} isOff={page <= 1} label="Previous" />
-          <span className="text-muted-foreground">
-            Page {page} of {lastPage}
-          </span>
-          <PageButton to={toPage(page + 1)} isOff={page >= lastPage} label="Next" />
-        </nav>
-      )}
+      <Pages page={page} count={Math.ceil(total / pageSize)} addressOf={toPage} />
     </>
   );
 }
@@ -163,20 +155,5 @@ function PersonRow({ username, displayName, email, role, status, isSample, joine
       <td className="hidden px-4 py-3 md:table-cell">{statusText}</td>
       <td className="hidden px-4 py-3 whitespace-nowrap md:table-cell">{formatDay(joinedAt)}</td>
     </tr>
-  );
-}
-
-function PageButton({ to, isOff, label }: { to: string; isOff: boolean; label: string }) {
-  if (isOff) {
-    return (
-      <Button variant="outline" disabled>
-        {label}
-      </Button>
-    );
-  }
-  return (
-    <Button asChild variant="outline">
-      <Link to={to}>{label}</Link>
-    </Button>
   );
 }

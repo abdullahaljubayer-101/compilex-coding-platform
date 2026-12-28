@@ -7,13 +7,13 @@ import { useProblems } from "@/api/practice";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Loading, Page, PageHeading } from "@/components/Page";
 import { SampleBadge } from "@/components/PersonBadges";
+import { Tabs } from "@/components/Tabs";
 import { TextButton, TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/components/ui/panel";
 import { withNext } from "@/lib/next-path";
 import { scrollSmoothly } from "@/lib/scroll";
-import { cn } from "@/lib/utils";
 import { ProblemCard } from "./ProblemCard";
 import { Progress } from "./Progress";
 import { WeeklyChallenge } from "./WeeklyChallenge";
@@ -119,22 +119,7 @@ function Problems({ list }: { list: ProblemList }) {
       <h2 ref={heading} tabIndex={-1} id="problems" className="scroll-mt-24 text-2xl font-bold outline-hidden">
         Problems
       </h2>
-      <div role="group" aria-label="Which problems" className="grid grid-cols-2 gap-1 rounded-lg border border-compilex-gray-light p-1 sm:inline-flex">
-        {tabs.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === tab}
-            onClick={() => change("tab", id === "all" ? "" : id)}
-            className={cn(
-              "rounded-md px-4 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-              id === tab ? "bg-compilex-red-dark text-white" : "text-gray-300 hover:text-white",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs label="Which problems" tabs={tabs} current={tab} onChoose={(id) => change("tab", id === "all" ? "" : id)} />
       <form role="search" onSubmit={(event) => event.preventDefault()} className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_auto_auto]">
         <div className="relative col-span-2 sm:col-span-1">
           <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground" aria-hidden />

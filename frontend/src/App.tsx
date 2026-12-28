@@ -13,12 +13,12 @@ import ProfilePage from "@/features/people/ProfilePage";
 import CompilerPage from "@/features/compiler/CompilerPage";
 import PracticePage from "@/features/practice/PracticePage";
 import ProblemPage from "@/features/practice/ProblemPage";
+import LeaderboardPage from "@/features/ranking/LeaderboardPage";
 import SettingsPage from "@/features/settings/SettingsPage";
 import { DemoBar } from "@/features/demo/DemoBar";
 import DemoPage from "@/features/demo/DemoPage";
 import Index from "./pages/Index";
 import Jobs from "./pages/Jobs";
-import Leaderboard from "./pages/Leaderboard";
 import Learn from "./pages/Learn";
 import NotFound from "./pages/NotFound";
 
@@ -47,7 +47,7 @@ const App = () => (
         <Route path="/compiler/sum-of-a-list" element={<Navigate to="/practice?difficulty=easy" replace />} />
         <Route path="/compiler/remove-repeats" element={<Navigate to="/practice?difficulty=easy" replace />} />
         <Route path="/learn" element={<Learn />} />
-        <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="/forgot" element={<ForgotPage />} />
