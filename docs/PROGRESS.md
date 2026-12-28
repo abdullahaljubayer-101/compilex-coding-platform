@@ -22,7 +22,7 @@ Phase 7b is in work: four small corrections, the other 4 courses and the 6 tutor
 - **Database:** connection for a pooler, migrations, first tables (`rate_limits`, `task_runs`)
 - **Interfaces with in-memory adapters and contract tests:** database, login, file storage, email
 - **Hosting:** `vercel.json` with both services, security headers and four health check entries. A local production build works
-- **CI:** lint, types, backend tests with a real Postgres and a real login server, builds, every page in a real browser, visual comparison, and pictures of all pages on the branch `screenshots`
+- **CI:** lint, types, backend tests with a real Postgres and a real login server, the tests of the judge on a computer of their own, builds, every page in a real browser, visual comparison, and pictures of all pages on the branch `screenshots`
 - **Accounts:** sign-up with an emailed code, sign-in with a password or a code, forgotten password, change of password, two-step sign-in with an app and recovery codes, list of devices and signing them out, deleting the account
 - **Emails:** our own templates, sent through SMTP. On a computer they become files
 - **Permissions:** one table says who may call each route, and a test calls every route as each kind of caller. The scope of a session decides which rows it reads

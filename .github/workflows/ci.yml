@@ -34,9 +34,24 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run auth-server --workspace backend
-      - run: npm run judge:image --workspace backend
-      - run: npm test
+      # The tests of the judge measure time, so they have a computer of their own.
+      - run: npm run test --workspace backend -- --exclude "tests/judge/**"
+      - run: npm run test --workspace frontend
       - run: npm run build
+
+  judge:
+    name: The judge, all problems and the code in the lessons
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run judge:image --workspace backend
+      - run: npm run test --workspace backend -- tests/judge
 
   browser:
     name: Pages in a real browser
