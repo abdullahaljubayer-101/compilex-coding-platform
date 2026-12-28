@@ -2,7 +2,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { RunnerUnavailable, type CodeRunner, type RunJob } from "../../src/ports/code-runner.ts";
 import { createSandboxCodeRunner } from "../../src/adapters/runner/vercel-sandbox.ts";
 
-const secondsBetweenStarts = 3.2;
+export const secondsBetweenStarts = 3.2;
 const atOnce = 5;
 
 /**
@@ -22,7 +22,7 @@ export function createPacedSandbox() {
 
   async function runOnce(job: RunJob) {
     const start = (nextStart = Math.max(nextStart, performance.now()) + secondsBetweenStarts * 1000);
-    await wait(start - performance.now());
+    await wait(Math.max(0, start - performance.now()));
     while (open >= atOnce) await wait(100);
     open += 1;
     machines += 1;

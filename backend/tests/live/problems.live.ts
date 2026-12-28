@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { problems } from "../../content/problems/index.ts";
 import { limitsFor } from "../../src/policies/run-limits.ts";
 import { giveVerdict, jobFor, type Answer } from "../../src/services/judge/judge.ts";
 import { prepareProblem } from "../../src/services/judge/prepare.ts";
 import { answersFor } from "../judge/problems/index.ts";
+import { chooseProblems, chosenProblems } from "./chosen.ts";
 import { createPacedSandbox } from "./pace.ts";
 import { report } from "./report.ts";
 
@@ -11,9 +11,10 @@ import { report } from "./report.ts";
 const mostOfLimit = 0.6;
 
 const { runner, describeUsage } = createPacedSandbox();
+const slugs = process.env[chosenProblems]?.split(",") ?? [];
 const shares: { answer: string; share: number; cpuMs: number }[] = [];
 
-describe.each(problems)("the time limits of $slug", (problem) => {
+describe.each(chooseProblems(slugs))("the time limits of $slug", (problem) => {
   const prepared = prepareProblem(problem, "only for tests");
   const { right, slow = [] } = answersFor[problem.slug]!;
   const judge = async (answer: Answer) =>

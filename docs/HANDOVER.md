@@ -101,6 +101,16 @@ Repeat steps 1 to 4 when a file in `backend/judge` changes, and every few months
 npm run judge:snapshot --workspace backend -- --delete snap_...
 ```
 
+### Test the time limits of some problems only
+
+The full test uses more with every problem. When only problems are new, and nothing in `backend/judge` has changed, test just those. The snapshot stays the same.
+
+```bash
+JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- two-sum three-sum
+```
+
+Before it starts, it prints how many machines and how much processor time it is going to use. A problem in all five languages that asks for a fast answer needs 10 machines and about 1 minute of processor time, one in a single language 1 to 3 machines. A name with a typo stops the command before anything is used.
+
 ### What only this test can prove
 
 Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers. The points below worked on 28 December 2026. They must work again with every new snapshot.

@@ -17,7 +17,8 @@
     "auth-server": "docker compose --file tests/auth-server/compose.yaml up --detach --wait",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:sandbox": "vitest run --config vitest.sandbox.config.ts"
+    "test:sandbox": "vitest run --config vitest.sandbox.config.ts",
+    "test:sandbox:times": "node tests/live/times.ts"
   },
   "dependencies": {
     "@compilex/shared": "0.0.0",
