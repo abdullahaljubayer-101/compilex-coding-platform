@@ -9,6 +9,7 @@ import { meetingRoomsAnswers } from "./meeting-rooms.ts";
 import { customersWithoutOrdersAnswers, employeesByDepartmentAnswers, monthlySalesAnswers, secondHighestSalaryAnswers, sqlOptimizationAnswers } from "./queries.ts";
 import { queueFromTwoStacksAnswers } from "./queue-from-two-stacks.ts";
 import { recentItemsCacheAnswers } from "./recent-items-cache.ts";
+import { shortestPathAnswers } from "./shortest-path.ts";
 import { threeSumAnswers } from "./three-sum.ts";
 import { topKNumbersAnswers } from "./top-k-numbers.ts";
 import { twoSumAnswers } from "./two-sum.ts";
@@ -38,6 +39,7 @@ export const answersFor: Record<string, Answers> = {
   "second-highest-salary-per-team": secondHighestSalaryAnswers,
   "coin-change": coinChangeAnswers,
   "top-k-numbers": topKNumbersAnswers,
+  "shortest-path-in-a-grid": shortestPathAnswers,
   "virtual-list-window": virtualListAnswers,
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,

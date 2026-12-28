@@ -18,6 +18,7 @@ import { relativeTime } from "./relative-time.ts";
 import { responsiveDashboard } from "./responsive-dashboard.ts";
 import { restfulApi } from "./restful-api.ts";
 import { secondHighestSalary } from "./second-highest-salary.ts";
+import { shortestPath } from "./shortest-path.ts";
 import { sqlOptimization } from "./sql-optimization.ts";
 import { threeSum } from "./three-sum.ts";
 import { topKNumbers } from "./top-k-numbers.ts";
@@ -51,6 +52,7 @@ export const problems: Problem[] = [
   secondHighestSalary,
   coinChange,
   topKNumbers,
+  shortestPath,
   virtualList,
   restfulApi,
   sqlOptimization,
