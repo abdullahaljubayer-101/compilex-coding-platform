@@ -126,3 +126,16 @@ test("signed-out visitors and employers can look, and Friends says what they can
   await page.getByRole("button", { name: "Go on as a learner" }).click();
   await expect(rows(page).filter({ hasText: "Demo Learner" })).toContainText("You");
 });
+
+test("a month that has just started says so and has a first step", async ({ page }) => {
+  await page.route("**/api/leaderboard?board=month*", (route) =>
+    route.fulfill({
+      json: { rows: [], you: null, total: 0, pageSize: 20, startsAt: "2027-01-31T18:00:00.000Z", endsAt: "2027-02-28T18:00:00.000Z" },
+    }),
+  );
+  await page.goto("/leaderboard?board=month");
+  await expect(page.getByText("Points in February 2027.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nobody has points yet" })).toBeVisible();
+  await page.getByRole("link", { name: "Find a problem" }).click();
+  await expect(page).toHaveURL("/practice?tab=recommended");
+});

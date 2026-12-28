@@ -43,6 +43,6 @@
     { "path": "/api/health", "schedule": "0 7 * * *" },
     { "path": "/api/health", "schedule": "0 13 * * *" },
     { "path": "/api/health", "schedule": "0 19 * * *" },
-    { "path": "/api/cron/nightly", "schedule": "0 20 * * *" }
+    { "path": "/api/cron/nightly", "schedule": "0 18 * * *" }
   ]
 }

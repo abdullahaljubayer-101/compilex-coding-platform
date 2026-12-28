@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import hosting from "../../../vercel.json" with { type: "json" };
+import { dayOf } from "../../src/services/days.ts";
 import { cronSecret, startSite } from "../helpers/start-site.ts";
 
 const run = (browser: ReturnType<Awaited<ReturnType<typeof startSite>>["openBrowser"]>, secret = cronSecret) =>
@@ -39,6 +41,14 @@ describe("the nightly job", () => {
     expect((await run(scheduler)).body).toEqual({ status: "already_done" });
     site.passTime(24 * 60);
     expect((await run(scheduler)).body).toEqual({ status: "done" });
+  });
+
+  it("starts in the first hour of a new day in Dhaka, so a new week or month is not empty for long", () => {
+    const { schedule } = hosting.crons.find(({ path }) => path === "/api/cron/nightly")!;
+    const [minute, hour, ...everyDay] = schedule.split(" ");
+    expect([minute, ...everyDay]).toEqual(["0", "*", "*", "*"]);
+    const start = Date.UTC(2027, 0, 31, Number(hour));
+    expect([start - 1, start].map((time) => dayOf(new Date(time)))).toEqual(["2027-01-31", "2027-02-01"]);
   });
 
   it("can be called again after it stopped in the middle", async () => {

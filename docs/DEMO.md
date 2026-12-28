@@ -62,7 +62,7 @@ A cron entry calls `/api/cron/nightly` once a day with `CRON_SECRET`. On the fre
 
 - the first call of the day writes a row in `task_runs`, and a second call finds it and does nothing
 - it removes visits that were quiet for two hours, and all visits older than a day
-- it moves the dates of the sample world forward, so "this week" is never empty
+- it moves the dates of the sample world forward, so "this week" is not empty. It runs at 18:00 UTC, in the first hour of a new day in Dhaka. In the minutes between midnight and this run, a new week or month has no sample points yet, and the board says that it has just started, with a button to a problem
 - it never touches what real accounts did
 - visits also expire by themselves after 24 hours, so a missed night is harmless
 
