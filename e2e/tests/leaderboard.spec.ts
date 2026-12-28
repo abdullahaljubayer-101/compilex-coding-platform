@@ -139,3 +139,23 @@ test("a month that has just started says so and has a first step", async ({ page
   await page.getByRole("link", { name: "Find a problem" }).click();
   await expect(page).toHaveURL("/practice?tab=recommended");
 });
+
+test.describe("somebody in Dublin", () => {
+  test.use({ timezoneId: "Europe/Dublin" });
+
+  test("reads whose time an end time is, on the leaderboard, the practice page and the problem page", async ({ page }, { project }) => {
+    // In summer Dublin is five hours behind Dhaka, and in winter six.
+    const end = /Sunday \d+ \w+, 23:59 in Dhaka \(1[78]:59 where you are\)/;
+    await page.goto("/leaderboard?board=improvers");
+    await expect(page.getByText(/^Points of this week/)).toContainText(end);
+    await page.goto("/leaderboard?board=month");
+    await expect(page.getByText(/^Points in /)).toContainText(/, 23:59 in Dhaka \(1[78]:59 where you are\)/);
+
+    await page.goto("/practice");
+    const weekly = page.getByRole("region", { name: "Challenge of the week" });
+    await expect(weekly).toContainText(end);
+    await takeScreenshot(page, `screenshots/practice-in-dublin-${project.name}.png`);
+    await weekly.getByRole("link").click();
+    await expect(page.getByText(/^This is the challenge of the week/)).toContainText(end);
+  });
+});

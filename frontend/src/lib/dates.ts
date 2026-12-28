@@ -2,7 +2,8 @@ const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", y
 const dateOnly = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 const monthInDhaka = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
-const dayAndTime = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+const endHere = endFormat();
+const endInDhaka = endFormat("Asia/Dhaka");
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 export const formatDay = (time: string) => day.format(new Date(time));
@@ -14,8 +15,25 @@ export const formatDate = (date: string) => dateOnly.format(new Date(`${date}T00
 /** For the first moment of a month, which is still the month before in most other places. */
 export const formatMonthInDhaka = (time: string) => monthInDhaka.format(new Date(time));
 
-/** The last minute before the end, because "until Sunday 23:59" is clearer than "until Monday 00:00". */
-export const formatEnd = (time: string) => dayAndTime.format(new Date(new Date(time).getTime() - 60_000)).replace(" at ", ", ");
+/**
+ * When a week or a month ends: "Sunday 3 January, 23:59 in Dhaka (17:59 where you are)". Weeks and months follow Dhaka,
+ * so that comes first, and the own time only where it is another one.
+ * It is the last minute before the end, because "until Sunday 23:59" is clearer than "until Monday 00:00".
+ */
+export function formatEnd(time: string): string {
+  const lastMinute = new Date(new Date(time).getTime() - 60_000);
+  const [there, here] = [endInDhaka(lastMinute), endHere(lastMinute)];
+  const end = `${there.day}, ${there.clock} in Dhaka`;
+  if (here.day !== there.day) return `${end} (${here.day}, ${here.clock} where you are)`;
+  return here.clock === there.clock ? end : `${end} (${here.clock} where you are)`;
+}
+
+/** Without a zone, it is the one of the visitor. */
+function endFormat(timeZone?: string) {
+  const day = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone });
+  const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
+  return (time: Date) => ({ day: day.format(time), clock: clock.format(time) });
+}
 
 /** "5 minutes ago", "yesterday", and a date for everything older than a month. */
 export function formatAgo(time: string, now = Date.now()): string {

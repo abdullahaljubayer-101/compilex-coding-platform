@@ -25,3 +25,24 @@ describe("a date without a time", () => {
     expect(formatDate("2027-01-01")).toBe("1 Jan 2027");
   });
 });
+
+describe("the end of a week or a month", () => {
+  // Midnight between Sunday and Monday in Dhaka.
+  const end = "2027-01-03T18:00:00.000Z";
+  it.each([
+    ["Asia/Dhaka", "Sunday 3 January, 23:59 in Dhaka"],
+    ["Europe/Dublin", "Sunday 3 January, 23:59 in Dhaka (17:59 where you are)"],
+    ["America/New_York", "Sunday 3 January, 23:59 in Dhaka (12:59 where you are)"],
+    ["Asia/Tokyo", "Sunday 3 January, 23:59 in Dhaka (Monday 4 January, 02:59 where you are)"],
+    // Another zone with the same clock needs no second time.
+    ["Asia/Thimphu", "Sunday 3 January, 23:59 in Dhaka"],
+  ])("says in %s whose time it is", async (zone, text) => {
+    const { formatEnd } = await datesIn(zone);
+    expect(formatEnd(end)).toBe(text);
+  });
+
+  it("is right in summer too, when the clocks in Europe are different", async () => {
+    const { formatEnd } = await datesIn("Europe/Dublin");
+    expect(formatEnd("2027-07-04T18:00:00.000Z")).toBe("Sunday 4 July, 23:59 in Dhaka (18:59 where you are)");
+  });
+});
