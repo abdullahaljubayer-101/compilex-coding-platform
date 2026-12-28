@@ -1,4 +1,5 @@
 import type { Course, Path, PlannedTutorial } from "./course.ts";
+import { advancedReactPatterns } from "./advanced-react-patterns/index.ts";
 import { dataStructuresAndAlgorithms } from "./data-structures-and-algorithms/index.ts";
 import { introductionToPython } from "./introduction-to-python/index.ts";
 import { machineLearningBasics } from "./machine-learning-basics/index.ts";
@@ -9,16 +10,8 @@ export const courses: Course[] = [
   introductionToPython,
   typescriptFundamentals,
   dataStructuresAndAlgorithms,
+  advancedReactPatterns,
   machineLearningBasics,
-  {
-    slug: "advanced-react-patterns",
-    title: "Advanced React Patterns",
-    level: "advanced",
-    tags: ["React", "Frontend"],
-    summary: "Build components that stay easy to read, to test and to use again when an app grows.",
-    goals: [],
-    lessons: [],
-  },
   {
     slug: "ui-ux-design-principles",
     title: "UI/UX Design Principles",

@@ -9,11 +9,13 @@ export const examplesOf = ({ sections }: Lesson): CodeExample[] =>
   sections.flatMap(({ content }) => content.filter((part) => typeof part !== "string"));
 
 /** Everything in the lessons that is code in this language: what the texts show, and what the questions ask about. */
-export function codeIn(language: ExampleLanguage) {
+export function codeIn<L extends ExampleLanguage>(language: L) {
+  type Example = Extract<CodeExample, { language: L }>;
+  const isWanted = (entry: { name: string; example: CodeExample }): entry is { name: string; example: Example } => entry.example.language === language;
   return {
     examples: lessons
       .flatMap(({ name, lesson }) => examplesOf(lesson).map((example, index) => ({ name: `${name}, example ${index + 1}`, example })))
-      .filter(({ example }) => example.language === language),
+      .filter(isWanted),
     questions: lessons
       .flatMap(({ name, lesson }) =>
         lesson.quiz.map((question, index) => ({ name: `${name}, question ${index + 1}`, question, code: question.code?.text ?? "" })),

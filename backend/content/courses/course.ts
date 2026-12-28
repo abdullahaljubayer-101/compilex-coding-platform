@@ -1,4 +1,4 @@
-import type { AlgorithmId, CourseLevel, ExampleLanguage } from "@compilex/shared";
+import type { AlgorithmId, CourseLevel, ExampleLanguage, PlayStep } from "@compilex/shared";
 
 /** A course of the learning pages. Every text is written for CompileX. */
 export interface Course {
@@ -39,16 +39,25 @@ export interface Section {
 }
 
 /** A whole little program. A test runs every one of them, so no lesson shows code that does not work. */
-export type CodeExample = { language: ExampleLanguage; code: string } & (
-  | { prints: string }
-  /** The last line of what Python says, or what the TypeScript compiler says. */
-  | { fails: string }
-);
+export type CodeExample = Example<"python", { prints: string }> | Example<"typescript", { prints: string }> | ReactExample;
+
+/** The component `App`, and what it shows. The test does the same steps. */
+type ReactExample = Example<"tsx", { shows: PlayStep[] }>;
+
+type Example<L extends ExampleLanguage, Result> = { language: L; code: string } & (Result | Fails);
+
+/** The last line of what Python says, or what the TypeScript compiler says. */
+interface Fails {
+  fails: string;
+}
 
 export interface Question {
   prompt: string;
-  /** With code, the question is always what it prints. So a test can run it and find the right option itself. */
-  code?: { language: ExampleLanguage; text: string };
+  /**
+   * With code, the question is always what it prints or shows. So a test can run it and find the right option itself.
+   * For React, `after` holds what the question says that somebody does, like `Click "Add"`.
+   */
+  code?: { language: ExampleLanguage; text: string; after?: string[] };
   options: Option[];
 }
 

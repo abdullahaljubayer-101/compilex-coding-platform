@@ -39,7 +39,7 @@ describe("the courses", () => {
   });
 
   it("are complete with 5 lessons, or not ready at all", () => {
-    expect(courses.filter(({ lessons }) => lessons.length > 0).map(({ slug }) => slug)).toEqual(["introduction-to-python", "typescript-fundamentals", "data-structures-and-algorithms", "machine-learning-basics"]);
+    expect(courses.filter(({ lessons }) => lessons.length > 0).map(({ slug }) => slug)).toEqual(["introduction-to-python", "typescript-fundamentals", "data-structures-and-algorithms", "advanced-react-patterns", "machine-learning-basics"]);
     for (const { lessons, goals } of courses) {
       expect([0, 5]).toContain(lessons.length);
       expect(goals.length > 0).toBe(lessons.length > 0);

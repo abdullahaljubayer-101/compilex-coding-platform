@@ -9,15 +9,17 @@ const options: ts.CompilerOptions = {
   noEmit: true,
   target: ts.ScriptTarget.ES2024,
   module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
   // Every example is a program of its own, so two of them may use the same names.
   moduleDetection: ts.ModuleDetectionKind.Force,
   lib: ["lib.es2024.d.ts", "lib.dom.d.ts"],
   types: [],
+  jsx: ts.JsxEmit.ReactJSX,
 };
 
 /** What the compiler says about each program. Checking all of them together is much faster than one by one. */
-export function compile(programs: string[]): string[][] {
-  const files = new Map(programs.map((code, index) => [join(import.meta.dirname, `example-${index}.ts`), code]));
+export function compile(programs: string[], ending: "ts" | "tsx" = "ts"): string[][] {
+  const files = new Map(programs.map((code, index) => [join(import.meta.dirname, `example-${index}.${ending}`), code]));
   const host = ts.createCompilerHost(options);
   const libraries = dirname(fileURLToPath(import.meta.resolve("typescript")));
   const compiler = ts.createProgram([...files.keys()], options, {

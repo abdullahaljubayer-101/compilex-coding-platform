@@ -13,11 +13,15 @@ export const courseLevelNames: Record<CourseLevel, string> = {
   advanced: "Advanced",
 };
 
-export const exampleLanguages = ["python", "typescript"] as const;
+export const exampleLanguages = ["python", "typescript", "tsx"] as const;
 export const exampleLanguageSchema = z.enum(exampleLanguages);
 export type ExampleLanguage = z.infer<typeof exampleLanguageSchema>;
 
-export const exampleLanguageNames: Record<ExampleLanguage, string> = { python: "Python", typescript: "TypeScript" };
+export const exampleLanguageNames: Record<ExampleLanguage, string> = {
+  python: "Python",
+  typescript: "TypeScript",
+  tsx: "React",
+};
 
 /** What the visualizer can show. */
 export const algorithmIds = ["bubble-sort", "merge-sort", "quick-sort", "binary-search", "breadth-first", "depth-first"] as const;
@@ -107,12 +111,24 @@ export const courseSchema = courseSummarySchema.extend({
 });
 export type CourseDetails = z.infer<typeof courseSchema>;
 
+/** What a React component shows, at first or after somebody did something. */
+const playStepSchema = z.object({
+  /** Like `Click "Add"`. Missing for the first look. */
+  after: z.string().optional(),
+  /** Buttons and fields stand in square brackets. */
+  page: z.string(),
+  /** What the program wrote to the console since the step before. */
+  prints: z.string().optional(),
+});
+export type PlayStep = z.infer<typeof playStepSchema>;
+
 const codeExampleSchema = z.object({
   language: exampleLanguageSchema,
   code: z.string(),
-  /** Either what the program prints, or the message about its mistake. */
+  /** One of three: what the program prints, the message about its mistake, or what a component shows. */
   prints: z.string().optional(),
   fails: z.string().optional(),
+  shows: z.array(playStepSchema).optional(),
 });
 export type CodeExample = z.infer<typeof codeExampleSchema>;
 

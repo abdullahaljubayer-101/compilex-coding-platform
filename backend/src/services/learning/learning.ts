@@ -96,7 +96,11 @@ export function createLearningService({ catalog, repositories: { learning, bookm
         of: course.lessons.length,
         minutes: library.minutesOf(lesson),
         sections: lesson.sections,
-        quiz: lesson.quiz.map(({ prompt, code = null, options }) => ({ prompt, code, options: options.map(({ text }) => text) })),
+        quiz: lesson.quiz.map(({ prompt, code, options }) => ({
+          prompt,
+          code: code ? { language: code.language, text: code.text } : null,
+          options: options.map(({ text }) => text),
+        })),
         practice: (lesson.practice ?? []).map((problem) => {
           const { slug, title, difficulty } = catalog.find(problem);
           return { slug, title, difficulty };

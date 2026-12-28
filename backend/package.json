@@ -35,11 +35,20 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
     "@types/express": "5.0.6",
+    "@types/jsdom": "30.0.0",
     "@types/mailparser": "3.9.0",
     "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@types/smtp-server": "3.5.13",
+    "jsdom": "31.3.0",
     "mailparser": "3.15.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "smtp-server": "3.23.4",
     "vitest": "5.1.2"
   }

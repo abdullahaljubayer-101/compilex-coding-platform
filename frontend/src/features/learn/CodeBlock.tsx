@@ -1,4 +1,4 @@
-import { exampleLanguageNames, type CodeExample, type ExampleLanguage } from "@compilex/shared";
+import { exampleLanguageNames, type CodeExample, type ExampleLanguage, type PlayStep } from "@compilex/shared";
 import type { LRParser } from "@lezer/lr";
 import { highlightCode, tagHighlighter, tags } from "@lezer/highlight";
 import { useEffect, useState } from "react";
@@ -9,13 +9,15 @@ const colors = tagHighlighter([
   { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.function(tags.definition(tags.variableName))], class: "text-blue-300" },
   { tag: [tags.string, tags.special(tags.string), tags.regexp], class: "text-green-300" },
   { tag: [tags.number, tags.bool, tags.null], class: "text-orange-300" },
-  { tag: [tags.typeName, tags.className, tags.standard(tags.name)], class: "text-teal-300" },
+  { tag: [tags.typeName, tags.className, tags.standard(tags.name), tags.attributeName], class: "text-teal-300" },
+  { tag: tags.tagName, class: "text-blue-300" },
   { tag: [tags.comment, tags.meta], class: "text-gray-400" },
 ]);
 
 const parsers: Record<ExampleLanguage, () => Promise<LRParser>> = {
   python: async () => (await import("@lezer/python")).parser,
   typescript: async () => (await import("@lezer/javascript")).parser.configure({ dialect: "ts" }),
+  tsx: async () => (await import("@lezer/javascript")).parser.configure({ dialect: "ts jsx" }),
 };
 
 type Piece = { text: string; color: string };
@@ -69,8 +71,16 @@ export function CodeBlock({ code, language, label }: { code: string; language: E
 
 /** A program of a lesson, with what happens when it runs. */
 export function Example({ example, number }: { example: CodeExample; number: number }) {
-  const { language, code, prints, fails } = example;
-  const says = language === "typescript" ? "The TypeScript compiler says" : "Python stops and says";
+  const { language, code, prints, fails, shows } = example;
+  const says = language === "python" ? "Python stops and says" : "The TypeScript compiler says";
+  if (shows) {
+    return (
+      <div className="space-y-2">
+        <CodeBlock code={code} language={language} label={`Example ${number}`} />
+        <Steps steps={shows} number={number} />
+      </div>
+    );
+  }
   return (
     <div className="space-y-2">
       <CodeBlock code={code} language={language} label={`Example ${number}`} />
@@ -88,3 +98,25 @@ export function Example({ example, number }: { example: CodeExample; number: num
     </div>
   );
 }
+
+/** What a component shows, step by step. Buttons and fields are drawn as text in square brackets. */
+const Steps = ({ steps, number }: { steps: PlayStep[]; number: number }) => (
+  <ol aria-label={`What example ${number} shows`} className="space-y-4 rounded-md bg-black/25 p-4">
+    {steps.map(({ after, page, prints }, index) => (
+      <li key={index}>
+        <p className="mb-1.5 text-sm font-medium text-gray-300">{after ?? "On the page"}</p>
+        <Output text={page} />
+        {prints && (
+          <>
+            <p className="mt-2 mb-1.5 text-sm font-medium text-gray-300">In the console</p>
+            <Output text={prints} />
+          </>
+        )}
+      </li>
+    ))}
+  </ol>
+);
+
+const Output = ({ text }: { text: string }) => (
+  <pre className="overflow-x-auto text-sm leading-6 whitespace-pre-wrap text-gray-100">{text}</pre>
+);
