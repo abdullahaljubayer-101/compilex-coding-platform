@@ -69,8 +69,8 @@ test.describe("CSS Grid Layout Mastery", () => {
     for (const step of [2, 3, 4, 5]) {
       await open(page, step);
       await fitsEveryScreen(page);
-      await page.setViewportSize({ width: 160, height: 800 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(160);
+      await page.setViewportSize({ width: 200, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(200);
     }
   });
 

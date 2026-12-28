@@ -38,7 +38,8 @@ test("a visitor writes code, enters the demo, finds the code again and runs it",
   await expect(page.getByRole("textbox", { name: "Input" })).toHaveValue("21");
 
   await run(page).click();
-  await expect(result(page).getByRole("group", { name: "Output" })).toHaveText("twice: 42");
+  // Often the very first program on a fresh computer, which still has to read the whole compiler from its disk.
+  await expect(result(page).getByRole("group", { name: "Output" })).toHaveText("twice: 42", { timeout: 20_000 });
   await expect(result(page).getByText("Finished")).toBeInViewport();
   await expect(page.getByText("19 runs left today")).toBeVisible();
   await takeScreenshot(page, `screenshots/compiler-finished-${project.name}.png`);

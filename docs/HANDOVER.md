@@ -68,10 +68,12 @@ Measured alone in Docker, as a part or as a multiple of the time limit:
 | Problem | Longest test before | Now | Slow C before | Slow C now | Slow C++ before | Slow C++ now | Right answer that needs most |
 |---|---|---|---|---|---|---|---|
 | Two Sum | 150,000 items | 200,000 items | 3.1 to 3.6 | 5.9 to 6.3 | 3.1 to 3.3 | 6.7 | JavaScript 7 percent |
-| Three Sum | 4,000 cards | 5,000 cards | 3.0 to 3.4 | 5.8 to 6.2 | 2.9 | 5.7 to 6.3 | Python 21 percent |
+| Three Sum | 4,000 cards | 4,600 cards | 3.0 to 3.4 | 4.8 to 5.0 | 2.9 | 4.9 to 5.1 | Python 16 percent |
 | Recent Items Cache | 150,000 commands | 230,000 commands | 3.2 to 3.3 | 5.0 to 5.6 | more than 12 | more than 12 | JavaScript 17 percent |
 | Range Sum with Updates | 200,000 houses, 60,000 sums | 300,000 houses, 80,000 sums | 3.5 | 6.9 to 7.0 | 3.6 | 6.9 to 7.1 | JavaScript 10 percent |
 | Word Search Tree | 40,000 names | 70,000 names | 2.7 to 4.5 | 6.8 to 7.9 | 7.0 to 7.9 | more than 8 | JavaScript 18 percent |
+
+The computers of GitHub need about twice as long as this one. With 5,000 cards, the right Python answer to Three Sum took up to 43 percent there, so this test got 4,600.
 
 **28 December 2026, with a new snapshot from commit `136bb20`:** all 106 tests passed in about 10 minutes. The recipe works without a change by hand. All five languages, SQL and every attack passed again. For the first 10 problems, the right answers in every language stayed below 60 percent of their time limit, and the slow ones were stopped, also in C.
 
