@@ -14,6 +14,7 @@ import { nightlyRoutes } from "./nightly.ts";
 import { peopleRoutes } from "./people.ts";
 import { practiceRoutes } from "./practice.ts";
 import { rankingRoutes } from "./ranking.ts";
+import { reviewRoutes } from "./reviews.ts";
 import { signInRoutes } from "./sign-in.ts";
 import { twoStepRoutes } from "./two-step.ts";
 
@@ -35,6 +36,7 @@ export function createRoutes(services: Services): Route[] {
     ...employerRoutes(services),
     ...cvRoutes(services),
     ...applicationRoutes(services),
+    ...reviewRoutes(services),
     ...nightlyRoutes(services),
   ];
 }

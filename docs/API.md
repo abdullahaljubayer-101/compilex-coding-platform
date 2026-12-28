@@ -130,7 +130,14 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 
 All need **A**, and real admins need two-step sign-in on.
 
-`GET /admin/numbers`, `GET /admin/users`, `PATCH /admin/users/:id` (role or status), `GET /admin/companies`, `POST /admin/companies/:id/decision`, `GET /admin/jobs`, `POST /admin/jobs/:id/decision`, `GET`, `POST`, `PATCH /admin/problems`, `POST /admin/problems/:id/check` (runs the correct solution), `GET`, `POST`, `PATCH /admin/courses`, `/admin/lessons`, `/admin/tutorials`, `GET /admin/audit`.
+| Route | What |
+|---|---|
+| `GET /admin/users` | everyone in the scope, with email addresses |
+| `GET /admin/companies`, `GET /admin/jobs` | `?status=pending&page=`, 10 on a page, whoever waits longest comes first. Drafts are not shown |
+| `GET /admin/jobs/:id` | the whole job with its applications |
+| `POST /admin/companies/:id/decision`, `POST /admin/jobs/:id/decision` | yes, or no with a reason. Only for the text that was read: with an older `seen`, nothing happens. A job needs an approved company. Every decision is in the audit log. Nobody decides about the sample world |
+
+Planned: `GET /admin/numbers`, `PATCH /admin/users/:id` (role or status), `GET`, `POST`, `PATCH /admin/problems`, `POST /admin/problems/:id/check` (runs the correct solution), `GET`, `POST`, `PATCH /admin/courses`, `/admin/lessons`, `/admin/tutorials`, `GET /admin/audit`.
 
 ## Permission table
 

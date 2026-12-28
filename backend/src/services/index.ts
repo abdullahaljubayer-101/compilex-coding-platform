@@ -27,6 +27,7 @@ import { createJobBoard, type JobBoard } from "./jobs/board.ts";
 import { createCvService, type CvService } from "./jobs/cvs.ts";
 import { createEmployerService, type EmployerService } from "./jobs/employer.ts";
 import { createPracticeCopies } from "./jobs/practice-copies.ts";
+import { createReviewService, type ReviewService } from "./jobs/reviews.ts";
 import { createLearningService, type LearningService } from "./learning/learning.ts";
 import { createQuizService, type QuizService } from "./learning/quizzes.ts";
 import { createFollowService, type FollowService } from "./people/follows.ts";
@@ -88,6 +89,7 @@ export interface Services {
   employer: EmployerService;
   cvs: CvService;
   applications: ApplicationService;
+  reviews: ReviewService;
   nightly: NightlyJob;
 }
 
@@ -158,6 +160,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     employer: createEmployerService({ database, limiter, clock }),
     cvs,
     applications: createApplicationService({ database, limiter, clock }),
+    reviews: createReviewService(database, clock),
     nightly: createNightlyJob({ database, sampleWorld, practiceCopies, cvs, clock }),
   };
 }
