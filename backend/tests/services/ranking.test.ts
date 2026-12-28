@@ -1,6 +1,7 @@
 import { levelOf, levelStartsAt } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { dayOf, daysLater, monthOf, startOf, weekOf } from "../../src/services/days.ts";
+import { library } from "../../src/services/learning/library.ts";
 import { earnedBadges, type History } from "../../src/services/ranking/badges.ts";
 import { streakOf } from "../../src/services/ranking/streaks.ts";
 
@@ -55,7 +56,7 @@ describe("badges", () => {
     createdAt: at(day),
   });
   const inARow = (count: number, first = "2027-01-01") => Array.from({ length: count }, (_, index) => daysLater(first, index));
-  const nothing: History = { answers: [], xp: [], days: [] };
+  const nothing: History = { answers: [], xp: [], days: [], finishedCourses: [] };
   const earned = (history: Partial<History>) =>
     Object.fromEntries(earnedBadges({ ...nothing, ...history }).map(({ badge, earnedAt }) => [badge, dayOf(earnedAt)]));
 
@@ -90,5 +91,29 @@ describe("badges", () => {
     const xp = [points("2027-01-01", 900), points("2027-01-02", 50, "weekly_bonus"), points("2027-01-03", 49)];
     expect(earned({ xp })).toEqual({ weekly_winner: "2027-01-02" });
     expect(earned({ xp: [...xp, points("2027-01-04", 1)] })).toEqual({ weekly_winner: "2027-01-02", xp_1000: "2027-01-04" });
+  });
+
+  it("come with the first finished course", () => {
+    const finishedCourses = [{ finishedAt: at("2027-01-03") }, { finishedAt: at("2027-01-09") }];
+    expect(earned({ finishedCourses })).toEqual({ course_finisher: "2027-01-03" });
+  });
+});
+
+describe("a finished course", () => {
+  const python = library.findCourse("introduction-to-python");
+  const passed = python.lessons.map(({ slug }, index) => ({ course: python.slug, lesson: slug, passedAt: new Date(2027, 0, index + 1) }));
+
+  it("needs every lesson, in whatever order, and counts from the last one", () => {
+    expect(library.finished([])).toEqual([]);
+    expect(library.finished(passed.slice(1))).toEqual([]);
+    expect(library.finished(passed.map((entry) => ({ ...entry, course: "typescript-fundamentals" })))).toEqual([]);
+    const another = { course: "typescript-fundamentals", lesson: "generics", passedAt: new Date(2027, 0, 9) };
+    expect(library.finished([...passed, another])).toEqual([{ slug: python.slug, finishedAt: passed.at(-1)!.passedAt }]);
+  });
+
+  it("is never one that nobody has written yet", () => {
+    const empty = library.courses.filter(({ lessons }) => lessons.length === 0);
+    const invented = empty.map(({ slug }) => ({ course: slug, lesson: "one", passedAt: new Date() }));
+    expect(library.finished(invented)).toEqual([]);
   });
 });

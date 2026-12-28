@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { badgeSchema } from "./ranking.ts";
 
 /** From easy to hard. */
 export const courseLevels = ["beginner", "intermediate", "advanced"] as const;
@@ -17,3 +18,125 @@ export type ExampleLanguage = z.infer<typeof exampleLanguageSchema>;
 
 /** Points for a quiz that is passed for the first time. */
 export const lessonQuizXp = 10;
+
+const named = z.object({ slug: z.string(), title: z.string() });
+
+export const courseSummarySchema = named.extend({
+  level: courseLevelSchema,
+  tags: z.array(z.string()),
+  summary: z.string(),
+  /** 0 as long as nobody has written them. Then the course has only a page that says so. */
+  lessons: z.number(),
+  /** For all lessons together. */
+  minutes: z.number(),
+  /** People who take it, sample people included. */
+  learners: z.number(),
+  /** Lessons that the reader has passed. */
+  passed: z.number(),
+  isEnrolled: z.boolean(),
+  isSaved: z.boolean(),
+});
+export type CourseSummary = z.infer<typeof courseSummarySchema>;
+
+const pathSummarySchema = named.extend({
+  level: courseLevelSchema,
+  summary: z.string(),
+  /** Their slugs, in the order of learning. */
+  courses: z.array(z.string()),
+  isEnrolled: z.boolean(),
+});
+export type PathSummary = z.infer<typeof pathSummarySchema>;
+
+/** Nobody has written the tutorials yet, so there is nothing more to say about them. */
+const tutorialSummarySchema = named.extend({ summary: z.string(), tags: z.array(z.string()) });
+export type TutorialSummary = z.infer<typeof tutorialSummarySchema>;
+
+/** Where the reader goes on. */
+const nextLessonSchema = named.extend({
+  course: named,
+  /** Its place in the course, from 1. */
+  number: z.number(),
+  minutes: z.number(),
+});
+export type NextLesson = z.infer<typeof nextLessonSchema>;
+
+export const learningSchema = z.object({
+  paths: z.array(pathSummarySchema),
+  courses: z.array(courseSummarySchema),
+  tutorials: z.array(tutorialSummarySchema),
+  /** Null for somebody who has started nothing, or finished everything that was started. */
+  next: nextLessonSchema.nullable(),
+});
+export type Learning = z.infer<typeof learningSchema>;
+
+/** Null without a passed quiz. `isSample` marks what a demo learner has not really done. The date is the one in Dhaka. */
+const passedSchema = z.object({ on: z.iso.date(), isSample: z.boolean() }).nullable();
+
+export const courseSchema = courseSummarySchema.extend({
+  goals: z.array(z.string()),
+  plan: z.array(named.extend({ summary: z.string(), minutes: z.number(), passed: passedSchema })),
+  /** Where to begin or to go on in this course. Null when it is finished or not ready. */
+  next: nextLessonSchema.nullable(),
+  paths: z.array(named),
+  lastLearners: z.array(
+    z.object({
+      username: z.string(),
+      displayName: z.string(),
+      isSample: z.boolean(),
+      passed: z.number(),
+      activeAt: z.iso.datetime(),
+    }),
+  ),
+});
+export type CourseDetails = z.infer<typeof courseSchema>;
+
+const codeExampleSchema = z.object({
+  language: exampleLanguageSchema,
+  code: z.string(),
+  /** Either what the program prints, or the message about its mistake. */
+  prints: z.string().optional(),
+  fails: z.string().optional(),
+});
+export type CodeExample = z.infer<typeof codeExampleSchema>;
+
+const questionSchema = z.object({
+  prompt: z.string(),
+  code: z.object({ language: exampleLanguageSchema, text: z.string() }).nullable(),
+  /** Only the texts. Which one is right stays on the server until somebody has answered. */
+  options: z.array(z.string()),
+});
+export type QuizQuestion = z.infer<typeof questionSchema>;
+
+export const lessonSchema = named.extend({
+  course: named,
+  number: z.number(),
+  /** How many lessons the course has. */
+  of: z.number(),
+  minutes: z.number(),
+  sections: z.array(z.object({ title: z.string(), content: z.array(z.union([z.string(), codeExampleSchema])) })),
+  quiz: z.array(questionSchema),
+  passed: passedSchema,
+  previous: named.nullable(),
+  following: named.nullable(),
+});
+export type LessonDetails = z.infer<typeof lessonSchema>;
+
+/** The place of the chosen option for each question, from 0. */
+export const quizInputSchema = z.object({
+  answers: z.array(z.number("Choose an answer").int().min(0, "Choose an answer").max(20)).min(1).max(20),
+});
+export type QuizInput = z.infer<typeof quizInputSchema>;
+
+export const quizResultSchema = z.object({
+  /** For each question: whether the chosen option is right, and why. A wrong answer does not tell which one is right. */
+  answers: z.array(z.object({ isRight: z.boolean(), why: z.string() })),
+  /** All of them are right. */
+  isPassed: z.boolean(),
+  /** Points for passing this quiz for the first time, otherwise 0. */
+  xp: z.number(),
+  newLevel: z.number().nullable(),
+  newBadges: z.array(badgeSchema),
+  /** The last missing lesson of the course was passed with it. */
+  finishesCourse: z.boolean(),
+});
+export type QuizResult = z.infer<typeof quizResultSchema>;

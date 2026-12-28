@@ -11,10 +11,11 @@ export interface History {
   xp: Pick<XpEvent, "reason" | "amount" | "createdAt">[];
   /** Dates in Dhaka. */
   days: string[];
+  finishedCourses: { finishedAt: Date }[];
 }
 
-/** One rule for each badge: the moment when it was earned, or nothing. Course Finisher follows with the courses. */
-const rules: Record<Exclude<Badge, "course_finisher">, (history: History) => Date | undefined> = {
+/** One rule for each badge: the moment when it was earned, or nothing. */
+const rules: Record<Badge, (history: History) => Date | undefined> = {
   first_solve: ({ answers }) => answers[0]?.createdAt,
   streak_7: ({ days }) => whenStreak(days, 7),
   streak_30: ({ days }) => whenStreak(days, 30),
@@ -22,12 +23,13 @@ const rules: Record<Exclude<Badge, "course_finisher">, (history: History) => Dat
   all_categories: ({ answers }) => whenComplete(answers, categories, ({ category }) => category),
   weekly_winner: ({ xp }) => xp.find(({ reason }) => reason === "weekly_bonus")?.createdAt,
   xp_1000: ({ xp }) => whenPoints(xp, 1000),
+  course_finisher: ({ finishedCourses }) => finishedCourses[0]?.finishedAt,
 };
 
 export function earnedBadges(history: History): EarnedBadge[] {
   return Object.entries(rules).flatMap(([badge, rule]) => {
     const earnedAt = rule(history);
-    return earnedAt ? { badge: badge as keyof typeof rules, earnedAt } : [];
+    return earnedAt ? { badge: badge as Badge, earnedAt } : [];
   });
 }
 

@@ -4,6 +4,7 @@ import { accountRoutes } from "./account.ts";
 import { codeRoutes } from "./code.ts";
 import { demoRoutes } from "./demo.ts";
 import { healthRoutes } from "./health.ts";
+import { learningRoutes } from "./learning.ts";
 import { meRoutes } from "./me.ts";
 import { nightlyRoutes } from "./nightly.ts";
 import { peopleRoutes } from "./people.ts";
@@ -25,6 +26,7 @@ export function createRoutes(services: Services): Route[] {
     ...codeRoutes(services),
     ...practiceRoutes(services),
     ...rankingRoutes(services),
+    ...learningRoutes(services),
     ...nightlyRoutes(services),
   ];
 }

@@ -85,10 +85,12 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 
 | Route | Who | What |
 |---|---|---|
-| `GET /paths`, `/courses`, `/courses/:slug`, `/lessons/:id`, `/tutorials`, `/tutorials/:slug` | P | |
-| `POST /enrollments`, `DELETE /enrollments/:type/:id` | S own | |
-| `POST /lessons/:id/quiz` | S own | checks answers and saves progress |
-| `GET /me/learning` | S own | |
+| `GET /learning` | P | all paths, courses and tutorials, with the own progress and the lesson to go on with |
+| `GET /courses/:slug` | P | the lessons of a course, and who was active in it last. People who hide their profile are not shown and not counted |
+| `GET /courses/:slug/lessons/:lesson` | P | the whole lesson with its questions, but without anything about which option is right |
+| `POST /courses/:slug/lessons/:lesson/quiz` | S own | checks the answers. For each question it tells only whether the chosen option is right, and why. With three right answers the lesson is passed. The first time, learners get their points, the day for the streak and badges |
+| `PUT`, `DELETE /enrollments/path/:slug`, `/enrollments/course/:slug` | S own | doing it twice changes nothing. Passed lessons stay after leaving |
+| `PUT`, `DELETE /bookmarks/course/:slug` | S own | also for courses that are not ready yet |
 
 ## Jobs
 
@@ -132,7 +134,7 @@ Yes = allowed. Own = only their own rows. Copy = works fully, but only inside th
 | Use the compiler page | No | Yes | Yes | Yes | Copy | Copy | Copy |
 | Run and submit problems, earn XP | No | Yes | No | Yes, no XP | Copy | No | Copy, no XP |
 | Read submissions and drafts | No | Own | Own | Own | Own | Own | Own |
-| Bookmark, enroll, take quizzes | No | Own | Own | Own | Copy | Copy | Copy |
+| Save and start courses, take quizzes | No | Own | Own, no XP | Own, no XP | Copy | Copy, no XP | Copy, no XP |
 | Follow people, sample people too | No | Yes | No | Yes | Copy | No | Copy |
 | Use the assistant | No | Yes | Yes | Yes | Copy | Copy | Copy |
 | Upload a CV or pick the sample CV, apply for real and sample jobs | No | Yes | No | No | Copy, sample jobs only | No | No |

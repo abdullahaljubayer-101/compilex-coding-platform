@@ -45,6 +45,9 @@ export const permissions = {
   "practice.solve": ["learner", "admin", "demo_learner", "demo_admin"],
   /** Own drafts, bookmarks and past answers. */
   "practice.keep": signedIn,
+  "learning.read": everyone,
+  /** Starting and saving courses, and quizzes. Employers and admins keep their progress too, but get no points for it. */
+  "learning.keep": signedIn,
   "demo.enter": everyone,
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],

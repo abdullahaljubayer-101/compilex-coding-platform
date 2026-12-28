@@ -7,6 +7,7 @@ import { migrateToLatest } from "../../src/adapters/postgres/migrator.ts";
 import { createSupabaseAuthProvider } from "../../src/adapters/supabase/auth-provider.ts";
 import { twoSum } from "../../content/problems/two-sum.ts";
 import { prepareProblem } from "../../src/services/judge/prepare.ts";
+import { answer, python } from "../helpers/learning.ts";
 import { createPreparedDatabase, testServerUrl } from "../helpers/real-postgres.ts";
 import { startSite } from "../helpers/start-site.ts";
 import { reportOf } from "../helpers/test-code-runner.ts";
@@ -84,6 +85,18 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
       expect(problems[0]).toMatchObject({ slug: "two-sum", state: "solved", isBookmarked: true });
       expect(progress.solved).toBe(1);
       expect((await browser.get("/problems/two-sum")).body.lastSolvers).toHaveLength(5);
+    }
+
+    // The same for a quiz: eight attempts at the same moment on one connection bring the points once.
+    const [lesson] = python.lessons;
+    const seenBefore = (await site.openBrowser().get(`/courses/${python.slug}`)).body.learners;
+    for (const [browser, xp] of [[demo, 0], [reset, 10]] as const) {
+      const results = await Promise.all(Array.from({ length: 8 }, () => answer(browser, python.slug, lesson!.slug)));
+      expect(results.reduce((sum, result) => sum + result.xp, 0)).toBe(xp);
+      const { learners, lastLearners, passed } = (await browser.get(`/courses/${python.slug}`)).body;
+      expect(passed).toBe(1);
+      expect(lastLearners[0]).toMatchObject({ isSample: false, passed: 1 });
+      expect(learners).toBe(seenBefore + 1);
     }
 
     // The boards count in the database, so this is the place to see them with its real calendar and numbers.

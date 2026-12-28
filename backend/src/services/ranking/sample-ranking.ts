@@ -41,7 +41,7 @@ export function describeSampleRanking(
     const days = [...new Set([...practiced, ...answers.map(({ createdAt }) => dayOf(createdAt))])].sort();
 
     ranking.days.push(...days.map((day) => ({ userId, day })));
-    ranking.badges.push(...earnedBadges({ answers, days, xp: byTime(activity.xp, userId) }).map((badge) => ({ ...badge, userId })));
+    ranking.badges.push(...earnedBadges({ answers, days, xp: byTime(activity.xp, userId), finishedCourses: [] }).map((badge) => ({ ...badge, userId })));
 
     // Some follow many and some nobody, and some are followed by many.
     const interest = chance(username, "follows") * 0.45;
