@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { createServer, request } from "node:http";
 import type { AddressInfo } from "node:net";
+import { createClient } from "@supabase/supabase-js";
 
 /** Address of the login server from `tests/auth-server`. Without it, its tests are skipped. */
 export const authServerUrl = process.env["TEST_AUTH_URL"];
@@ -30,4 +31,16 @@ export async function startGateway(targets: { auth?: string | undefined; storage
   }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   return { url: `http://localhost:${(server.address() as AddressInfo).port}`, close: () => server.close() };
+}
+
+/** The way the person who deploys makes it: private, small files, only PDF files. */
+export async function createTestBucket(url: string, allowedMimeTypes = ["application/pdf"]): Promise<string> {
+  const bucket = `test-${crypto.randomUUID()}`;
+  const { error } = await createClient(url, testServerKey).storage.createBucket(bucket, {
+    public: false,
+    fileSizeLimit: 2 * 1024 * 1024,
+    allowedMimeTypes,
+  });
+  if (error) throw error;
+  return bucket;
 }

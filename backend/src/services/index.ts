@@ -22,6 +22,7 @@ import { createNightlyJob, type NightlyJob } from "./nightly.ts";
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
+import { createApplicationService, type ApplicationService } from "./jobs/applications.ts";
 import { createJobBoard, type JobBoard } from "./jobs/board.ts";
 import { createCvService, type CvService } from "./jobs/cvs.ts";
 import { createEmployerService, type EmployerService } from "./jobs/employer.ts";
@@ -86,6 +87,7 @@ export interface Services {
   jobBoard: JobBoard;
   employer: EmployerService;
   cvs: CvService;
+  applications: ApplicationService;
   nightly: NightlyJob;
 }
 
@@ -155,6 +157,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     jobBoard: createJobBoard({ repositories, limiter, clock, siteUrl: settings.siteUrl }),
     employer: createEmployerService({ database, limiter, clock }),
     cvs,
+    applications: createApplicationService({ database, limiter, clock }),
     nightly: createNightlyJob({ database, sampleWorld, practiceCopies, cvs, clock }),
   };
 }

@@ -92,7 +92,7 @@ async function readUpload(request: Request, response: Response, upload: Route["u
   if (!upload) return { name: "", content: new Uint8Array() };
   const read = express.raw({ type: upload.type, limit: upload.maxBytes });
   await new Promise<void>((resolve, reject) => {
-    read(request, response, (error?: unknown) => (error ? reject(error) : resolve()));
+    read(request, response, (error?: unknown) => (error instanceof Error ? reject(error) : resolve()));
   });
   const body = request.body as unknown;
   return { name: decode(request.headers[fileNameHeader]), content: Buffer.isBuffer(body) ? body : new Uint8Array() };

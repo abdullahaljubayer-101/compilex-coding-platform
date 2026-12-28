@@ -113,8 +113,9 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `POST /applications/:id/cv-link` | applicant, that job's employer | the same for the CV of an application |
 | `POST /admin/applications/:id/cv-link` | A | the same, and written into the audit log |
 | `GET /cv/:token` | S same person | sends the file as a download. Checks the time, the person, and whether this person may still see it |
-| `POST /jobs/:id/applications` | L | also for sample jobs, where the answers are automatic |
-| `GET /me/applications`, `POST /applications/:id/withdraw` | L own | |
+| `POST /jobs/:id/applications` | L | once for each job, 20 a day. Applications to sample jobs are answered by the time: in review after 2 minutes, interview after a day, a decision after 3 days |
+| `GET /me/applications` | L own | with every step so far, and when the next automatic answer comes |
+| `POST /applications/:id/withdraw` | L own | the employer sees neither the note nor the CV after that. Not after a no |
 
 ## Assistant
 
@@ -147,7 +148,7 @@ Yes = allowed. Own = only their own rows. Copy = works fully, but only inside th
 | Save and start courses, take quizzes | No | Own | Own, no XP | Own, no XP | Copy | Copy, no XP | Copy, no XP |
 | Follow people, sample people too | No | Yes | No | Yes | Copy | No | Copy |
 | Use the assistant | No | Yes | Yes | Yes | Copy | Copy | Copy |
-| Upload a CV or pick the sample CV, apply for real and sample jobs | No | Yes | No | No | Copy, sample jobs only | No | No |
+| Upload a CV or pick the sample CV, apply for real and sample jobs | No | Yes | No | No | Copy, sample jobs and the jobs of the visit | No | No |
 | Create a company, post and edit jobs | No | No | Own, and the starter copy | No | No | Copy | No |
 | See applications, change their status | No | Own, read only | Own jobs and starter jobs | Read | Own, read only | Copy | Copy, read |
 | Open a CV | No | Own | Own jobs | Yes, logged | Own | Copy | Copy |

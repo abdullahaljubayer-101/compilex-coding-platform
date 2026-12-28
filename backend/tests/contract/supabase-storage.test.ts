@@ -1,7 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSupabaseFileStorage } from "../../src/adapters/supabase/file-storage.ts";
-import { startGateway, storageServerUrl, testServerKey } from "../helpers/supabase-servers.ts";
+import { createTestBucket, startGateway, storageServerUrl, testServerKey } from "../helpers/supabase-servers.ts";
 import { describeFileStorage } from "./file-storage.contract.ts";
 
 describe.skipIf(!storageServerUrl)("with a real file server", () => {
@@ -13,17 +12,8 @@ describe.skipIf(!storageServerUrl)("with a real file server", () => {
 
   const options = () => ({ url: gateway.url, secretKey: testServerKey });
 
-  /** The way the person who deploys makes it: private, small files, only PDF files. The contract also saves other types. */
-  async function createBucket(allowedMimeTypes = ["application/pdf", "text/plain"]) {
-    const bucket = `test-${crypto.randomUUID()}`;
-    const { error } = await createClient(gateway.url, testServerKey).storage.createBucket(bucket, {
-      public: false,
-      fileSizeLimit: 2 * 1024 * 1024,
-      allowedMimeTypes,
-    });
-    if (error) throw error;
-    return bucket;
-  }
+  /** The contract also saves other types than the site. */
+  const createBucket = (types = ["application/pdf", "text/plain"]) => createTestBucket(gateway.url, types);
 
   describeFileStorage("Supabase Storage", async () => createSupabaseFileStorage(options(), await createBucket()));
 
