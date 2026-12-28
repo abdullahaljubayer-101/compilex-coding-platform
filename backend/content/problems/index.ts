@@ -5,6 +5,7 @@ import { customersWithoutOrders } from "./customers-without-orders.ts";
 import { employeesByDepartment } from "./employees-by-department.ts";
 import { healthEndpoint } from "./health-endpoint.ts";
 import { linkedList } from "./linked-list.ts";
+import { longestCommonStart } from "./longest-common-start.ts";
 import { monthlySales } from "./monthly-sales.ts";
 import { paginateAList } from "./paginate-a-list.ts";
 import { parseQuery } from "./parse-query.ts";
@@ -19,6 +20,7 @@ import { threeSum } from "./three-sum.ts";
 import { twoSum } from "./two-sum.ts";
 import { undoAndRedo } from "./undo-and-redo.ts";
 import { validateSignUp } from "./validate-sign-up.ts";
+import { virtualList } from "./virtual-list.ts";
 
 /** Every problem, in the order of the practice page: the easy ones first, and the categories mixed. */
 export const problems: Problem[] = [
@@ -32,6 +34,7 @@ export const problems: Problem[] = [
   classNameBuilder,
   healthEndpoint,
   customersWithoutOrders,
+  longestCommonStart,
   threeSum,
   binarySearchTree,
   responsiveDashboard,
@@ -40,6 +43,7 @@ export const problems: Problem[] = [
   undoAndRedo,
   validateSignUp,
   secondHighestSalary,
+  virtualList,
   restfulApi,
   sqlOptimization,
 ];

@@ -1,8 +1,9 @@
 import type { Answers } from "./answers.ts";
 import { balancedBracketsAnswers } from "./balanced-brackets.ts";
 import { binarySearchTreeAnswers } from "./binary-search-tree.ts";
-import { classNameBuilderAnswers, healthEndpointAnswers, paginateAListAnswers, parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers, undoAndRedoAnswers, validateSignUpAnswers } from "./functions.ts";
+import { classNameBuilderAnswers, healthEndpointAnswers, paginateAListAnswers, parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers, undoAndRedoAnswers, validateSignUpAnswers, virtualListAnswers } from "./functions.ts";
 import { linkedListAnswers } from "./linked-list.ts";
+import { longestCommonStartAnswers } from "./longest-common-start.ts";
 import { customersWithoutOrdersAnswers, employeesByDepartmentAnswers, monthlySalesAnswers, secondHighestSalaryAnswers, sqlOptimizationAnswers } from "./queries.ts";
 import { queueFromTwoStacksAnswers } from "./queue-from-two-stacks.ts";
 import { threeSumAnswers } from "./three-sum.ts";
@@ -20,6 +21,7 @@ export const answersFor: Record<string, Answers> = {
   "class-name-builder": classNameBuilderAnswers,
   "health-endpoint": healthEndpointAnswers,
   "customers-without-orders": customersWithoutOrdersAnswers,
+  "longest-common-start": longestCommonStartAnswers,
   "three-sum": threeSumAnswers,
   "binary-search-tree": binarySearchTreeAnswers,
   "responsive-dashboard": responsiveDashboardAnswers,
@@ -28,6 +30,7 @@ export const answersFor: Record<string, Answers> = {
   "undo-and-redo-state": undoAndRedoAnswers,
   "validate-a-sign-up-request": validateSignUpAnswers,
   "second-highest-salary-per-team": secondHighestSalaryAnswers,
+  "virtual-list-window": virtualListAnswers,
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,
 };

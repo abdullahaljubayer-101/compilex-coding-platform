@@ -299,3 +299,43 @@ export const paginateAListAnswers: Answers = {
     { mistake: "starts at the beginning when the id is unknown", ...answer(pages.replace(/ {4}if \(index < 0\).*\n/, "")) },
   ],
 };
+
+const drawn = `function drawList(heights, view) {
+  const { top, height, extra, focus } = view;
+  const total = heights.reduce((sum, next) => sum + next, 0);
+  const from = Math.max(0, Math.min(top, total - height));
+  const to = from + height;
+  let first = -1;
+  let last = -1;
+  let start = 0;
+  heights.forEach((size, row) => {
+    if (start < to && start + size > from) {
+      if (first < 0) first = row;
+      last = row;
+    }
+    start += size;
+  });
+  first -= extra;
+  last += extra;
+  const result = [];
+  heights.forEach((size, row) => {
+    const before = result[result.length - 1];
+    if ((row >= first && row <= last) || row === focus) result.push({ row });
+    else if (before && "space" in before) before.space += size;
+    else result.push({ space: size });
+  });
+  return result;
+}`;
+
+export const virtualListAnswers: Answers = {
+  right: [answer(drawn)],
+  wrong: [
+    { mistake: "draws rows that only touch the edge", ...answer(drawn.replace("start < to && start + size > from", "start <= to && start + size >= from")) },
+    { mistake: "forgets that a list can be pulled too far down", ...answer(drawn.replace("Math.max(0, Math.min(top, total - height))", "Math.max(0, top)")) },
+    { mistake: "forgets that the window cannot begin above the list", ...answer(drawn.replace("Math.max(0, Math.min(top, total - height))", "Math.min(top, Math.max(0, total - height))")) },
+    { mistake: "takes all rows for equally high", ...answer(drawn.replace("let start = 0;", "let start = 0;\n  const usual = heights[0];").replace("start + size > from", "start + usual > from").replace("start += size", "start += usual")) },
+    { mistake: "forgets the row with the keyboard", ...answer(drawn.replace(" || row === focus", "")) },
+    { mistake: "draws everything up to the row with the keyboard", ...answer(drawn.replace("last += extra;", "last += extra;\n  if (focus !== null) { first = Math.min(first, focus); last = Math.max(last, focus); }")) },
+    { mistake: "makes one block for each row", ...answer(drawn.replace(/ {4}else if \(before.*\n/, "")) },
+  ],
+};
