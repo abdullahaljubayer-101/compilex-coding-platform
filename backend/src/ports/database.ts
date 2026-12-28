@@ -5,6 +5,7 @@ import type { ChallengeRepository } from "./challenge-repository.ts";
 import type { DemoVisitRepository } from "./demo-visit-repository.ts";
 import type { DraftRepository } from "./draft-repository.ts";
 import type { FollowRepository } from "./follow-repository.ts";
+import type { LearningRepository } from "./learning-repository.ts";
 import type { OpenRunRepository } from "./open-run-repository.ts";
 import type { RankingRepository } from "./ranking-repository.ts";
 import type { RateLimitRepository } from "./rate-limit-repository.ts";
@@ -38,6 +39,7 @@ export interface Repositories {
   badges: BadgeRepository;
   follows: FollowRepository;
   ranking: RankingRepository;
+  learning: LearningRepository;
   weeklyChallenges: WeeklyChallengeRepository;
 }
 

@@ -9,6 +9,8 @@ const tableNames = Object.keys({
   activity_days: true,
   user_badges: true,
   follows: true,
+  enrollments: true,
+  passed_lessons: true,
   weekly_challenges: true,
   recovery_codes: true,
   two_factor: true,

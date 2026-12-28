@@ -193,6 +193,7 @@ export function describePractice(database: () => Database) {
         await Promise.all([1, 2, 3].map(() => bookmarks.add(nadia.id, "problem", "two-sum", day(3))));
         expect(await bookmarks.list(nadia.id, "problem")).toEqual(["three-sum", "two-sum"]);
         expect(await bookmarks.list(omar.id, "problem")).toEqual([]);
+        expect(await bookmarks.list(nadia.id, "course")).toEqual([]);
 
         await bookmarks.remove(omar.id, "problem", "two-sum");
         await bookmarks.remove(nadia.id, "problem", "three-sum");

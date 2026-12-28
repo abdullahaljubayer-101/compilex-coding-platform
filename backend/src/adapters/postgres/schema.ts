@@ -2,6 +2,7 @@ import type { Answer, Badge, ProfileLinks, Role, Verdict } from "@compilex/share
 import type { ColumnType } from "kysely";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { ChallengePurpose } from "../../ports/challenge-repository.ts";
+import type { EnrollmentType } from "../../ports/learning-repository.ts";
 import type { Session } from "../../ports/session-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
 import type { XpReason } from "../../ports/xp-repository.ts";
@@ -29,6 +30,8 @@ export interface Tables {
   user_badges: BadgeTable;
   follows: FollowTable;
   weekly_challenges: WeeklyChallengeTable;
+  enrollments: EnrollmentTable;
+  passed_lessons: PassedLessonTable;
 }
 
 /** Read as an object, written as text. */
@@ -189,4 +192,20 @@ interface WeeklyChallengeTable {
   week_start: string;
   problem_slug: string;
   bonus_xp: number;
+}
+
+export interface EnrollmentTable {
+  user_id: string;
+  target_type: EnrollmentType;
+  target_slug: string;
+  workspace_id: string;
+  created_at: Date;
+}
+
+export interface PassedLessonTable {
+  user_id: string;
+  course_slug: string;
+  lesson_slug: string;
+  workspace_id: string;
+  passed_at: Date;
 }

@@ -1,5 +1,5 @@
-/** Courses and tutorials will follow. */
-export type BookmarkType = "problem";
+/** Tutorials will follow. */
+export type BookmarkType = "problem" | "course";
 
 /** Nobody but the owner ever sees a bookmark, so there is no scope, only the person of the session. */
 export interface BookmarkRepository {

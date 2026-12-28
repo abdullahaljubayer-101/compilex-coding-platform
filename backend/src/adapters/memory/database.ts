@@ -6,6 +6,7 @@ import { createMemoryChallengeRepository } from "./repositories/challenges.ts";
 import { createMemoryDemoVisitRepository } from "./repositories/demo-visits.ts";
 import { createMemoryDraftRepository } from "./repositories/drafts.ts";
 import { createMemoryFollowRepository } from "./repositories/follows.ts";
+import { createMemoryLearningRepository } from "./repositories/learning.ts";
 import { createMemoryOpenRunRepository } from "./repositories/open-runs.ts";
 import { createMemoryRankingRepository } from "./repositories/ranking.ts";
 import { createMemoryRateLimitRepository } from "./repositories/rate-limits.ts";
@@ -66,6 +67,7 @@ function createRepositories(run: RunStep): Repositories {
     badges: createMemoryBadgeRepository(run),
     follows: createMemoryFollowRepository(run),
     ranking: createMemoryRankingRepository(run),
+    learning: createMemoryLearningRepository(run),
     weeklyChallenges: createMemoryWeeklyChallengeRepository(run),
   };
 }
