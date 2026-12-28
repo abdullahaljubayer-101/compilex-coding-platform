@@ -57,11 +57,12 @@ The owner of the site ran the full test twice, and then the test of the time lim
 - All slow answers were stopped, also the slow Python answer to Recent Items Cache, which came closest to its limit in Docker.
 - In the big run, 4 of 133 machines did not get ready and were replaced. Once, for Top K Numbers in C++, the second machine did not start either, so the visitor would have been asked to try again. All 10 tests of this problem passed when they were repeated.
 
-**To do: five problems have larger tests since then.** Their slow C and C++ answers were too close to the time limit on fast computers. The snapshot stays the same, because nothing in `backend/judge` has changed. This starts 51 machines and takes about 3 minutes:
+**29 December 2026 in Dhaka, five problems with larger tests, still with the same snapshot:** Two Sum, Three Sum, Recent Items Cache, Range Sum with Updates and Word Search Tree. Their slow C and C++ answers had been too close to the time limit on fast computers.
 
-```bash
-JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- two-sum three-sum recent-items-cache range-sum-with-updates word-search-tree
-```
+- 50 of 51 tests passed at the first try. All right answers were accepted. The one that needs most is Three Sum in Python with 26 percent of its limit.
+- In one test, the slow Python answer to Word Search Tree, the machine got ready and then never answered. So it ended after 60 seconds with "The sandbox stopped working". This problem ran three more times, and all 33 tests passed. Nothing had to change.
+- Measured alone on a Mac, every slow C and C++ answer to every problem needs more than 5 times the limit.
+- In four problems, a slow Java or Python answer needs only 3.3 to 3.8 times the limit. That stays, because the site stops them.
 
 Measured alone in Docker, as a part or as a multiple of the time limit:
 
@@ -167,6 +168,8 @@ Everything here passes with the same login server on a computer (version 2.200.0
 
 ## To test on the live site
 
+The owner of the site does these checks after the last phase, when the site is online. The same goes for `seed` on the real Supabase project.
+
 1. A code arrives from Gmail within a minute and not in the spam folder.
 2. The limits count the address of the visitor and not one of Vercel. Two networks must not share a limit.
 3. The session cookie is called `__Host-compilex`, and a sign-in stays after closing the browser.
@@ -179,6 +182,7 @@ Everything here passes with the same login server on a computer (version 2.200.0
 10. Look at "Monthly" on the first day of a month, and at "Weekly improvers" on a Monday. After the nightly job, both have sample people again.
 11. Open the lesson "Pages for everybody" and a tutorial on a real phone. The small pages in them fit, and the buttons for copying work.
 12. Follow parts 4 to 6 of the tutorial "Deploying React Apps with GitHub Actions" once with an own GitHub account and a new public repository. The run on GitHub is the only step of the tutorials that no test can do. Afterwards, the repository can be deleted.
+13. Fill in the form of the tutorial "Building Accessible Web Forms" with a screen reader. It must say the label, the hint and the mistake of each field.
 
 ## Vercel settings
 

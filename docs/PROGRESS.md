@@ -9,9 +9,7 @@
 
 ## Now
 
-Phase 7b is finished and waits for approval: four corrections, the other 4 courses, and the 6 tutorials. With it, all of phase 7 is there.
-
-Work stops here until the choices 86 to 97 in `DECISIONS.md` are approved. The tests of five problems in the real sandbox are still open, see `HANDOVER.md`.
+Phase 8: jobs. Phase 7 is approved, with all choices up to 97.
 
 ## Done
 
@@ -30,7 +28,7 @@ Work stops here until the choices 86 to 97 in `DECISIONS.md` are approved. The t
 - **Demo:** one click for each role, a private copy for each visitor, the demo bar, and a nightly clean-up
 - **Judge:** five languages and SQL in a closed machine that is destroyed after each job, hidden tests, 19 kinds of attacks as tests, limits for time, memory, output and files
 - **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
-- **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 and 28 December 2026. All languages, SQL and every attack passed. The six problems of the first test are fixed, and the second one passed with 106 of 106 tests. The time limits of all 30 problems are right there too, and machines that did not get ready were replaced
+- **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 and 28 December 2026. All languages, SQL and every attack passed. The six problems of the first test are fixed, and the second one passed with 106 of 106 tests. The time limits of all 30 problems are right there too, also those of the five problems that got larger tests on 28 December, and machines that did not get ready were replaced
 - **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and a next step to three fitting problems
 - **30 problems:** five categories, from easy to hard, with our own texts, examples, hints and hidden tests. Each one is proven with right, wrong, slow and starter answers in every language it offers
 - **Practice page:** search, filters, four lists (all, recommended, completed, bookmarked), points, and the challenge of the week with a real end time
@@ -84,7 +82,7 @@ They stay until their page is rebuilt.
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
 | About 3 of 100 machines do not get ready, and rarely the second one does not either | Another machine is tried after 15 seconds. When that fails too, the page asks to try again, and the run does not count for the visitor |
 | A Docker machine of the tests can hang on the computers of GitHub. It happened once, on 28 December, with a Java answer that normally takes 3 seconds | The same answer passed 100 of 100 times on another computer, so no limit was changed. The live site does not use Docker. If it happens again, look for the cause |
-| A slow C or C++ answer can pass on a fast computer. Three Sum, Range Sum with Updates and Word Search Tree needed only 2.2 to 3.7 times the time limit on a Mac, and on another computer Two Sum and Recent Items Cache were below 4 times too | All five got larger hidden tests on 28 December. Alone, with nothing else running, every slow C and C++ answer to every problem now needs at least 4.8 times the limit there, and the tests ask for 4 times. The right answers need 18 percent at most, and below 40 percent on the slower computers of GitHub. The five wait for a new test in the real sandbox, see `HANDOVER.md` |
+| A slow C or C++ answer can pass on a fast computer. Three Sum, Range Sum with Updates and Word Search Tree needed only 2.2 to 3.7 times the time limit on a Mac, and on another computer Two Sum and Recent Items Cache were below 4 times too | All five got larger hidden tests on 28 December. Alone, with nothing else running, every slow C and C++ answer to every problem now needs at least 4.8 times the limit there, and the tests ask for 4 times. The right answers need 18 percent at most, and below 40 percent on the slower computers of GitHub. The five passed in the real sandbox too, see `HANDOVER.md` |
 | The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
@@ -99,4 +97,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Phase 8: jobs. Only after the approval of phase 7b.
+Phase 9: assistant and admin. Only after the approval of phase 8.
