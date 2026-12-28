@@ -57,13 +57,15 @@ print(total)`,
           code: `print(10 + 5)
 print("10" + "5")
 print(7 / 2)
-print(7 // 2)`,
+print(7 // 2)
+print(-7 // 2)`,
           prints: `15
 105
 3.5
-3`,
+3
+-4`,
         },
-        "`/` always gives a number with a decimal point. `//` divides too, but gives only the whole part.",
+        "`/` always gives a number with a decimal point. `//` divides too, but rounds the result down to a whole number. So 3.5 becomes 3, and -3.5 becomes -4, because -4 is the next whole number below it.",
         "Python does not guess when you mix text and numbers. It stops and tells you what is wrong. Read the last line of such a message first, because it names the reason.",
         {
           language: "python",
