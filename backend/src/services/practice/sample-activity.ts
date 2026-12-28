@@ -58,8 +58,9 @@ export function describeSampleActivity(
   for (const person of learners) {
     const { username, createdAt } = person;
     const activeDays = Math.min(historyDays, (now.getTime() - createdAt.getTime()) / day);
-    // Everyone needs some time, and talent and diligence are not the same for all.
-    const count = Math.round(chance(username, "count") ** 1.3 * catalog.all.length * Math.min(1, activeDays / 40));
+    // Everyone needs some time, and diligence is not the same for all. The high power keeps many of them near the start,
+    // however many problems there are, so a new learner can pass somebody with the first right answers.
+    const count = Math.round(chance(username, "count") ** 1.9 * catalog.all.length * Math.min(1, activeDays / 40));
     const favorites = catalog.all
       .map((problem) => ({ problem, order: ease[problem.difficulty] + chance(username, problem.slug) * 1.5 }))
       .toSorted((a, b) => a.order - b.order)
