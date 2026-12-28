@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomInt } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { networkInterfaces } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
@@ -54,14 +55,23 @@ describe("the small programs between the steps", () => {
   });
 });
 
+/** Like somebody in the same Wi-Fi, who calls this computer by its address in the network. */
+async function expectOnlyThisComputer(port: number) {
+  const outside = Object.values(networkInterfaces()).flat().filter((address) => address?.family === "IPv4" && !address.internal);
+  for (const { address } of outside.filter((entry) => entry !== undefined)) {
+    await expect(fetch(`http://${address}:${port}`), address).rejects.toThrow("fetch failed");
+  }
+}
+
 describe("somebody who follows the tutorial", () => {
   it.skipIf(!testServerUrl && !forReal)("about the REST API gets a server that keeps books and answers wrong requests", async () => {
     // Somebody who has followed the tutorial before may have a container with the same name, and that one stays.
     let hasOwnContainer = false;
     const database = forReal ? null : await createPreparedDatabase(testServerUrl!);
+    const port = database ? randomInt(20_000, 30_000) : 3000;
     try {
       follower = await Follower.start({
-        ...(database && { ports: { usual: 3000, own: randomInt(20_000, 30_000) } }),
+        ...(database && { ports: { usual: 3000, own: port } }),
         instead: {
           'echo "DATABASE_URL': `echo "DATABASE_URL=${database?.adminUrl}" > .env`,
           "docker run": "true",
@@ -77,8 +87,14 @@ describe("somebody who follows the tutorial", () => {
         },
       });
       // Every step compares its output with the text.
-      await follower.follow(find("rest-api-with-node-and-express"), (section) => {
+      await follower.follow(find("rest-api-with-node-and-express"), async (section) => {
         hasOwnContainer ||= forReal && section.startsWith("2.");
+        if (/^[356]\./.test(section)) await expectOnlyThisComputer(port);
+        // Some computers know `localhost` by two addresses, and the API answers only at the second one.
+        if (section.startsWith("6.")) {
+          await follower!.run({ code: `curl -s --resolve localhost:${port}:[::1],127.0.0.1 localhost:${port}/books`, prints: "Rain on the River" });
+          await follower!.run({ code: `curl -s --resolve localhost:${port}:127.0.0.2,127.0.0.1 localhost:${port}/books`, prints: "Rain on the River" });
+        }
       });
     } finally {
       if (hasOwnContainer) await follower?.run({ code: "docker rm --force --volumes reading-list-db" });

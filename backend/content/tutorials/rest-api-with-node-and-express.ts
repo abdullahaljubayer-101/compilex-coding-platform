@@ -89,11 +89,12 @@ app.get("/", (request, response) => {
   response.json({ message: "The reading list is running" });
 });
 
-app.listen(port, (error) => {
+app.listen(port, "127.0.0.1", (error) => {
   if (error) throw error;
   console.log(\`Listening on http://localhost:\${port}\`);
 });`,
         },
+        "`127.0.0.1` means the same as for the database: only your own computer can reach the API, and nobody else in the same Wi-Fi.",
         { language: "shell", code: "npm run dev", prints: "Listening on http://localhost:3000", keepsRunning: true },
         "Leave it running. Open a second terminal in the same folder and ask it something:",
         { language: "shell", code: "curl -s localhost:3000", prints: '{"message":"The reading list is running"}' },
@@ -267,7 +268,7 @@ app.use(() => {
 });
 app.use(handleError);
 
-app.listen(port, (error) => {
+app.listen(port, "127.0.0.1", (error) => {
   if (error) throw error;
   console.log(\`Listening on http://localhost:\${port}\`);
 });`,
@@ -324,7 +325,8 @@ curl -s -X DELETE localhost:3000/books/2`,
         "Press Ctrl+C in the first terminal to stop the API. The database is a program of its own:",
         { language: "shell", code: "docker stop reading-list-db" },
         "Your books are still there. `docker start reading-list-db` and `npm run dev` bring everything back. If you never need it again, `docker rm --volumes reading-list-db` deletes the stopped database with all its books.",
-        "This API has no accounts yet, so everybody who reaches it can change the list. That is fine on your own computer. Before you put it on the internet, add a sign-in, and a limit for how many requests one person can send.",
+        "This API has no accounts yet, so everybody who reaches it can change the list. That is fine as long as it listens on `127.0.0.1`, because then only your own computer reaches it.",
+        "On the internet, this address has to change, or nobody can reach the API there. Many hosts ask for `0.0.0.0`, which means all network addresses. Before you change it, add a sign-in, and a limit for how many requests one person can send.",
         "Some ideas for going on:",
         "- let `PATCH` also change the title",
         "- add `GET /books?isRead=false` for the books that are still waiting",
