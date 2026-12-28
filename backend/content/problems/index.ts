@@ -6,6 +6,7 @@ import { employeesByDepartment } from "./employees-by-department.ts";
 import { healthEndpoint } from "./health-endpoint.ts";
 import { linkedList } from "./linked-list.ts";
 import { monthlySales } from "./monthly-sales.ts";
+import { paginateAList } from "./paginate-a-list.ts";
 import { parseQuery } from "./parse-query.ts";
 import type { Problem } from "./problem.ts";
 import { queueFromTwoStacks } from "./queue-from-two-stacks.ts";
@@ -16,6 +17,8 @@ import { secondHighestSalary } from "./second-highest-salary.ts";
 import { sqlOptimization } from "./sql-optimization.ts";
 import { threeSum } from "./three-sum.ts";
 import { twoSum } from "./two-sum.ts";
+import { undoAndRedo } from "./undo-and-redo.ts";
+import { validateSignUp } from "./validate-sign-up.ts";
 
 /** Every problem, in the order of the practice page: the easy ones first, and the categories mixed. */
 export const problems: Problem[] = [
@@ -32,7 +35,10 @@ export const problems: Problem[] = [
   threeSum,
   binarySearchTree,
   responsiveDashboard,
+  paginateAList,
   monthlySales,
+  undoAndRedo,
+  validateSignUp,
   secondHighestSalary,
   restfulApi,
   sqlOptimization,

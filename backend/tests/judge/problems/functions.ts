@@ -196,3 +196,106 @@ export const healthEndpointAnswers: Answers = {
     { mistake: "names only what is needed", ...answer(health.replace("failed.map(", "failed.filter((check) => !isDown || check.isNeeded).map(")) },
   ],
 };
+
+const editor = `function editorStates(actions, most) {
+  let text = "";
+  const older = [];
+  let newer = [];
+  return actions.map((action) => {
+    if (action.type === "write" && action.text !== text) {
+      older.push(text);
+      if (older.length > most) older.shift();
+      newer = [];
+      text = action.text;
+    }
+    if (action.type === "undo" && older.length > 0) {
+      newer.push(text);
+      text = older.pop();
+    }
+    if (action.type === "redo" && newer.length > 0) {
+      older.push(text);
+      text = newer.pop();
+    }
+    return { text, canUndo: older.length > 0, canRedo: newer.length > 0 };
+  });
+}`;
+
+export const undoAndRedoAnswers: Answers = {
+  right: [answer(editor)],
+  wrong: [
+    { mistake: "keeps what can be redone after writing", ...answer(editor.replace("      newer = [];\n", "")) },
+    { mistake: "counts the same text as a change", ...answer(editor.replace(" && action.text !== text", "")) },
+    { mistake: "forgets what can be redone when the same text is written", ...answer(editor.replace(`if (action.type === "write" &&`, `if (action.type === "write") newer = [];\n    if (action.type === "write" &&`)) },
+    { mistake: "never forgets the oldest step", ...answer(editor.replace("if (older.length > most) older.shift();", "")) },
+    { mistake: "forgets the newest step instead of the oldest", ...answer(editor.replace("older.shift()", "older.pop()")) },
+    { mistake: "goes back to nothing", ...answer(editor.replace(`"undo" && older.length > 0`, `"undo"`).replace("older.pop()", `older.pop() ?? ""`)) },
+  ],
+};
+
+const signUp = `function checkSignUp(body) {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return { status: 400, errors: { body: "invalid" } };
+  const rules = {
+    name: (value) => typeof value === "string" && value.trim().length >= 2 && value.trim().length <= 40,
+    email(value) {
+      if (typeof value !== "string" || value.trim().includes(" ")) return false;
+      const parts = value.trim().split("@");
+      if (parts.length !== 2 || parts[0] === "") return false;
+      return parts[1].includes(".") && !parts[1].startsWith(".") && !parts[1].endsWith(".");
+    },
+    password: (value) => typeof value === "string" && value.length >= 10 && /[a-zA-Z]/.test(value) && /[0-9]/.test(value),
+    acceptsTerms: (value) => value === true,
+  };
+  const errors = {};
+  for (const field in rules) {
+    if (!(field in body)) errors[field] = "missing";
+    else if (!rules[field](body[field])) errors[field] = "invalid";
+  }
+  for (const field of Object.keys(body)) if (!(field in rules)) errors[field] = "unknown";
+  if (Object.keys(errors).length > 0) return { status: 400, errors };
+  return { status: 201, user: { name: body.name.trim(), email: body.email.trim().toLowerCase() } };
+}`;
+
+export const validateSignUpAnswers: Answers = {
+  right: [answer(signUp)],
+  wrong: [
+    { mistake: "lets unknown fields through", ...answer(signUp.replace(/ {2}for \(const field of Object.keys.*\n/, "")) },
+    { mistake: "takes null for a missing field", ...answer(signUp.replace("!(field in body)", "body[field] == null")) },
+    { mistake: "accepts everything that is truthy as a yes", ...answer(signUp.replace("value === true", "Boolean(value)")) },
+    { mistake: "does not clean the texts", ...answer(signUp.replace("body.name.trim()", "body.name").replace("body.email.trim()", "body.email")) },
+    { mistake: "counts the spaces around the name", ...answer(signUp.replaceAll("value.trim().length", "value.length")) },
+    { mistake: "only looks for an @", ...answer(signUp.replace(/return parts\[1\].*/, "return true;")) },
+    { mistake: "takes a list for an object", ...answer(signUp.replace(" || Array.isArray(body)", "")) },
+    { mistake: "stops at the first problem", ...answer(signUp.replace(`"invalid";\n  }`, `"invalid";\n    if (field in errors) return { status: 400, errors };\n  }`)) },
+    { mistake: "removes the spaces around the password", ...answer(signUp.replace("value.length >= 10", "value.trim().length >= 10")) },
+  ],
+};
+
+const pages = `function listPage(items, query) {
+  const ids = [...items].sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id).map((item) => item.id);
+  let limit = 20;
+  if ("limit" in query) {
+    if (!/^\\d+$/.test(query.limit) || Number(query.limit) < 1) return { status: 400, error: "limit" };
+    limit = Math.min(50, Number(query.limit));
+  }
+  let start = 0;
+  if ("after" in query) {
+    const index = ids.findIndex((id) => String(id) === query.after);
+    if (index < 0) return { status: 400, error: "after" };
+    start = index + 1;
+  }
+  const page = ids.slice(start, start + limit);
+  return { status: 200, ids: page, next: start + limit < ids.length ? page[page.length - 1] : null };
+}`;
+
+export const paginateAListAnswers: Answers = {
+  right: [answer(pages)],
+  wrong: [
+    { mistake: "takes every full page for one with more behind it", ...answer(pages.replace("start + limit < ids.length", "page.length === limit")) },
+    { mistake: "shows the last message again", ...answer(pages.replace("start = index + 1", "start = index")) },
+    { mistake: "refuses more than 50 instead of using 50", ...answer(pages.replace("Number(query.limit) < 1", "Number(query.limit) < 1 || Number(query.limit) > 50")) },
+    { mistake: "reads the limit with parseInt", ...answer(pages.replace("!/^\\d+$/.test(query.limit) || Number(query.limit) < 1", "!(parseInt(query.limit) > 0)").replace("Math.min(50, Number(query.limit))", "Math.min(50, parseInt(query.limit))")) },
+    { mistake: "leaves messages of the same day in any order", ...answer(pages.replace(" || b.id - a.id", "")) },
+    { mistake: "goes on with the ids that are smaller", ...answer(pages.replace("start = index + 1;", "return listPage(items.filter((item) => item.id < Number(query.after)), { limit: String(limit) });")) },
+    { mistake: "starts at the beginning when the id is unknown", ...answer(pages.replace(/ {4}if \(index < 0\).*\n/, "")) },
+  ],
+};

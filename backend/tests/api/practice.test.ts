@@ -24,11 +24,13 @@ import { reportOf } from "../helpers/test-code-runner.ts";
 const prepared = new Map(problems.map((problem) => [problem.slug, prepareProblem(problem, "only for tests")]));
 const testsOf = (slug: string) => prepared.get(slug)!.tests;
 const hiddenOf = (slug: string) => testsOf(slug).filter(({ isHidden }) => isHidden);
-const expectedFor = new Map([...prepared.values()].flatMap(({ tests }) => tests.map(({ input, expected }) => [input, expected])));
 
 /** Code with the word "right" gets every answer right, and all other code prints nothing. */
-const rightCode = ({ program, inputs }: RunJob) =>
-  reportOf(inputs.map((input) => ({ output: program.code.includes("right") ? expectedFor.get(input)! : "" })));
+function rightCode({ program, inputs }: RunJob) {
+  // A single input like "[[]]" belongs to several problems, but all of them together only to one.
+  const { tests } = [...prepared.values()].find((problem) => inputs.every((input, index) => problem.tests[index]?.input === input))!;
+  return reportOf(tests.slice(0, inputs.length).map(({ expected }) => ({ output: program.code.includes("right") ? expected : "" })));
+}
 
 const solution = (code = "right", language = "python") => ({ language, code });
 
@@ -73,7 +75,7 @@ async function submit(browser: Browser, slug: string, answer = solution()): Prom
 /** One that is not the challenge of the week, so only the points for solving it count. */
 const ordinary = async (browser: Browser) => {
   const { problems: all, weekly } = await listOf(browser);
-  return all.find(({ slug, difficulty }) => slug !== weekly.slug && difficulty === "medium")!.slug;
+  return all.find(({ slug, difficulty }) => slug !== weekly.slug && difficulty === "medium" && languageOf(slug) === "python")!.slug;
 };
 
 describe("the list of problems", () => {

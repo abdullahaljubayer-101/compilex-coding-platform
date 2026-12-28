@@ -1,7 +1,7 @@
 import type { Answers } from "./answers.ts";
 import { balancedBracketsAnswers } from "./balanced-brackets.ts";
 import { binarySearchTreeAnswers } from "./binary-search-tree.ts";
-import { classNameBuilderAnswers, healthEndpointAnswers, parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers } from "./functions.ts";
+import { classNameBuilderAnswers, healthEndpointAnswers, paginateAListAnswers, parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers, undoAndRedoAnswers, validateSignUpAnswers } from "./functions.ts";
 import { linkedListAnswers } from "./linked-list.ts";
 import { customersWithoutOrdersAnswers, employeesByDepartmentAnswers, monthlySalesAnswers, secondHighestSalaryAnswers, sqlOptimizationAnswers } from "./queries.ts";
 import { queueFromTwoStacksAnswers } from "./queue-from-two-stacks.ts";
@@ -23,7 +23,10 @@ export const answersFor: Record<string, Answers> = {
   "three-sum": threeSumAnswers,
   "binary-search-tree": binarySearchTreeAnswers,
   "responsive-dashboard": responsiveDashboardAnswers,
+  "paginate-a-list": paginateAListAnswers,
   "monthly-sales": monthlySalesAnswers,
+  "undo-and-redo-state": undoAndRedoAnswers,
+  "validate-a-sign-up-request": validateSignUpAnswers,
   "second-highest-salary-per-team": secondHighestSalaryAnswers,
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,
