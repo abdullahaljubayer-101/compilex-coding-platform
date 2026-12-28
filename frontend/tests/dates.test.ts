@@ -26,6 +26,23 @@ describe("a date without a time", () => {
   });
 });
 
+describe("days and moments that are still to come", () => {
+  it.each(zones)("follow Dhaka for a deadline, in %s", async (zone) => {
+    const { dayInDhaka } = await datesIn(zone);
+    const beforeMidnight = Date.parse("2026-12-31T17:59:59Z");
+    expect(dayInDhaka(0, beforeMidnight)).toBe("2026-12-31");
+    expect(dayInDhaka(0, beforeMidnight + 1000)).toBe("2027-01-01");
+    expect(dayInDhaka(180, beforeMidnight)).toBe("2027-06-29");
+  });
+
+  it("say when the next answer comes", async () => {
+    const { formatUntil } = await datesIn("Asia/Dhaka");
+    const now = Date.parse("2027-01-10T06:00:00Z");
+    const minutes = (count: number) => formatUntil(new Date(now + count * 60_000).toISOString(), now);
+    expect([-1, 0, 1.5, 24 * 60 - 2, 24 * 60, 48 * 60].map(minutes)).toEqual(["in a moment", "in a moment", "in 2 minutes", "in 24 hours", "tomorrow", "in 2 days"]);
+  });
+});
+
 describe("the end of a week or a month", () => {
   // Midnight between Sunday and Monday in Dhaka.
   const end = "2027-01-03T18:00:00.000Z";

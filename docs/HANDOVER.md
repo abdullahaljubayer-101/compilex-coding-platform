@@ -47,7 +47,7 @@ They read `backend/.env`.
 | Command | What it does |
 |---|---|
 | `npm run migrate --workspace backend` | Creates or updates the tables in the schema `compilex` |
-| `npm run seed --workspace backend` | Adds the sample people and what they have solved, or brings them up to date. It can run again at any time. Run it after `migrate` when a phase added tables |
+| `npm run seed --workspace backend` | Adds the sample people, what they have solved, the sample jobs, and what employers and admins practice with, or brings them up to date. It can run again at any time. Run it after `migrate` when a phase added tables |
 | `npm run make-admin --workspace backend -- name@example.com` | Makes an existing CompileX account an admin. Two-step sign-in is needed before the admin pages open |
 
 The commands of the judge are in the next section.
@@ -168,7 +168,7 @@ Everything else was tested with the same recipe and the same runner script in Do
 
 Everything here passes with the same login server on a computer (version 2.200.0) and a local Postgres 17. The live project may answer differently.
 
-1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate. The ranking added the tables `activity_days`, `user_badges` and `follows`, and the learning pages added `enrollments` and `passed_lessons`, so a database from before needs both commands again. The other four courses and the tutorials added no table, but the sample people learn in all six courses now. `seed` brings that up to date.
+1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate. The ranking added the tables `activity_days`, `user_badges` and `follows`, and the learning pages added `enrollments` and `passed_lessons`, so a database from before needs both commands again. The other four courses and the tutorials added no table, but the sample people learn in all six courses now. `seed` brings that up to date. The jobs added seven tables: `companies`, `jobs`, `job_skills`, `files`, `applications`, `application_events` and `audit_log`.
 2. Sign up with a new address. The login appears in Supabase with `app_metadata.app = "compilex"`, and Supabase sends no email itself.
 3. A password that is too weak for the rules of the project. We ask for 10 characters, a letter from a to z and a digit. If the project asks for more, the page says so and another password works with the same code. Check the rules under Authentication, Sign In / Providers, Email. If they ask for more than ours, change `newPasswordSchema` and `newPasswordRule` in `shared/src/account.ts`.
 4. Sign in with a password, with an email code, with two-step sign-in, and reset a password.
@@ -176,6 +176,8 @@ Everything here passes with the same login server on a computer (version 2.200.0
 6. Change the password here. It also changes in the other app, which may ask for a new sign-in.
 7. Delete a CompileX account. The login still works in the other app.
 8. Several people sign in within a minute. The login service limits calls per address, and all calls come from the addresses of Vercel.
+
+9. Make the bucket as described under "File storage", before anybody uploads a CV. Then upload one, open it, and look in Supabase under Storage: the file has a random name in the folder `cv`. Its address must not open without a key. Delete the CV, and the file is gone from the bucket too.
 
 ## To test on the live site
 
@@ -194,6 +196,11 @@ The owner of the site does these checks after the last phase, when the site is o
 11. Open the lesson "Pages for everybody" and a tutorial on a real phone. The small pages in them fit, and the buttons for copying work.
 12. Follow parts 4 to 6 of the tutorial "Deploying React Apps with GitHub Actions" once with an own GitHub account and a new public repository. The run on GitHub is the only step of the tutorials that no test can do. Afterwards, the repository can be deleted.
 13. Fill in the form of the tutorial "Building Accessible Web Forms" with a screen reader. It must say the label, the hint and the mistake of each field.
+
+14. Play the story from `DEMO.md` once: post a job as the demo employer, approve it, apply with the sample CV, open the CV and answer.
+15. Upload a PDF of nearly 2 MB as a real learner, from a computer and from a phone. Vercel allows 4.5 MB for each request, so it must pass.
+16. With two real accounts, apply for a job of the other one with an own PDF. The employer can open it. Copy the address of the download within a minute into a browser where somebody else is signed in: it opens nothing. A demo visitor sees neither the job nor the company, and the number of jobs stays the same.
+17. Open the file with all jobs in Excel or Google Sheets. Letters like ü and ব are right, and nothing is calculated.
 
 ## Vercel settings
 

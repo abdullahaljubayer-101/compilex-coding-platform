@@ -143,7 +143,7 @@ IP addresses are stored only as a keyed hash. Limits for minutes and hours are d
 ## The nightly job
 
 1. Moves all dates of the sample world forward by the days since the last move. Totals and streaks of sample people stay the same, and "this week" and "this month" have points again. It runs in the first hour after midnight in Dhaka.
-2. Writes the solved problems, passed lessons, points, streaks, badges and follows of the sample people again, and the challenge of the week if nobody has looked yet.
+2. Writes the solved problems, passed lessons, points, streaks, badges, follows, jobs and applications of the sample people again, makes the practice copies that are missing, and the challenge of the week if nobody has looked yet.
 3. Deletes demo visits that are over, with their files.
 4. Deletes expired sessions, used or expired codes, old counters, old results of the judge, and files that belong to a deleted account.
 

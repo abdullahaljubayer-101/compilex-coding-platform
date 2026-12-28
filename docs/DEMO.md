@@ -101,11 +101,11 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Lessons and quizzes | all, points for learners | `/learn/course/:slug/:lesson` | 7a | yes |
 | Tutorials: read, copy, save | all, saving needs the demo or an account | `/learn/tutorial/:slug` | 7b | yes |
 | Visualizer: six algorithms, own input, speed, single steps | all | `/visualizer` | 7a | yes |
-| Job search, filters, CSV export | all | `/jobs` | 8 | |
-| Apply with the sample CV or an own PDF, follow the automatic answers of a sample job | learner | `/jobs/:id`, `/applications` | 8 | |
-| Company, post and edit a job | employer | `/employer` | 8 | |
-| Read applications, open a CV, change the status | employer | `/employer/jobs/:id` | 8 | |
-| Approve companies and jobs | admin | `/admin/approvals` | 8 | |
+| Job search, filters, CSV export | all | `/jobs` | 8 | yes |
+| Apply with the sample CV or an own PDF, follow the automatic answers of a sample job | learner | `/jobs/:id`, `/applications` | 8 | yes |
+| Company, post and edit a job | employer | `/employer` | 8 | yes |
+| Read applications, open a CV, change the status | employer | `/employer/jobs/:id` | 8 | yes |
+| Approve companies and jobs | admin | `/admin/approvals` | 8 | yes |
 | Assistant: chat, explain, review, convert, problem hints | all | `/assistant`, problem page | 9 | |
 | Manage problems, lessons, tutorials | admin | `/admin/content` | 9 | |
 | Find people, filter by role | admin | `/admin/users` | 3 | yes |

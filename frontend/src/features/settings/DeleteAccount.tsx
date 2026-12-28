@@ -17,7 +17,7 @@ export function DeleteAccount({ user }: { user: SignedInUser }) {
   return (
     <div className="space-y-5">
       <div className="space-y-2 text-sm">
-        <p>Your profile, your settings and everything you did here are deleted at once. Nobody can bring them back.</p>
+        <p>Your profile, your settings, your CVs and applications, your company with its jobs, and everything else you did here are deleted at once. Nobody can bring them back.</p>
         <p className="text-muted-foreground">
           Your login itself stays, because it may also open other apps of our team. If you sign in here again, you start
           with an empty account.

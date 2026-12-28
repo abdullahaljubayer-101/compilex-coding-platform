@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 8: jobs. Phase 7 is approved, with all choices up to 97.
+Phase 8 is finished and waits for approval, together with the choices from 98 in `DECISIONS.md`.
 
 ## Done
 
@@ -43,11 +43,18 @@ Phase 8: jobs. Phase 7 is approved, with all choices up to 97.
 - **Tutorials:** six guides from an empty folder to something that works, with the versions they were written for. A test follows each of them step by step. Everybody can read them, and whoever is signed in or in the demo can save them
 - **Quizzes:** three questions for each lesson. The right answers never reach the browser before an attempt. Points, the day for the streak and Course Finisher come once, also when many attempts arrive at the same moment
 - **Visualizer:** bubble, merge and quick sort, binary search, BFS and DFS with own input, three speeds, pause, and single steps forward and back. It works with the keyboard, and nothing slides for people who do not want movement
+- **Jobs:** search with filters, pages for each job, and a CSV file in which no cell can start a formula
+- **Employers:** present a company, post, change and close jobs, read applications, open CVs and answer. New employers get a private company to practice with
+- **Applications:** with a note and an own PDF or the ready sample CV, every step with its time, and taking it back. Sample jobs answer by themselves
+- **CVs:** in a private bucket, checked by their content, open only for the owner, that employer and an admin, with a link that ends after a minute. Files of deleted CVs, accounts and demo visits leave the storage, also when it did not answer the first time
+- **Approvals:** admins read companies and jobs before others see them, and every decision and every opened CV is written down
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done
 
-- The old pages still show made-up data and are not connected to the API
+- The home page is still the old one
+- The audit log is written, but its page comes with the other admin pages
+- The list of applications of one job has no pages. All of them are shown at once
 - `AiProvider` has no interface yet
 - The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
 - Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
@@ -58,15 +65,15 @@ They stay until their page is rebuilt.
 
 | Problem | Where |
 |---|---|
-| Buttons that do nothing | `/jobs` |
-| Sentences that promise features which are not there yet | `/`, `/jobs` |
+| Sentences that promise features which are not there yet | `/` (the assistant) |
 
 ## Not checked yet
 
 | What | When |
 |---|---|
-| The new tables of the practice pages, the ranking and the learning pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
+| The new tables of the practice pages, the ranking, the learning pages and the jobs in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
+| Saving, opening and deleting a file in the real bucket. The same file server passed in a container | first deployment, list in `HANDOVER.md` |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
 | Gemini's daily limits and today's free models | before the assistant |
@@ -84,6 +91,8 @@ They stay until their page is rebuilt.
 | A Docker machine of the tests can hang on the computers of GitHub. It happened once, on 28 December, with a Java answer that normally takes 3 seconds | The same answer passed 100 of 100 times on another computer, so no limit was changed. The live site does not use Docker. If it happens again, look for the cause |
 | A slow C or C++ answer can pass on a fast computer. Three Sum, Range Sum with Updates and Word Search Tree needed only 2.2 to 3.7 times the time limit on a Mac, and on another computer Two Sum and Recent Items Cache were below 4 times too | All five got larger hidden tests on 28 December. Alone, with nothing else running, every slow C and C++ answer to every problem now needs at least 4.8 times the limit there, and the tests ask for 4 times. The right answers need 18 percent at most, and below 40 percent on the slower computers of GitHub. The five passed in the real sandbox too, see `HANDOVER.md` |
 | The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
+| The free storage has 1 GB and 5 GB of traffic a month, together with the other apps | Our files stay below 500 MB, with 500 downloads a day. The sample CV needs no storage |
+| A PDF can hold something harmful for the program that opens it | We never open or show it, and it is saved as a file. We do not scan for viruses |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
 | The free Supabase project pauses after a quiet week | Health check four times a day. The docs say that a few requests a day are usually enough |
