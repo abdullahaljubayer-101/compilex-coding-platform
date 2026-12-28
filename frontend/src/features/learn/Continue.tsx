@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useMe } from "@/api/me";
 import { Meter } from "@/components/Meter";
+import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { count, lessonPath } from "./describe";
@@ -50,6 +51,9 @@ export function Continue({ learning: { courses, next } }: { learning: Learning }
           <p className="font-medium">Everyone can read the lessons</p>
         )}
         <p className="text-sm leading-6 text-muted-foreground">{describeReader(user?.role)}</p>
+        <p className="text-sm leading-6 text-muted-foreground">
+          Want to see how sorting and searching work? <TextLink to="/visualizer">Open the visualizer</TextLink>
+        </p>
       </div>
     </Panel>
   );

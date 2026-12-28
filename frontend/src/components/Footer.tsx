@@ -8,6 +8,7 @@ const groups = [
       { to: "/practice", label: "Practice" },
       { to: "/compiler", label: "Compiler" },
       { to: "/learn", label: "Learn" },
+      { to: "/visualizer", label: "Visualizer" },
       { to: "/leaderboard", label: "Leaderboard" },
       { to: "/jobs", label: "Jobs" },
     ],

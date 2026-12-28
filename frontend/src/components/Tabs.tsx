@@ -8,9 +8,9 @@ interface TabsProps<Id extends string> {
   onChoose: (id: Id) => void;
 }
 
-/** Buttons in a row, of which one is on. On a phone they are in two columns. */
+/** Buttons in a row, of which one is on. On a phone they are in two columns, and many of them can need two rows. */
 export const Tabs = <Id extends string>({ label, tabs, current, onChoose }: TabsProps<Id>) => (
-  <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-lg border border-compilex-gray-light p-1 sm:inline-flex">
+  <div role="group" aria-label={label} className="grid grid-cols-2 gap-1 rounded-lg border border-compilex-gray-light p-1 sm:inline-flex sm:flex-wrap">
     {tabs.map(({ id, label }) => (
       <button
         key={id}

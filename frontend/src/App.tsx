@@ -27,6 +27,7 @@ const LearnPage = lazy(() => import("@/features/learn/LearnPage"));
 const CoursePage = lazy(() => import("@/features/learn/CoursePage"));
 const LessonPage = lazy(() => import("@/features/learn/LessonPage"));
 const TutorialPage = lazy(() => import("@/features/learn/TutorialPage"));
+const VisualizerPage = lazy(() => import("@/features/visualizer/VisualizerPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,6 +57,7 @@ const App = () => (
         <Route path="/learn/course/:slug" element={<LazyPage title="Course"><CoursePage /></LazyPage>} />
         <Route path="/learn/course/:slug/:lesson" element={<LazyPage title="Lesson"><LessonPage /></LazyPage>} />
         <Route path="/learn/tutorial/:slug" element={<LazyPage title="Tutorial"><TutorialPage /></LazyPage>} />
+        <Route path="/visualizer" element={<LazyPage title="Visualizer"><VisualizerPage /></LazyPage>} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />

@@ -11,6 +11,7 @@ export const pages = [
   { name: "course-not-ready", path: "/learn/course/advanced-react-patterns", heading: "Advanced React Patterns" },
   { name: "lesson", path: "/learn/course/introduction-to-python/lists-and-loops", heading: "Lists and loops" },
   { name: "lesson-typescript", path: "/learn/course/typescript-fundamentals/unions-and-narrowing", heading: "Unions and narrowing" },
+  { name: "visualizer", path: "/visualizer", heading: "Visualizer" },
   { name: "tutorial", path: "/learn/tutorial/css-grid-layout", heading: "CSS Grid Layout Mastery" },
   { name: "leaderboard", path: "/leaderboard", heading: "Leaderboard" },
   { name: "jobs", path: "/jobs", heading: "Tech Jobs Board" },
