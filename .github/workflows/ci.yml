@@ -54,9 +54,14 @@ jobs:
       - run: npm run test --workspace backend -- tests/judge
 
   browser:
-    name: Pages in a real browser
+    name: Pages in a real browser, ${{ matrix.screen }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Downloading the browser takes 30 seconds on most days, and 5 minutes on some.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: [phone, desktop]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -68,17 +73,17 @@ jobs:
       # The tests run real code on the compiler page.
       - run: npm run judge:image --workspace backend
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npm run e2e --workspace e2e -- --project ${{ matrix.screen }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.screen }}
           path: e2e/screenshots
           retention-days: 14
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.screen }}
           path: e2e/playwright-report
           retention-days: 7
 
@@ -95,7 +100,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: screenshots
+          pattern: screenshots-*
+          merge-multiple: true
           path: pictures
       - name: Replace the one commit of the branch
         working-directory: pictures
