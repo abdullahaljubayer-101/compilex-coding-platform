@@ -1,4 +1,4 @@
-import type { Answer, ProfileLinks, Role, Verdict } from "@compilex/shared";
+import type { Answer, Badge, ProfileLinks, Role, Verdict } from "@compilex/shared";
 import type { ColumnType } from "kysely";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { ChallengePurpose } from "../../ports/challenge-repository.ts";
@@ -26,6 +26,7 @@ export interface Tables {
   bookmarks: BookmarkTable;
   xp_events: XpTable;
   activity_days: ActivityTable;
+  user_badges: BadgeTable;
   weekly_challenges: WeeklyChallengeTable;
 }
 
@@ -169,6 +170,12 @@ export interface XpTable {
 interface ActivityTable {
   user_id: string;
   day: string;
+}
+
+interface BadgeTable {
+  user_id: string;
+  badge: Badge;
+  earned_at: Date;
 }
 
 interface WeeklyChallengeTable {

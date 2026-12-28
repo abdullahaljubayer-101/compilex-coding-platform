@@ -43,6 +43,14 @@ export function createMemorySubmissionRepository(run: RunStep): SubmissionReposi
         }));
       }),
 
+    accepted: (ownerId) =>
+      run(({ submissions }) =>
+        [...submissions.values()]
+          .filter(({ userId, verdict }) => userId === ownerId && verdict === "accepted")
+          .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1))
+          .map(({ problemSlug, language, createdAt }) => ({ problemSlug, language, createdAt })),
+      ),
+
     countSolvers: (scope) =>
       run((store) => {
         const people = Map.groupBy(accepted(store, scope.reads), ({ problemSlug }) => problemSlug);

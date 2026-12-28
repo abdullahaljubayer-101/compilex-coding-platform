@@ -1,0 +1,78 @@
+import { levelOf, xpFor, type Badge } from "@compilex/shared";
+import type { Repositories } from "../../ports/database.ts";
+import type { Scope } from "../../ports/scope.ts";
+import type { XpReason } from "../../ports/xp-repository.ts";
+import type { Catalog } from "../practice/catalog.ts";
+import type { ChallengeOfWeek } from "../practice/weekly.ts";
+import { dayOf } from "../days.ts";
+import { earnedBadges } from "./badges.ts";
+
+export interface Reward {
+  xp: number;
+  bonusXp: number;
+  /** The level that was reached with it, if it is a new one. */
+  newLevel: number | null;
+  newBadges: Badge[];
+}
+
+export const noReward: Reward = { xp: 0, bonusXp: 0, newLevel: null, newBadges: [] };
+
+interface RightAnswer {
+  userId: string;
+  slug: string;
+  createdAt: Date;
+  /** The one of the week in which the answer was handed in. */
+  challenge: ChallengeOfWeek;
+}
+
+export interface Rewards {
+  /**
+   * Gives a learner what a right answer brings: points, the day for the streak, and badges.
+   * Call it in the transaction that saved the answer, after `users.lock`. Without the lock, two answers at the same
+   * moment would not know of each other, and a badge that needs both would be missed.
+   */
+  give(repositories: Repositories, scope: Scope, answer: RightAnswer): Promise<Reward>;
+
+  /** Gives every badge that somebody has earned and does not have yet, and returns these. */
+  giveBadges(repositories: Repositories, userId: string): Promise<Badge[]>;
+}
+
+export function createRewards(catalog: Catalog): Rewards {
+  const categoryOf = (slug: string) => catalog.all.find((problem) => problem.slug === slug)?.category;
+
+  async function giveBadges({ submissions, xp, activity, badges }: Repositories, userId: string): Promise<Badge[]> {
+    const answers = await submissions.accepted(userId);
+    const earned = earnedBadges({
+      answers: answers.map((answer) => ({ ...answer, category: categoryOf(answer.problemSlug) })),
+      xp: await xp.list(userId),
+      days: (await activity.days([userId])).get(userId) ?? [],
+    });
+    const known = new Set((await badges.list(userId)).map(({ badge }) => badge));
+    const fresh = earned.filter(({ badge }) => !known.has(badge));
+    for (const badge of fresh) await badges.add(userId, badge);
+    return fresh.map(({ badge }) => badge);
+  }
+
+  return {
+    giveBadges,
+
+    async give(repositories, scope, { userId, slug, createdAt, challenge }) {
+      const { xp, activity } = repositories;
+      const award = async (reason: XpReason, amount: number) =>
+        (await xp.add(scope, { userId, reason, ref: slug, amount, createdAt })) ? amount : 0;
+
+      // Also for a problem that was solved before, because practicing it again is practicing too.
+      await activity.add(userId, dayOf(createdAt));
+      const points = await award("problem_solved", xpFor[catalog.find(slug).difficulty]);
+      const bonusXp = challenge.problemSlug === slug ? await award("weekly_bonus", challenge.bonusXp) : 0;
+      const total = await xp.total(userId);
+      const level = levelOf(total);
+      return {
+        xp: points,
+        bonusXp,
+        newLevel: level > levelOf(total - points - bonusXp) ? level : null,
+        newBadges: await giveBadges(repositories, userId),
+      };
+    },
+  };
+}

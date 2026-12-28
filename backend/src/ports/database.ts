@@ -1,4 +1,5 @@
 import type { ActivityRepository } from "./activity-repository.ts";
+import type { BadgeRepository } from "./badge-repository.ts";
 import type { BookmarkRepository } from "./bookmark-repository.ts";
 import type { ChallengeRepository } from "./challenge-repository.ts";
 import type { DemoVisitRepository } from "./demo-visit-repository.ts";
@@ -33,6 +34,7 @@ export interface Repositories {
   bookmarks: BookmarkRepository;
   xp: XpRepository;
   activity: ActivityRepository;
+  badges: BadgeRepository;
   ranking: RankingRepository;
   weeklyChallenges: WeeklyChallengeRepository;
 }

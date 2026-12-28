@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { answerSchema, codeInputSchema, judgeResultSchema, verdictSchema } from "./judge.ts";
 import { storableTextSchema } from "./people.ts";
-import { standingSchema } from "./ranking.ts";
+import { badgeSchema, standingSchema } from "./ranking.ts";
 
 export const categories = ["algorithms", "data_structures", "frontend", "backend", "database"] as const;
 export const categorySchema = z.enum(categories);
@@ -137,6 +137,9 @@ export const submissionResultSchema = judgeResultSchema.extend({
   xp: z.number(),
   /** Points for the challenge of the week, otherwise 0. */
   bonusXp: z.number(),
+  /** Null when the level stays the same. */
+  newLevel: z.number().nullable(),
+  newBadges: z.array(badgeSchema),
 });
 export type SubmissionResult = z.infer<typeof submissionResultSchema>;
 

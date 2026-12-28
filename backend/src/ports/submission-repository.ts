@@ -24,6 +24,8 @@ export interface Submission {
 
 export type SubmissionSummary = Pick<Submission, "id" | "language" | "verdict" | "passed" | "total" | "createdAt">;
 
+export type AcceptedAnswer = Pick<Submission, "problemSlug" | "language" | "createdAt">;
+
 export interface Solver extends Pick<User, "username" | "displayName" | "isSample"> {
   solvedAt: Date;
 }
@@ -44,6 +46,9 @@ export interface SubmissionRepository {
 
   /** The problems that this person has tried. */
   progress(userId: string): Promise<{ problemSlug: string; isSolved: boolean }[]>;
+
+  /** All right answers of this person, the oldest first. */
+  accepted(userId: string): Promise<AcceptedAnswer[]>;
 
   /** How many different people have solved each problem, inside the scope only. */
   countSolvers(scope: Scope): Promise<Map<string, number>>;

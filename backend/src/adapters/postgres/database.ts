@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import type { Database, Repositories } from "../../ports/database.ts";
 import { createActivityRepository } from "./repositories/activity.ts";
+import { createBadgeRepository } from "./repositories/badges.ts";
 import { createBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createChallengeRepository } from "./repositories/challenges.ts";
 import { createDemoVisitRepository } from "./repositories/demo-visits.ts";
@@ -47,6 +48,7 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     bookmarks: createBookmarkRepository(db),
     xp: createXpRepository(db),
     activity: createActivityRepository(db),
+    badges: createBadgeRepository(db),
     ranking: createRankingRepository(db),
     weeklyChallenges: createWeeklyChallengeRepository(db),
   };

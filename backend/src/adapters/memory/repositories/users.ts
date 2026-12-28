@@ -34,6 +34,9 @@ export function createMemoryUserRepository(run: RunStep): UserRepository {
         return { users: structuredClone(matching.slice(offset, offset + limit)), total: matching.length };
       }),
 
+    // Transactions here always wait for each other.
+    lock: () => Promise.resolve(),
+
     update: (scope, id, changes) =>
       run((store) => {
         const user = store.users.get(id);

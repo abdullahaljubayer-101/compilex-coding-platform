@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listOf, solution, standingOf, startPracticeSite, submit } from "../helpers/solving.ts";
+import { languageOf, listOf, solution, standingOf, startPracticeSite, submit } from "../helpers/solving.ts";
 
 /** Minutes until something happens. The clock of the tests starts on Sunday, 10 January 2027, at noon in Dhaka. */
 const untilMidnight = 12 * 60;
@@ -79,5 +79,42 @@ describe("the own points, level and streak", () => {
       await submit(browser, "three-sum");
       expect((await standingOf(browser)).streak).toEqual({ current: 4, longest: 4, isTodayDone: true });
     }
+  });
+});
+
+describe("levels and badges after an answer", () => {
+  it("are told once, when they are new", async () => {
+    const { signedIn } = await startPracticeSite();
+    const browser = await signedIn();
+    const { weekly } = await listOf(browser);
+    expect(await submit(browser, weekly.slug, solution("wrong", languageOf(weekly.slug)))).toMatchObject({ newLevel: null, newBadges: [] });
+    const first = await submit(browser, weekly.slug);
+    expect(first.newBadges).toEqual(["first_solve", "weekly_winner"]);
+    expect(first.newLevel).toBe(2);
+    expect(await submit(browser, weekly.slug)).toMatchObject({ xp: 0, newLevel: null, newBadges: [] });
+  });
+
+  it("come once when the two answers that they need arrive at the same moment", async () => {
+    const { site, signedIn } = await startPracticeSite();
+    const browser = await signedIn();
+    for (const slug of ["two-sum", "linked-list", "format-a-relative-time"]) await submit(browser, slug);
+    const last = ["parse-a-query-string", "employees-by-department"];
+    const results = await Promise.all([...last, ...last].map((slug) => submit(browser, slug)));
+    expect(results.flatMap(({ newBadges }) => newBadges)).toEqual(["all_categories"]);
+    const kept = await site.database.repositories.badges.list(browser.user.id);
+    expect(kept.filter(({ badge }) => badge === "all_categories")).toHaveLength(1);
+  });
+
+  it("are not for admins", async () => {
+    const { site, signedIn } = await startPracticeSite();
+    const admin = await signedIn({ role: "admin" });
+    expect(await submit(admin, "two-sum")).toMatchObject({ verdict: "accepted", newLevel: null, newBadges: [] });
+    expect(await site.database.repositories.badges.list(admin.user.id)).toEqual([]);
+  });
+
+  it("need no answer that a new demo visit has given already", async () => {
+    const { demo } = await startPracticeSite();
+    const { newBadges } = await submit(await demo(), "three-sum");
+    expect(newBadges).not.toContain("first_solve");
   });
 });

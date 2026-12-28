@@ -21,6 +21,8 @@ export interface XpRepository {
 
   has(userId: string, reason: XpReason, ref: string): Promise<boolean>;
   total(userId: string): Promise<number>;
+  /** The oldest first. */
+  list(userId: string): Promise<XpEvent[]>;
 
   /** How many people got points for the same thing since then, inside the scope only. */
   count(scope: Scope, reason: XpReason, ref: string, since: Date): Promise<number>;

@@ -45,6 +45,8 @@ Bubble, merge and quick sort, binary search, BFS and DFS.
 
 First Solve, 7 Day Streak, 30 Day Streak, Five Languages, All Categories, Weekly Winner (solved a weekly challenge), Course Finisher, 1,000 XP.
 
+A badge stays, also when the streak behind it is over. Course Finisher cannot be earned before the courses are there, and the page says so.
+
 ## Sample world
 
 40 people, 8 companies, 24 jobs, the solved problems of 32 learners and 60 applications, spread over the last 90 days. All marked with a small "Sample" label. Everyone sees it.

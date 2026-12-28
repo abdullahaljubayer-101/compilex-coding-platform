@@ -28,3 +28,30 @@ export const standingSchema = z.object({
   streak: streakSchema,
 });
 export type Standing = z.infer<typeof standingSchema>;
+
+export const badges = [
+  "first_solve",
+  "streak_7",
+  "streak_30",
+  "five_languages",
+  "all_categories",
+  "weekly_winner",
+  "xp_1000",
+  "course_finisher",
+] as const;
+export const badgeSchema = z.enum(badges);
+export type Badge = z.infer<typeof badgeSchema>;
+
+export const badgeInfo: Record<Badge, { name: string; rule: string }> = {
+  first_solve: { name: "First Solve", rule: "Solve your first problem." },
+  streak_7: { name: "7 Day Streak", rule: "Hand in a right answer on 7 days in a row." },
+  streak_30: { name: "30 Day Streak", rule: "Hand in a right answer on 30 days in a row." },
+  five_languages: { name: "Five Languages", rule: "Solve problems in JavaScript, Python, Java, C and C++." },
+  all_categories: { name: "All Categories", rule: "Solve a problem in each of the five categories." },
+  weekly_winner: { name: "Weekly Winner", rule: "Solve the challenge of a week in that week." },
+  xp_1000: { name: "1,000 XP", rule: "Collect 1,000 XP." },
+  course_finisher: { name: "Course Finisher", rule: "Finish a course." },
+};
+
+/** Badges that nobody can earn yet, because their part of the site is not open. */
+export const badgesForLater: readonly Badge[] = ["course_finisher"];

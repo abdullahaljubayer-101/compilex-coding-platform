@@ -72,7 +72,7 @@ The problems themselves are files in `backend/content/problems`, with their text
 |---|---|---|
 | `xp_events` | user_id, reason, ref, workspace_id, amount, created_at | key (user_id, reason, ref): this alone makes XP count once, even when two submissions arrive together. `ref` is the slug of the problem, also for the weekly bonus |
 | `activity_days` | user_id, day | key (user_id, day), Dhaka date. A day with at least one right answer, also to a problem that was solved before |
-| `user_badges` | user_id, badge, earned_at | badge rules live in code |
+| `user_badges` | user_id, badge, earned_at | key (user_id, badge), so a badge counts once and keeps its date. The rules live in `services/ranking/badges.ts` |
 | `follows` | follower_id, followed_id, created_at | |
 
 Totals, ranks, levels, streaks and "weekly improvers" are always calculated from `xp_events` and `activity_days`. No total is stored, so none can be wrong.
@@ -85,6 +85,7 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 - Sample people have XP from very low to high. The lowest have 10, 20 and 40 XP, so one easy problem is enough to pass someone on the first day. The monthly board follows the same rule.
 - A new learner has 0 XP, no badges and no history. Nothing is invented for real people.
 - The weekly bonus counts for a right answer that is submitted in the week, also when the problem was solved before. Each problem gives it once in a lifetime.
+- Points, the day and the badges of an answer are given in the same transaction that saves it. It locks the person first, so two answers at the same moment go one after the other, and a badge that needs both is not missed.
 - Recommended: four unsolved problems from the categories where you solved the fewest, easiest first. The page says so.
 
 ## Learning

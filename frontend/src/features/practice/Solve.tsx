@@ -1,4 +1,5 @@
 import {
+  badgeInfo,
   judgeResultSchema,
   languageNames,
   solutionSchema,
@@ -15,6 +16,7 @@ import { useMe, useSwitchRole } from "@/api/me";
 import { useRefreshPractice, useServerDrafts } from "@/api/practice";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Loading } from "@/components/Page";
+import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { CodeEditor, type CodeEditorHandle, type CodeLanguage } from "@/features/code/CodeEditor";
@@ -23,6 +25,7 @@ import { LanguageField } from "@/features/code/LanguageField";
 import { RunActions, RunButton } from "@/features/code/RunActions";
 import { Headline, RunBox } from "@/features/code/RunBox";
 import { useRun } from "@/features/code/use-run";
+import { badgeIcons } from "@/features/ranking/badge-icons";
 import { readDraft, saveDraft } from "@/lib/drafts";
 import { describeInput } from "./describe-input";
 import type { DraftState } from "./draft-saver";
@@ -162,7 +165,7 @@ function DraftNote({ state }: { state: DraftState }) {
   return <p className="text-sm text-muted-foreground">{text}</p>;
 }
 
-function Earned({ result: { verdict, xp, bonusXp } }: { result: SubmissionResult }) {
+function Earned({ result: { verdict, xp, bonusXp, newLevel, newBadges } }: { result: SubmissionResult }) {
   const { user } = useMe();
   if (verdict !== "accepted") return null;
   if (user?.role === "admin") {
@@ -172,17 +175,25 @@ function Earned({ result: { verdict, xp, bonusXp } }: { result: SubmissionResult
       </Headline>
     );
   }
-  if (xp + bonusXp === 0) {
-    return (
-      <Headline Icon={Trophy} tone="quiet" title="Solved again">
-        You have the points for this problem already. They count once.
-      </Headline>
-    );
-  }
+  const reasons = [xp > 0 && `${xp} XP for solving the problem`, bonusXp > 0 && `${bonusXp} XP for the challenge of the week`];
   return (
-    <Headline Icon={Trophy} tone="good" title={`+${xp + bonusXp} XP`}>
-      {[xp > 0 && `${xp} XP for solving the problem`, bonusXp > 0 && `${bonusXp} XP for the challenge of the week`].filter(Boolean).join(" and ")}
-    </Headline>
+    <>
+      {xp + bonusXp === 0 ? (
+        <Headline Icon={Trophy} tone="quiet" title="Solved again">
+          You have the points for this problem already. They count once.
+        </Headline>
+      ) : (
+        <Headline Icon={Trophy} tone="good" title={`+${xp + bonusXp} XP`}>
+          {reasons.filter(Boolean).join(" and ")}
+          {newLevel !== null && `. You have reached level ${newLevel}!`}
+        </Headline>
+      )}
+      {newBadges.map((badge) => (
+        <Headline key={badge} Icon={badgeIcons[badge]} tone="good" title={`New badge: ${badgeInfo[badge].name}`}>
+          <TextLink to={`/people/${user?.username}`}>See all your badges</TextLink>
+        </Headline>
+      ))}
+    </>
   );
 }
 

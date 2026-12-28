@@ -4,6 +4,7 @@ import * as people from "./0002-people.ts";
 import * as judge from "./0003-judge.ts";
 import * as practice from "./0004-practice.ts";
 import * as streaks from "./0005-streaks.ts";
+import * as badges from "./0006-badges.ts";
 
 /** Runs in this order. Add new ones at the end and never change one that has run on the live database. */
 export const migrations: Record<string, Migration> = {
@@ -12,4 +13,5 @@ export const migrations: Record<string, Migration> = {
   "0003-judge": judge,
   "0004-practice": practice,
   "0005-streaks": streaks,
+  "0006-badges": badges,
 };

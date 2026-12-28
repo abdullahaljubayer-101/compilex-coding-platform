@@ -65,6 +65,11 @@ export function createUserRepository(db: Kysely<Tables>): UserRepository {
       return { users: rows.map(toUser), total: Number(total) };
     },
 
+    async lock(id) {
+      // Weaker than "for update", so others can still add rows that belong to this person.
+      await db.selectFrom("users").select("id").where("id", "=", id).forNoKeyUpdate().execute();
+    },
+
     async update(scope, id, changes) {
       if (scope.writes === null) return "not_found";
       try {

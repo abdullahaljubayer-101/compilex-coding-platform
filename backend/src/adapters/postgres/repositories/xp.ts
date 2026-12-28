@@ -34,6 +34,17 @@ export function createXpRepository(db: Kysely<Tables>): XpRepository {
       return Number(total);
     },
 
+    async list(userId) {
+      const rows = await db
+        .selectFrom("xp_events")
+        .select(["reason", "ref", "amount", "created_at"])
+        .where("user_id", "=", userId)
+        .orderBy("created_at")
+        .orderBy("ref")
+        .execute();
+      return rows.map(({ created_at, ...row }) => ({ ...row, userId, createdAt: created_at }));
+    },
+
     async count(scope, reason, ref, since) {
       const { people } = await db
         .selectFrom("xp_events")

@@ -1,3 +1,4 @@
+import type { EarnedBadge } from "../../ports/badge-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { Challenge } from "../../ports/challenge-repository.ts";
 import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
@@ -32,6 +33,7 @@ export interface Store {
   bookmarks: Map<string, { userId: string; type: BookmarkType; id: string; createdAt: Date }>;
   xp: Map<string, XpEvent & { workspaceId: string }>;
   activityDays: Map<string, { userId: string; day: string }>;
+  badges: Map<string, EarnedBadge & { userId: string }>;
   weeklyChallenges: Map<string, WeeklyChallenge>;
 }
 
@@ -53,6 +55,7 @@ export function emptyStore(): Store {
     bookmarks: new Map(),
     xp: new Map(),
     activityDays: new Map(),
+    badges: new Map(),
     weeklyChallenges: new Map(),
   };
 }
@@ -77,7 +80,7 @@ export function removeUser(store: Store, id: string): void {
   store.users.delete(id);
   store.twoFactor.delete(id);
   removeWhere(store.sessions, (session) => session.userId === id);
-  for (const own of [store.recoveryCodes, store.submissions, store.drafts, store.bookmarks, store.xp, store.activityDays]) {
+  for (const own of [store.recoveryCodes, store.submissions, store.drafts, store.bookmarks, store.xp, store.activityDays, store.badges]) {
     removeWhere<{ userId: string }>(own, ({ userId }) => userId === id);
   }
 }

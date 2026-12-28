@@ -1,5 +1,6 @@
 import type { Database, Repositories } from "../../ports/database.ts";
 import { createMemoryActivityRepository } from "./repositories/activity.ts";
+import { createMemoryBadgeRepository } from "./repositories/badges.ts";
 import { createMemoryBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createMemoryChallengeRepository } from "./repositories/challenges.ts";
 import { createMemoryDemoVisitRepository } from "./repositories/demo-visits.ts";
@@ -61,6 +62,7 @@ function createRepositories(run: RunStep): Repositories {
     bookmarks: createMemoryBookmarkRepository(run),
     xp: createMemoryXpRepository(run),
     activity: createMemoryActivityRepository(run),
+    badges: createMemoryBadgeRepository(run),
     ranking: createMemoryRankingRepository(run),
     weeklyChallenges: createMemoryWeeklyChallengeRepository(run),
   };

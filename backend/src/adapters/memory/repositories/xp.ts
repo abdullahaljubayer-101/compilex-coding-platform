@@ -21,6 +21,14 @@ export function createMemoryXpRepository(run: RunStep): XpRepository {
         [...xp.values()].filter(({ userId }) => userId === ownerId).reduce((total, { amount }) => total + amount, 0),
       ),
 
+    list: (ownerId) =>
+      run(({ xp }) =>
+        [...xp.values()]
+          .filter(({ userId }) => userId === ownerId)
+          .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.ref < b.ref ? -1 : 1))
+          .map(({ workspaceId, ...event }) => event),
+      ),
+
     count: (scope, reason, ref, since) =>
       run(
         ({ xp }) =>

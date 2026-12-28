@@ -28,6 +28,7 @@ import { createPracticeService, type PracticeService } from "./practice/practice
 import { createSolutionService, type SolutionService } from "./practice/solutions.ts";
 import { createWeeklyChallenges } from "./practice/weekly.ts";
 import { createRankingService } from "./ranking/ranking.ts";
+import { createRewards } from "./ranking/rewards.ts";
 import { createSampleWorld, type SampleWorld } from "./sample-world.ts";
 import { createSecrets, type SecretKeys } from "./secrets.ts";
 import { createSessionService, type SessionService } from "./sessions.ts";
@@ -104,6 +105,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const answers = createAnswerJudge({ codeRuns, savedResults: repositories.savedResults, secrets, clock });
   const catalog = createCatalog(settings.testSeed);
   const weekly = createWeeklyChallenges(catalog, repositories);
+  const rewards = createRewards(catalog);
   const ranking = createRankingService(repositories, clock);
   const sampleWorld = createSampleWorld(database, catalog, weekly, clock);
 
@@ -117,10 +119,10 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     account: createAccountService({ repositories, auth, twoStep, mailer, clock, requirePassword, runInBackground }),
     people: createPeopleService(repositories, clock),
     sampleWorld,
-    demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog) }),
+    demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog, rewards) }),
     codeRuns,
     practice: createPracticeService({ catalog, weekly, ranking, repositories, clock }),
-    solutions: createSolutionService({ catalog, weekly, answers, database, secrets, clock }),
+    solutions: createSolutionService({ catalog, weekly, answers, rewards, database, secrets, clock }),
     ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),
     nightly: createNightlyJob({ database, sampleWorld, clock }),
   };

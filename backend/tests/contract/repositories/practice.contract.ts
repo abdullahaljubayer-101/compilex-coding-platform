@@ -77,17 +77,31 @@ export function describePractice(database: () => Database) {
         ]);
       });
 
+      it("are read oldest first when only the right ones count", async () => {
+        const { submissions } = repositories;
+        const first = aSubmission(nadia, { problemSlug: "three-sum", language: "c", createdAt: day(1) });
+        for (const submission of [aSubmission(nadia, { createdAt: day(2) }), first, aSubmission(nadia, { verdict: "time_limit" }), aSubmission(omar)]) {
+          await submissions.save(realScope, submission);
+        }
+        expect(await submissions.accepted(nadia.id)).toEqual([
+          { problemSlug: "three-sum", language: "c", createdAt: day(1) },
+          { problemSlug: "two-sum", language: "python", createdAt: day(2) },
+        ]);
+      });
+
       it("disappear with their owner, like everything else of the practice pages", async () => {
-        const { users, submissions, drafts, bookmarks, xp, activity } = repositories;
+        const { users, submissions, drafts, bookmarks, xp, activity, badges } = repositories;
         const submission = aSubmission(nadia);
         await submissions.save(realScope, submission);
         await drafts.save(nadia.id, "two-sum", { language: "c", code: "x", updatedAt: day(1) });
         await bookmarks.add(nadia.id, "problem", "two-sum", day(1));
         await xp.add(realScope, { userId: nadia.id, reason: "problem_solved", ref: "two-sum", amount: 50, createdAt: day(1) });
         await activity.add(nadia.id, "2027-01-01");
+        await badges.add(nadia.id, { badge: "first_solve", earnedAt: day(1) });
         await users.remove(realScope, nadia.id);
 
         expect(await activity.days([nadia.id])).toEqual(new Map());
+        expect(await badges.list(nadia.id)).toEqual([]);
         expect(await submissions.find(nadia.id, submission.id)).toBeNull();
         expect(await submissions.countSolvers(realScope)).toEqual(new Map());
         expect(await drafts.list(nadia.id, "two-sum")).toEqual([]);
@@ -112,6 +126,8 @@ export function describePractice(database: () => Database) {
         expect(await xp.add(realScope, { ...solved, ref: "three-sum", amount: 100 })).toBe(true);
         expect(await xp.total(nadia.id)).toBe(200);
         expect(await xp.total(omar.id)).toBe(0);
+        expect((await xp.list(nadia.id)).map(({ amount }) => amount).toSorted()).toEqual([100, 50, 50]);
+        expect(await xp.list(omar.id)).toEqual([]);
       });
 
       it("are given once by transactions that overlap", async () => {

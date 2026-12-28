@@ -42,6 +42,9 @@ export interface UserRepository {
   /** Newest first. `total` counts everyone who matches, inside the scope only. */
   list(scope: Scope, query: UserQuery): Promise<{ users: User[]; total: number }>;
 
+  /** Until this transaction ends, others that lock the same person wait. So what one person does happens in order. */
+  lock(id: string): Promise<void>;
+
   /** Changes only rows of the workspace that the scope writes to. */
   update(scope: Scope, id: string, changes: UserChanges): Promise<"saved" | "username_taken" | "not_found">;
 

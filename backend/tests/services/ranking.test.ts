@@ -1,6 +1,7 @@
 import { levelOf, levelStartsAt } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { dayOf, daysLater, monthOf, startOf, weekOf } from "../../src/services/days.ts";
+import { earnedBadges, type History } from "../../src/services/ranking/badges.ts";
 import { streakOf } from "../../src/services/ranking/streaks.ts";
 
 describe("a level", () => {
@@ -40,5 +41,54 @@ describe("a streak", () => {
     ["a new start after a gap yesterday", ["2027-02-27", "2027-02-28", "2027-03-02"], 1, 2, true],
   ])("with %s", (_what, days, current, longest, isTodayDone) => {
     expect(streakOf(days, today)).toEqual({ current, longest, isTodayDone });
+  });
+});
+
+describe("badges", () => {
+  const at = (day: string) => new Date(`${day}T06:00:00Z`);
+  const answer = (day: string, language: History["answers"][number]["language"], category: History["answers"][number]["category"]) => ({
+    ...{ language, category },
+    createdAt: at(day),
+  });
+  const points = (day: string, amount: number, reason: "problem_solved" | "weekly_bonus" = "problem_solved") => ({
+    ...{ amount, reason },
+    createdAt: at(day),
+  });
+  const inARow = (count: number, first = "2027-01-01") => Array.from({ length: count }, (_, index) => daysLater(first, index));
+  const nothing: History = { answers: [], xp: [], days: [] };
+  const earned = (history: Partial<History>) =>
+    Object.fromEntries(earnedBadges({ ...nothing, ...history }).map(({ badge, earnedAt }) => [badge, dayOf(earnedAt)]));
+
+  it("are not there without a reason", () => {
+    expect(earned({})).toEqual({});
+  });
+
+  it("come for the first answer, and for the last missing language and category", () => {
+    const answers = [
+      answer("2027-01-01", "javascript", "frontend"),
+      answer("2027-01-02", "python", "algorithms"),
+      answer("2027-01-02", "sql", "database"),
+      answer("2027-01-03", "java", "data_structures"),
+      answer("2027-01-04", "c", "algorithms"),
+      answer("2027-01-05", "javascript", "backend"),
+    ];
+    expect(earned({ answers })).toEqual({ first_solve: "2027-01-01", all_categories: "2027-01-05" });
+    // SQL is not one of the five languages, and a problem that is gone has no category.
+    const all = [...answers, answer("2027-01-06", "cpp", undefined), answer("2027-01-07", "cpp", "algorithms")];
+    expect(earned({ answers: all })).toEqual({ first_solve: "2027-01-01", all_categories: "2027-01-05", five_languages: "2027-01-06" });
+  });
+
+  it("come on the 7th and the 30th day in a row, and stay after the streak is over", () => {
+    expect(earned({ days: inARow(6) })).toEqual({});
+    expect(earned({ days: inARow(7) })).toEqual({ streak_7: "2027-01-07" });
+    expect(earned({ days: [...inARow(29), "2027-03-01"] })).toEqual({ streak_7: "2027-01-07" });
+    expect(earned({ days: inARow(30) })).toEqual({ streak_7: "2027-01-07", streak_30: "2027-01-30" });
+    expect(earned({ days: [...inARow(6), ...inARow(6, "2027-01-08")] })).toEqual({});
+  });
+
+  it("come with 1,000 XP and with the challenge of a week", () => {
+    const xp = [points("2027-01-01", 900), points("2027-01-02", 50, "weekly_bonus"), points("2027-01-03", 49)];
+    expect(earned({ xp })).toEqual({ weekly_winner: "2027-01-02" });
+    expect(earned({ xp: [...xp, points("2027-01-04", 1)] })).toEqual({ weekly_winner: "2027-01-02", xp_1000: "2027-01-04" });
   });
 });

@@ -5,6 +5,7 @@ import type { Scope } from "../../ports/scope.ts";
 import type { NewUser } from "../../ports/user-repository.ts";
 import { dayOf, daysLater, momentOf } from "../days.ts";
 import { sampleId } from "../people/samples.ts";
+import type { Rewards } from "../ranking/rewards.ts";
 import type { Catalog } from "./catalog.ts";
 
 export type DemoHistory = (repositories: Repositories, scope: Scope, learner: NewUser) => Promise<void>;
@@ -12,8 +13,9 @@ export type DemoHistory = (repositories: Repositories, scope: Scope, learner: Ne
 const hour = 60 * 60_000;
 
 /** Gives the learner of a new demo visit some solved problems, a draft and bookmarks. Call it in a transaction. */
-export function createDemoHistory(catalog: Catalog): DemoHistory {
-  return async ({ submissions, xp, activity, drafts, bookmarks }, scope, learner) => {
+export function createDemoHistory(catalog: Catalog, { giveBadges }: Pick<Rewards, "giveBadges">): DemoHistory {
+  return async (repositories, scope, learner) => {
+    const { submissions, xp, activity, drafts, bookmarks } = repositories;
     const before = (hours: number) => new Date(learner.createdAt.getTime() - hours * hour);
     const mine = { userId: learner.id };
 
@@ -37,6 +39,7 @@ export function createDemoHistory(catalog: Catalog): DemoHistory {
       await xp.add(scope, { ...mine, reason: "problem_solved", ref: slug, amount, createdAt });
       await activity.add(learner.id, day);
     }
+    await giveBadges(repositories, learner.id);
     const { slug, ...draft } = demoDraft;
     await drafts.save(learner.id, slug, { ...draft, updatedAt: before(2) });
     for (const marked of demoBookmarks) await bookmarks.add(learner.id, "problem", marked, before(3));

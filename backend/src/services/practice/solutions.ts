@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
   judgeResultSchema,
-  xpFor,
   type JobEvent,
   type JudgeResult,
   type Solution,
@@ -19,8 +18,8 @@ import type { SubmissionSummary } from "../../ports/submission-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
 import type { AnswerJudge } from "../judge/answers.ts";
 import type { Runner } from "../judge/quota.ts";
+import { noReward, type Rewards } from "../ranking/rewards.ts";
 import type { Secrets } from "../secrets.ts";
-import { dayOf } from "../days.ts";
 import type { Catalog } from "./catalog.ts";
 import type { WeeklyChallenges } from "./weekly.ts";
 
@@ -28,7 +27,7 @@ import type { WeeklyChallenges } from "./weekly.ts";
 export interface SolutionService {
   /** Only the examples. Nothing is kept. */
   run(runner: Runner, slug: string, solution: Solution): AsyncIterable<JobEvent<JudgeResult>>;
-  /** All tests. The answer is kept, and the first right one brings points. */
+  /** All tests. The answer is kept, and a right one can bring points and badges. */
   submit(scope: Scope, runner: Runner, slug: string, solution: Solution): AsyncIterable<JobEvent<SubmissionResult>>;
   list(user: User, slug: string): Promise<z.infer<typeof submissionListSchema>>;
   /** The answer of somebody else does not exist for the reader. */
@@ -39,6 +38,7 @@ interface Parts {
   catalog: Catalog;
   weekly: WeeklyChallenges;
   answers: AnswerJudge;
+  rewards: Rewards;
   database: Database;
   secrets: Secrets;
   clock: Clock;
@@ -46,7 +46,7 @@ interface Parts {
 
 const shownAtOnce = 20;
 
-export function createSolutionService({ catalog, weekly, answers, database, secrets, clock }: Parts): SolutionService {
+export function createSolutionService({ catalog, weekly, answers, rewards, database, secrets, clock }: Parts): SolutionService {
   const { submissions } = database.repositories;
 
   return {
@@ -55,7 +55,6 @@ export function createSolutionService({ catalog, weekly, answers, database, secr
 
     async *submit(scope, runner, slug, answer) {
       const problem = catalog.prepare(slug);
-      const { difficulty } = catalog.find(slug);
       const { user } = runner;
       // Whoever hands in before the end of the week is in time, however long the judge needs.
       const createdAt = clock();
@@ -63,6 +62,8 @@ export function createSolutionService({ catalog, weekly, answers, database, secr
 
       yield* answers.judge({ runner, problem, answer, mode: "all" }, (result) =>
         database.transaction(async (repositories) => {
+          const earnsPoints = result.verdict === "accepted" && canEarn(user);
+          if (earnsPoints) await repositories.users.lock(user.id);
           const submissionId = await repositories.submissions.save(scope, {
             id: randomUUID(),
             userId: user.id,
@@ -76,17 +77,10 @@ export function createSolutionService({ catalog, weekly, answers, database, secr
             result: JSON.stringify(result),
             createdAt,
           });
-          const award = async (reason: "problem_solved" | "weekly_bonus", amount: number) =>
-            (await repositories.xp.add(scope, { userId: user.id, reason, ref: slug, amount, createdAt })) ? amount : 0;
-          const earnsPoints = result.verdict === "accepted" && canEarn(user);
-          // Also for a problem that was solved before, because practicing it again is practicing too.
-          if (earnsPoints) await repositories.activity.add(user.id, dayOf(createdAt));
-          return {
-            ...result,
-            submissionId,
-            xp: earnsPoints ? await award("problem_solved", xpFor[difficulty]) : 0,
-            bonusXp: earnsPoints && challenge.problemSlug === slug ? await award("weekly_bonus", challenge.bonusXp) : 0,
-          };
+          const reward = earnsPoints
+            ? await rewards.give(repositories, scope, { userId: user.id, slug, createdAt, challenge })
+            : noReward;
+          return { ...result, submissionId, ...reward };
         }),
       );
     },

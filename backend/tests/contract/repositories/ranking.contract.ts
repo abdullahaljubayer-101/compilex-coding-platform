@@ -36,6 +36,38 @@ export function describeRanking(database: () => Database) {
       });
     });
 
+    describe("badges", () => {
+      it("are given once and keep their first date, also when many requests arrive at the same moment", async () => {
+        const { badges } = repositories;
+        const [nadia, omar] = [await learner(realScope, "nadia"), await learner(realScope, "omar")];
+        await badges.add(nadia.id, { badge: "streak_7", earnedAt: day(7) });
+        await Promise.all([1, 2, 3, 4].map(() => badges.add(nadia.id, { badge: "first_solve", earnedAt: day(1) })));
+        await badges.add(nadia.id, { badge: "first_solve", earnedAt: day(9) });
+        expect(await badges.list(nadia.id)).toEqual([
+          { badge: "first_solve", earnedAt: day(1) },
+          { badge: "streak_7", earnedAt: day(7) },
+        ]);
+        expect(await badges.list(omar.id)).toEqual([]);
+      });
+    });
+
+    describe("a locked person", () => {
+      it("makes transactions wait, so each one knows what the one before did", async () => {
+        const nadia = await learner(realScope, "nadia");
+        const seen = await Promise.all(
+          Array.from({ length: 8 }, (_, index) =>
+            database().transaction(async (own) => {
+              await own.users.lock(nadia.id);
+              const before = (await own.xp.list(nadia.id)).length;
+              await own.xp.add(realScope, { userId: nadia.id, reason: "problem_solved", ref: `problem-${index}`, amount: 50, createdAt: day(1) });
+              return before;
+            }),
+          ),
+        );
+        expect(seen.toSorted()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+      });
+    });
+
     describe("the place of a person", () => {
       it("is shared by people with the same points, and the next one comes after all of them", async () => {
         const { ranking } = repositories;
