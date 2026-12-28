@@ -1,3 +1,4 @@
+import { publicProfileSchema } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { courses, paths, tutorials } from "../../content/courses/index.ts";
 import { limits } from "../../src/policies/limits.ts";
@@ -276,6 +277,24 @@ describe("the first look", () => {
     expect(seen.next).toBeNull();
     expect([...seen.courses, ...seen.paths].some(({ isEnrolled }) => isEnrolled)).toBe(false);
     expect(seen.courses.some(({ passed, isSaved }) => passed > 0 || isSaved)).toBe(false);
+  });
+});
+
+describe("the profile", () => {
+  const coursesOf = async (browser: Browser, username: string) =>
+    publicProfileSchema.parse((await browser.get(`/people/${username}`)).body).learner?.courses;
+
+  it("shows the started courses of a learner, and nothing for somebody who has started none", async () => {
+    const { signedIn, demo } = await startPracticeSite();
+    const [nadia, reader] = [await signedIn({ username: "nadia" }), await signedIn({ username: "reader" })];
+    expect(await coursesOf(nadia, "nadia")).toEqual([]);
+    await answer(nadia, python.slug, first);
+    await put(nadia, `/enrollments/course/${typescript.slug}`);
+    expect(await coursesOf(reader, "nadia")).toEqual([
+      { slug: python.slug, title: python.title, lessons: 5, passed: 1 },
+      { slug: typescript.slug, title: typescript.title, lessons: 5, passed: 0 },
+    ]);
+    expect(await coursesOf(await demo(), "demo-learner")).toEqual([{ slug: python.slug, title: python.title, lessons: 5, passed: 2 }]);
   });
 });
 

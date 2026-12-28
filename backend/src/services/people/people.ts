@@ -13,6 +13,7 @@ import type { Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { dayOf } from "../days.ts";
+import { library } from "../learning/library.ts";
 import type { Catalog } from "../practice/catalog.ts";
 import type { RankingService } from "../ranking/ranking.ts";
 
@@ -37,7 +38,7 @@ interface Parts {
 }
 
 export function createPeopleService({ catalog, ranking, repositories, clock }: Parts): PeopleService {
-  const { users, submissions, badges, follows } = repositories;
+  const { users, submissions, learning, badges, follows } = repositories;
 
   async function find(scope: Scope, reader: User | null, username: string): Promise<User> {
     const user = storableTextSchema.safeParse(username).success ? await users.findByUsername(scope, username) : null;
@@ -60,11 +61,18 @@ export function createPeopleService({ catalog, ranking, repositories, clock }: P
       const solvedAt = solved.get(slug);
       return solvedAt ? [{ slug, title, solvedAt: solvedAt.toISOString() }] : [];
     });
+    const [passed, enrollments] = await Promise.all([learning.passed(person.id), learning.enrollments(person.id)]);
+    const courses = library.courses.flatMap(({ slug, title, lessons }) => {
+      const count = lessons.filter((lesson) => passed.some((entry) => entry.course === slug && entry.lesson === lesson.slug)).length;
+      const isStarted = count > 0 || enrollments.some((entry) => entry.type === "course" && entry.slug === slug);
+      return isStarted ? [{ slug, title, lessons: lessons.length, passed: count }] : [];
+    });
     return {
       standing,
       solved: problems.length,
       problems: catalog.all.length,
       lastSolved: problems.toSorted((a, b) => (a.solvedAt < b.solvedAt ? 1 : -1)).slice(0, solvedShown),
+      courses,
       badges: (await badges.list(person.id)).map(({ badge, earnedAt }) => ({ badge, earnedOn: dayOf(earnedAt) })),
       ...(await follows.count(scope, reader?.id ?? null, person.id)),
       isFollowed: reader !== null && (await follows.followedBy(scope, reader.id)).includes(person.id),

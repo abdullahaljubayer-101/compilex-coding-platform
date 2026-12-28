@@ -13,6 +13,8 @@ test("the own profile shows points, the streak, and every badge with the way to 
   await expect(points).toContainText("Level 2");
   await expect(points).toContainText("Your streak of 3 days is alive");
 
+  await expect(page.getByRole("region", { name: "Courses" })).toContainText("2 of 5 lessons passed");
+
   const list = page.getByRole("region", { name: "Badges" });
   await expect(list.getByRole("listitem")).toHaveCount(badges.length);
   await expect(list.getByRole("listitem").filter({ hasText: "not earned yet" })).toHaveCount(badges.length - 1);

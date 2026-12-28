@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client";
 import { useMe } from "@/api/me";
 import { usePerson } from "@/api/people";
 import { LoadFailed } from "@/components/LoadFailed";
+import { Meter } from "@/components/Meter";
 import { Notice } from "@/components/Notice";
 import { Loading, Page } from "@/components/Page";
 import { Initials, RoleBadge, SampleBadge } from "@/components/PersonBadges";
@@ -111,7 +112,7 @@ const Count = ({ of, one, many }: { of: number; one: string; many: string }) => 
 );
 
 function Learner({ learner, isYou }: { learner: LearnerProfile; isYou: boolean }) {
-  const { standing, solved, problems, badges, lastSolved } = learner;
+  const { standing, solved, problems, badges, lastSolved, courses } = learner;
   const { xp, rank, people, streak } = standing;
   return (
     <>
@@ -142,36 +143,64 @@ function Learner({ learner, isYou }: { learner: LearnerProfile; isYou: boolean }
             <p className="text-muted-foreground">No badges yet.</p>
           )}
         </Panel>
-        <Panel aria-labelledby="solved" className="space-y-5">
-          <h2 id="solved" className="text-lg font-semibold">
-            Solved last
-          </h2>
-          {lastSolved.length > 0 && (
-            <ul className="space-y-3">
-              {lastSolved.map(({ slug, title, solvedAt }) => (
-                <li key={slug}>
-                  <TextLink to={`/practice/problem/${slug}`}>{title}</TextLink>
-                  <time dateTime={solvedAt} className="block text-sm text-muted-foreground">
-                    {formatAgo(solvedAt)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          )}
-          {lastSolved.length === 0 && !isYou && (
-            <p className="text-muted-foreground">Nothing yet.{xp > 0 && " These points come from quizzes in the lessons."}</p>
-          )}
-          {lastSolved.length === 0 && isYou && (
-            <>
-              <p className="text-gray-300">Your first right answer brings points, a badge and a place on the leaderboard.</p>
-              <Button asChild>
-                <Link to="/practice?tab=recommended">Find a first problem</Link>
-              </Button>
-            </>
-          )}
-        </Panel>
+        <div className="space-y-6">
+          <Panel aria-labelledby="solved" className="space-y-5">
+            <h2 id="solved" className="text-lg font-semibold">
+              Solved last
+            </h2>
+            {lastSolved.length > 0 && (
+              <ul className="space-y-3">
+                {lastSolved.map(({ slug, title, solvedAt }) => (
+                  <li key={slug}>
+                    <TextLink to={`/practice/problem/${slug}`}>{title}</TextLink>
+                    <time dateTime={solvedAt} className="block text-sm text-muted-foreground">
+                      {formatAgo(solvedAt)}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {lastSolved.length === 0 && !isYou && (
+              <p className="text-muted-foreground">Nothing yet.{xp > 0 && " These points come from quizzes in the lessons."}</p>
+            )}
+            {lastSolved.length === 0 && isYou && (
+              <>
+                <p className="text-gray-300">Your first right answer brings points, a badge and a place on the leaderboard.</p>
+                <Button asChild>
+                  <Link to="/practice?tab=recommended">Find a first problem</Link>
+                </Button>
+              </>
+            )}
+          </Panel>
+          <Courses courses={courses} isYou={isYou} />
+        </div>
       </div>
     </>
+  );
+}
+
+function Courses({ courses, isYou }: { courses: LearnerProfile["courses"]; isYou: boolean }) {
+  if (courses.length === 0 && !isYou) return null;
+  return (
+    <Panel aria-labelledby="courses" className="space-y-5">
+      <h2 id="courses" className="text-lg font-semibold">
+        Courses
+      </h2>
+      {courses.length === 0 && (
+        <p className="text-gray-300">
+          Nothing started yet. <TextLink to="/learn">Look at the courses</TextLink>
+        </p>
+      )}
+      <ul className="space-y-4 empty:hidden">
+        {courses.map(({ slug, title, lessons, passed }) => (
+          <li key={slug} className="space-y-2">
+            <TextLink to={`/learn/course/${slug}`}>{title}</TextLink>
+            <Meter part={passed / lessons} />
+            <p className="text-sm text-muted-foreground">{passed === lessons ? "Finished" : `${passed} of ${lessons} lessons passed`}</p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }
 
