@@ -27,6 +27,12 @@ export const learningRoutes = ({ learning, quizzes }: Pick<Services, "learning" 
     handle: (request) => learning.lesson(readerOf(request.caller), slugOf(request), lessonOf(request)),
   }),
   route({
+    method: "get",
+    path: "/tutorials/:slug",
+    allow: "learning.read",
+    handle: (request) => learning.tutorial(readerOf(request.caller), slugOf(request)),
+  }),
+  route({
     method: "post",
     path: "/courses/:slug/lessons/:lesson/quiz",
     allow: "learning.keep",
@@ -48,16 +54,18 @@ export const learningRoutes = ({ learning, quizzes }: Pick<Services, "learning" 
       handle: (request) => learning.setEnrolled(request.caller.scope, userOf(request), type, slugOf(request), false),
     }),
   ]),
-  route({
-    method: "put",
-    path: "/bookmarks/course/:slug",
-    allow: "learning.keep",
-    handle: (request) => learning.setSaved(userOf(request), slugOf(request), true),
-  }),
-  route({
-    method: "delete",
-    path: "/bookmarks/course/:slug",
-    allow: "learning.keep",
-    handle: (request) => learning.setSaved(userOf(request), slugOf(request), false),
-  }),
+  ...(["course", "tutorial"] as const).flatMap((type) => [
+    route({
+      method: "put",
+      path: `/bookmarks/${type}/:slug`,
+      allow: "learning.keep",
+      handle: (request) => learning.setSaved(userOf(request), type, slugOf(request), true),
+    }),
+    route({
+      method: "delete",
+      path: `/bookmarks/${type}/:slug`,
+      allow: "learning.keep",
+      handle: (request) => learning.setSaved(userOf(request), type, slugOf(request), false),
+    }),
+  ]),
 ];

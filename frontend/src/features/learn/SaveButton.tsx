@@ -1,27 +1,31 @@
-import type { CourseSummary } from "@compilex/shared";
 import { Bookmark } from "lucide-react";
 import { messageOf } from "@/api/client";
-import { useSaveCourse } from "@/api/learning";
+import { useSave } from "@/api/learning";
 import { useMe } from "@/api/me";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-/** Only for signed-in people, because nobody else has a place for saved courses. */
-export function SaveButton({ course }: { course: Pick<CourseSummary, "slug" | "title" | "isSaved"> }) {
+interface Props {
+  type: "course" | "tutorial";
+  item: { slug: string; title: string; isSaved: boolean };
+}
+
+/** Only for signed-in people, because nobody else has a list of saved things. */
+export function SaveButton({ type, item }: Props) {
   const { user } = useMe();
-  const save = useSaveCourse(course.slug);
+  const save = useSave(type, item.slug);
   const { toast } = useToast();
   if (!user) return null;
 
   // The new state shows at once, before the answer of the API is there.
-  const isSaved = save.isPending ? save.variables : course.isSaved;
+  const isSaved = save.isPending ? save.variables : item.isSaved;
   return (
     <Button
       variant="ghost"
       size="icon"
       aria-pressed={isSaved}
-      aria-label={`Save ${course.title}`}
+      aria-label={`Save ${item.title}`}
       onClick={() =>
         !save.isPending && save.mutate(!isSaved, { onError: (error) => toast({ title: "Not saved", description: messageOf(error) }) })
       }

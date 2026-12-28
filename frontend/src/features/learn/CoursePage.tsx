@@ -65,7 +65,7 @@ function Heading({ course }: { course: CourseDetails }) {
           <h1 className="text-2xl font-bold text-balance md:text-3xl">{title}</h1>
           <p className="text-sm text-muted-foreground">Written by the CompileX Team</p>
         </div>
-        <SaveButton course={course} />
+        <SaveButton type="course" item={course} />
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
         <LevelLabel level={level} />

@@ -1,4 +1,4 @@
-import { courseSchema, learningSchema, lessonSchema, quizResultSchema, type QuizResult } from "@compilex/shared";
+import { courseSchema, learningSchema, lessonSchema, quizResultSchema, tutorialSchema, type QuizResult } from "@compilex/shared";
 import { courses } from "../../content/courses/index.ts";
 import type { Browser } from "./start-site.ts";
 
@@ -20,6 +20,7 @@ export const learningOf = async (browser: Browser) => learningSchema.parse((awai
 export const courseOf = async (browser: Browser, slug: string) => courseSchema.parse((await browser.get(`/courses/${slug}`)).body);
 export const lessonOf = async (browser: Browser, course: string, lesson: string) =>
   lessonSchema.parse((await browser.get(`/courses/${course}/lessons/${lesson}`)).body);
+export const tutorialOf = async (browser: Browser, slug: string) => tutorialSchema.parse((await browser.get(`/tutorials/${slug}`)).body);
 
 export async function answer(browser: Browser, course: string, lesson: string, answers = rightAnswers(course, lesson)): Promise<QuizResult> {
   return quizResultSchema.parse((await browser.post(`/courses/${course}/lessons/${lesson}/quiz`, { answers })).body);

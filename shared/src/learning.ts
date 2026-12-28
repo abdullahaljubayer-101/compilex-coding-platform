@@ -13,7 +13,19 @@ export const courseLevelNames: Record<CourseLevel, string> = {
   advanced: "Advanced",
 };
 
-export const exampleLanguages = ["python", "typescript", "tsx", "html", "css"] as const;
+export const exampleLanguages = [
+  "python",
+  "typescript",
+  "tsx",
+  "html",
+  "css",
+  "javascript",
+  "sql",
+  "yaml",
+  "json",
+  "shell",
+  "text",
+] as const;
 export const exampleLanguageSchema = z.enum(exampleLanguages);
 export type ExampleLanguage = z.infer<typeof exampleLanguageSchema>;
 
@@ -23,6 +35,12 @@ export const exampleLanguageNames: Record<ExampleLanguage, string> = {
   tsx: "React",
   html: "HTML",
   css: "CSS",
+  javascript: "JavaScript",
+  sql: "SQL",
+  yaml: "YAML",
+  json: "JSON",
+  shell: "Terminal",
+  text: "Text",
 };
 
 /** What the visualizer can show. */
@@ -69,8 +87,13 @@ const pathSummarySchema = named.extend({
 });
 export type PathSummary = z.infer<typeof pathSummarySchema>;
 
-/** Nobody has written the tutorials yet, so there is nothing more to say about them. */
-const tutorialSummarySchema = named.extend({ summary: z.string(), tags: z.array(z.string()) });
+const tutorialSummarySchema = named.extend({
+  summary: z.string(),
+  tags: z.array(z.string()),
+  /** For reading it. */
+  minutes: z.number(),
+  isSaved: z.boolean(),
+});
 export type TutorialSummary = z.infer<typeof tutorialSummarySchema>;
 
 /** Where the reader goes on. */
@@ -126,6 +149,8 @@ export type PlayStep = z.infer<typeof playStepSchema>;
 const codeExampleSchema = z.object({
   language: exampleLanguageSchema,
   code: z.string(),
+  /** Its path in the folder of a tutorial. The code is always the whole file. */
+  file: z.string().optional(),
   /** One of three: what the program prints, the message about its mistake, or what a component shows. HTML and CSS have none. */
   prints: z.string().optional(),
   fails: z.string().optional(),
@@ -133,7 +158,7 @@ const codeExampleSchema = z.object({
 });
 export type CodeExample = z.infer<typeof codeExampleSchema>;
 
-/** A small page inside of a lesson. */
+/** A small page inside of a lesson or a tutorial. */
 const pictureSchema = z.object({
   verdict: z.enum(["good", "bad"]).optional(),
   /** For everybody, below the picture. */
@@ -176,6 +201,19 @@ export const lessonSchema = named.extend({
   following: named.nullable(),
 });
 export type LessonDetails = z.infer<typeof lessonSchema>;
+
+export const tutorialSchema = tutorialSummarySchema.extend({
+  /** What the reader has at the end. */
+  result: z.string(),
+  /** Like "December 2026". */
+  writtenIn: z.string(),
+  versions: z.array(z.object({ name: z.string(), version: z.string() })),
+  /** What has to be there before the first step. */
+  needs: z.array(z.string()),
+  sections: z.array(z.object({ title: z.string(), content: contentSchema })),
+  practice: z.array(named.extend({ difficulty: difficultySchema })),
+});
+export type TutorialDetails = z.infer<typeof tutorialSchema>;
 
 /** The place of the chosen option for each question, from 0. */
 export const quizInputSchema = z.object({

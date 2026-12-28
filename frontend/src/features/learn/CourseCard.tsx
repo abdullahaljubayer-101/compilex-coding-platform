@@ -24,7 +24,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
           <p className="text-sm text-muted-foreground">CompileX Team</p>
         </div>
         <div className="relative -mt-1.5 -mr-2 shrink-0">
-          <SaveButton course={course} />
+          <SaveButton type="course" item={course} />
         </div>
       </div>
       <p className="flex-1 text-gray-300">{summary}</p>

@@ -1,7 +1,9 @@
 import { exampleLanguageNames, type CodeExample, type ExampleLanguage, type PlayStep } from "@compilex/shared";
 import type { LRParser } from "@lezer/lr";
 import { highlightCode, tagHighlighter, tags } from "@lezer/highlight";
+import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
+import { TextButton } from "@/components/TextLink";
 
 /** The colors of the code editor. */
 const colors = tagHighlighter([
@@ -14,12 +16,16 @@ const colors = tagHighlighter([
   { tag: [tags.comment, tags.meta], class: "text-gray-400" },
 ]);
 
-const parsers: Record<ExampleLanguage, () => Promise<LRParser>> = {
+/** All others are shown in one color. */
+const parsers: Partial<Record<ExampleLanguage, () => Promise<LRParser>>> = {
   python: async () => (await import("@lezer/python")).parser,
   typescript: async () => (await import("@lezer/javascript")).parser.configure({ dialect: "ts" }),
   tsx: async () => (await import("@lezer/javascript")).parser.configure({ dialect: "ts jsx" }),
   html: async () => (await import("@lezer/html")).parser,
   css: async () => (await import("@lezer/css")).parser,
+  javascript: async () => (await import("@lezer/javascript")).parser,
+  json: async () => (await import("@lezer/javascript")).parser.configure({ top: "SingleExpression" }),
+  yaml: async () => (await import("@lezer/yaml")).parser,
 };
 
 type Piece = { text: string; color: string };
@@ -30,7 +36,9 @@ function useColors(code: string, language: ExampleLanguage): Piece[] {
   useEffect(() => {
     let isGone = false;
     const color = async () => {
-      const tree = (await parsers[language]()).parse(code);
+      const parser = await parsers[language]?.();
+      if (!parser) return;
+      const tree = parser.parse(code);
       const found: Piece[] = [];
       highlightCode(code, tree, colors, (text, color) => found.push({ text, color }), () => found.push({ text: "\n", color: "" }));
       if (!isGone) setPieces(found);
@@ -43,11 +51,22 @@ function useColors(code: string, language: ExampleLanguage): Piece[] {
   return pieces ?? [{ text: code, color: "" }];
 }
 
-export function CodeBlock({ code, language, label }: { code: string; language: ExampleLanguage; label: string }) {
+interface CodeBlockProps {
+  code: string;
+  language: ExampleLanguage;
+  label: string;
+  file?: string;
+}
+
+export function CodeBlock({ code, language, label, file }: CodeBlockProps) {
   const pieces = useColors(code, language);
   return (
     <figure className="overflow-hidden rounded-md border border-compilex-gray-light bg-compilex-dark">
-      <figcaption className="border-b border-compilex-gray-dark px-4 py-2 text-sm text-gray-300">{exampleLanguageNames[language]}</figcaption>
+      <figcaption className="flex items-center justify-between gap-3 border-b border-compilex-gray-dark px-4 py-2 text-sm text-gray-300">
+        <span className="min-w-0 break-words">{file ?? exampleLanguageNames[language]}</span>
+        {/* Whatever a reader needs on the own computer. */}
+        {(file || language === "shell") && <CopyButton text={code} what={file ?? "the commands"} />}
+      </figcaption>
       {/* Long lines scroll, and `tabIndex` lets the keyboard scroll them too. */}
       <pre
         role="group"
@@ -71,9 +90,26 @@ export function CodeBlock({ code, language, label }: { code: string; language: E
   );
 }
 
+function CopyButton({ text, what }: { text: string; what: string }) {
+  const [state, setState] = useState<"copied" | "failed">();
+  const copy = () =>
+    navigator.clipboard.writeText(text).then(
+      () => setState("copied"),
+      () => setState("failed"),
+    );
+  return (
+    <span className="flex shrink-0 items-center gap-2">
+      <span role="status">{state === "copied" ? "Copied" : state === "failed" ? "Not copied. Please mark the text." : ""}</span>
+      <TextButton onClick={() => void copy()} aria-label={`Copy ${what}`}>
+        {state === "copied" ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+      </TextButton>
+    </span>
+  );
+}
+
 /** A program of a lesson, with what happens when it runs. */
 export function Example({ example, number }: { example: CodeExample; number: number }) {
-  const { language, code, prints, fails, shows } = example;
+  const { language, code, file, prints, fails, shows } = example;
   const result = fails ?? prints;
   const says = language === "python" ? "Python stops and says" : "The TypeScript compiler says";
   if (shows) {
@@ -84,7 +120,7 @@ export function Example({ example, number }: { example: CodeExample; number: num
       </div>
     );
   }
-  if (result === undefined) return <CodeBlock code={code} language={language} label={`Example ${number}`} />;
+  if (result === undefined) return <CodeBlock code={code} language={language} label={`Example ${number}`} file={file} />;
   return (
     <div className="space-y-2">
       <CodeBlock code={code} language={language} label={`Example ${number}`} />

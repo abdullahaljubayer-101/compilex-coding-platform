@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { courses, tutorials } from "../../backend/content/courses/index.ts";
+import { courses } from "../../backend/content/courses/index.ts";
+import { tutorials } from "../../backend/content/tutorials/index.ts";
 import { account, enterDemo, signUp } from "../account.ts";
 import { fitsEveryScreen } from "../fits.ts";
 import { takeScreenshot } from "../screenshot.ts";
@@ -166,8 +167,8 @@ test("the demo learner goes on with a course, saves another one, and starts and 
   await page.getByRole("button", { name: "Saved" }).click();
   await expect(page).toHaveURL("/learn?tab=saved");
   const saved = page.getByRole("region", { name: "Saved" });
-  await expect(saved.getByRole("heading", { level: 3 })).toHaveText([typescript.title]);
-  await saved.getByRole("button", { name: `Save ${typescript.title}` }).click();
+  await expect(saved.getByRole("heading", { level: 3 })).toHaveText([typescript.title, tutorials[0]!.title]);
+  for (const { title } of [typescript, tutorials[0]!]) await saved.getByRole("button", { name: `Save ${title}` }).click();
   await expect(saved.getByText("Nothing saved yet")).toBeVisible();
   await saved.getByRole("button", { name: "See all courses" }).click();
   await expect(page.getByRole("region", { name: "Courses" }).getByRole("heading", { level: 3 })).toHaveCount(courses.length);
@@ -192,7 +193,7 @@ test("employers and admins learn too, but get no points", async ({ page }) => {
   }
 });
 
-test("whatever is not written yet says so, and no link ends on a page that does not exist", async ({ page }, { project }) => {
+test("no link ends on a page that does not exist, and nothing is announced that is not there", async ({ page }, { project }) => {
   test.skip(project.name === "phone", "The links are the same on every screen");
   await enterDemo(page, "Learner");
   const links = new Set<string>();
@@ -208,17 +209,19 @@ test("whatever is not written yet says so, and no link ends on a page that does 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText(/^Loading/)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /does not exist/ })).toHaveCount(0);
-    const isPlanned = tutorials.some(({ slug }) => link.endsWith(slug));
-    if (isPlanned) await expect(page.getByText(/^Nobody has written/)).toBeVisible();
+    await expect(page.getByText(/not ready|not written|nobody has written|coming soon/i)).toHaveCount(0);
   }
 
-  await page.goto("/learn/tutorial/2");
-  await expect(page).toHaveURL(`/learn/tutorial/${tutorials[1]!.slug}`);
+  for (const [index, { slug }] of tutorials.entries()) {
+    await page.goto(`/learn/tutorial/${index + 1}`);
+    await expect(page).toHaveURL(`/learn/tutorial/${slug}`);
+  }
   for (const nowhere of ["/learn/course/nothing", `${coursePath}/nothing`, "/learn/tutorial/7"]) {
     await page.goto(nowhere);
     await expect(page.getByRole("heading", { name: /does not exist/, level: 1 })).toBeVisible();
-    await page.getByRole("link", { name: "See all courses" }).click();
-    await expect(page.getByRole("region", { name: "Courses" })).toBeVisible();
+    const kind = nowhere.includes("tutorial") ? "tutorials" : "courses";
+    await page.getByRole("link", { name: `See all ${kind}` }).click();
+    await expect(page.getByRole("region", { name: kind })).toBeVisible();
   }
 });
 
@@ -246,6 +249,44 @@ for (const course of courses) {
   });
 }
 
+for (const tutorial of tutorials) {
+  test(`the tutorial ${tutorial.title} fits every screen and has no accessibility problem`, async ({ page }, { project }) => {
+    test.skip(project.name === "phone", "It sets the sizes itself");
+    await page.goto(`/learn/tutorial/${tutorial.slug}`);
+    await expect(page.getByRole("heading", { name: tutorial.title, level: 1 })).toBeVisible();
+    await fitsEveryScreen(page);
+  });
+}
+
+test("a tutorial is open for everyone, and its files and commands can be copied with the keyboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const { slug, sections } = tutorials[0]!;
+  await page.goto("/learn?tab=tutorials");
+  await page.getByRole("link", { name: tutorials[0]!.title }).press("Enter");
+  await expect(page).toHaveURL(`/learn/tutorial/${slug}`);
+  await expect(page.getByRole("button", { name: /^Save/ })).toHaveCount(0);
+
+  const first = sections[0]!.content.find((step) => typeof step === "object" && "code" in step) as { code: string };
+  await page.getByRole("button", { name: "Copy the commands" }).first().press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "Copied" })).toHaveCount(1);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(first.code);
+});
+
+test("a saved tutorial stands on the list next to the saved courses", async ({ page }) => {
+  await enterDemo(page, "Learner");
+  await page.goto("/learn?tab=saved");
+  const saved = page.getByRole("region", { name: "Saved" }).getByRole("listitem").filter({ has: page.getByRole("heading") });
+  await expect(saved).toHaveCount(2);
+  await page.goto(`/learn/tutorial/${tutorials[0]!.slug}`);
+  const save = page.getByRole("button", { name: `Save ${tutorials[0]!.title}` });
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await save.press("Enter");
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  await page.goto("/learn?tab=saved");
+  await expect(saved).toHaveCount(1);
+  await expect(saved.getByRole("link", { name: courses[1]!.title })).toBeVisible();
+});
+
 test("the lessons and their tools are loaded only when somebody opens them", async ({ page }) => {
   const scripts: string[] = [];
   page.on("request", (request) => {
@@ -258,4 +299,5 @@ test("the lessons and their tools are loaded only when somebody opens them", asy
   expect(scripts.filter((path) => /Learn|Course|Lesson|Tutorial|Visualizer/.test(path))).toEqual([]);
   await openLesson(page, first);
   expect(scripts.some((path) => path.includes("LessonPage"))).toBe(true);
+  expect(scripts.some((path) => path.includes("TutorialPage"))).toBe(false);
 });

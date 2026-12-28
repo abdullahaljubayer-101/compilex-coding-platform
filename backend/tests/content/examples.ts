@@ -33,3 +33,11 @@ export function codeIn<L extends ExampleLanguage>(language: L) {
 export function expectOnlyTheRightOption({ options }: Question, output: string): void {
   expect(options.filter(({ text }) => text === output)).toEqual([expect.objectContaining({ isRight: true })]);
 }
+
+/** The rules for everything that people read. */
+export function expectCleanText(text: string) {
+  expect(text).not.toMatch(/[\u2013\u2014]|\s{2}|TODO/);
+  // Every mark has a partner, or the page would show it.
+  expect(text.split("`").length % 2).toBe(1);
+  expect(text.split("**").length % 2).toBe(1);
+}

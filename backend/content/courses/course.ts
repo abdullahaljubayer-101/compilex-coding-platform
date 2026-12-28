@@ -96,11 +96,3 @@ export interface Path {
   summary: string;
   courses: string[];
 }
-
-/** Only the plan so far. They get their texts after the courses. */
-export interface PlannedTutorial {
-  slug: string;
-  title: string;
-  summary: string;
-  tags: string[];
-}

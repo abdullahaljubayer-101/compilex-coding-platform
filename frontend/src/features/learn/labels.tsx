@@ -1,19 +1,11 @@
 import { courseLevelNames, type CourseLevel } from "@compilex/shared";
-import { CircleCheck, Hammer } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { SampleBadge } from "@/components/PersonBadges";
 import { formatDate } from "@/lib/dates";
-import { cn } from "@/lib/utils";
-
-const label = "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap";
 
 export const LevelLabel = ({ level }: { level: CourseLevel }) => (
-  <span className={cn(label, "border-compilex-gray-light text-gray-200")}>{courseLevelNames[level]}</span>
-);
-
-/** For everything that is planned, but that nobody has written yet. */
-export const NotReadyLabel = () => (
-  <span className={cn(label, "border-sky-400/40 bg-sky-400/10 text-sky-200")}>
-    <Hammer className="size-3.5" aria-hidden /> Not ready yet
+  <span className="inline-flex rounded-full border border-compilex-gray-light px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-gray-200">
+    {courseLevelNames[level]}
   </span>
 );
 

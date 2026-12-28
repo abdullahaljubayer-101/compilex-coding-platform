@@ -80,7 +80,8 @@ export const demoLearning = {
     { lesson: "values-and-variables", daysAgo: 2, time: "18:30" },
     { lesson: "making-decisions", daysAgo: 1, time: "19:40" },
   ],
-  saved: "typescript-fundamentals",
+  savedCourse: "typescript-fundamentals",
+  savedTutorial: "rest-api-with-node-and-express",
 };
 
 export const demoBookmarks = ["binary-search-tree", "three-sum"];

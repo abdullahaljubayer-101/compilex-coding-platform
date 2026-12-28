@@ -12,8 +12,8 @@ import { Panel } from "@/components/ui/panel";
 import { withNext } from "@/lib/next-path";
 import { Continue } from "./Continue";
 import { CourseCard } from "./CourseCard";
-import { NotReadyLabel, Tags } from "./labels";
 import { PathCard } from "./PathCard";
+import { TutorialCard } from "./TutorialCard";
 
 export default function LearnPage() {
   const { data, error, refetch } = useLearning();
@@ -78,15 +78,17 @@ function Library({ learning }: { learning: Learning }) {
       )}
       {tab === "tutorials" && (
         <>
-          <Note>Nobody has written the tutorials yet. This is what they will be about.</Note>
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {tutorials.map((tutorial) => (
-              <TutorialCard key={tutorial.slug} tutorial={tutorial} />
-            ))}
-          </ul>
+          <Note>In a tutorial, you build something on your own computer, step by step. Each one was followed and tested as it is written here.</Note>
+          <Tutorials tutorials={tutorials} />
         </>
       )}
-      {tab === "saved" && <Saved courses={courses.filter(({ isSaved }) => isSaved)} onBrowse={() => open("courses")} />}
+      {tab === "saved" && (
+        <Saved
+          courses={courses.filter(({ isSaved }) => isSaved)}
+          tutorials={tutorials.filter(({ isSaved }) => isSaved)}
+          onBrowse={() => open("courses")}
+        />
+      )}
     </section>
   );
 }
@@ -101,34 +103,37 @@ const Courses = ({ courses }: { courses: CourseSummary[] }) => (
   </ul>
 );
 
-const TutorialCard = ({ tutorial: { slug, title, summary, tags } }: { tutorial: TutorialSummary }) => (
-  <li className="flex flex-col gap-3 rounded-xl border border-compilex-gray-dark bg-compilex-dark-lighter p-5">
-    <h3 className="text-lg leading-7 font-semibold">
-      <TextLink to={`/learn/tutorial/${slug}`}>{title}</TextLink>
-    </h3>
-    <p className="flex-1 text-gray-300">{summary}</p>
-    <div>
-      <NotReadyLabel />
-    </div>
-    <Tags tags={tags} />
-  </li>
+const Tutorials = ({ tutorials }: { tutorials: TutorialSummary[] }) => (
+  <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    {tutorials.map((tutorial) => (
+      <TutorialCard key={tutorial.slug} tutorial={tutorial} />
+    ))}
+  </ul>
 );
 
-function Saved({ courses, onBrowse }: { courses: CourseSummary[]; onBrowse: () => void }) {
+/** Everything that the reader has marked, on one page. */
+function Saved({ courses, tutorials, onBrowse }: { courses: CourseSummary[]; tutorials: TutorialSummary[]; onBrowse: () => void }) {
   const { user } = useMe();
   const location = useLocation();
-  if (courses.length > 0) return <Courses courses={courses} />;
+  if (courses.length + tutorials.length > 0) {
+    return (
+      <>
+        {courses.length > 0 && <Courses courses={courses} />}
+        {tutorials.length > 0 && <Tutorials tutorials={tutorials} />}
+      </>
+    );
+  }
   return (
     <Panel className="py-12 text-center">
       <div className="mx-auto max-w-md space-y-2 text-muted-foreground">
         <h3 className="text-lg font-semibold text-white">{user ? "Nothing saved yet" : "This list belongs to an account"}</h3>
         {user ? (
           <p>
-            Press the bookmark on a course to find it here again. <TextButton onClick={onBrowse}>See all courses</TextButton>
+            Press the bookmark on a course or a tutorial to find it here again. <TextButton onClick={onBrowse}>See all courses</TextButton>
           </p>
         ) : (
           <p>
-            <TextLink to={withNext("/demo", location)}>Try the demo</TextLink>. It needs no account and has a saved course in it already.
+            <TextLink to={withNext("/demo", location)}>Try the demo</TextLink>. It needs no account and has something saved in it already.
           </p>
         )}
       </div>

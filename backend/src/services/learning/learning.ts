@@ -1,5 +1,15 @@
-import type { Content, CourseDetails, CourseSummary, Learning, LessonDetails, NextLesson } from "@compilex/shared";
+import type {
+  Content,
+  CourseDetails,
+  CourseSummary,
+  Learning,
+  LessonDetails,
+  NextLesson,
+  TutorialDetails,
+  TutorialSummary,
+} from "@compilex/shared";
 import type { Course, Lesson, Section } from "../../../content/courses/course.ts";
+import type { Step, Tutorial } from "../../../content/tutorials/tutorial.ts";
 import { AppError } from "../../app-error.ts";
 import { limits } from "../../policies/limits.ts";
 import type { Clock } from "../../ports/clock.ts";
@@ -18,9 +28,12 @@ export interface LearningService {
   course(scope: Scope, reader: User | null, slug: string): Promise<CourseDetails>;
   /** With the questions, but without the right answers. */
   lesson(reader: User | null, course: string, lesson: string): Promise<LessonDetails>;
+  tutorial(reader: User | null, slug: string): Promise<TutorialDetails>;
   setEnrolled(scope: Scope, user: User, type: EnrollmentType, slug: string, isEnrolled: boolean): Promise<void>;
-  setSaved(user: User, course: string, isSaved: boolean): Promise<void>;
+  setSaved(user: User, type: SavedType, slug: string, isSaved: boolean): Promise<void>;
 }
+
+export type SavedType = "course" | "tutorial";
 
 interface Parts {
   catalog: Catalog;
@@ -33,21 +46,28 @@ interface Parts {
 interface Progress {
   enrollments: Enrollment[];
   passed: PassedLesson[];
-  saved: string[];
+  saved: Record<SavedType, string[]>;
 }
 
 const learnersShown = 5;
 
 export function createLearningService({ catalog, repositories: { learning, bookmarks }, limiter, clock }: Parts): LearningService {
   async function progressOf(reader: User | null): Promise<Progress> {
-    if (!reader) return { enrollments: [], passed: [], saved: [] };
-    const [enrollments, passed, saved] = await Promise.all([
+    if (!reader) return { enrollments: [], passed: [], saved: { course: [], tutorial: [] } };
+    const [enrollments, passed, course, tutorial] = await Promise.all([
       learning.enrollments(reader.id),
       learning.passed(reader.id),
       bookmarks.list(reader.id, "course"),
+      bookmarks.list(reader.id, "tutorial"),
     ]);
-    return { enrollments, passed, saved };
+    return { enrollments, passed, saved: { course, tutorial } };
   }
+
+  const problemsOf = ({ practice = [] }: Lesson | Tutorial) =>
+    practice.map((problem) => {
+      const { slug, title, difficulty } = catalog.find(problem);
+      return { slug, title, difficulty };
+    });
 
   return {
     async overview(scope, reader) {
@@ -55,7 +75,7 @@ export function createLearningService({ catalog, repositories: { learning, bookm
       return {
         paths: library.paths.map((path) => ({ ...path, isEnrolled: isEnrolled(progress, "path", path.slug) })),
         courses: library.courses.map((course) => summarize(course, progress, learners)),
-        tutorials: library.tutorials,
+        tutorials: library.tutorials.map((tutorial) => summarizeTutorial(tutorial, progress.saved.tutorial)),
         next: startedCourses(progress)
           .map((course) => nextIn(course, progress))
           .find((next) => next !== null) ?? null,
@@ -101,14 +121,22 @@ export function createLearningService({ catalog, repositories: { learning, bookm
           code: code ? { language: code.language, text: code.text } : null,
           options: options.map(({ text }) => text),
         })),
-        practice: (lesson.practice ?? []).map((problem) => {
-          const { slug, title, difficulty } = catalog.find(problem);
-          return { slug, title, difficulty };
-        }),
+        practice: problemsOf(lesson),
         watch: lesson.watch ?? [],
         passed: passedState(reader, reader ? await learning.passed(reader.id) : [], course, lesson),
         previous: previous ? nameOf(previous) : null,
         following: following ? nameOf(following) : null,
+      };
+    },
+
+    async tutorial(reader, slug) {
+      const tutorial = library.findTutorial(slug);
+      const { result, writtenIn, versions, needs, sections } = tutorial;
+      return {
+        ...summarizeTutorial(tutorial, reader ? await bookmarks.list(reader.id, "tutorial") : []),
+        ...{ result, writtenIn, versions, needs },
+        sections: sections.map(({ title, content }) => ({ title, content: content.map(toPublic) })),
+        practice: problemsOf(tutorial),
       };
     },
 
@@ -122,20 +150,26 @@ export function createLearningService({ catalog, repositories: { learning, bookm
       else await learning.leave(user.id, type, slug);
     },
 
-    async setSaved(user, slug, isSaved) {
-      library.findCourse(slug);
+    async setSaved(user, type, slug, isSaved) {
+      if (type === "course") library.findCourse(slug);
+      else library.findTutorial(slug);
       await limiter.take(limits.savesPerUser, user.id);
-      if (isSaved) await bookmarks.add(user.id, "course", slug, clock());
-      else await bookmarks.remove(user.id, "course", slug);
+      if (isSaved) await bookmarks.add(user.id, type, slug, clock());
+      else await bookmarks.remove(user.id, type, slug);
     },
   };
 }
 
 /** Everything but what only the tests need to know. */
-const toPublic = (part: Section["content"][number]): Content[number] =>
-  typeof part === "object" && "pictures" in part
-    ? { pictures: part.pictures.map(({ breaks: _, isLive = false, ...picture }) => ({ ...picture, isLive })) }
-    : part;
+function toPublic(part: Section["content"][number] | Step): Content[number] {
+  if (typeof part === "string") return part;
+  if ("pictures" in part) {
+    return { pictures: part.pictures.map(({ breaks: _, isLive = false, ...picture }) => ({ ...picture, isLive })) };
+  }
+  if (!("keepsRunning" in part)) return part;
+  const { keepsRunning: _, ...commands } = part;
+  return commands;
+}
 
 const nameOf = ({ slug, title }: { slug: string; title: string }) => ({ slug, title });
 
@@ -155,9 +189,14 @@ function summarize(course: Course, progress: Progress, learners: Map<string, num
     learners: learners.get(slug) ?? 0,
     passed: lessons.filter((lesson) => isPassed(progress.passed, course, lesson)).length,
     isEnrolled: isEnrolled(progress, "course", slug),
-    isSaved: progress.saved.includes(slug),
+    isSaved: progress.saved.course.includes(slug),
   };
 }
+
+const summarizeTutorial = (tutorial: Tutorial, saved: string[]): TutorialSummary => {
+  const { slug, title, summary, tags } = tutorial;
+  return { slug, title, summary, tags, minutes: library.minutesOfTutorial(tutorial), isSaved: saved.includes(slug) };
+};
 
 /** The courses that somebody has started, the last active one first, and then those of the started paths in their order. */
 function startedCourses({ enrollments, passed }: Progress): Course[] {

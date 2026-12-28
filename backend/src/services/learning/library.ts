@@ -1,5 +1,7 @@
 import type { Course, Lesson, Section } from "../../../content/courses/course.ts";
-import { courses, paths, tutorials } from "../../../content/courses/index.ts";
+import { courses, paths } from "../../../content/courses/index.ts";
+import { tutorials } from "../../../content/tutorials/index.ts";
+import type { Step, Tutorial } from "../../../content/tutorials/tutorial.ts";
 import { AppError } from "../../app-error.ts";
 import type { PassedLesson } from "../../ports/learning-repository.ts";
 
@@ -9,12 +11,17 @@ const minutesPerQuestion = 1;
 
 type Passed = Pick<PassedLesson, "course" | "lesson" | "passedAt">;
 
-function wordsOf(part: Section["content"][number]): string[] {
+function wordsOf(part: Section["content"][number] | Step): string[] {
   if (typeof part === "string") return [part];
   return "pictures" in part ? part.pictures.map(({ caption }) => caption) : [part.code];
 }
 
-/** All courses, lessons and paths. The lessons hold the right answers, so nothing of them goes out without a selection. */
+function minutesToRead(sections: { content: (Section["content"][number] | Step)[] }[]): number {
+  const words = sections.flatMap(({ content }) => content.flatMap(wordsOf)).join(" ").split(/\s+/).length;
+  return Math.max(1, Math.round(words / wordsPerMinute));
+}
+
+/** All courses, lessons, paths and tutorials. The lessons hold the right answers, so nothing of them goes out without a selection. */
 export const library = {
   courses,
   paths,
@@ -34,10 +41,17 @@ export const library = {
 
   /** How long a lesson takes: our guess from the number of its words, and some time for the quiz. */
   minutesOf({ sections, quiz }: Lesson): number {
-    const texts = sections.flatMap(({ content }) => content.flatMap(wordsOf));
-    const words = texts.join(" ").split(/\s+/).length;
-    return Math.round(words / wordsPerMinute) + quiz.length * minutesPerQuestion;
+    return minutesToRead(sections) + quiz.length * minutesPerQuestion;
   },
+
+  findTutorial(slug: string): Tutorial {
+    const tutorial = tutorials.find((known) => known.slug === slug);
+    if (!tutorial) throw new AppError("not_found", "This tutorial does not exist.");
+    return tutorial;
+  },
+
+  /** For reading. How long somebody needs for the steps depends on much more than the text. */
+  minutesOfTutorial: ({ sections }: Tutorial): number => minutesToRead(sections),
 
   /** The courses of which somebody has passed every lesson, the oldest first. `passed` has the oldest first too. */
   finished(passed: readonly Passed[]): { slug: string; finishedAt: Date }[] {

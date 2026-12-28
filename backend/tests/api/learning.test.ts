@@ -1,9 +1,10 @@
 import { publicProfileSchema } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
-import { courses, paths, tutorials } from "../../content/courses/index.ts";
+import { courses, paths } from "../../content/courses/index.ts";
+import { tutorials } from "../../content/tutorials/index.ts";
 import { limits } from "../../src/policies/limits.ts";
 import { dayOf } from "../../src/services/days.ts";
-import { almostRight, answer, courseOf, learningOf, lessonOf, python, rightAnswers, typescript } from "../helpers/learning.ts";
+import { almostRight, answer, courseOf, learningOf, lessonOf, python, rightAnswers, tutorialOf, typescript } from "../helpers/learning.ts";
 import { standingOf, startPracticeSite, submit } from "../helpers/solving.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
@@ -19,7 +20,7 @@ describe("the learning pages", () => {
     const seen = await learningOf(site.openBrowser());
     expect(seen.paths.map(({ slug }) => slug)).toEqual(paths.map(({ slug }) => slug));
     expect(seen.courses.map(({ slug, lessons }) => [slug, lessons])).toEqual(courses.map(({ slug, lessons }) => [slug, lessons.length]));
-    expect(seen.tutorials).toEqual(tutorials);
+    expect(seen.tutorials.map(({ slug }) => slug)).toEqual(tutorials.map(({ slug }) => slug));
     expect(seen.next).toBeNull();
     for (const course of seen.courses) {
       expect(course).toMatchObject({ passed: 0, isEnrolled: false, isSaved: false });
@@ -28,6 +29,19 @@ describe("the learning pages", () => {
       expect(details.plan).toHaveLength(course.lessons);
       expect(details.plan.reduce((sum, { minutes }) => sum + minutes, 0)).toBe(course.minutes);
       expect(details.next?.slug).toBe(details.plan[0]?.slug);
+    }
+  });
+
+  it("show every tutorial to everyone, whole, but without what only the tests need", async () => {
+    const { site, demo } = await startPracticeSite();
+    for (const browser of [site.openBrowser(), await demo("employer")]) {
+      for (const { slug, title, sections } of tutorials) {
+        const read = await tutorialOf(browser, slug);
+        expect(read).toMatchObject({ title, isSaved: false });
+        expect(read.minutes).toBeGreaterThan(1);
+        expect(read.sections.map(({ content }) => content.length)).toEqual(sections.map(({ content }) => content.length));
+        expect(JSON.stringify(read)).not.toMatch(/"(keepsRunning|breaks)"/);
+      }
     }
   });
 
@@ -49,11 +63,11 @@ describe("the learning pages", () => {
   it("say when something does not exist", async () => {
     const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
-    for (const path of ["/courses/nothing", "/courses/nothing/lessons/one", `/courses/${python.slug}/lessons/generics`]) {
+    for (const path of ["/courses/nothing", "/courses/nothing/lessons/one", `/courses/${python.slug}/lessons/generics`, "/tutorials/nothing"]) {
       expect((await browser.get(path)).status).toBe(404);
     }
     expect((await browser.post(`/courses/${python.slug}/lessons/generics/quiz`, { answers: [0, 0, 0] })).status).toBe(404);
-    for (const path of ["/enrollments/course/nothing", "/enrollments/path/nothing", "/bookmarks/course/nothing", "/enrollments/tutorial/nothing"]) {
+    for (const path of ["/enrollments/course/nothing", "/enrollments/path/nothing", "/bookmarks/course/nothing", "/bookmarks/tutorial/nothing", "/enrollments/tutorial/nothing"]) {
       expect((await put(browser, path)).status).toBe(404);
     }
   });
@@ -252,6 +266,29 @@ describe("starting, continuing and saving", () => {
   });
 });
 
+describe("a tutorial", () => {
+  const { slug } = tutorials[0]!;
+  const savedIn = async (browser: Browser) => (await learningOf(browser)).tutorials.filter(({ isSaved }) => isSaved).map((entry) => entry.slug);
+
+  it("can be saved and taken off the list again, and a course is another thing", async () => {
+    const { signedIn } = await startPracticeSite();
+    const browser = await signedIn();
+    expect((await put(browser, `/bookmarks/tutorial/${slug}`)).status).toBe(204);
+    expect(await savedIn(browser)).toEqual([slug]);
+    expect((await tutorialOf(browser, slug)).isSaved).toBe(true);
+    expect((await learningOf(browser)).courses.some(({ isSaved }) => isSaved)).toBe(false);
+    expect((await put(browser, `/bookmarks/course/${slug}`)).status).toBe(404);
+    expect((await browser.delete(`/bookmarks/tutorial/${slug}`)).status).toBe(204);
+    expect(await savedIn(browser)).toEqual([]);
+  });
+
+  it("is saved already for a demo learner, and its list is private", async () => {
+    const { demo, signedIn } = await startPracticeSite();
+    expect(await savedIn(await demo())).toEqual([slug]);
+    expect(await savedIn(await signedIn())).toEqual([]);
+  });
+});
+
 describe("the first look", () => {
   it("shows sample people at work, and marks each of them", async () => {
     const { site } = await startPracticeSite();
@@ -313,6 +350,7 @@ describe("who sees what", () => {
       () => put(browser, path + python.slug),
       () => browser.delete(path + python.slug),
     ]),
+    () => put(browser, `/bookmarks/tutorial/${tutorials[0]!.slug}`),
     () => put(browser, "/enrollments/path/back-end-developer"),
   ];
 

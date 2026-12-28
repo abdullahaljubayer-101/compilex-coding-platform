@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Lesson } from "../../content/courses/course.ts";
-import { courses, paths, tutorials } from "../../content/courses/index.ts";
+import { courses, paths } from "../../content/courses/index.ts";
 import { problems } from "../../content/problems/index.ts";
-import { codeIn, examplesOf, expectOnlyTheRightOption, lessons, picturesOf } from "./examples.ts";
+import { tutorials } from "../../content/tutorials/index.ts";
+import { codeIn, examplesOf, expectCleanText, expectOnlyTheRightOption, lessons, picturesOf } from "./examples.ts";
 import { compile, run } from "./typescript.ts";
 
 const slugPattern = /^[a-z]+(-[a-z]+)*$/;
@@ -13,13 +14,6 @@ const textsOf = ({ title, summary, sections, quiz }: Lesson) => [
   ...picturesOf({ sections } as Lesson).flatMap(({ caption, description }) => [caption, description]),
   ...quiz.flatMap(({ prompt, options }) => [prompt, ...options.flatMap(({ text, why }) => [text, why])]),
 ];
-
-function expectCleanText(text: string) {
-  expect(text).not.toMatch(/[\u2013\u2014]|\s{2}|TODO/);
-  // Every mark has a partner, or the page would show it.
-  expect(text.split("`").length % 2).toBe(1);
-  expect(text.split("**").length % 2).toBe(1);
-}
 
 describe("the courses", () => {
   it("have addresses and titles of their own, and every path leads to courses that exist", () => {

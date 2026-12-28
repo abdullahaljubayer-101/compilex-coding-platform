@@ -1,4 +1,4 @@
-import type { Course, Path, PlannedTutorial } from "./course.ts";
+import type { Course, Path } from "./course.ts";
 import { advancedReactPatterns } from "./advanced-react-patterns/index.ts";
 import { dataStructuresAndAlgorithms } from "./data-structures-and-algorithms/index.ts";
 import { introductionToPython } from "./introduction-to-python/index.ts";
@@ -37,44 +37,5 @@ export const paths: Path[] = [
     level: "advanced",
     summary: "Learn both sides and build a whole app from the first click to the database.",
     courses: ["introduction-to-python", "typescript-fundamentals", "data-structures-and-algorithms", "advanced-react-patterns"],
-  },
-];
-
-export const tutorials: PlannedTutorial[] = [
-  {
-    slug: "rest-api-with-node-and-express",
-    title: "Building a REST API with Node.js and Express",
-    summary: "From an empty folder to an API with a Postgres database, checked input and clear errors.",
-    tags: ["Node.js", "Express", "API"],
-  },
-  {
-    slug: "css-grid-layout",
-    title: "CSS Grid Layout Mastery",
-    summary: "Arrange a page in rows and columns that fit every screen.",
-    tags: ["CSS", "Frontend"],
-  },
-  {
-    slug: "javascript-closures",
-    title: "Understanding JavaScript Closures",
-    summary: "Why a function remembers the variables around it, and what that is good for.",
-    tags: ["JavaScript"],
-  },
-  {
-    slug: "git-workflow-for-teams",
-    title: "Git Workflow for Teams",
-    summary: "Work on the same code with others without losing anything: branches, reviews and conflicts.",
-    tags: ["Git", "Teamwork"],
-  },
-  {
-    slug: "deploying-react-with-github-actions",
-    title: "Deploying React Apps with GitHub Actions",
-    summary: "Test and publish an app automatically after every push.",
-    tags: ["React", "CI/CD"],
-  },
-  {
-    slug: "accessible-web-forms",
-    title: "Building Accessible Web Forms",
-    summary: "Forms that everybody can fill in, with a mouse, a keyboard or a screen reader.",
-    tags: ["Accessibility", "HTML"],
   },
 ];

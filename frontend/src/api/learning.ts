@@ -1,4 +1,4 @@
-import { courseSchema, learningSchema, lessonSchema, quizResultSchema, type QuizInput } from "@compilex/shared";
+import { courseSchema, learningSchema, lessonSchema, quizResultSchema, tutorialSchema, type QuizInput } from "@compilex/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
 
@@ -17,6 +17,12 @@ export const useLesson = (course: string, lesson: string) =>
     queryFn: () => api.get(lessonPath(course, lesson), lessonSchema),
   });
 
+export const useTutorial = (slug: string) =>
+  useQuery({
+    queryKey: ["learning", "tutorial", slug],
+    queryFn: () => api.get(`/tutorials/${encodeURIComponent(slug)}`, tutorialSchema),
+  });
+
 /** Starts or leaves a course or a path. */
 export function useEnroll(type: "course" | "path", slug: string) {
   const queryClient = useQueryClient();
@@ -26,10 +32,10 @@ export function useEnroll(type: "course" | "path", slug: string) {
   });
 }
 
-export function useSaveCourse(slug: string) {
+export function useSave(type: "course" | "tutorial", slug: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (isSaved: boolean) => api.send(isSaved ? "PUT" : "DELETE", `/bookmarks/course/${encodeURIComponent(slug)}`),
+    mutationFn: (isSaved: boolean) => api.send(isSaved ? "PUT" : "DELETE", `/bookmarks/${type}/${encodeURIComponent(slug)}`),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["learning"] }),
   });
 }

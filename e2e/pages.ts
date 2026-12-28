@@ -15,7 +15,7 @@ export const pages = [
   { name: "lesson-algorithms", path: "/learn/course/data-structures-and-algorithms/stacks-queues-and-graphs", heading: "Stacks, queues and graphs" },
   { name: "lesson-machine-learning", path: "/learn/course/machine-learning-basics/did-it-really-learn", heading: "Did it really learn?" },
   { name: "visualizer", path: "/visualizer", heading: "Visualizer" },
-  { name: "tutorial", path: "/learn/tutorial/css-grid-layout", heading: "CSS Grid Layout Mastery" },
+  { name: "tutorial", path: "/learn/tutorial/rest-api-with-node-and-express", heading: "Building a REST API with Node.js and Express" },
   { name: "leaderboard", path: "/leaderboard", heading: "Leaderboard" },
   { name: "jobs", path: "/jobs", heading: "Tech Jobs Board" },
   { name: "not-found", path: "/no-such-page", heading: "404: this page does not exist" },

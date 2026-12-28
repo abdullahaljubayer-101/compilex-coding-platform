@@ -41,7 +41,7 @@ export function createDemoHistory(catalog: Catalog, { giveBadges }: Pick<Rewards
       await activity.add(learner.id, dayOf(createdAt));
     }
 
-    const { path, course, startedDaysAgo, passed, saved } = demoLearning;
+    const { path, course, startedDaysAgo, passed, savedCourse, savedTutorial } = demoLearning;
     const startedAt = momentAt(startedDaysAgo, "18:00");
     await learning.enroll(scope, { ...mine, type: "path", slug: path, createdAt: startedAt });
     await learning.enroll(scope, { ...mine, type: "course", slug: course, createdAt: startedAt });
@@ -51,7 +51,8 @@ export function createDemoHistory(catalog: Catalog, { giveBadges }: Pick<Rewards
       await xp.add(scope, { ...mine, reason: "lesson_quiz", ref: `${course}/${lesson}`, amount: lessonQuizXp, createdAt: passedAt });
       await activity.add(learner.id, dayOf(passedAt));
     }
-    await bookmarks.add(learner.id, "course", saved, startedAt);
+    await bookmarks.add(learner.id, "course", savedCourse, startedAt);
+    await bookmarks.add(learner.id, "tutorial", savedTutorial, startedAt);
 
     await giveBadges(repositories, learner.id);
     const { slug, ...draft } = demoDraft;
