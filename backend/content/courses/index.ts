@@ -1,4 +1,5 @@
 import type { Course, Path, PlannedTutorial } from "./course.ts";
+import { dataStructuresAndAlgorithms } from "./data-structures-and-algorithms/index.ts";
 import { introductionToPython } from "./introduction-to-python/index.ts";
 import { typescriptFundamentals } from "./typescript-fundamentals/index.ts";
 
@@ -6,15 +7,7 @@ import { typescriptFundamentals } from "./typescript-fundamentals/index.ts";
 export const courses: Course[] = [
   introductionToPython,
   typescriptFundamentals,
-  {
-    slug: "data-structures-and-algorithms",
-    title: "Data Structures & Algorithms",
-    level: "advanced",
-    tags: ["Algorithms", "Problem solving"],
-    summary: "Choose the right way to keep your data, and see why some programs are a thousand times faster than others.",
-    goals: [],
-    lessons: [],
-  },
+  dataStructuresAndAlgorithms,
   {
     slug: "advanced-react-patterns",
     title: "Advanced React Patterns",

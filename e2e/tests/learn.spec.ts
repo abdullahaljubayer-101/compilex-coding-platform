@@ -9,6 +9,8 @@ const [python, typescript] = courses as [(typeof courses)[number], (typeof cours
 const [first, second, third] = python.lessons as [(typeof python.lessons)[number], (typeof python.lessons)[number], (typeof python.lessons)[number]];
 const coursePath = `/learn/course/${python.slug}`;
 
+const lessonCount = courses.reduce((sum, { lessons }) => sum + lessons.length, 0);
+
 const quiz = (page: Page) => page.getByRole("region", { name: "Quiz" });
 const check = (page: Page) => quiz(page).getByRole("button", { name: /^Check/ });
 /** The place of the right option for each question. The site never tells it, but the files of the lessons do. */
@@ -80,7 +82,7 @@ test("a visitor without an account reads a lesson, chooses answers, enters the d
 test("a lesson leads to a fitting problem and to the visualizer", async ({ page }) => {
   await openLesson(page, third);
   await page.getByRole("link", { name: "Watch bubble sort step by step" }).click();
-  await expect(page.getByRole("region", { name: "Bubble sort" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Bubble sort", exact: true })).toBeVisible();
   await page.goBack();
   await page.getByRole("link", { name: "Solve Longest Common Start" }).click();
   await expect(page.getByRole("heading", { name: "Longest Common Start", level: 1 })).toBeVisible();
@@ -129,7 +131,7 @@ test("a new account starts with nothing, but with a first step, and finishes a c
   await signUp(page, `learner-${project.name}-${Date.now()}@example.com`);
   await expect(account(page)).toBeVisible();
   await page.goto("/learn");
-  await expect(page.getByText("0 of 10 lessons passed")).toBeVisible();
+  await expect(page.getByText(`0 of ${lessonCount} lessons passed`)).toBeVisible();
   await page.getByRole("region", { name: "Start here" }).getByRole("link", { name: python.title }).click();
   await expect(page.getByText(/lessons passed$/)).toHaveCount(0);
   await page.getByRole("button", { name: "Start this course" }).click();
@@ -230,7 +232,7 @@ test("the pages of a learner fit every screen and have no accessibility problem"
   }
 });
 
-for (const course of [python, typescript]) {
+for (const course of courses.filter(({ lessons }) => lessons.length > 0)) {
   test(`every lesson of ${course.title} fits every screen and has no accessibility problem`, async ({ page }, { project }) => {
     test.skip(project.name === "phone", "It sets the sizes itself");
     await enterDemo(page, "Learner");
