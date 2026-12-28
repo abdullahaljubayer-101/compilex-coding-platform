@@ -1,3 +1,5 @@
+import { sampleJobId } from "../backend/src/services/jobs/sample-jobs.ts";
+
 /** Every page of the site, with the heading that proves that it opened. */
 export const pages = [
   { name: "home", path: "/", heading: "Your All-in-One Coding Platform" },
@@ -19,7 +21,8 @@ export const pages = [
   { name: "tutorial-grid", path: "/learn/tutorial/css-grid-layout", heading: "CSS Grid Layout Mastery" },
   { name: "tutorial-forms", path: "/learn/tutorial/accessible-web-forms", heading: "Building Accessible Web Forms" },
   { name: "leaderboard", path: "/leaderboard", heading: "Leaderboard" },
-  { name: "jobs", path: "/jobs", heading: "Tech Jobs Board" },
+  { name: "jobs", path: "/jobs", heading: "Jobs" },
+  { name: "job", path: `/jobs/${sampleJobId("Mango Comet Games", "Game Developer Intern")}`, heading: "Game Developer Intern" },
   { name: "not-found", path: "/no-such-page", heading: "404: this page does not exist" },
   { name: "sign-in", path: "/sign-in", heading: "Sign in" },
   { name: "sign-up", path: "/sign-up", heading: "Create an account" },

@@ -25,7 +25,7 @@ It started as a **university team project**, where we designed and built the who
 | 📝 **Problem detail** | `/practice/problem/:slug` | Statement, examples and hints, a code editor for five languages or SQL, *Run* and *Submit* with hidden tests, saved drafts and past answers |
 | 📚 **Learn** | `/learn` | Three learning paths, six courses with 30 lessons and quizzes, and six step-by-step tutorials. Every example is tested, and the progress is kept |
 | 🏆 **Leaderboard** | `/leaderboard` | All time, this month, friends and weekly improvers, with XP, levels, streaks and badges |
-| 💼 **Jobs** | `/jobs` | Job and internship board with search and filters for job type and experience level |
+| 💼 **Jobs** | `/jobs`, `/applications`, `/employer`, `/admin/approvals` | Learners search, save the list as CSV, apply with a CV and follow the answers. Employers post jobs and answer. Admins approve them first |
 | 🔑 **Accounts** | `/sign-in`, `/sign-up`, `/settings` | Email codes, passwords, two-step sign-in, devices and your profile |
 | 🎬 **Demo** | `/demo` | One click to look around as a learner, an employer or an admin, without an account |
 
@@ -39,7 +39,7 @@ The full-stack version will bring the features the landing page promises:
 - [x] **Automatic judging system** for practice problems
 - [x] **Ranks and badges** on a real leaderboard
 - [x] **Algorithm visualizer**, courses and tutorials
-- [ ] **Jobs portal** with real listings
+- [x] **Jobs portal** with applications, CVs and approvals
 - [ ] Built-in **AI assistant**
 
 ## 🛠️ Tech stack
@@ -84,7 +84,8 @@ shared/             # Types and checks that both sides use
 frontend/           # The website: React + Vite + TypeScript
 └── src/
     ├── components/ # Navbar, Hero, Features, CodePreview, Footer + shadcn/ui components
-    ├── pages/      # Index, Learn, Jobs, NotFound
+    ├── features/   # One folder for each part: practice, learn, jobs, employer, approvals...
+    ├── pages/      # Index, NotFound
     ├── hooks/
     ├── lib/
     └── App.tsx     # Routes

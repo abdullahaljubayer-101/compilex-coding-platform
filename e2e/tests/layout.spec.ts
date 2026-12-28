@@ -3,23 +3,25 @@ import { fitsEveryScreen } from "../fits.ts";
 import { pages } from "../pages.ts";
 import { expect, test } from "../test.ts";
 
-/** Pages that are finished. The old ones join when they are rebuilt. */
-const finished = pages.filter(({ name }) => !["home", "jobs"].includes(name));
+/** Pages that are finished. The old one joins when it is rebuilt. */
+const finished = pages.filter(({ name }) => name !== "home");
 
-/** Pages for signed-in people, seen as the demo admin, who can open all of them. */
+/** Pages for signed-in people, each seen by somebody in the demo who can open it. */
 const signedIn = [
-  { name: "settings", path: "/settings", heading: "Settings" },
-  { name: "profile", path: "/people/demo-admin", heading: "Demo Admin" },
-  { name: "people", path: "/admin/users", heading: "People" },
-];
+  { name: "settings", path: "/settings", heading: "Settings", role: "Admin" },
+  { name: "profile", path: "/people/demo-admin", heading: "Demo Admin", role: "Admin" },
+  { name: "people", path: "/admin/users", heading: "People", role: "Admin" },
+  { name: "approvals", path: "/admin/approvals", heading: "Approvals", role: "Admin" },
+  { name: "approvals-jobs", path: "/admin/approvals?kind=jobs&status=approved", heading: "Approvals", role: "Admin" },
+  { name: "employer", path: "/employer", heading: "Your jobs", role: "Employer" },
+  { name: "new-job", path: "/employer/jobs/new", heading: "Post a job", role: "Employer" },
+  { name: "applications", path: "/applications", heading: "Your applications", role: "Learner" },
+] as const;
 
-for (const { name, path, heading, isSignedIn } of [
-  ...finished.map((page) => ({ ...page, isSignedIn: false })),
-  ...signedIn.map((page) => ({ ...page, isSignedIn: true })),
-]) {
+for (const { name, path, heading, role } of [...finished.map((page) => ({ ...page, role: null })), ...signedIn]) {
   test(`${name} fits every screen and has no accessibility problem`, async ({ page }, { project }) => {
     test.skip(project.name === "phone", "It sets the sizes itself");
-    if (isSignedIn) await enterDemo(page, "Admin");
+    if (role) await enterDemo(page, role);
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
     await expect(page.getByText(/^Loading/)).toHaveCount(0);

@@ -20,7 +20,6 @@ import SettingsPage from "@/features/settings/SettingsPage";
 import { DemoBar } from "@/features/demo/DemoBar";
 import DemoPage from "@/features/demo/DemoPage";
 import Index from "./pages/Index";
-import Jobs from "./pages/Jobs";
 import NotFound from "./pages/NotFound";
 
 const LearnPage = lazy(() => import("@/features/learn/LearnPage"));
@@ -28,6 +27,16 @@ const CoursePage = lazy(() => import("@/features/learn/CoursePage"));
 const LessonPage = lazy(() => import("@/features/learn/LessonPage"));
 const TutorialPage = lazy(() => import("@/features/learn/TutorialPage"));
 const VisualizerPage = lazy(() => import("@/features/visualizer/VisualizerPage"));
+
+const JobsPage = lazy(() => import("@/features/jobs/JobsPage"));
+const JobPage = lazy(() => import("@/features/jobs/JobPage"));
+const ApplicationsPage = lazy(() => import("@/features/jobs/ApplicationsPage"));
+const EmployerPage = lazy(() => import("@/features/employer/EmployerPage"));
+const ManagedJobPage = lazy(() => import("@/features/employer/ManagedJobPage"));
+const NewJobPage = lazy(() => import("@/features/employer/JobFormPages").then(({ NewJobPage }) => ({ default: NewJobPage })));
+const EditJobPage = lazy(() => import("@/features/employer/JobFormPages").then(({ EditJobPage }) => ({ default: EditJobPage })));
+const ApprovalsPage = lazy(() => import("@/features/approvals/ApprovalsPage"));
+const JobReviewPage = lazy(() => import("@/features/approvals/JobReviewPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,7 +54,13 @@ const App = () => (
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Index />} />
-        <Route path="/jobs" element={<Jobs />} />
+        <Route path="/jobs" element={<LazyPage title="Jobs"><JobsPage /></LazyPage>} />
+        <Route path="/jobs/:id" element={<LazyPage title="Job"><JobPage /></LazyPage>} />
+        <Route path="/applications" element={<LazyPage title="Your applications"><ApplicationsPage /></LazyPage>} />
+        <Route path="/employer" element={<LazyPage title="Your jobs"><EmployerPage /></LazyPage>} />
+        <Route path="/employer/jobs/new" element={<LazyPage title="Post a job"><NewJobPage /></LazyPage>} />
+        <Route path="/employer/jobs/:id" element={<LazyPage title="Your job"><ManagedJobPage /></LazyPage>} />
+        <Route path="/employer/jobs/:id/edit" element={<LazyPage title="Change a job"><EditJobPage /></LazyPage>} />
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/practice/problem/:slug" element={<ProblemPage />} />
         <Route path="/compiler" element={<CompilerPage />} />
@@ -67,6 +82,8 @@ const App = () => (
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/people/:username" element={<ProfilePage />} />
         <Route path="/admin/users" element={<AdminUsersPage />} />
+        <Route path="/admin/approvals" element={<LazyPage title="Approvals"><ApprovalsPage /></LazyPage>} />
+        <Route path="/admin/jobs/:id" element={<LazyPage title="Look at a job"><JobReviewPage /></LazyPage>} />
         <Route path="/demo" element={<DemoPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

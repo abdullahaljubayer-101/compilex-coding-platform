@@ -1,6 +1,6 @@
-import { Code, LogOut, Menu, Settings, UserRound, Users, X } from "lucide-react";
+import { BadgeCheck, Building2, Code, FileText, LogOut, Menu, Settings, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
-import type { Me } from "@compilex/shared";
+import type { Me, Role } from "@compilex/shared";
 import { useMe, useSignOut } from "@/api/me";
 import { Button } from "@/components/ui/button";
 import { withNext } from "@/lib/next-path";
@@ -16,6 +16,16 @@ const pages = [
   { to: "/learn", label: "Learn" },
   { to: "/jobs", label: "Jobs" },
 ];
+
+/** What only this role has. */
+const linksOf: Record<Role, { to: string; label: string; Icon: LucideIcon }[]> = {
+  learner: [{ to: "/applications", label: "Your applications", Icon: FileText }],
+  employer: [{ to: "/employer", label: "Your jobs", Icon: Building2 }],
+  admin: [
+    { to: "/admin/approvals", label: "Approvals", Icon: BadgeCheck },
+    { to: "/admin/users", label: "People", Icon: Users },
+  ],
+};
 
 const focusRing = "rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden";
 
@@ -157,11 +167,11 @@ function AccountMenu({ user }: { user: User }) {
           <Link to="/settings" className={item}>
             <Settings className="size-4" aria-hidden /> Settings
           </Link>
-          {user.role === "admin" && (
-            <Link to="/admin/users" className={item}>
-              <Users className="size-4" aria-hidden /> People
+          {linksOf[user.role].map(({ to, label, Icon }) => (
+            <Link key={to} to={to} className={item}>
+              <Icon className="size-4" aria-hidden /> {label}
             </Link>
-          )}
+          ))}
           <button
             type="button"
             className={item}

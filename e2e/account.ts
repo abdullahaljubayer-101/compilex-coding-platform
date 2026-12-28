@@ -3,10 +3,11 @@ import { waitForCode } from "./mailbox.ts";
 
 export const password = "correct horse battery 9";
 
-export async function signUp(page: Page, email: string, start = "/sign-up") {
+export async function signUp(page: Page, email: string, start = "/sign-up", role: "Learner" | "Employer" = "Learner") {
   await page.goto(start);
   await page.getByLabel("Name").fill("Nadia Khan");
   await page.getByLabel("Email").fill(email);
+  if (role === "Employer") await page.getByRole("group", { name: "I am here as" }).getByText("Employer").click();
   await page.getByRole("button", { name: "Send me the code" }).click();
   await page.getByLabel("6-digit code").fill(await waitForCode(email));
   await page.getByRole("button", { name: "Go on" }).click();
