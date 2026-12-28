@@ -1,6 +1,7 @@
 import type { Kysely, Selectable } from "kysely";
 import type { DemoVisit, DemoVisitRepository } from "../../../ports/demo-visit-repository.ts";
 import type { Tables } from "../schema.ts";
+import { removeWorkspaces } from "./workspaces.ts";
 
 export function createDemoVisitRepository(db: Kysely<Tables>): DemoVisitRepository {
   return {
@@ -46,6 +47,7 @@ export function createDemoVisitRepository(db: Kysely<Tables>): DemoVisitReposito
       if (old.length > 0) {
         const ids = old.map(({ id }) => id);
         await db.deleteFrom("users").where("workspace_id", "in", ids).execute();
+        await removeWorkspaces(db, ids);
       }
       return old.length;
     },

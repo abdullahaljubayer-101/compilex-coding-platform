@@ -1,5 +1,5 @@
 import type { DemoVisitRepository } from "../../../ports/demo-visit-repository.ts";
-import { removeUser, type RunStep } from "../store.ts";
+import { removeUser, removeWorkspace, type RunStep } from "../store.ts";
 
 export function createMemoryDemoVisitRepository(run: RunStep): DemoVisitRepository {
   return {
@@ -30,6 +30,7 @@ export function createMemoryDemoVisitRepository(run: RunStep): DemoVisitReposito
         for (const { id } of old) {
           store.demoVisits.delete(id);
           for (const user of [...store.users.values()]) if (user.workspaceId === id) removeUser(store, user.id);
+          removeWorkspace(store, id);
         }
         return old.length;
       }),

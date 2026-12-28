@@ -1,6 +1,6 @@
 import { sampleWorkspace, workspaceToWrite, type Scope } from "../../../ports/scope.ts";
 import type { User, UserRepository } from "../../../ports/user-repository.ts";
-import { removeUser, type RunStep, type Store } from "../store.ts";
+import { removeUser, removeWorkspace, type RunStep, type Store } from "../store.ts";
 
 export function createMemoryUserRepository(run: RunStep): UserRepository {
   return {
@@ -51,6 +51,7 @@ export function createMemoryUserRepository(run: RunStep): UserRepository {
       run((store) => {
         if (scope.writes === null || store.users.get(id)?.workspaceId !== scope.writes) return false;
         removeUser(store, id);
+        removeWorkspace(store, id);
         return true;
       }),
 

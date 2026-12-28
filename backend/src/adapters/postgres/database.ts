@@ -1,12 +1,17 @@
 import type { Kysely } from "kysely";
 import type { Database, Repositories } from "../../ports/database.ts";
 import { createActivityRepository } from "./repositories/activity.ts";
+import { createApplicationRepository } from "./repositories/applications.ts";
+import { createAuditRepository } from "./repositories/audit.ts";
 import { createBadgeRepository } from "./repositories/badges.ts";
 import { createBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createChallengeRepository } from "./repositories/challenges.ts";
+import { createCompanyRepository } from "./repositories/companies.ts";
+import { createCvFileRepository } from "./repositories/cv-files.ts";
 import { createDemoVisitRepository } from "./repositories/demo-visits.ts";
 import { createDraftRepository } from "./repositories/drafts.ts";
 import { createFollowRepository } from "./repositories/follows.ts";
+import { createJobRepository } from "./repositories/jobs.ts";
 import { createLearningRepository } from "./repositories/learning.ts";
 import { createOpenRunRepository } from "./repositories/open-runs.ts";
 import { createRankingRepository } from "./repositories/ranking.ts";
@@ -54,6 +59,11 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     follows: createFollowRepository(db),
     ranking: createRankingRepository(db),
     learning: createLearningRepository(db),
+    companies: createCompanyRepository(db),
+    jobs: createJobRepository(db),
+    applications: createApplicationRepository(db),
+    cvFiles: createCvFileRepository(db),
+    audit: createAuditRepository(db),
     weeklyChallenges: createWeeklyChallengeRepository(db),
   };
 }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { answerSchema, codeInputSchema, judgeResultSchema, verdictSchema } from "./judge.ts";
-import { storableTextSchema } from "./people.ts";
+import { storableTextSchema } from "./text.ts";
 import { badgeSchema, standingSchema } from "./ranking.ts";
 
 export const categories = ["algorithms", "data_structures", "frontend", "backend", "database"] as const;

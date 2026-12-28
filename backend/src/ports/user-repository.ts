@@ -48,7 +48,7 @@ export interface UserRepository {
   /** Changes only rows of the workspace that the scope writes to. */
   update(scope: Scope, id: string, changes: UserChanges): Promise<"saved" | "username_taken" | "not_found">;
 
-  /** Also removes everything that belongs to this user, like sessions and two-step sign-in. */
+  /** Also removes everything that belongs to this user, like sessions and the practice copy. Call it in a transaction. */
   remove(scope: Scope, id: string): Promise<boolean>;
 
   /** Creates the sample people or brings them up to date. Running it again changes nothing. */

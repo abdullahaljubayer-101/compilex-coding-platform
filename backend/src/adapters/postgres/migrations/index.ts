@@ -7,6 +7,7 @@ import * as streaks from "./0005-streaks.ts";
 import * as badges from "./0006-badges.ts";
 import * as follows from "./0007-follows.ts";
 import * as learning from "./0008-learning.ts";
+import * as jobs from "./0009-jobs.ts";
 
 /** Runs in this order. Add new ones at the end and never change one that has run on the live database. */
 export const migrations: Record<string, Migration> = {
@@ -18,4 +19,5 @@ export const migrations: Record<string, Migration> = {
   "0006-badges": badges,
   "0007-follows": follows,
   "0008-learning": learning,
+  "0009-jobs": jobs,
 };

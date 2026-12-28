@@ -47,7 +47,6 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 | `email_challenges` | id, purpose, code_hash, details_encrypted, tries, created_at, expires_at, used_at | sign-up, sign-in and password reset. A row is also written for an unknown address, so nobody can tell the difference |
 | `two_factor` | user_id, secret_encrypted, enabled_at, last_used_step | the last step stops a code from being used twice |
 | `recovery_codes` | user_id, code_hash, used_at | |
-| `audit_log` | id, workspace_id, actor_id, action, target_type, target_id, created_at | approvals, role changes, CV views. Comes with the first approvals |
 
 `sessions`, `two_factor` and `recovery_codes` disappear with their user.
 
@@ -105,12 +104,17 @@ Saved courses and tutorials are `bookmarks` with the type `course` or `tutorial`
 
 | Table | Main columns | Notes |
 |---|---|---|
-| `companies` | id, workspace_id, owner_id, name, website, about, status, decided_by, decision_note | `pending`, `approved`, `rejected` |
-| `jobs` | id, workspace_id, company_id, title, location, is_remote, type, level, salary_text, description_md, status, published_at, closes_at, decision_note | `draft`, `pending`, `published`, `rejected`, `closed`. Editing the text of a published job sends it back to `pending` |
-| `job_skills` | job_id, skill | |
-| `files` | id, workspace_id, owner_id, storage_key, original_name, size, sha256, created_at | CVs. The key is random and holds no name |
-| `applications` | id, workspace_id, job_id, applicant_id, cv_file_id, cover_note, job_title, company_name, status, created_at | unique (job_id, applicant_id). Title and company are copied, so the history stays right when the job changes |
-| `application_events` | id, application_id, status, actor_id, created_at | the history the applicant follows |
+| `companies` | id, workspace_id, owner_id, name, website, about, status, review_note, is_sample, created_at, updated_at | `pending`, `approved`, `rejected`. Editing an approved company sends it back to `pending` |
+| `jobs` | id, workspace_id, company_id, title, location, is_remote, type, level, salary, description, status, review_note, is_sample, created_at, updated_at, published_at, closes_at | `draft`, `pending`, `published`, `rejected`, `closed`. Editing the text of a published job sends it back to `pending` |
+| `job_skills` | job_id, place, skill | in the order of the employer |
+| `files` | id, workspace_id, owner_id, storage_key, original_name, size, sha256, created_at | uploaded CVs. The key is random and holds no name. Without an owner, a row only says which file the storage still has to remove |
+| `applications` | id, workspace_id, job_id, applicant_id, job_title, company_name, is_sample_job, is_automatic, uses_sample_cv, cv_file_id, note, status, created_at, updated_at | unique (job_id, applicant_id). Title and company are copied, so the history stays right when the job changes or goes away |
+| `application_events` | id, application_id, status, created_at | the history that the applicant follows |
+| `audit_log` | id, workspace_id, actor_id, action, target_id, created_at | what admins decide, and which CVs they open |
+
+A job is open for others when it is published, its last day is not over, its company is approved and its employer is not suspended. This is worked out when somebody looks, so no job has to run on time. The last day ends at midnight in Dhaka.
+
+`updated_at` also protects decisions: the admin sends back the time of the text that was on the screen. When the employer has changed it meanwhile, nothing is decided.
 
 ### Sample jobs, sample CV and starter copies
 

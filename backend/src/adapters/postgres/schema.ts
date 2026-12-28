@@ -1,5 +1,6 @@
-import type { Answer, Badge, ProfileLinks, Role, Verdict } from "@compilex/shared";
+import type { Answer, ApplicationStatus, Badge, CompanyStatus, JobLevel, JobStatus, JobType, ProfileLinks, Role, Verdict } from "@compilex/shared";
 import type { ColumnType } from "kysely";
+import type { AuditAction } from "../../ports/audit-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { ChallengePurpose } from "../../ports/challenge-repository.ts";
 import type { EnrollmentType } from "../../ports/learning-repository.ts";
@@ -32,6 +33,13 @@ export interface Tables {
   weekly_challenges: WeeklyChallengeTable;
   enrollments: EnrollmentTable;
   passed_lessons: PassedLessonTable;
+  companies: CompanyTable;
+  jobs: JobTable;
+  job_skills: JobSkillTable;
+  files: FileTable;
+  applications: ApplicationTable;
+  application_events: ApplicationEventTable;
+  audit_log: AuditTable;
 }
 
 /** Read as an object, written as text. */
@@ -208,4 +216,88 @@ export interface PassedLessonTable {
   lesson_slug: string;
   workspace_id: string;
   passed_at: Date;
+}
+
+export interface CompanyTable {
+  id: string;
+  workspace_id: string;
+  owner_id: string;
+  name: string;
+  website: string | null;
+  about: string;
+  status: CompanyStatus;
+  review_note: string | null;
+  is_sample: boolean;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface JobTable {
+  id: string;
+  workspace_id: string;
+  company_id: string;
+  title: string;
+  location: string;
+  is_remote: boolean;
+  type: JobType;
+  level: JobLevel;
+  salary: string | null;
+  description: string;
+  status: JobStatus;
+  review_note: string | null;
+  is_sample: boolean;
+  created_at: Date;
+  updated_at: Date;
+  published_at: Date | null;
+  closes_at: Date | null;
+}
+
+interface JobSkillTable {
+  job_id: string;
+  place: number;
+  skill: string;
+}
+
+export interface FileTable {
+  id: string;
+  workspace_id: string;
+  owner_id: string | null;
+  storage_key: string;
+  original_name: string;
+  size: number;
+  sha256: string;
+  created_at: Date;
+}
+
+export interface ApplicationTable {
+  id: string;
+  workspace_id: string;
+  job_id: string | null;
+  applicant_id: string;
+  job_title: string;
+  company_name: string;
+  is_sample_job: boolean;
+  is_automatic: boolean;
+  uses_sample_cv: boolean;
+  cv_file_id: string | null;
+  note: string;
+  status: ApplicationStatus;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface ApplicationEventTable {
+  id: string;
+  application_id: string;
+  status: ApplicationStatus;
+  created_at: Date;
+}
+
+interface AuditTable {
+  id: string;
+  workspace_id: string;
+  actor_id: string | null;
+  action: AuditAction;
+  target_id: string;
+  created_at: Date;
 }

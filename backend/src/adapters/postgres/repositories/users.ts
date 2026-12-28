@@ -2,6 +2,7 @@ import type { Insertable, Kysely, Selectable } from "kysely";
 import { sampleWorkspace, workspaceToWrite, type Scope } from "../../../ports/scope.ts";
 import type { NewUser, User, UserChanges, UserRepository } from "../../../ports/user-repository.ts";
 import type { Tables, UserTable } from "../schema.ts";
+import { removeWorkspaces } from "./workspaces.ts";
 
 export function createUserRepository(db: Kysely<Tables>): UserRepository {
   /** The one place that keeps rows of other workspaces out. */
@@ -93,7 +94,10 @@ export function createUserRepository(db: Kysely<Tables>): UserRepository {
         .where("id", "=", id)
         .where("workspace_id", "=", scope.writes)
         .executeTakeFirst();
-      return numDeletedRows === 1n;
+      if (numDeletedRows !== 1n) return false;
+      // The practice copy of an employer or an admin is a workspace with the id of the person.
+      await removeWorkspaces(db, [id]);
+      return true;
     },
 
     async saveSamples(users) {

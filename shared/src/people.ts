@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { badgeSchema, standingSchema } from "./ranking.ts";
-
-/** Any text that is kept or searched. Our database cannot store the null character, and nobody can type it. */
-export const storableTextSchema = z
-  .string()
-  .refine((text) => !text.includes("\0"), "This holds an invisible character that cannot be saved. Please remove it");
+import { storableTextSchema } from "./text.ts";
 
 export const roles = ["learner", "employer", "admin"] as const;
 export const roleSchema = z.enum(roles);

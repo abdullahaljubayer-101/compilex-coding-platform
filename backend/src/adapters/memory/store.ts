@@ -1,9 +1,14 @@
+import type { Application, ApplicationEvent } from "../../ports/application-repository.ts";
+import type { AuditEntry } from "../../ports/audit-repository.ts";
 import type { EarnedBadge } from "../../ports/badge-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { Challenge } from "../../ports/challenge-repository.ts";
+import type { Company } from "../../ports/company-repository.ts";
+import type { CvFile } from "../../ports/cv-file-repository.ts";
 import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
 import type { Draft } from "../../ports/draft-repository.ts";
 import type { Follow } from "../../ports/follow-repository.ts";
+import type { Job } from "../../ports/job-repository.ts";
 import type { Enrollment, PassedLesson } from "../../ports/learning-repository.ts";
 import type { OpenRun } from "../../ports/open-run-repository.ts";
 import { sampleWorkspace } from "../../ports/scope.ts";
@@ -41,6 +46,13 @@ export interface Store {
   enrollments: Map<string, Enrollment & { workspaceId: string }>;
   passedLessons: Map<string, PassedLesson & { workspaceId: string }>;
   weeklyChallenges: Map<string, WeeklyChallenge>;
+  companies: Map<string, Company>;
+  jobs: Map<string, Job>;
+  applications: Map<string, Application>;
+  applicationEvents: Map<string, ApplicationEvent>;
+  /** Without an owner, a file only waits to be removed from the storage. */
+  cvFiles: Map<string, Omit<CvFile, "ownerId"> & { ownerId: string | null }>;
+  audit: Map<string, AuditEntry & { workspaceId: string }>;
 }
 
 export function emptyStore(): Store {
@@ -66,6 +78,12 @@ export function emptyStore(): Store {
     enrollments: new Map(),
     passedLessons: new Map(),
     weeklyChallenges: new Map(),
+    companies: new Map(),
+    jobs: new Map(),
+    applications: new Map(),
+    applicationEvents: new Map(),
+    cvFiles: new Map(),
+    audit: new Map(),
   };
 }
 
@@ -94,6 +112,31 @@ export function removeUser(store: Store, id: string): void {
     removeWhere<{ userId: string }>(own, ({ userId }) => userId === id);
   }
   removeWhere(store.follows, ({ followerId, followedId }) => followerId === id || followedId === id);
+  removeCompanies(store, ({ ownerId }) => ownerId === id);
+  removeApplications(store, ({ applicantId }) => applicantId === id);
+  for (const file of store.cvFiles.values()) if (file.ownerId === id) file.ownerId = null;
+  for (const entry of store.audit.values()) if (entry.actorId === id) entry.actorId = null;
+}
+
+/** Everything in a private workspace except its people. */
+export function removeWorkspace(store: Store, id: string): void {
+  removeApplications(store, ({ workspaceId }) => workspaceId === id);
+  removeCompanies(store, ({ workspaceId }) => workspaceId === id);
+  removeWhere(store.audit, ({ workspaceId }) => workspaceId === id);
+}
+
+/** With their jobs. Applications stay with the people who have sent them. */
+function removeCompanies(store: Store, matches: (company: Company) => boolean): void {
+  removeWhere(store.companies, matches);
+  removeWhere(store.jobs, ({ companyId }) => !store.companies.has(companyId));
+  for (const application of store.applications.values()) {
+    if (application.jobId && !store.jobs.has(application.jobId)) application.jobId = null;
+  }
+}
+
+export function removeApplications(store: Store, matches: (application: Application) => boolean): void {
+  removeWhere(store.applications, matches);
+  removeWhere(store.applicationEvents, ({ applicationId }) => !store.applications.has(applicationId));
 }
 
 export const isSample = (store: Store, userId: string) => store.users.get(userId)?.workspaceId === sampleWorkspace;

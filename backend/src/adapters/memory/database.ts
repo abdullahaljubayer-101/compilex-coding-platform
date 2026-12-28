@@ -1,11 +1,16 @@
 import type { Database, Repositories } from "../../ports/database.ts";
 import { createMemoryActivityRepository } from "./repositories/activity.ts";
+import { createMemoryApplicationRepository } from "./repositories/applications.ts";
+import { createMemoryAuditRepository } from "./repositories/audit.ts";
 import { createMemoryBadgeRepository } from "./repositories/badges.ts";
 import { createMemoryBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createMemoryChallengeRepository } from "./repositories/challenges.ts";
+import { createMemoryCompanyRepository } from "./repositories/companies.ts";
+import { createMemoryCvFileRepository } from "./repositories/cv-files.ts";
 import { createMemoryDemoVisitRepository } from "./repositories/demo-visits.ts";
 import { createMemoryDraftRepository } from "./repositories/drafts.ts";
 import { createMemoryFollowRepository } from "./repositories/follows.ts";
+import { createMemoryJobRepository } from "./repositories/jobs.ts";
 import { createMemoryLearningRepository } from "./repositories/learning.ts";
 import { createMemoryOpenRunRepository } from "./repositories/open-runs.ts";
 import { createMemoryRankingRepository } from "./repositories/ranking.ts";
@@ -68,6 +73,11 @@ function createRepositories(run: RunStep): Repositories {
     follows: createMemoryFollowRepository(run),
     ranking: createMemoryRankingRepository(run),
     learning: createMemoryLearningRepository(run),
+    companies: createMemoryCompanyRepository(run),
+    jobs: createMemoryJobRepository(run),
+    applications: createMemoryApplicationRepository(run),
+    cvFiles: createMemoryCvFileRepository(run),
+    audit: createMemoryAuditRepository(run),
     weeklyChallenges: createMemoryWeeklyChallengeRepository(run),
   };
 }
