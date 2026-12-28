@@ -9,7 +9,7 @@
 
 ## Now
 
-Part 5a is finished: the problem page and the first 10 problems, with attempts, drafts, bookmarks and the weekly challenge. It waits for a review. Part 5b starts after that.
+Part 5a is finished and approved: the problem page and the first 10 problems, with attempts, drafts, bookmarks and the weekly challenge. Part 5b is in work: the other 20 problems.
 
 ## Done
 
@@ -28,7 +28,7 @@ Part 5a is finished: the problem page and the first 10 problems, with attempts, 
 - **Demo:** one click for each role, a private copy for each visitor, the demo bar, and a nightly clean-up
 - **Judge:** five languages and SQL in a closed machine that is destroyed after each job, hidden tests, 19 kinds of attacks as tests, limits for time, memory, output and files
 - **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
-- **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 December 2026. All languages, SQL and every attack passed. The six problems that it showed are fixed
+- **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 and 28 December 2026. All languages, SQL and every attack passed. The six problems of the first test are fixed, and the second one passed with 106 of 106 tests, with the time limits of the first 10 problems
 - **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and three small tasks with hidden tests
 - **First 10 problems:** two for each category, with our own texts, examples, hints and hidden tests. Each one is proven with right, wrong, slow and starter answers in every language it offers
 - **Practice page:** search, filters, four lists (all, recommended, completed, bookmarked), points, and the challenge of the week with a real end time
@@ -61,8 +61,7 @@ They stay until their page is rebuilt.
 
 | What | When |
 |---|---|
-| The fixes for the judge in a real Vercel Sandbox: the recipe with the link of sudo, the 15 seconds to get ready and the second machine | with a new snapshot and `npm run test:sandbox`, steps in `HANDOVER.md` |
-| The time limits of the 10 problems in a real Vercel Sandbox, most of all for Java and Python | the same command. It prints the answers that come closest to their limit |
+| The 15 seconds to get ready and the second machine, with a real sandbox that hangs. It is rare, 1 of 87 so far | `npm run test:sandbox` tells whether it happened, steps in `HANDOVER.md` |
 | The new tables of the practice pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
@@ -92,4 +91,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Part 5b: the other 20 problems. It starts after the review of 5a.
+The rest of part 5b.

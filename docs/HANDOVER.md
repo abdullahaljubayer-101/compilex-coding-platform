@@ -49,7 +49,11 @@ The demo needs no reset command. Every visitor has a private copy, and the night
 
 ### Tested in a real sandbox
 
-The owner of the site ran the steps below on 27 December 2026, with the version before these fixes and one line changed by hand. All five languages, SQL and every attack passed. This is what the test found, and what was done about it:
+The owner of the site ran the steps below twice.
+
+**28 December 2026, with a new snapshot from commit `136bb20`:** all 106 tests passed in about 10 minutes. The recipe works without a change by hand. All five languages, SQL and every attack passed again. For the first 10 problems, the right answers in every language stayed below 60 percent of their time limit, and the slow ones were stopped, also in C. Nobody knows whether a machine hung in this run, so the second machine after 15 seconds has only been tested with pretended answers.
+
+**27 December 2026, with the version before that and one line changed by hand:** all five languages, SQL and every attack passed. This is what the test found, and what was done about it:
 
 | Found | Done |
 |---|---|
@@ -59,7 +63,7 @@ The owner of the site ran the steps below on 27 December 2026, with the version 
 | One of 87 machines hung for 60 seconds | A machine gets 15 seconds to get ready, then one other is tried |
 | The check of the endless loop failed, with 4.3 to 5.1 s for the whole job | The check allows for the start of the machine |
 
-**The snapshot from that day must be made again**, because files in `backend/judge` have changed.
+The snapshot from 28 December is the right one as long as no file in `backend/judge` changes.
 
 ### Set it up
 
@@ -99,7 +103,7 @@ npm run judge:snapshot --workspace backend -- --delete snap_...
 
 ### What only this test can prove
 
-Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers. The points below worked on 27 December 2026. They must work again with the new snapshot.
+Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers. The points below worked on 28 December 2026. They must work again with every new snapshot.
 
 - The runner script may do in a sandbox what it needs to close the machine. If not, it stops and runs nothing.
 - Vercel's own network rule works, and a program finds nothing of Vercel in the machine.

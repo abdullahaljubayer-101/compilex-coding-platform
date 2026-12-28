@@ -59,7 +59,7 @@ Each row is a test in `backend/tests/judge/attacks.contract.ts`.
 
 ### What these tests prove, and what they do not
 
-They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys (`npm run test:sandbox`).
+They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys (`npm run test:sandbox`). The last time was on 28 December 2026, and everything passed.
 
 - The open container has a network and all rights before the runner starts. So this run proves that **the runner itself** closes everything, without help from Docker.
 - Each of 12 protections of the runner was switched off once, and each time a test failed.
