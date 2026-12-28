@@ -23,7 +23,7 @@ It started as a **university team project**, where we designed and built the who
 | 🏠 **Landing** | `/` | Hero, feature cards, a live-looking code preview and a call to action |
 | 🧩 **Practice** | `/practice` | Problems from algorithms to SQL with search, filters, bookmarks, points and a weekly challenge |
 | 📝 **Problem detail** | `/practice/problem/:slug` | Statement, examples and hints, a code editor for five languages or SQL, *Run* and *Submit* with hidden tests, saved drafts and past answers |
-| 📚 **Learn** | `/learn` | Learning paths (Front-End, Back-End, Full-Stack) and tutorials with progress tracking |
+| 📚 **Learn** | `/learn` | Three learning paths, six courses with 30 lessons and quizzes, and six step-by-step tutorials. Every example is tested, and the progress is kept |
 | 🏆 **Leaderboard** | `/leaderboard` | All time, this month, friends and weekly improvers, with XP, levels, streaks and badges |
 | 💼 **Jobs** | `/jobs` | Job and internship board with search and filters for job type and experience level |
 | 🔑 **Accounts** | `/sign-in`, `/sign-up`, `/settings` | Email codes, passwords, two-step sign-in, devices and your profile |
@@ -38,7 +38,7 @@ The full-stack version will bring the features the landing page promises:
 - [x] **Multi-language code compiler**
 - [x] **Automatic judging system** for practice problems
 - [x] **Ranks and badges** on a real leaderboard
-- [ ] **Algorithm visualizer**
+- [x] **Algorithm visualizer**, courses and tutorials
 - [ ] **Jobs portal** with real listings
 - [ ] Built-in **AI assistant**
 
