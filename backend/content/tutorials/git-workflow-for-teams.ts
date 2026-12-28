@@ -138,7 +138,7 @@ git push`, "main -> main"),
         menu("Tea 25", "Coffee 35", "Cake 5", "Juice 40"),
         run(`git commit -a -m "Change the price of cake"
 git push`, "! [rejected]        main -> main (fetch first)"),
-        "Git says no, because the shared `main` has work from Omar that Mina does not have yet. Pushing it anyway would throw that away. **Never answer this message with `--force`** on a branch that others use. Get their work first, and put your own commit on top of it:",
+        "Git says no, because the shared `main` has work from Omar that Mina does not have yet. Pushing it anyway would throw that away. **Never** answer this message with `--force` on a branch that others use. Get their work first, and put your own commit on top of it:",
         run(`git pull --rebase
 git push`, "main -> main"),
         "Now the wrong price is public. Do not delete the commit, because others may have it already. Make a new commit that does the opposite:",

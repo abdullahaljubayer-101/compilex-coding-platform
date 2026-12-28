@@ -16,6 +16,8 @@ afterEach(() => follower?.stop());
 
 const find = (slug: string) => tutorials.find((tutorial) => tutorial.slug === slug)!;
 const minutes = 60_000;
+/** Without the Git settings of whoever runs the tests. */
+const plainGit = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", LC_ALL: "C" };
 
 describe.each(tutorials)("the tutorial $title", ({ slug, title, summary, result, versions, needs, sections, practice = [], tags }) => {
   it("has clean texts, and says what it needs and leads to", () => {
@@ -57,7 +59,7 @@ describe("somebody who follows the tutorial", () => {
     const database = forReal ? null : await createPreparedDatabase(testServerUrl!);
     try {
       follower = await Follower.start({
-        ...(database && { port: randomInt(20_000, 30_000) }),
+        ...(database && { ports: { usual: 3000, own: randomInt(20_000, 30_000) } }),
         instead: {
           'echo "DATABASE_URL': `echo "DATABASE_URL=${database?.adminUrl}" > .env`,
           "docker run": "true",
@@ -89,8 +91,7 @@ describe("somebody who follows the tutorial", () => {
   }, minutes);
 
   it("about Git solves a conflict, a rejected push and a published mistake", async () => {
-    // Without the settings of whoever runs the tests.
-    follower = await Follower.start({ env: { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", LC_ALL: "C" } });
+    follower = await Follower.start({ env: plainGit });
     let beforeMerge = "";
     await follower.follow(find("git-workflow-for-teams"), async (section) => {
       if (section.startsWith("3.")) beforeMerge = await follower!.run({ code: "git -C ../omar log --oneline mint-tea" });
@@ -101,4 +102,32 @@ describe("somebody who follows the tutorial", () => {
       expect(await follower!.run({ code: "git log --oneline mint-tea" })).toBe(beforeMerge);
     });
   }, minutes);
+
+  it("about GitHub Actions gets an app that the workflow can test and build from a fresh copy", async () => {
+    const person = { NAME: "Reader", EMAIL: "reader@example.com" };
+    const names = Object.entries(person).flatMap(([key, value]) => ["AUTHOR", "COMMITTER"].map((role) => [`GIT_${role}_${key}`, value]));
+    const own = randomInt(20_000, 30_000);
+    follower = await Follower.start({
+      env: { ...plainGit, ...(Object.fromEntries(names) as Record<string, string>) },
+      ports: { usual: 5173, own },
+      instead: {
+        "npm run dev": `npm run dev -- --port ${own} --strictPort`,
+        // GitHub itself cannot be part of a test, so an empty repository next to the project takes its place.
+        "git remote add": "git init --quiet --bare --initial-branch=main ../github.git && git remote add origin ../github.git",
+      },
+    });
+    const tutorial = find("deploying-react-with-github-actions");
+    await follower.follow(tutorial);
+
+    const workflow = await readFile(join(follower.folder, ".github/workflows/deploy.yml"), "utf8");
+    const steps = [...workflow.matchAll(/^ +- run: (.+)$/gm)].map(([, command]) => command!);
+    expect(steps).toEqual(["npm ci", "npm test", "npm run build"]);
+    await follower.run({ code: ["cd ..", "git clone --quiet github.git robot", "cd robot", "git status --short --ignored", ...steps, "ls dist"].join("\n"), prints: "assets\nindex.html" });
+    for (const { name, version } of tutorial.versions.filter((entry) => entry.name.startsWith("actions/"))) expect(workflow).toContain(`${name}@${version}\n`);
+
+    // The branch with the mistake stops at the tests, so nothing after them happens.
+    const stopped = follower.run({ code: ["git switch --quiet try-to-break-it", "rm -r dist", ...steps].join("\n") });
+    await expect(stopped).rejects.toThrow("Tests  2 failed (2)");
+    await follower.run({ code: "test ! -e dist" });
+  }, 2 * minutes);
 });

@@ -40,4 +40,6 @@ export function expectCleanText(text: string) {
   // Every mark has a partner, or the page would show it.
   expect(text.split("`").length % 2).toBe(1);
   expect(text.split("**").length % 2).toBe(1);
+  // The page shows no code inside of bold words.
+  expect(text).not.toMatch(/\*\*[^*`]*`[^*]*\*\*(?!\*)/);
 }

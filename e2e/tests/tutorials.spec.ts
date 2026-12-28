@@ -1,5 +1,8 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { tutorials } from "../../backend/content/tutorials/index.ts";
+import { Follower } from "../../backend/tests/helpers/follow.ts";
 import { fitsEveryScreen } from "../fits.ts";
 import { expect, test } from "../test.ts";
 
@@ -20,14 +23,17 @@ async function openAfter(page: Page, slug: string, file: string, step: number) {
   const all = filesOf(slug);
   const until = all.indexOf(all.filter((entry) => entry.file === file)[step - 1]!);
   expect(until).toBeGreaterThanOrEqual(0);
-  const now = new Map(all.slice(0, until + 1).map((entry) => [`/${entry.file}`, entry.code]));
+  await serve(page, new Map(all.slice(0, until + 1).map((entry) => [`/${entry.file}`, entry.code])));
+  await page.goto(site);
+}
+
+async function serve(page: Page, files: Map<string, string>) {
   await page.unrouteAll();
   await page.route(`${site}/**`, (route) => {
     const path = new URL(route.request().url()).pathname.replace(/\/$/, "/index.html");
-    const body = now.get(path);
+    const body = files.get(path);
     return body === undefined ? route.fulfill({ status: 404 }) : route.fulfill({ contentType: types[path.split(".").at(-1)!], body });
   });
-  await page.goto(site);
 }
 
 test.describe("CSS Grid Layout Mastery", () => {
@@ -98,4 +104,33 @@ test.describe("CSS Grid Layout Mastery", () => {
     await open(page, 5);
     expect(await heights()).toBe(1);
   });
+});
+
+test("the app of the tutorial about GitHub Actions works in a folder, as GitHub Pages shows it", async ({ page }) => {
+  const tutorial = tutorials.find(({ slug }) => slug === "deploying-react-with-github-actions")!;
+  const follower = await Follower.start();
+  try {
+    // Until the build. The rest is about Git and GitHub.
+    const steps = tutorial.sections.slice(0, 3).map(({ title, content }) => ({
+      title,
+      content: content.map((step) => (typeof step === "object" && "keepsRunning" in step ? "" : step)),
+    }));
+    await follower.follow({ ...tutorial, sections: steps });
+    const files = new Map<string, string>();
+    for (const path of await readdir(join(follower.folder, "dist"), { recursive: true })) {
+      if (path.includes(".")) files.set(`/split-the-bill/${path}`, await readFile(join(follower.folder, "dist", path), "utf8"));
+    }
+    await serve(page, files);
+  } finally {
+    await follower.stop();
+  }
+
+  await page.goto(`${site}/split-the-bill/`);
+  const parts = page.getByRole("listitem");
+  await expect(parts).toHaveText(["33.34", "33.33", "33.33"]);
+  await page.getByLabel("People").fill("4");
+  await expect(parts).toHaveText(["25.00", "25.00", "25.00", "25.00"]);
+  await page.getByLabel("Bill").fill("");
+  await expect(page.getByText("Please enter a bill")).toBeVisible();
+  await fitsEveryScreen(page);
 });

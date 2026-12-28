@@ -14,8 +14,8 @@ export const forReal = process.env["FOLLOW_FOR_REAL"] === "1";
 type Replacements = Record<string, string>;
 
 interface Options {
-  /** Takes the place of 3000, so that a server on the computer of the tester is not in the way. */
-  port?: number;
+  /** The usual port of the tutorial, and the one that takes its place, so that nothing on the computer of the tester is in the way. */
+  ports?: { usual: number; own: number };
   env?: Record<string, string>;
   instead?: Replacements;
 }
@@ -74,14 +74,14 @@ export class Follower {
 
   async run({ code: written, prints: expected, keepsRunning }: Pick<Commands, "code" | "prints" | "keepsRunning">): Promise<string> {
     await this.#ready();
-    const { port } = this.#options;
-    const withPort = (text: string) => (port ? text.replaceAll("localhost:3000", `localhost:${port}`) : text);
+    const { ports } = this.#options;
+    const withPort = (text: string) => (ports ? text.replaceAll(`localhost:${ports.usual}`, `localhost:${ports.own}`) : text);
     const code = withPort(written);
     const prints = expected === undefined ? undefined : withPort(expected);
     const lines = forReal ? code : code.split("\n").map((line) => this.#replaced(line)).join("\n");
     const place = join(this.#root, "place");
     const script = keepsRunning ? lines : `set -e\ntrap 'pwd > "${place}"' EXIT\n${lines}`;
-    const env = { ...process.env, ...this.#options.env, ...(port && { PORT: String(port) }), PATH: `${join(this.#root, "bin")}:${dirname(process.execPath)}:${process.env["PATH"]}` };
+    const env = { ...process.env, ...this.#options.env, ...(ports && { PORT: String(ports.own) }), PATH: `${join(this.#root, "bin")}:${dirname(process.execPath)}:${process.env["PATH"]}` };
     // They belong to the test runner and would change what a program of the reader does.
     for (const name of ["NODE_ENV", "VITEST", "TEST", "VITE_USER_NODE_ENV", "NODE_OPTIONS", "FORCE_COLOR"]) delete (env as Record<string, unknown>)[name];
     if (keepsRunning) return this.#keepRunning(script, env, prints ?? "");
@@ -114,12 +114,12 @@ export class Follower {
     return found ? found[1] : line;
   }
 
-  /** Until everything that runs has started again with the new files. */
+  /** Until everything that runs has started again with the new files. Some programs take them without starting again. */
   async #ready(): Promise<void> {
-    const until = Date.now() + 15_000;
-    while (this.#running.some(({ output, prints }) => !output.includes(prints)) && Date.now() < until) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
+    const start = Date.now();
+    const isBusy = ({ output, prints }: Running) => !output.includes(prints) && Date.now() - start < (output === "" ? 2_000 : 15_000);
+    while (this.#running.some(isBusy)) await new Promise((resolve) => setTimeout(resolve, 50));
+    for (const program of this.#running) program.output = program.prints;
   }
 
   #keepRunning(script: string, env: NodeJS.ProcessEnv, prints: string): Promise<string> {
