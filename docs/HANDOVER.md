@@ -89,7 +89,7 @@ Node.js 24 is needed, no Docker. Run everything in the folder of the project.
    JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
    ```
 
-   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to the 10 problems, and checks that no sandbox is left. It uses about 130 of the 5,000 sandboxes of a month and about 12 minutes of the 5 hours. The last lines of each part tell the exact numbers, and how many machines did not get ready and were replaced. More than one or two of them would be a sign of a problem.
+   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to the 10 problems, and checks that no sandbox is left. It uses about 130 of the 5,000 sandboxes of a month and about 12 minutes of the 5 hours. At the end it prints the exact numbers, how many machines did not get ready and were replaced, and the answers that come closest to their time limit. More than one or two replaced machines would be a sign of a problem. The same lines stay in `backend/sandbox-report.txt`, which git ignores, until the next run.
 
 4. Only when all tests pass: add `JUDGE_SNAPSHOT_ID` and `JUDGE_TEST_SEED` to the environment variables of the Vercel project, for Production, and deploy again.
 

@@ -46,9 +46,9 @@ export function createPacedSandbox() {
   };
   return {
     runner,
-    tellUsage: () => {
-      console.log(`Used ${machines} of 5,000 sandboxes and ${Math.round(cpuMs / 1000)} of 18,000 seconds of processor time.`);
-      console.log(`${notReady} of them did not get ready and were replaced by another one.`);
-    },
+    describeUsage: () => [
+      `Used ${machines} of 5,000 sandboxes and ${Math.round(cpuMs / 1000)} of 18,000 seconds of processor time.`,
+      `${notReady} of them did not get ready and were replaced by another one.`,
+    ],
   };
 }

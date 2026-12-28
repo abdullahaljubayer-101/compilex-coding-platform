@@ -10,6 +10,8 @@ if (existsSync(keys)) process.loadEnvFile(keys);
 export default defineConfig({
   test: {
     include: ["tests/live/**/*.live.ts"],
+    // Prints at the end what the tests have used and measured.
+    globalSetup: ["tests/live/report.ts"],
     // Vercel starts only 20 new machines a minute, so most of the time the tests wait for their turn.
     testTimeout: 15 * 60_000,
     maxConcurrency: 200,

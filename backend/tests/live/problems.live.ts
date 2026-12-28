@@ -5,11 +5,12 @@ import { giveVerdict, jobFor, type Answer } from "../../src/services/judge/judge
 import { prepareProblem } from "../../src/services/judge/prepare.ts";
 import { answersFor } from "../judge/problems/index.ts";
 import { createPacedSandbox } from "./pace.ts";
+import { report } from "./report.ts";
 
 /** The time limits must be fair on the real machine: right answers keep this part of them free, slow ones do not pass. */
 const mostOfLimit = 0.6;
 
-const { runner, tellUsage } = createPacedSandbox();
+const { runner, describeUsage } = createPacedSandbox();
 const shares: { answer: string; share: number; cpuMs: number }[] = [];
 
 describe.each(problems)("the time limits of $slug", (problem) => {
@@ -32,9 +33,10 @@ describe.each(problems)("the time limits of $slug", (problem) => {
 });
 
 afterAll(() => {
-  console.log("The right answers that need the biggest part of their time limit:");
-  for (const { answer, share, cpuMs } of shares.toSorted((a, b) => b.share - a.share).slice(0, 8)) {
-    console.log(`  ${Math.round(share * 100)} percent, ${Math.round(cpuMs)} ms: ${answer}`);
-  }
-  tellUsage();
+  const biggest = shares.toSorted((a, b) => b.share - a.share).slice(0, 8);
+  report("The time limits of the problems", [
+    ...describeUsage(),
+    "The right answers that need the biggest part of their time limit:",
+    ...biggest.map(({ answer, share, cpuMs }) => `${Math.round(share * 100)} percent, ${Math.round(cpuMs)} ms: ${answer}`),
+  ]);
 });

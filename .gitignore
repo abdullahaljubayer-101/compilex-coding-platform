@@ -149,6 +149,9 @@ e2e/screenshots
 e2e/playwright-report
 e2e/comparison
 
+# What the tests in the real sandbox have measured
+backend/sandbox-report.txt
+
 # Emails that were saved instead of sent
 backend/.emails
 e2e/emails

@@ -3,8 +3,9 @@ import { afterAll, expect, it } from "vitest";
 import { machineStartCpuMs } from "../../src/policies/run-limits.ts";
 import { contractHelpers, describeCodeRunner } from "../judge/code-runner.contract.ts";
 import { createPacedSandbox } from "./pace.ts";
+import { report } from "./report.ts";
 
-const { runner, tellUsage } = createPacedSandbox();
+const { runner, describeUsage } = createPacedSandbox();
 describeCodeRunner("the sandbox", runner, { startCpuMs: machineStartCpuMs });
 
 it("shows nothing of Vercel to a program", async () => {
@@ -31,4 +32,4 @@ it("leaves no sandbox behind", { timeout: 60_000 }, async () => {
   await expect.poll(running, { timeout: 30_000, interval: 2_000 }).toBe(0);
 });
 
-afterAll(tellUsage);
+afterAll(() => report("The languages and the attacks", describeUsage()));
