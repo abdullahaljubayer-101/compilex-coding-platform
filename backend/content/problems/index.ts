@@ -1,15 +1,18 @@
 import { balancedBrackets } from "./balanced-brackets.ts";
 import { binarySearchTree } from "./binary-search-tree.ts";
 import { classNameBuilder } from "./class-name-builder.ts";
+import { customersWithoutOrders } from "./customers-without-orders.ts";
 import { employeesByDepartment } from "./employees-by-department.ts";
 import { healthEndpoint } from "./health-endpoint.ts";
 import { linkedList } from "./linked-list.ts";
+import { monthlySales } from "./monthly-sales.ts";
 import { parseQuery } from "./parse-query.ts";
 import type { Problem } from "./problem.ts";
 import { queueFromTwoStacks } from "./queue-from-two-stacks.ts";
 import { relativeTime } from "./relative-time.ts";
 import { responsiveDashboard } from "./responsive-dashboard.ts";
 import { restfulApi } from "./restful-api.ts";
+import { secondHighestSalary } from "./second-highest-salary.ts";
 import { sqlOptimization } from "./sql-optimization.ts";
 import { threeSum } from "./three-sum.ts";
 import { twoSum } from "./two-sum.ts";
@@ -25,9 +28,12 @@ export const problems: Problem[] = [
   queueFromTwoStacks,
   classNameBuilder,
   healthEndpoint,
+  customersWithoutOrders,
   threeSum,
   binarySearchTree,
   responsiveDashboard,
+  monthlySales,
+  secondHighestSalary,
   restfulApi,
   sqlOptimization,
 ];
