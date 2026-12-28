@@ -57,7 +57,7 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 |---|---|---|
 | `submissions` | id, workspace_id, user_id, problem_slug, problem_version, language, code, code_hash, verdict, passed, total, result, created_at | unique (user_id, problem_slug, code_hash): the same code again updates its row, and an accepted one never changes. `result` is what the page shows, so it holds nothing of a hidden test |
 | `drafts` | user_id, problem_slug, language, code, updated_at | key (user_id, problem_slug, language) |
-| `bookmarks` | user_id, target_type, target_id, created_at | key (user_id, target_type, target_id). Problems and courses now, tutorials later |
+| `bookmarks` | user_id, target_type, target_id, created_at | key (user_id, target_type, target_id). `target_type` is `problem`, `course` or `tutorial` |
 | `weekly_challenges` | week_start, problem_slug, bonus_xp | written once per week, so adding problems later does not change a week |
 
 The problems themselves are files in `backend/content/problems`, with their texts, starter code, examples, solution and the way to make the hidden tests from the secret. `problem_slug` points to them, so a slug never changes. What an admin edits on the site comes with the admin pages, as changes on top of the files.
@@ -92,14 +92,14 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 
 ## Learning
 
-Paths, courses, lessons, quizzes and tutorials are files in `backend/content/courses` and not rows, like the problems. The database keeps only what people do:
+Paths, courses, lessons, quizzes and tutorials are files in `backend/content/courses` and `backend/content/tutorials` and not rows, like the problems. The database keeps only what people do:
 
 | Table | Main columns | Notes |
 |---|---|---|
 | `enrollments` | user_id, target_type (`path` or `course`), target_slug, workspace_id, created_at | key (user_id, target_type, target_slug). Leaving a course deletes the row, and the passed lessons stay |
 | `passed_lessons` | user_id, course_slug, lesson_slug, workspace_id, passed_at | key (user_id, course_slug, lesson_slug), so a quiz is passed for the first time only once, also when two attempts arrive together |
 
-Saved courses are `bookmarks` with the type `course`. The answers of an attempt are not kept. Progress, "Continue" and the minutes of a lesson are calculated when somebody looks.
+Saved courses and tutorials are `bookmarks` with the type `course` or `tutorial`. Nothing else is kept about tutorials. The answers of an attempt are not kept. Progress, "Continue" and the minutes of a lesson are calculated when somebody looks.
 
 ## Jobs
 

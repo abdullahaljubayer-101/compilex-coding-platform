@@ -99,7 +99,7 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Follow people, public profile | learner | `/people/:username` | 6 | yes |
 | Paths, courses, enroll, continue, save | all, others can look | `/learn` | 7a, all six courses in 7b | yes |
 | Lessons and quizzes | all, points for learners | `/learn/course/:slug/:lesson` | 7a | yes |
-| Tutorials | all | `/learn/tutorial/:slug` | 7b | |
+| Tutorials: read, copy, save | all, saving needs the demo or an account | `/learn/tutorial/:slug` | 7b | yes |
 | Visualizer: six algorithms, own input, speed, single steps | all | `/visualizer` | 7a | yes |
 | Job search, filters, CSV export | all | `/jobs` | 8 | |
 | Apply with the sample CV or an own PDF, follow the automatic answers of a sample job | learner | `/jobs/:id`, `/applications` | 8 | |

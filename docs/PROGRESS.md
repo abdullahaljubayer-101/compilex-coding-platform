@@ -9,9 +9,9 @@
 
 ## Now
 
-Phase 7a is finished and approved: the learning pages, the visualizer and the first 2 courses. The owner of the site ran all its tests on a Mac: 1,554 backend and 63 frontend tests pass, and lint, types and builds are clean.
+Phase 7b is finished and waits for approval: four corrections, the other 4 courses, and the 6 tutorials. With it, all of phase 7 is there.
 
-Phase 7b is in work: four small corrections, the other 4 courses and the 6 tutorials.
+Work stops here until the choices 86 to 97 in `DECISIONS.md` are approved. The tests of five problems in the real sandbox are still open, see `HANDOVER.md`.
 
 ## Done
 
@@ -40,15 +40,15 @@ Phase 7b is in work: four small corrections, the other 4 courses and the 6 tutor
 - **Badges:** all eight can be earned
 - **Leaderboard:** all time, this month, friends and weekly improvers, each with the own place or a first step
 - **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with their streaks, badges and follows, and with dates that move on every night
-- **Learning pages:** three paths and six courses, of which Introduction to Python and TypeScript Fundamentals are ready, with 5 lessons each. Starting, continuing, leaving and saving work, and what is not written yet says so
-- **Lessons:** our own texts. A test runs every code example, and every question about code
+- **Learning pages:** three paths and six courses with 5 lessons each. Starting, continuing, leaving and saving
+- **Lessons:** 30 of them, with our own texts. A test runs every code example and every question about code, also in React, HTML and CSS. Good and bad designs are small pages that a browser checks. Links lead to fitting problems and to the visualizer
+- **Tutorials:** six guides from an empty folder to something that works, with the versions they were written for. A test follows each of them step by step. Everybody can read them, and whoever is signed in or in the demo can save them
 - **Quizzes:** three questions for each lesson. The right answers never reach the browser before an attempt. Points, the day for the streak and Course Finisher come once, also when many attempts arrive at the same moment
 - **Visualizer:** bubble, merge and quick sort, binary search, BFS and DFS with own input, three speeds, pause, and single steps forward and back. It works with the keyboard, and nothing slides for people who do not want movement
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done
 
-- The other four courses and the six tutorials (part 7b)
 - The old pages still show made-up data and are not connected to the API
 - `AiProvider` has no interface yet
 - The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
@@ -99,4 +99,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Phase 7b: the other four courses and the six tutorials.
+Phase 8: jobs. Only after the approval of phase 7b.

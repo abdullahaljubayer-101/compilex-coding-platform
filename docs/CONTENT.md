@@ -31,18 +31,45 @@ Each course has 5 short lessons with a quiz of 3 questions.
 | Advanced React Patterns | Advanced | Front-End, Full-Stack |
 | Machine Learning Basics | Intermediate | none, stands alone |
 
-The first two are Introduction to Python and TypeScript Fundamentals, so every path has at least one course from the start. The other four and the tutorials come after them (part 7b). Until then, the site says that they are not ready.
+All six are ready.
 
 Each lesson is a file in `backend/content/courses`. Tests check for every lesson:
 
-- Every example is a whole program. Python runs in the machine of the judge, and TypeScript goes through the compiler and then through Node.js. The output must be exactly the one in the lesson. Examples that show a mistake must bring exactly the message in the lesson.
-- Every question has three options, exactly one of them is right, and each one says why. When a question asks what a program prints, the test runs it: the right option must be the output, and no other option may be.
+- Every example is a whole program, and the test compares what it does with the lesson:
+
+| Kind | Test |
+|---|---|
+| Python, also for data structures and machine learning | runs in the machine of the judge. The output must be exactly the one in the lesson |
+| TypeScript | goes through the compiler, and then through Node.js |
+| React | goes through the compiler, and then a test clicks and types what the lesson says. After each step, the page and the console must show exactly the texts of the lesson |
+| HTML and CSS in the design lessons | are parts of small pages that the reader sees. A real browser must understand every line. The checker axe finds nothing in the good pages, and in a bad one exactly the problem that the lesson names, where axe can see it |
+
+- Examples that show a mistake must bring exactly the message in the lesson.
+- Every question has three options, exactly one of them is right, and each one says why. When a question asks what a program prints or shows, the test runs it: the right option must be the output, and no other option may be.
 - Questions without code were checked by hand.
+- The links to problems and to the visualizer lead to something that exists.
 - The right options stand at different places, so always choosing the first one never passes a quiz.
 
 ## Tutorials (6)
 
-The six titles on the site today stay: REST API with Node.js and Express, CSS Grid, JavaScript closures, Git workflow for teams, deploying React with GitHub Actions, accessible web forms. The first one is written with Postgres instead of MongoDB, to match this project.
+The six titles of the old site stayed. Each one is a file in `backend/content/tutorials`, names its versions, and leads from an empty folder to something that works. A test follows it like a reader: it writes the files, runs the commands in their order, and compares what they print.
+
+| Tutorial | At the end | Test |
+|---|---|---|
+| Building a REST API with Node.js and Express | an API for a reading list, with Postgres | the server runs with a real Postgres, and every request must bring the answer in the text |
+| CSS Grid Layout Mastery | the page of a festival | a browser measures the page after each step, on five widths |
+| Understanding JavaScript Closures | three tools with tests | all programs run, and the tests must notice a mistake on purpose |
+| Git Workflow for Teams | a project with the work of two people | real repositories, with a conflict, a rejected push and a revert |
+| Deploying React Apps with GitHub Actions | an app that publishes itself | the app is built and opened in a browser, in a folder like on GitHub Pages. The commands of the workflow run on a fresh copy, and stop at the version with a mistake |
+| Building Accessible Web Forms | a form that explains mistakes | a browser fills it in with the keyboard alone, and axe checks every state |
+
+The tests take the packages from this repo, so they need no network, and they fail when a tutorial names another version than the one that is installed here. This command does everything for real, with `npm install` and a database in Docker. It needs port 3000, 5173 and 5433:
+
+```bash
+FOLLOW_FOR_REAL=1 npm run test --workspace backend -- tests/content/tutorials.test.ts
+```
+
+Checked by hand, because no test can do it: the steps on the website of GitHub, a real run of the workflow (its file went through the parser of GitHub), and what a screen reader says.
 
 ## Visualizer (6)
 
@@ -54,7 +81,7 @@ Own input: 2 to 12 whole numbers from 1 to 99, or up to 10 points with 20 connec
 
 First Solve, 7 Day Streak, 30 Day Streak, Five Languages, All Categories, Weekly Winner (solved a weekly challenge), Course Finisher, 1,000 XP.
 
-A badge stays, also when the streak behind it is over. Course Finisher comes with the last missing quiz of a course, whatever the order is. A course that is not written yet cannot be finished.
+A badge stays, also when the streak behind it is over. Course Finisher comes with the last missing quiz of a course, whatever the order is.
 
 ## Sample world
 
@@ -68,6 +95,6 @@ Each phase adds the sample data of its own features. A feature is not finished w
 | 4 Judge | an example program for each language on the compiler page |
 | 5 Practice | problems, what the sample people have solved, their points, the challenge of the week, and a small history for the learner of each demo visit |
 | 6 Ranking | XP from very low to high, streaks, badges, follows |
-| 7 Learn | courses, tutorials, started courses and passed lessons of about 20 sample people, and two passed lessons for the learner of each demo visit |
+| 7 Learn | courses, tutorials, started courses and passed lessons of 18 sample people, and two passed lessons, a saved course and a saved tutorial for the learner of each demo visit |
 | 8 Jobs | companies, jobs, applications, the sample CV, starter copies |
 | 9 AI and admin | audit entries, things to approve, example questions for the assistant |

@@ -18,6 +18,8 @@ interface Options {
   ports?: { usual: number; own: number };
   env?: Record<string, string>;
   instead?: Replacements;
+  /** Like `instead`, but also for real, because these lines reach somebody else. */
+  always?: Replacements;
 }
 
 interface Running {
@@ -78,7 +80,7 @@ export class Follower {
     const withPort = (text: string) => (ports ? text.replaceAll(`localhost:${ports.usual}`, `localhost:${ports.own}`) : text);
     const code = withPort(written);
     const prints = expected === undefined ? undefined : withPort(expected);
-    const lines = forReal ? code : code.split("\n").map((line) => this.#replaced(line)).join("\n");
+    const lines = code.split("\n").map((line) => this.#replaced(line)).join("\n");
     const place = join(this.#root, "place");
     const script = keepsRunning ? lines : `set -e\ntrap 'pwd > "${place}"' EXIT\n${lines}`;
     const env = { ...process.env, ...this.#options.env, ...(ports && { PORT: String(ports.own) }), PATH: `${join(this.#root, "bin")}:${dirname(process.execPath)}:${process.env["PATH"]}` };
@@ -110,7 +112,8 @@ export class Follower {
   }
 
   #replaced(line: string): string {
-    const found = Object.entries(this.#options.instead ?? {}).find(([start]) => line.startsWith(start));
+    const { instead, always } = this.#options;
+    const found = Object.entries({ ...(!forReal && instead), ...always }).find(([start]) => line.startsWith(start));
     return found ? found[1] : line;
   }
 

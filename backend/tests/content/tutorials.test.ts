@@ -56,6 +56,8 @@ describe("the small programs between the steps", () => {
 
 describe("somebody who follows the tutorial", () => {
   it.skipIf(!testServerUrl && !forReal)("about the REST API gets a server that keeps books and answers wrong requests", async () => {
+    // Somebody who has followed the tutorial before may have a container with the same name, and that one stays.
+    let hasOwnContainer = false;
     const database = forReal ? null : await createPreparedDatabase(testServerUrl!);
     try {
       follower = await Follower.start({
@@ -75,8 +77,11 @@ describe("somebody who follows the tutorial", () => {
         },
       });
       // Every step compares its output with the text.
-      await follower.follow(find("rest-api-with-node-and-express"));
+      await follower.follow(find("rest-api-with-node-and-express"), async (section) => {
+        hasOwnContainer ||= forReal && section.startsWith("2.");
+      });
     } finally {
+      if (hasOwnContainer) await follower?.run({ code: "docker rm --force --volumes reading-list-db" });
       await follower?.stop();
       await database?.drop();
     }
@@ -109,9 +114,9 @@ describe("somebody who follows the tutorial", () => {
     const own = randomInt(20_000, 30_000);
     follower = await Follower.start({
       env: { ...plainGit, ...(Object.fromEntries(names) as Record<string, string>) },
-      ports: { usual: 5173, own },
-      instead: {
-        "npm run dev": `npm run dev -- --port ${own} --strictPort`,
+      ...(!forReal && { ports: { usual: 5173, own } }),
+      instead: { "npm run dev": `npm run dev -- --port ${own} --strictPort` },
+      always: {
         // GitHub itself cannot be part of a test, so an empty repository next to the project takes its place.
         "git remote add": "git init --quiet --bare --initial-branch=main ../github.git && git remote add origin ../github.git",
       },

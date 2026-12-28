@@ -90,7 +90,8 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `GET /courses/:slug/lessons/:lesson` | P | the whole lesson with its questions, but without anything about which option is right, and with links to fitting problems and algorithms |
 | `POST /courses/:slug/lessons/:lesson/quiz` | S own | checks the answers. For each question it tells only whether the chosen option is right, and why. With three right answers the lesson is passed. The first time, learners get their points, the day for the streak and badges |
 | `PUT`, `DELETE /enrollments/path/:slug`, `/enrollments/course/:slug` | S own | doing it twice changes nothing. Passed lessons stay after leaving |
-| `PUT`, `DELETE /bookmarks/course/:slug` | S own | also for courses that are not ready yet |
+| `GET /tutorials/:slug` | P | the whole tutorial, with the versions it was written for and links to fitting problems |
+| `PUT`, `DELETE /bookmarks/course/:slug`, `/bookmarks/tutorial/:slug` | S own | puts it on the list "Saved" or takes it off. Doing it twice changes nothing |
 
 ## Jobs
 
