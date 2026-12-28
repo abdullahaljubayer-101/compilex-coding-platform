@@ -23,8 +23,8 @@ export const wordSearchTree = defineProblem<Command[]>({
   given: ["The first line holds the whole number `n`, the number of commands.", "Each of the next `n` lines holds one command."],
   wanted: ["Print one line for each `count`."],
   limits: [
-    "There are 1 to 70,000 commands. 1 to 14,000 of them are `count`.",
-    "All `add` commands together use at most 40,000 different names.",
+    "There are 1 to 100,000 commands. 1 to 14,000 of them are `count`.",
+    "All `add` commands together use at most 70,000 different names.",
     "Each name and each typed text has 1 to 20 letters from `a` to `z`.",
     "Looking through all names for each `count` is too slow for the longest lists.",
   ],
@@ -261,12 +261,12 @@ function alikeNames(random: Random, count: number, sameLetters: number): { stem:
   return { stem, names: [...names] };
 }
 
-/** Each question is about a few of 40,000 names. */
+/** Each question is about a few of 70,000 names. */
 function manyNames(random: Random): Command[] {
-  const { stem, names } = alikeNames(random, 40_000, 8);
+  const { stem, names } = alikeNames(random, 70_000, 8);
   const commands: Command[] = names.map((name): Command => `add ${name}`);
   let counts = 0;
-  while (commands.length < 69_999) {
+  while (commands.length < 99_999) {
     const name = names[random.between(0, names.length - 1)]!;
     if (counts < 13_900 && random.between(1, 2) === 1) {
       commands.push(`count ${name.slice(0, random.between(10, 11))}`);
@@ -278,7 +278,7 @@ function manyNames(random: Random): Command[] {
 
 /** Each question is about nearly all names, so walking over the ones that fit takes long too. */
 function manyFit(random: Random): Command[] {
-  const { stem, names } = alikeNames(random, 30_000, 4);
+  const { stem, names } = alikeNames(random, 70_000, 4);
   const counts = Array.from({ length: 7_000 }, (): Command => `count ${stem.slice(0, random.between(1, 4))}`);
   return [...names.map((name): Command => `add ${name}`), ...counts];
 }

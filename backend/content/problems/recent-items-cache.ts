@@ -30,7 +30,7 @@ export const recentItemsCache = defineProblem<Session>({
   ],
   wanted: ["Print one line for each `get`."],
   limits: [
-    "There are 1 to 150,000 commands. 1 to 8,000 of them are `get`.",
+    "There are 1 to 230,000 commands. 1 to 8,000 of them are `get`.",
     "`room` is between 1 and 90,000.",
     "Each key is between 1 and 100,000, and each value is between 1 and 99.",
     "Looking through the whole cache for each command is too slow for the longest lists.",
@@ -236,7 +236,7 @@ int main() {
     session(random, 600, 25, 40, 2),
     session(random, 5_000, 300, 500, 3),
     session(random, 5_000, 90_000, 5_000, 4),
-    fullCache(random, 150_000, 90_000),
+    fullCache(random, 230_000, 90_000),
   ],
   write: ({ room, commands }) => `${commands.length} ${room}\n${commands.join("\n")}\n`,
   solve({ room, commands }) {

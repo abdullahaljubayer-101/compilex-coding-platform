@@ -57,7 +57,7 @@ export const rangeSumAnswers: Answers = {
     return total;`),
     answer("python", ...python),
     answer("java", "boxes = new int[houses + 1];\n    tree = new int[houses + 1];", setInC.replace("house <= houses", "house < tree.length"), sumInC.replace("long long", "long"), "  final int[] boxes, tree;\n"),
-    answer("c", "int boxes[200001], tree[200001];", setInC, sumInC),
+    answer("c", "int boxes[300001], tree[300001];", setInC, sumInC),
     // Another kind of tree: the leaves are the houses, and each place above holds the sum of its two children.
     answer("cpp", "size = houses + 1;\n    tree.resize(2 * size);", `int place = house + size;
     tree[place] = parcels;
@@ -76,12 +76,12 @@ export const rangeSumAnswers: Answers = {
     { mistake: "leaves out the first house of a part", ...answer("python", python[0], python[1], python[2].replace("up_to(start - 1)", "up_to(start)")) },
     {
       mistake: "adds everything up in a number that is too small",
-      ...complete(rangeSum, "c", ["int houses;", "int houses;\nint boxes[200001], tree[200001];"], ["// Write your answer here", setInC], ["// Write your answer here\n  return -1;", sumInC], ["long long total = 0;\n  scanf", "int total = 0;\n  scanf"], ["%lld", "%d"]),
+      ...complete(rangeSum, "c", ["int houses;", "int houses;\nint boxes[300001], tree[300001];"], ["// Write your answer here", setInC], ["// Write your answer here\n  return -1;", sumInC], ["long long total = 0;\n  scanf", "int total = 0;\n  scanf"], ["%lld", "%d"]),
     },
     { mistake: "forgets the last house of the road", ...answer("java", "boxes = new int[houses + 1];\n    tree = new int[houses + 1];", setInC.replace("house <= houses", "house < tree.length - 1"), sumInC.replace("long long", "long"), "  final int[] boxes, tree;\n") },
   ],
   slow: [
-    answer("c", "int boxes[200001];", "boxes[house] = parcels;", walk),
+    answer("c", "int boxes[300001];", "boxes[house] = parcels;", walk),
     answer("cpp", "boxes.resize(houses + 1);", "boxes[house] = parcels;", walk, "  vector<int> boxes;\n"),
     answer("java", "boxes = new int[houses + 1];", "boxes[house] = parcels;", walk.replace("long long", "long"), "  final int[] boxes;\n"),
     answer("javascript", "this.boxes = new Array(houses + 1).fill(0);", "this.boxes[house] = parcels;", "let total = 0;\n    for (let house = from; house <= to; house++) total += this.boxes[house];\n    return total;"),

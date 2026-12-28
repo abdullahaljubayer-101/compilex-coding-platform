@@ -57,6 +57,22 @@ The owner of the site ran the full test twice, and then the test of the time lim
 - All slow answers were stopped, also the slow Python answer to Recent Items Cache, which came closest to its limit in Docker.
 - In the big run, 4 of 133 machines did not get ready and were replaced. Once, for Top K Numbers in C++, the second machine did not start either, so the visitor would have been asked to try again. All 10 tests of this problem passed when they were repeated.
 
+**To do: five problems have larger tests since then.** Their slow C and C++ answers were too close to the time limit on fast computers. The snapshot stays the same, because nothing in `backend/judge` has changed. This starts 51 machines and takes about 3 minutes:
+
+```bash
+JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- two-sum three-sum recent-items-cache range-sum-with-updates word-search-tree
+```
+
+Measured alone in Docker, as a part or as a multiple of the time limit:
+
+| Problem | Longest test before | Now | Slow C before | Slow C now | Slow C++ before | Slow C++ now | Right answer that needs most |
+|---|---|---|---|---|---|---|---|
+| Two Sum | 150,000 items | 200,000 items | 3.1 to 3.6 | 5.9 to 6.3 | 3.1 to 3.3 | 6.7 | JavaScript 7 percent |
+| Three Sum | 4,000 cards | 5,000 cards | 3.0 to 3.4 | 5.8 to 6.2 | 2.9 | 5.7 to 6.3 | Python 21 percent |
+| Recent Items Cache | 150,000 commands | 230,000 commands | 3.2 to 3.3 | 5.0 to 5.6 | more than 12 | more than 12 | JavaScript 17 percent |
+| Range Sum with Updates | 200,000 houses, 60,000 sums | 300,000 houses, 80,000 sums | 3.5 | 6.9 to 7.0 | 3.6 | 6.9 to 7.1 | JavaScript 10 percent |
+| Word Search Tree | 40,000 names | 70,000 names | 2.7 to 4.5 | 6.8 to 7.9 | 7.0 to 7.9 | more than 8 | JavaScript 18 percent |
+
 **28 December 2026, with a new snapshot from commit `136bb20`:** all 106 tests passed in about 10 minutes. The recipe works without a change by hand. All five languages, SQL and every attack passed again. For the first 10 problems, the right answers in every language stayed below 60 percent of their time limit, and the slow ones were stopped, also in C.
 
 **27 December 2026, with the version before that and one line changed by hand:** all five languages, SQL and every attack passed. This is what the test found, and what was done about it:

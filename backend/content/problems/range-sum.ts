@@ -27,7 +27,7 @@ export const rangeSum = defineProblem<Road>({
   given: ["The first line holds two whole numbers: `h`, the number of houses, and `n`, the number of commands.", "Each of the next `n` lines holds one command."],
   wanted: ["Print the sum of all answers. It is 0 when there was no `sum` command."],
   limits: [
-    "There are 1 to 200,000 houses and 1 to 100,000 commands.",
+    "There are 1 to 300,000 houses and 1 to 100,000 commands.",
     "The number of parcels is between 0 and 999. In `sum a b`, `a` is never bigger than `b`.",
     "The result can be too big for an `int`, but it always fits into 64 bits.",
     "Walking from house to house for each `sum` is too slow for the longest roads.",
@@ -206,7 +206,7 @@ int main() {
     road(random, 63, 400),
     road(random, 1_000, 5_000),
     road(random, 199_999, 3_000),
-    longRoad(random, 200_000, 100_000),
+    longRoad(random, 300_000, 100_000),
   ],
   write: ({ houses, commands }) => `${houses} ${commands.length}\n${commands.join("\n")}\n`,
   solve({ houses, commands }) {
@@ -247,7 +247,7 @@ function road(random: Random, houses: number, count: number): Road {
 const longRoad = (random: Random, houses: number, count: number): Road => ({
   houses,
   commands: Array.from({ length: count }, (): Command =>
-    random.between(1, 5) <= 2
+    random.between(1, 5) === 1
       ? `set ${random.between(1, houses)} ${random.between(0, 999)}`
       : `sum ${random.between(1, 9_999)} ${random.between(houses - 9_999, houses)}`,
   ),

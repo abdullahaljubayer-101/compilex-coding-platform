@@ -183,7 +183,7 @@ The same code for the same tests always gives the same result, so it is judged o
 | the code to begin with, in every language | it runs, and is wrong |
 | one that only knows the visible examples | the examples pass, the hidden tests do not |
 | typical mistakes, each with a name | wrong |
-| a slow one, in every language, where the problem asks for a fast one | right on the examples, and stopped by the time limit at a hidden test. In C and C++ also with three times the limit |
+| a slow one, in every language, where the problem asks for a fast one | right on the examples, and stopped by the time limit at a hidden test. In C and C++ also with four times the limit |
 
 The time limit is the same for every problem: 1 second for each test in C and C++, 2 seconds in JavaScript and SQL, and 4 seconds in Python and Java. `npm run judge:speed --workspace backend` measures how much room it leaves on a computer, for all problems or for some.
 

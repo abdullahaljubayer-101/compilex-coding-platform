@@ -55,7 +55,7 @@ const pythonWith = (change: Partial<typeof pythonTree>) => {
 
 const inOneList = {
   c: c(
-    "static char names[40001][21];\nstatic int used;\n\nint find(const char *name) {\n  for (int i = 0; i < used; i++) {\n    if (strcmp(names[i], name) == 0) return i;\n  }\n  return -1;\n}\n",
+    "static char names[70001][21];\nstatic int used;\n\nint find(const char *name) {\n  for (int i = 0; i < used; i++) {\n    if (strcmp(names[i], name) == 0) return i;\n  }\n  return -1;\n}\n",
     "if (find(name) < 0) strcpy(names[used++], name);",
     "int place = find(name);\n  if (place >= 0 && place != --used) strcpy(names[place], names[used]);",
     "int total = 0, length = strlen(start);\n  for (int i = 0; i < used; i++) total += strncmp(names[i], start, length) == 0;\n  return total;",
@@ -112,9 +112,9 @@ export const wordSearchTreeAnswers: Answers = {
     return place != null && place.ends;`,
     ),
     c(
-      `// 40,000 names with 20 letters need at most 800,000 places and the root
-static int next_place[800001][26], names[800001], used = 1;
-static char ends[800001];
+      `// 70,000 names with 20 letters need at most 1,400,000 places and the root
+static int next_place[1400001][26], names[1400001], used = 1;
+static char ends[1400001];
 
 int find(const char *text) {
   int place = 0;

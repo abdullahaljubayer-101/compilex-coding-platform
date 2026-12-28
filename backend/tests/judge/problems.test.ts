@@ -65,7 +65,7 @@ describe("the problems", () => {
     const hidden = prepared.tests.filter(({ isHidden }) => isHidden);
     expect(hidden.length).toBeGreaterThanOrEqual(6);
     expect(new Set(prepared.tests.map(({ input }) => input)).size).toBe(prepared.tests.length);
-    expect(hidden.reduce((size, { input }) => size + input.length, 0)).toBeLessThan(2_000_000);
+    expect(hidden.reduce((size, { input }) => size + input.length, 0)).toBeLessThan(3_500_000);
     // Everything must fit into the 64 KB that a program may print, also with other spaces.
     for (const { expected } of prepared.tests) expect(expected.length).toBeLessThan(45_000);
   });
@@ -100,8 +100,9 @@ describe.skipIf(!hasImage).each(problems)("the judge and the problem $slug", (pr
   });
 
   it.concurrent.each(named(slow))("stop a slow answer in %s, only at a hidden test", async (language, answer) => {
-    // In these two, a slow way is only a little too slow on a fast computer. So it must also fail with three times the limit.
-    const result = await judge(answer, language === "c" || language === "cpp" ? 3 : 1);
+    // In these two, a slow way is only a little too slow on a fast computer. So it must also fail with four times the limit.
+    // The other tests that run at the same time make it slower, so measure a new problem alone: `npm run judge:speed`.
+    const result = await judge(answer, language === "c" || language === "cpp" ? 4 : 1);
     expect(result.verdict).toBe("time_limit");
     expect(result.tests.find(({ status }) => status === "time_limit")?.isHidden).toBe(true);
     // It is not wrong, only slow.

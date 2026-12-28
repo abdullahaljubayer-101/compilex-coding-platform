@@ -27,7 +27,7 @@ export const twoSum = defineProblem<GiftCard>({
   ],
   wanted: ["Print the two positions with a space between them, the smaller one first."],
   limits: [
-    "There are 2 to 150,000 items.",
+    "There are 2 to 200,000 items.",
     "Each price is between 1 and 1,000,000,000.",
     "There is always exactly one right pair.",
     "Comparing every item with every other one is too slow for the longest lists.",
@@ -89,7 +89,7 @@ class Main {
     c: raw`#include <stdio.h>
 #include <stdlib.h>
 
-static int prices[150000];
+static int prices[200000];
 
 // Put the two positions into *first and *second
 void find_pair(int n, const int prices[], int target, int *first, int *second) {
@@ -143,7 +143,7 @@ int main() {
     list(random, 1_000, 1_000_000_000),
     list(random, 5_000, 90_000),
     // The pair is at the end, so nobody finds it early by luck.
-    atTheEnd(list(random, 150_000, 9_999)),
+    atTheEnd(list(random, 200_000, 9_999)),
   ],
   write: ({ prices, target }) => `${prices.length} ${target}\n${prices.join(" ")}\n`,
   solve({ prices, target }) {
