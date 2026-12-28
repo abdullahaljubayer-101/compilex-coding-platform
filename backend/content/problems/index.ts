@@ -3,6 +3,7 @@ import { binarySearchTree } from "./binary-search-tree.ts";
 import { classNameBuilder } from "./class-name-builder.ts";
 import { coinChange } from "./coin-change.ts";
 import { customersWithoutOrders } from "./customers-without-orders.ts";
+import { editDistance } from "./edit-distance.ts";
 import { employeesByDepartment } from "./employees-by-department.ts";
 import { healthEndpoint } from "./health-endpoint.ts";
 import { linkedList } from "./linked-list.ts";
@@ -56,4 +57,5 @@ export const problems: Problem[] = [
   virtualList,
   restfulApi,
   sqlOptimization,
+  editDistance,
 ];

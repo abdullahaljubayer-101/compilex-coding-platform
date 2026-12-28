@@ -2,6 +2,7 @@ import type { Answers } from "./answers.ts";
 import { balancedBracketsAnswers } from "./balanced-brackets.ts";
 import { binarySearchTreeAnswers } from "./binary-search-tree.ts";
 import { coinChangeAnswers } from "./coin-change.ts";
+import { editDistanceAnswers } from "./edit-distance.ts";
 import { classNameBuilderAnswers, healthEndpointAnswers, paginateAListAnswers, parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers, undoAndRedoAnswers, validateSignUpAnswers, virtualListAnswers } from "./functions.ts";
 import { linkedListAnswers } from "./linked-list.ts";
 import { longestCommonStartAnswers } from "./longest-common-start.ts";
@@ -43,4 +44,5 @@ export const answersFor: Record<string, Answers> = {
   "virtual-list-window": virtualListAnswers,
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,
+  "text-edit-distance": editDistanceAnswers,
 };
