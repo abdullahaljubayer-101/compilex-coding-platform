@@ -50,7 +50,7 @@ const javascript = [
 ] as const;
 
 /** A list in which the last used key is the first one. Finding and moving a key takes longer the more keys there are. */
-const slowInC = `int keys[70000], values[70000], count = 0;
+const slowInC = `int keys[90001], values[90001], count = 0;
 
 int find(int key) {
   for (int i = 0; i < count; i++) if (keys[i] == key) return i;

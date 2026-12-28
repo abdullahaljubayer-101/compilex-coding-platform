@@ -30,8 +30,8 @@ export const recentItemsCache = defineProblem<Session>({
   ],
   wanted: ["Print one line for each `get`."],
   limits: [
-    "There are 1 to 135,000 commands. 1 to 7,000 of them are `get`.",
-    "`room` is between 1 and 70,000.",
+    "There are 1 to 150,000 commands. 1 to 8,000 of them are `get`.",
+    "`room` is between 1 and 90,000.",
     "Each key is between 1 and 100,000, and each value is between 1 and 99.",
     "Looking through the whole cache for each command is too slow for the longest lists.",
   ],
@@ -235,8 +235,8 @@ int main() {
     session(random, 60, 4, 8, 2),
     session(random, 600, 25, 40, 2),
     session(random, 5_000, 300, 500, 3),
-    session(random, 5_000, 70_000, 5_000, 4),
-    fullCache(random, 135_000, 70_000),
+    session(random, 5_000, 90_000, 5_000, 4),
+    fullCache(random, 150_000, 90_000),
   ],
   write: ({ room, commands }) => `${commands.length} ${room}\n${commands.join("\n")}\n`,
   solve({ room, commands }) {
@@ -259,12 +259,16 @@ int main() {
   },
 });
 
-/** Fills the cache first. Then it mostly uses the key that was not used for the longest time, and sometimes a new one. */
+/**
+ * Fills the cache first. Then it mostly uses the key that was not used for the longest time, and sometimes a new one.
+ * One in three commands uses one of the newest keys instead, because some slow answers look at the oldest ones first.
+ */
 function fullCache(random: Random, count: number, room: number): Session {
   const keys = random.shuffle(Array.from({ length: 100_000 }, (_, index) => index + 1));
   const [inside, fresh] = [keys.slice(0, room), keys.slice(room)];
   const commands: Command[] = inside.map((key): Command => `put ${key} ${random.between(1, 9)}`);
   for (let oldest = 0; commands.length < count; oldest = (oldest + 1) % room) {
+    if (random.between(1, 2) === 1) commands.push(`put ${inside.at(oldest - random.between(1, 100))!} ${random.between(1, 9)}`);
     const kind = random.between(1, 40);
     // The new key takes the place of the oldest one, which is gone from then on.
     if (kind === 1) {
