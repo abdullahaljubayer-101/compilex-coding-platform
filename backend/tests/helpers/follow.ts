@@ -55,7 +55,7 @@ export class Follower {
     return follower;
   }
 
-  async follow({ sections }: Tutorial, onStep: (section: string) => Promise<void> = async () => {}): Promise<void> {
+  async follow({ sections }: Tutorial, onStep: (section: string) => void | Promise<void> = () => {}): Promise<void> {
     for (const { title, content } of sections) {
       for (const step of content) {
         if (typeof step === "string" || "pictures" in step) continue;
@@ -85,13 +85,13 @@ export class Follower {
     const script = keepsRunning ? lines : `set -e\ntrap 'pwd > "${place}"' EXIT\n${lines}`;
     const env = { ...process.env, ...this.#options.env, ...(ports && { PORT: String(ports.own) }), PATH: `${join(this.#root, "bin")}:${dirname(process.execPath)}:${process.env["PATH"]}` };
     // They belong to the test runner and would change what a program of the reader does.
-    for (const name of ["NODE_ENV", "VITEST", "TEST", "VITE_USER_NODE_ENV", "NODE_OPTIONS", "FORCE_COLOR"]) delete (env as Record<string, unknown>)[name];
+    for (const name of ["NODE_ENV", "VITEST", "TEST", "VITE_USER_NODE_ENV", "NODE_OPTIONS", "FORCE_COLOR", "CI", "GITHUB_ACTIONS"]) delete (env as Record<string, unknown>)[name];
     if (keepsRunning) return this.#keepRunning(script, env, prints ?? "");
 
     const output = await new Promise<string>((resolve, reject) =>
       execFile("bash", ["-c", script], { cwd: this.folder, env, timeout: forReal ? 300_000 : 60_000 }, (error, stdout, stderr) => {
         // A command may end with a mistake on purpose. Then the tutorial shows its message.
-        if (error && !prints) reject(new Error(`${code}\n${stdout}${stderr}`));
+        if (error && !prints) reject(new Error(plain(`${code}\n${stdout}${stderr}`)));
         else resolve(plain(stdout + stderr));
       }),
     );

@@ -49,7 +49,7 @@ describe("the small programs between the steps", () => {
   );
 
   it.each(programs)("print what the text says: $name", async ({ code, prints }) => {
-    const { stdout } = await promisify(execFile)(process.execPath, ["--input-type=module", "--eval", code]);
+    const { stdout } = await promisify(execFile)(process.execPath, ["--input-type=module", "--eval", code], { env: { ...process.env, FORCE_COLOR: "0" } });
     expect(stdout.trimEnd()).toBe(prints);
   });
 });
@@ -77,7 +77,7 @@ describe("somebody who follows the tutorial", () => {
         },
       });
       // Every step compares its output with the text.
-      await follower.follow(find("rest-api-with-node-and-express"), async (section) => {
+      await follower.follow(find("rest-api-with-node-and-express"), (section) => {
         hasOwnContainer ||= forReal && section.startsWith("2.");
       });
     } finally {
