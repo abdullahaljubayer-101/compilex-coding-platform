@@ -1,3 +1,4 @@
+import { accessibleWebForms } from "./accessible-web-forms.ts";
 import { cssGridLayout } from "./css-grid-layout.ts";
 import { deployingReactWithGithubActions } from "./deploying-react-with-github-actions.ts";
 import { gitWorkflowForTeams } from "./git-workflow-for-teams.ts";
@@ -12,4 +13,5 @@ export const tutorials: Tutorial[] = [
   javascriptClosures,
   gitWorkflowForTeams,
   deployingReactWithGithubActions,
+  accessibleWebForms,
 ];

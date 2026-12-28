@@ -134,3 +134,95 @@ test("the app of the tutorial about GitHub Actions works in a folder, as GitHub 
   await expect(page.getByText("Please enter a bill")).toBeVisible();
   await fitsEveryScreen(page);
 });
+
+test.describe("Building Accessible Web Forms", () => {
+  const slug = "accessible-web-forms";
+  const steps = tutorials.find((tutorial) => tutorial.slug === slug)!.sections.flatMap(({ content }) => content);
+  const texts = ["Enter your name.", "Enter your email address.", "Choose one of the walks."];
+  const open = (page: Page) => openAfter(page, slug, "form.js", 1);
+
+  test("the first version has names for all fields, and the browser stops an empty form", async ({ page }) => {
+    await openAfter(page, slug, "index.html", 1);
+    for (const name of ["Your name", "Email", "Anything we should know? (optional)"]) await expect(page.getByRole("textbox", { name, exact: true })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Which walk?" }).getByRole("radio")).toHaveCount(2);
+    await page.getByRole("button", { name: "Join the walk" }).click();
+    await expect(page.getByLabel("Your name")).toBeFocused();
+    await expect(page).toHaveURL(`${site}/`);
+    await page.getByText("Email").click();
+    await expect(page.getByLabel("Email")).toBeFocused();
+    await fitsEveryScreen(page);
+  });
+
+  test("somebody with only a keyboard finds every mistake, corrects it and joins the walk", async ({ page }) => {
+    await open(page);
+    const press = (key: string, times = 1) => Array.from({ length: times }).reduce<Promise<void>>((before) => before.then(() => page.keyboard.press(key)), Promise.resolve());
+    await fitsEveryScreen(page);
+    await page.getByRole("button").press("Enter");
+
+    const summary = page.getByRole("group", { name: "Please correct 3 things" });
+    await expect(summary).toBeFocused();
+    await expect(summary.getByRole("link")).toHaveText(texts);
+    await expect(page).toHaveTitle("Please correct 3 things - Join a walk");
+    await fitsEveryScreen(page);
+    // The picture in the text shows the same.
+    const shown = steps.flatMap((step) => (typeof step === "object" && "pictures" in step ? step.pictures : [])).at(-1)!;
+    const plain = (text: string) => text.replaceAll(/<[^>]+>/g, " ").replaceAll(/\s+/g, " ").trim();
+    expect(plain(await page.getByRole("main").innerHTML())).toBe(plain(shown.html));
+
+    await press("Tab");
+    await press("Enter");
+    const [name, email] = [page.getByLabel("Your name"), page.getByLabel("Email")];
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(name).toHaveAccessibleDescription("Enter your name.");
+    await page.keyboard.type("   ");
+    await expect(name).toHaveAccessibleDescription("Enter your name.");
+    await page.keyboard.type("Mina");
+    await expect(name).toHaveAttribute("aria-invalid", "false");
+    await press("Tab");
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAccessibleDescription("We only write to you when the weather changes our plan. Enter your email address.");
+    await page.keyboard.type("mina");
+    await press("Enter");
+
+    await expect(page.getByRole("group", { name: "Please correct 2 things" })).toBeFocused();
+    await expect(email).toHaveAccessibleDescription(/Write the address like this: mina@example.com$/);
+    await press("Tab");
+    await press("Enter");
+    await expect(email).toBeFocused();
+    await press("End");
+    await page.keyboard.type("@example.com");
+    await press("Tab");
+    await expect(page.getByRole("radio", { name: /river/ })).toBeFocused();
+    await press("ArrowDown");
+    await expect(page.getByRole("radio", { name: /hills/ })).toBeChecked();
+    await press("Tab", 2);
+    await expect(page.getByRole("button")).toBeFocused();
+    await press("Enter");
+    const thanks = page.getByRole("heading", { name: "Thank you, Mina. See you on the walk!" });
+    await expect(thanks).toBeFocused();
+    await expect(page).toHaveTitle("You have joined - Join a walk");
+    await fitsEveryScreen(page);
+  });
+
+  test("a name with HTML in it stays a text", async ({ page }) => {
+    await open(page);
+    await page.getByLabel("Your name").fill("<b>Omar</b>");
+    await page.getByLabel("Email").fill("omar@example.com");
+    await page.getByRole("radio", { name: /river/ }).check();
+    await page.getByRole("button").click();
+    await expect(page.getByRole("heading", { name: "Thank you, <b>Omar</b>. See you on the walk!" })).toBeVisible();
+  });
+
+  test("it is large enough for a thumb, and works without the script", async ({ page }) => {
+    await open(page);
+    for (const field of [page.getByLabel("Your name"), page.getByLabel("Email"), page.getByRole("button")]) {
+      expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    await openAfter(page, slug, "style.css", 1);
+    await page.getByRole("button").click();
+    await expect(page.getByLabel("Your name")).toBeFocused();
+    await expect(page.getByText("Please correct")).toHaveCount(0);
+    await expect(page).toHaveURL(`${site}/`);
+  });
+});
