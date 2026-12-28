@@ -57,7 +57,7 @@ print(average([]))`,
     {
       title: "print is not return",
       content: [
-        "This is the most common mistake with functions. `print` shows a value to a person. `return` gives a value back to the program. A function without `return` gives back `None`, which means \"nothing\".",
+        "This is a common mistake with functions. `print` shows a value to a person. `return` gives a value back to the program. A function without `return` gives back `None`, which means \"nothing\".",
         {
           language: "python",
           code: `def double(number):

@@ -82,7 +82,7 @@ const size: Size = "larg";`,
     {
       title: "Objects with a label",
       content: [
-        "The most useful pattern puts both ideas together. Each object has a field with a fixed word, and this word tells you which other fields there are.",
+        "A very useful pattern puts both ideas together. Each object has a field with a fixed word, and this word tells you which other fields there are.",
         {
           language: "typescript",
           code: `type Result =
