@@ -24,7 +24,7 @@ It started as a **university team project**, where we designed and built the who
 | 🧩 **Practice** | `/practice` | Problems from algorithms to SQL with search, filters, bookmarks, points and a weekly challenge |
 | 📝 **Problem detail** | `/practice/problem/:slug` | Statement, examples and hints, a code editor for five languages or SQL, *Run* and *Submit* with hidden tests, saved drafts and past answers |
 | 📚 **Learn** | `/learn` | Learning paths (Front-End, Back-End, Full-Stack) and tutorials with progress tracking |
-| 🏆 **Leaderboard** | `/leaderboard` | Global ranking of coders |
+| 🏆 **Leaderboard** | `/leaderboard` | All time, this month, friends and weekly improvers, with XP, levels, streaks and badges |
 | 💼 **Jobs** | `/jobs` | Job and internship board with search and filters for job type and experience level |
 | 🔑 **Accounts** | `/sign-in`, `/sign-up`, `/settings` | Email codes, passwords, two-step sign-in, devices and your profile |
 | 🎬 **Demo** | `/demo` | One click to look around as a learner, an employer or an admin, without an account |
@@ -37,7 +37,7 @@ The full-stack version will bring the features the landing page promises:
 - [x] User accounts and authentication
 - [x] **Multi-language code compiler**
 - [x] **Automatic judging system** for practice problems
-- [ ] **Ranks and badges** on a real leaderboard
+- [x] **Ranks and badges** on a real leaderboard
 - [ ] **Algorithm visualizer**
 - [ ] **Jobs portal** with real listings
 - [ ] Built-in **AI assistant**
@@ -84,7 +84,7 @@ shared/             # Types and checks that both sides use
 frontend/           # The website: React + Vite + TypeScript
 └── src/
     ├── components/ # Navbar, Hero, Features, CodePreview, Footer + shadcn/ui components
-    ├── pages/      # Index, Practice, ProblemDetail, Learn, Leaderboard, Jobs, NotFound
+    ├── pages/      # Index, Learn, Jobs, NotFound
     ├── hooks/
     ├── lib/
     └── App.tsx     # Routes

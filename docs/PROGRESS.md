@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 6, the ranking: levels, streaks, badges, follows, public profiles and the leaderboard.
+Phase 6, the ranking, is finished. The choices from 64 on in `DECISIONS.md` wait for an answer.
 
 ## Done
 
@@ -36,6 +36,7 @@ Phase 6, the ranking: levels, streaks, badges, follows, public profiles and the 
 - **Points:** once for each problem and person, also when two answers arrive at the same moment
 - **Levels, streaks and places:** calculated for learners when somebody looks, with days, weeks and months of Dhaka, and shown on the practice page
 - **Badges:** seven of the eight can be earned. Course Finisher waits for the courses
+- **Leaderboard:** all time, this month, friends and weekly improvers, each with the own place or a first step
 - **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with their streaks, badges and follows, and with dates that move on every night
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
@@ -43,7 +44,6 @@ Phase 6, the ranking: levels, streaks, badges, follows, public profiles and the 
 
 - The old pages still show made-up data and are not connected to the API
 - `AiProvider` has no interface yet
-- Levels, streaks, badges and the real leaderboard come with the ranking phase
 - The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
 - Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
 
@@ -54,16 +54,15 @@ They stay until their page is rebuilt.
 | Problem | Where |
 |---|---|
 | Wider than a phone (404 px on a 390 px screen) | `/learn` |
-| Buttons that do nothing | `/learn`, `/jobs`, `/leaderboard` |
+| Buttons that do nothing | `/learn`, `/jobs` |
 | `/learn/tutorial/:id` shows the 404 page | `/learn` |
-| "Monthly" and "Friends" are empty | `/leaderboard` |
 | Sentences that promise features which are not there yet | `/`, `/jobs` |
 
 ## Not checked yet
 
 | What | When |
 |---|---|
-| The new tables of the practice pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
+| The new tables of the practice pages and of the ranking in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
@@ -93,4 +92,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Phase 6: ranking, with levels, streaks, badges and the real leaderboard.
+Phase 7a: learning pages, the visualizer and the first 2 courses.

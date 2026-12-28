@@ -95,7 +95,7 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Saved drafts, past submissions | learner | `/practice/problem/:slug` | 5a | yes |
 | Weekly challenge with bonus | learner | `/practice` | 5a | yes |
 | XP, level, streak, badges | learner | `/people/:username`, `/practice` | 6 | yes |
-| Leaderboard: global, monthly, friends, improvers | learner | `/leaderboard` | 6 | |
+| Leaderboard: all time, monthly, friends, weekly improvers | learner, others can look | `/leaderboard` | 6 | yes |
 | Follow people, public profile | learner | `/people/:username` | 6 | yes |
 | Paths, courses, enroll, continue, save | learner | `/learn` | 7a, all six courses in 7b | |
 | Lessons and quizzes | learner | `/learn/course/:slug` | 7a | |

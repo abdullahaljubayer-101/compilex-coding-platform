@@ -25,7 +25,7 @@ frontend/
   src/
     app/                 router, providers, layout, error boundary
     api/                 one typed client, one file of query hooks per feature
-    features/            auth, practice, compiler, learn, leaderboard,
+    features/            auth, practice, compiler, learn, ranking, people,
                          visualizer, jobs, assistant, admin, demo, pages
     components/          small shared pieces (ui/ holds only what is used)
     styles/              design tokens and base styles
