@@ -20,7 +20,7 @@ export default function LearnPage() {
   return (
     <Page title="Learn">
       <div className="mx-auto max-w-7xl">
-        <PageHeading title="Learn">Short lessons in simple English. Every example really runs, and a small quiz closes each lesson.</PageHeading>
+        <PageHeading title="Learn">Short lessons in simple English. Every example is tested, and each lesson ends with a small quiz.</PageHeading>
         {!data && !error && <Loading what="the courses" />}
         {!data && error && <LoadFailed error={error} onRetry={() => void refetch()} />}
         {data && (

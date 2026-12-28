@@ -64,7 +64,7 @@ function Heading({ course }: { course: CourseDetails }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-bold text-balance md:text-3xl">{title}</h1>
-          <p className="text-sm text-muted-foreground">Written by the CompileX Team</p>
+          {lessons > 0 && <p className="text-sm text-muted-foreground">Written by the CompileX Team</p>}
         </div>
         <SaveButton course={course} />
       </div>

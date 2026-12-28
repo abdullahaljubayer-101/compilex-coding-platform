@@ -126,6 +126,8 @@
 
   code, pre {
     @apply font-mono;
+    /* The font would draw "===" as one sign, and nobody could see what to type. */
+    font-variant-ligatures: none;
   }
 }
 

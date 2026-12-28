@@ -22,7 +22,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
               {title}
             </Link>
           </h3>
-          <p className="text-sm text-muted-foreground">CompileX Team</p>
+          {isReady && <p className="text-sm text-muted-foreground">CompileX Team</p>}
         </div>
         <div className="relative -mt-1.5 -mr-2 shrink-0">
           <SaveButton course={course} />
