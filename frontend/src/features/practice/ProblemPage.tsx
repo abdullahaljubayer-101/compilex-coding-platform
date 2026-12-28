@@ -1,5 +1,6 @@
 import { categoryNames, type ProblemDetails } from "@compilex/shared";
-import { ArrowLeft, Clock, Trophy, Zap } from "lucide-react";
+import { ArrowDown, ArrowLeft, Clock, Trophy, Zap } from "lucide-react";
+import { useRef } from "react";
 import { Link, useParams } from "react-router";
 import { ApiError } from "@/api/client";
 import { useMe } from "@/api/me";
@@ -38,13 +39,29 @@ export default function ProblemPage() {
 
 function Problem({ problem }: { problem: ProblemDetails }) {
   const { user } = useMe();
+  const answer = useRef<HTMLDivElement>(null);
+
+  function goToEditor() {
+    // The focus goes along, so the keyboard and a screen reader go on from there too. The editor itself does not get it,
+    // because a phone would cover half of the page with its keyboard at once.
+    answer.current?.focus({ preventScroll: true });
+    const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    answer.current?.scrollIntoView({ behavior: isCalm ? "instant" : "smooth" });
+  }
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <Panel className="space-y-6 p-4 sm:p-6">
         <Heading problem={problem} />
+        {/* On a wide screen the editor is next to the text. Employers have none. */}
+        {user?.role !== "employer" && (
+          <Button variant="outline" onClick={goToEditor} className="w-full sm:w-auto lg:hidden">
+            <ArrowDown aria-hidden /> Go to the editor
+          </Button>
+        )}
         <Statement problem={problem} />
       </Panel>
-      <div className="space-y-6">
+      <div ref={answer} tabIndex={-1} className="scroll-mt-24 space-y-6 outline-hidden">
         {/* Another person has other drafts and past answers, also after a change of the role in the demo. */}
         <Solve key={user?.username ?? "nobody"} problem={problem} />
         <Solvers problem={problem} />

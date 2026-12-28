@@ -63,8 +63,12 @@ test("a visitor without an account writes an answer, enters the demo and solves 
   await expect(past(page).getByRole("listitem")).toHaveCount(2);
   await takeScreenshot(page, `screenshots/problem-accepted-${project.name}.png`);
 
+  // The same answer again uses no machine and no run.
+  const left = await page.getByText(/runs left today/).textContent();
   await submit(page);
   await expect(result(page).getByText("Solved again")).toBeVisible();
+  await expect(result(page).getByText("This is the saved result")).toBeVisible();
+  await expect(page.getByText(/runs left today/)).toHaveText(left!);
   await expect(past(page).getByRole("listitem")).toHaveCount(2);
   await past(page).getByRole("button", { name: /Accepted/ }).click();
   await expect(past(page).getByRole("group", { name: "Your code" })).toContainText("parseQuery");
@@ -73,6 +77,31 @@ test("a visitor without an account writes an answer, enters the demo and solves 
   const progress = page.getByRole("region", { name: "Your progress" });
   await expect(progress).toContainText(`4 of ${problems.length}`);
   await expect(progress).toContainText(/2[05]0/);
+});
+
+test("a button on small screens leads from the text to the editor", async ({ page }, { project }) => {
+  const button = page.getByRole("button", { name: "Go to the editor" });
+  await open(page, "two-sum", "Two Sum");
+  if (project.name === "desktop") {
+    // Both stand next to each other there.
+    await expect(button).toBeHidden();
+    await expect(editor(page)).toBeInViewport();
+    return;
+  }
+  await expect(button).toBeInViewport({ ratio: 1 });
+  await expect(editor(page)).not.toBeInViewport();
+  await takeScreenshot(page, `screenshots/problem-start-${project.name}.png`);
+  await button.click();
+  await expect(page.getByLabel("Language")).toBeInViewport({ ratio: 1 });
+  await expect(editor(page)).toBeInViewport();
+  // The keyboard goes on from there too.
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Language")).toBeFocused();
+
+  await enterDemo(page, "Employer");
+  await page.goto("/practice/problem/two-sum");
+  await expect(page.getByRole("heading", { name: "Only learners solve problems" })).toBeVisible();
+  await expect(button).toHaveCount(0);
 });
 
 test("a query is solved with tables on the page, and the mistake is easy to find", async ({ page }, { project }) => {
