@@ -87,4 +87,18 @@ describe("somebody who follows the tutorial", () => {
     await writeFile(join(follower.folder, "tools.mjs"), tools.replace("    clearTimeout(timer);\n", ""));
     await follower.run({ code: "node --test", prints: "ℹ pass 2\nℹ fail 1" });
   }, minutes);
+
+  it("about Git solves a conflict, a rejected push and a published mistake", async () => {
+    // Without the settings of whoever runs the tests.
+    follower = await Follower.start({ env: { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", LC_ALL: "C" } });
+    let beforeMerge = "";
+    await follower.follow(find("git-workflow-for-teams"), async (section) => {
+      if (section.startsWith("3.")) beforeMerge = await follower!.run({ code: "git -C ../omar log --oneline mint-tea" });
+      if (!section.startsWith("4.")) return;
+      // The way out that the text promises for part 5.
+      await follower!.run({ code: "cd ../omar\ngit fetch\ngit merge origin/main", prints: "CONFLICT" });
+      await follower!.run({ code: "git merge --abort\ncat menu.txt", prints: "Mint tea 30\nCoffee 35\nCake 50" });
+      expect(await follower!.run({ code: "git log --oneline mint-tea" })).toBe(beforeMerge);
+    });
+  }, minutes);
 });
