@@ -89,6 +89,21 @@ export function describePractice(database: () => Database) {
         ]);
       });
 
+      it("give back the accepted code of one person for one problem, to compare new code with it", async () => {
+        const { submissions } = repositories;
+        for (const submission of [
+          aSubmission(nadia, { code: "one" }),
+          aSubmission(nadia, { code: "two", language: "c" }),
+          aSubmission(nadia, { code: "wrong", verdict: "wrong_answer" }),
+          aSubmission(nadia, { code: "other problem", problemSlug: "three-sum" }),
+          aSubmission(omar, { code: "other person" }),
+        ]) {
+          await submissions.save(realScope, submission);
+        }
+        expect((await submissions.acceptedCode(nadia.id, "two-sum")).toSorted()).toEqual(["one", "two"]);
+        expect(await submissions.acceptedCode(omar.id, "three-sum")).toEqual([]);
+      });
+
       it("disappear with their owner, like everything else of the practice pages", async () => {
         const { users, submissions, drafts, bookmarks, xp, activity, badges } = repositories;
         const submission = aSubmission(nadia);

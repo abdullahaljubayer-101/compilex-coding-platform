@@ -50,6 +50,9 @@ export interface SubmissionRepository {
   /** All right answers of this person, the oldest first. */
   accepted(userId: string): Promise<AcceptedAnswer[]>;
 
+  /** The code of all right answers of this person for one problem. */
+  acceptedCode(userId: string, problemSlug: string): Promise<string[]>;
+
   /** How many different people have solved each problem, inside the scope only. */
   countSolvers(scope: Scope): Promise<Map<string, number>>;
 

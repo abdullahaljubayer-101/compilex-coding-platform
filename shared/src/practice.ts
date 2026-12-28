@@ -143,6 +143,8 @@ export const submissionResultSchema = judgeResultSchema.extend({
   /** Null when the level stays the same. */
   newLevel: z.number().nullable(),
   newBadges: z.array(badgeSchema),
+  /** The same code was accepted before, so it did not bring the day for the streak, and nothing else did so today. */
+  needsNewCode: z.boolean(),
 });
 export type SubmissionResult = z.infer<typeof submissionResultSchema>;
 

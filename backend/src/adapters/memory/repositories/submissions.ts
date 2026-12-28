@@ -51,6 +51,13 @@ export function createMemorySubmissionRepository(run: RunStep): SubmissionReposi
           .map(({ problemSlug, language, createdAt }) => ({ problemSlug, language, createdAt })),
       ),
 
+    acceptedCode: (ownerId, slug) =>
+      run(({ submissions }) =>
+        [...submissions.values()]
+          .filter(({ userId, problemSlug, verdict }) => userId === ownerId && problemSlug === slug && verdict === "accepted")
+          .map(({ code }) => code),
+      ),
+
     countSolvers: (scope) =>
       run((store) => {
         const people = Map.groupBy(accepted(store, scope.reads), ({ problemSlug }) => problemSlug);

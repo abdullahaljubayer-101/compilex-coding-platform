@@ -48,7 +48,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `GET /problems` | P | all problems with the marks of the reader, the recommended ones, the challenge of the week, solved problems and points |
 | `GET /problems/:slug` | P | everything for the page. Of the hidden tests only their number |
 | `POST /problems/:slug/run` | L, A | the visible examples. Events. Nothing is stored |
-| `POST /problems/:slug/submissions` | L, A | all tests. Events. The answer is stored, and the result says which points, level and badges it brought. A saved result needs no machine |
+| `POST /problems/:slug/submissions` | L, A | all tests. Events. The answer is stored, and the result says which points, level and badges it brought, and whether the day still needs new code to count for the streak. A saved result needs no machine |
 | `GET /problems/:slug/submissions` | S own | the last 20, without the code |
 | `GET /submissions/:id` | S own | with the code and the result. `not_found` for the answer of somebody else, also for admins |
 | `GET /problems/:slug/drafts` | S own | the newest first |

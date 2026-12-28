@@ -73,6 +73,17 @@ export function createSubmissionRepository(db: Kysely<Tables>): SubmissionReposi
       return rows.map(({ problem_slug, language, created_at }) => ({ problemSlug: problem_slug, language, createdAt: created_at }));
     },
 
+    async acceptedCode(userId, problemSlug) {
+      const rows = await db
+        .selectFrom("submissions")
+        .select("code")
+        .where("user_id", "=", userId)
+        .where("problem_slug", "=", problemSlug)
+        .where("verdict", "=", "accepted")
+        .execute();
+      return rows.map(({ code }) => code);
+    },
+
     async countSolvers(scope) {
       const rows = await db
         .selectFrom("submissions")

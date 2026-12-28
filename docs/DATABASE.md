@@ -71,7 +71,7 @@ The problems themselves are files in `backend/content/problems`, with their text
 | Table | Main columns | Notes |
 |---|---|---|
 | `xp_events` | user_id, reason, ref, workspace_id, amount, created_at | key (user_id, reason, ref): this alone makes XP count once, even when two submissions arrive together. `ref` is the slug of the problem, also for the weekly bonus |
-| `activity_days` | user_id, day | key (user_id, day), Dhaka date. A day with at least one right answer, also to a problem that was solved before |
+| `activity_days` | user_id, day | key (user_id, day), Dhaka date. A day with at least one right answer, also to a problem that was solved before. Code that was already accepted for the same problem brings no day. Spaces, line breaks and the chosen language are ignored in this comparison |
 | `user_badges` | user_id, badge, earned_at | key (user_id, badge), so a badge counts once and keeps its date. The rules live in `services/ranking/badges.ts` |
 | `follows` | follower_id, followed_id, created_at | key (follower_id, followed_id), and nobody follows themselves. It belongs to the world of the follower |
 

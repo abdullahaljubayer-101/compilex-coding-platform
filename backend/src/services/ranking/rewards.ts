@@ -13,9 +13,11 @@ export interface Reward {
   /** The level that was reached with it, if it is a new one. */
   newLevel: number | null;
   newBadges: Badge[];
+  /** The day does not count for the streak yet, because the same code was accepted before. */
+  needsNewCode: boolean;
 }
 
-export const noReward: Reward = { xp: 0, bonusXp: 0, newLevel: null, newBadges: [] };
+export const noReward: Reward = { xp: 0, bonusXp: 0, newLevel: null, newBadges: [], needsNewCode: false };
 
 interface RightAnswer {
   userId: string;
@@ -23,6 +25,8 @@ interface RightAnswer {
   createdAt: Date;
   /** The one of the week in which the answer was handed in. */
   challenge: ChallengeOfWeek;
+  /** Whether the same code was accepted for this problem before. See `isSameCode`. */
+  isKnownCode: boolean;
 }
 
 export interface Rewards {
@@ -36,6 +40,10 @@ export interface Rewards {
   /** Gives every badge that somebody has earned and does not have yet, and returns these. */
   giveBadges(repositories: Repositories, userId: string): Promise<Badge[]>;
 }
+
+/** Other spaces and line breaks do not make new code. Otherwise one more space every day would keep a streak alive. */
+export const isSameCode = (one: string, other: string) => withoutSpaces(one) === withoutSpaces(other);
+const withoutSpaces = (code: string) => code.replaceAll(/\s+/g, "");
 
 export function createRewards(catalog: Catalog): Rewards {
   const categoryOf = (slug: string) => catalog.all.find((problem) => problem.slug === slug)?.category;
@@ -56,13 +64,15 @@ export function createRewards(catalog: Catalog): Rewards {
   return {
     giveBadges,
 
-    async give(repositories, scope, { userId, slug, createdAt, challenge }) {
+    async give(repositories, scope, { userId, slug, createdAt, challenge, isKnownCode }) {
       const { xp, activity } = repositories;
       const award = async (reason: XpReason, amount: number) =>
         (await xp.add(scope, { userId, reason, ref: slug, amount, createdAt })) ? amount : 0;
 
-      // Also for a problem that was solved before, because practicing it again is practicing too.
-      await activity.add(userId, dayOf(createdAt));
+      // Also for a problem that was solved before, because solving it in a new way is practicing too.
+      const day = dayOf(createdAt);
+      if (!isKnownCode) await activity.add(userId, day);
+      const isDayDone = (await activity.days([userId])).get(userId)?.includes(day) ?? false;
       const points = await award("problem_solved", xpFor[catalog.find(slug).difficulty]);
       const bonusXp = challenge.problemSlug === slug ? await award("weekly_bonus", challenge.bonusXp) : 0;
       const total = await xp.total(userId);
@@ -72,6 +82,7 @@ export function createRewards(catalog: Catalog): Rewards {
         bonusXp,
         newLevel: level > levelOf(total - points - bonusXp) ? level : null,
         newBadges: await giveBadges(repositories, userId),
+        needsNewCode: !isDayDone,
       };
     },
   };

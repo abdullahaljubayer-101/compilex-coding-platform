@@ -8,7 +8,7 @@ import {
   type ProblemDetails,
   type SubmissionResult,
 } from "@compilex/shared";
-import { RotateCcw, Trophy } from "lucide-react";
+import { CalendarClock, RotateCcw, Trophy } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
 import { ApiError, messageOf } from "@/api/client";
@@ -165,7 +165,7 @@ function DraftNote({ state }: { state: DraftState }) {
   return <p className="text-sm text-muted-foreground">{text}</p>;
 }
 
-function Earned({ result: { verdict, xp, bonusXp, newLevel, newBadges } }: { result: SubmissionResult }) {
+function Earned({ result: { verdict, xp, bonusXp, newLevel, newBadges, needsNewCode } }: { result: SubmissionResult }) {
   const { user } = useMe();
   if (verdict !== "accepted") return null;
   if (user?.role === "admin") {
@@ -186,6 +186,12 @@ function Earned({ result: { verdict, xp, bonusXp, newLevel, newBadges } }: { res
         <Headline Icon={Trophy} tone="good" title={`+${xp + bonusXp} XP`}>
           {reasons.filter(Boolean).join(" and ")}
           {newLevel !== null && `. You have reached level ${newLevel}!`}
+        </Headline>
+      )}
+      {needsNewCode && (
+        <Headline Icon={CalendarClock} tone="warning" title="Today does not count for your streak yet">
+          This code was accepted before, and other spaces or line breaks do not make it new. Solve the problem in another way, or{" "}
+          <TextLink to="/practice?tab=recommended">pick another problem</TextLink>, and today counts.
         </Headline>
       )}
       {newBadges.map((badge) => (

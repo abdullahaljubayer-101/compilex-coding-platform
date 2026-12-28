@@ -18,7 +18,7 @@ import type { SubmissionSummary } from "../../ports/submission-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
 import type { AnswerJudge } from "../judge/answers.ts";
 import type { Runner } from "../judge/quota.ts";
-import { noReward, type Rewards } from "../ranking/rewards.ts";
+import { isSameCode, noReward, type Rewards } from "../ranking/rewards.ts";
 import type { Secrets } from "../secrets.ts";
 import type { Catalog } from "./catalog.ts";
 import type { WeeklyChallenges } from "./weekly.ts";
@@ -64,6 +64,9 @@ export function createSolutionService({ catalog, weekly, answers, rewards, datab
         database.transaction(async (repositories) => {
           const earnsPoints = result.verdict === "accepted" && canEarn(user);
           if (earnsPoints) await repositories.users.lock(user.id);
+          // Asked before the new answer is one of them.
+          const known = earnsPoints ? await repositories.submissions.acceptedCode(user.id, slug) : [];
+          const isKnownCode = known.some((code) => isSameCode(code, answer.code));
           const submissionId = await repositories.submissions.save(scope, {
             id: randomUUID(),
             userId: user.id,
@@ -78,7 +81,7 @@ export function createSolutionService({ catalog, weekly, answers, rewards, datab
             createdAt,
           });
           const reward = earnsPoints
-            ? await rewards.give(repositories, scope, { userId: user.id, slug, createdAt, challenge })
+            ? await rewards.give(repositories, scope, { userId: user.id, slug, createdAt, challenge, isKnownCode })
             : noReward;
           return { ...result, submissionId, ...reward };
         }),

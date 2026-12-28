@@ -60,6 +60,35 @@ describe("the own points, level and streak", () => {
     expect((await standingOf(browser)).streak).toEqual({ current: 1, longest: 1, isTodayDone: true });
   });
 
+  it("do not grow by code that was accepted before, whatever its spaces, line breaks and language are", async () => {
+    const { site, signedIn } = await startPracticeSite();
+    const { user } = await signedIn();
+    const nextDay = async (slug: string, ...answers: ReturnType<typeof solution>[]) => {
+      site.passTime(aDay);
+      const browser = site.openBrowser();
+      await site.enterAs(browser, user);
+      const results = [];
+      for (const answer of answers) results.push((await submit(browser, slug, answer)).needsNewCode);
+      return [...results, (await standingOf(browser)).streak.current];
+    };
+    expect(await nextDay("two-sum", solution("if right:\n    print(1)"))).toEqual([false, 1]);
+    expect(await nextDay("two-sum", solution("if right:\n    print(1)"), solution("if  right :\r\n\tprint( 1 )\n\n"))).toEqual([true, true, 1]);
+    // Nothing was handed in that counts, so the streak is over and starts again with new code for the old problem.
+    expect(await nextDay("two-sum", solution("if right:\n    print(1)", "java"), solution("if right:\n    print(2)"))).toEqual([true, false, 1]);
+    // Another problem is something else, also with the same text. Afterwards the day counts already.
+    expect(await nextDay("three-sum", solution("if right:\n    print(1)"), solution("if right:\n    print(1)"))).toEqual([false, false, 2]);
+    // A wrong answer was never accepted, so making it right later counts.
+    expect(await nextDay("two-sum", solution("wrong"), solution("right at last"))).toEqual([false, false, 3]);
+  });
+
+  it("count a day once and correctly when the same code arrives twice at the same moment", async () => {
+    const { signedIn } = await startPracticeSite();
+    const browser = await signedIn();
+    const results = await Promise.all([1, 2, 3].map(() => submit(browser, "two-sum")));
+    expect(results.map(({ needsNewCode }) => needsNewCode)).toEqual([false, false, false]);
+    expect((await standingOf(browser)).streak).toEqual({ current: 1, longest: 1, isTodayDone: true });
+  });
+
   it("do not exist for employers and admins", async () => {
     const { site, signedIn, demo } = await startPracticeSite();
     const [employer, admin] = [await signedIn({ role: "employer" }), await signedIn({ role: "admin" })];

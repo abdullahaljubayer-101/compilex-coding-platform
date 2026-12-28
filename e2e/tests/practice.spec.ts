@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { problems } from "../../backend/content/problems/index.ts";
+import { demoSubmissions } from "../../backend/content/demo-history.ts";
 import { answersFor } from "../../backend/tests/judge/problems/index.ts";
 import { account, enterDemo, signUp } from "../account.ts";
 import { takeScreenshot } from "../screenshot.ts";
@@ -142,6 +143,24 @@ test("a problem of functions shows long examples in a readable way", async ({ pa
   for (let hint = 0; hint < 5; hint++) await page.getByRole("button", { name: /^Show (a|the next) hint/ }).click();
   await expect(page.getByText("These are all hints.")).toBeVisible();
   await takeScreenshot(page, `screenshots/problem-function-${project.name}.png`);
+});
+
+test("the same code as before does not count for the streak, and the page says what does", async ({ page }, { project }) => {
+  await enterDemo(page, "Learner");
+  await open(page, "format-a-relative-time", "Format a Relative Time");
+  const before = demoSubmissions.find(({ slug }) => slug === "format-a-relative-time")!.code;
+  await write(page, `${before.replaceAll("  ", "    ")}\n`);
+  await submit(page);
+  await expect(result(page).getByText("Solved again")).toBeVisible();
+  await expect(result(page).getByText("Today does not count for your streak yet")).toBeVisible();
+  await takeScreenshot(page, `screenshots/problem-same-code-${project.name}.png`);
+
+  await write(page, `const minute = 60;\n${before.replace("distance < 60)", "distance < minute)")}`);
+  await submit(page);
+  await expect(result(page).getByText("Solved again")).toBeVisible();
+  await expect(result(page).getByText("Today does not count for your streak yet")).toHaveCount(0);
+  await page.goto("/practice");
+  await expect(page.getByRole("region", { name: "Your progress" })).toContainText("You have practiced today");
 });
 
 test("the code is kept in the account, for each language, and Start again throws it away", async ({ page }) => {

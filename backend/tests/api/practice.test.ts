@@ -134,9 +134,9 @@ describe("handing in an answer", () => {
     const tries = await triesOf(browser, slug);
     expect(tries.map(({ verdict }) => verdict)).toEqual(["accepted", "wrong_answer"]);
     const { body } = await browser.get(`/submissions/${tries[0]!.id}`);
-    const { submissionId, xp, bonusXp, newLevel, newBadges, ...judged } = result;
+    const { submissionId, xp, bonusXp, newLevel, newBadges, needsNewCode, ...judged } = result;
     expect(submissionSchema.parse(body)).toEqual({ ...tries[0], code: "right", result: judged });
-    expect([submissionId, xp, bonusXp, newLevel, newBadges, tries[0]!.isSample]).toEqual([tries[0]!.id, 100, 0, 2, ["first_solve"], false]);
+    expect([submissionId, xp, bonusXp, newLevel, newBadges, needsNewCode, tries[0]!.isSample]).toEqual([tries[0]!.id, 100, 0, 2, ["first_solve"], false, false]);
   });
 
   it("brings the points once, for the same code, for other code and in another language", async () => {

@@ -11,7 +11,7 @@ const rules = [
   },
   { title: "Levels", text: `Level 2 starts at ${levelStartsAt(2)} XP, level 3 at ${levelStartsAt(3)} and level 5 at ${levelStartsAt(5).toLocaleString("en")}. Each level is a bit longer than the one before.` },
   { title: "Places", text: "People with the same XP share a place. The one who had the points first stands higher in the list. Without XP there is no place." },
-  { title: "Streaks", text: "Every day with a right answer counts, also when you solve a problem again. You have until midnight to keep your streak." },
+  { title: "Streaks", text: "Every day with a right answer counts, also when you solve an old problem with new code. Code that was accepted before does not count again, whatever its spaces and line breaks are. You have until midnight in Dhaka to keep your streak." },
   { title: "Time", text: "Days, weeks and months start at midnight in Dhaka, and a week starts on Monday." },
   { title: "Who is here", text: "Learners who show their profile. Employers and admins get no points. You can hide yourself in the settings." },
 ];

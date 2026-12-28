@@ -54,7 +54,7 @@ export function describeSampleRanking(
   return ranking;
 }
 
-/** Practicing the same problems again counts too, so a streak can be longer than the list of solved problems. */
+/** Solving old problems in a new way counts too, so a streak can be longer than the list of solved problems. */
 function daysInARow({ username, createdAt }: NewUser, now: Date): string[] {
   const kind = chance(username, "streak");
   if (kind > withStreak * 2) return [];
