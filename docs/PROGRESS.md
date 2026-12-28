@@ -9,7 +9,9 @@
 
 ## Now
 
-Phase 7a is finished and waits for an answer: the learning pages, the visualizer and the first 2 courses. The new choices are 74 to 85 in `DECISIONS.md`.
+Phase 7a is finished and approved: the learning pages, the visualizer and the first 2 courses. The owner of the site ran all its tests on a Mac: 1,554 backend and 63 frontend tests pass, and lint, types and builds are clean.
+
+Phase 7b is in work: four small corrections, the other 4 courses and the 6 tutorials.
 
 ## Done
 
