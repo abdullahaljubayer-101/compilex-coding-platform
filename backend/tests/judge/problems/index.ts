@@ -1,7 +1,7 @@
 import type { Answers } from "./answers.ts";
 import { balancedBracketsAnswers } from "./balanced-brackets.ts";
 import { binarySearchTreeAnswers } from "./binary-search-tree.ts";
-import { parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers } from "./functions.ts";
+import { classNameBuilderAnswers, healthEndpointAnswers, parseQueryAnswers, relativeTimeAnswers, responsiveDashboardAnswers, restfulApiAnswers } from "./functions.ts";
 import { linkedListAnswers } from "./linked-list.ts";
 import { employeesByDepartmentAnswers, sqlOptimizationAnswers } from "./queries.ts";
 import { queueFromTwoStacksAnswers } from "./queue-from-two-stacks.ts";
@@ -17,6 +17,8 @@ export const answersFor: Record<string, Answers> = {
   "employees-by-department": employeesByDepartmentAnswers,
   "balanced-brackets": balancedBracketsAnswers,
   "queue-from-two-stacks": queueFromTwoStacksAnswers,
+  "class-name-builder": classNameBuilderAnswers,
+  "health-endpoint": healthEndpointAnswers,
   "three-sum": threeSumAnswers,
   "binary-search-tree": binarySearchTreeAnswers,
   "responsive-dashboard": responsiveDashboardAnswers,

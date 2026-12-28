@@ -1,6 +1,8 @@
 import { balancedBrackets } from "./balanced-brackets.ts";
 import { binarySearchTree } from "./binary-search-tree.ts";
+import { classNameBuilder } from "./class-name-builder.ts";
 import { employeesByDepartment } from "./employees-by-department.ts";
+import { healthEndpoint } from "./health-endpoint.ts";
 import { linkedList } from "./linked-list.ts";
 import { parseQuery } from "./parse-query.ts";
 import type { Problem } from "./problem.ts";
@@ -21,6 +23,8 @@ export const problems: Problem[] = [
   employeesByDepartment,
   balancedBrackets,
   queueFromTwoStacks,
+  classNameBuilder,
+  healthEndpoint,
   threeSum,
   binarySearchTree,
   responsiveDashboard,

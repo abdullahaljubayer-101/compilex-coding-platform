@@ -155,3 +155,44 @@ export const restfulApiAnswers: Answers = {
     { mistake: "saves notes that hold only spaces", ...answer(server.replace("!body.text.trim()", "!body.text")) },
   ],
 };
+
+const names = `function classNames(parts) {
+  const names = new Set();
+  function add(part) {
+    if (typeof part === "string") part.split(" ").filter(Boolean).forEach((name) => names.add(name));
+    else if (Array.isArray(part)) part.forEach(add);
+    else if (typeof part === "object" && part !== null) Object.keys(part).filter((name) => part[name]).forEach((name) => names.add(name));
+  }
+  add(parts);
+  return [...names].join(" ");
+}`;
+
+export const classNameBuilderAnswers: Answers = {
+  right: [answer(names)],
+  wrong: [
+    { mistake: "uses a name more than once", ...answer(names.replace("new Set()", "[]").replaceAll("names.add(", "names.push(")) },
+    { mistake: "keeps the spaces inside of a text", ...answer(names.replace(`part.split(" ").filter(Boolean).forEach((name) => names.add(name))`, "names.add(part.trim())")) },
+    { mistake: "accepts only true as a condition", ...answer(names.replace("part[name])", "part[name] === true)")) },
+    { mistake: "uses numbers and true as names", ...answer(names.replace(`else if (typeof part === "object" && part !== null)`, `else if (typeof part !== "object" && part) names.add(String(part));\n    else if (part)`)) },
+    { mistake: "moves a name to its last place", ...answer(names.replaceAll("names.add(name)", "(names.delete(name), names.add(name))")) },
+    { mistake: "looks only one level deep", ...answer(names.replace("part.forEach(add)", `part.flat().filter((inner) => !Array.isArray(inner)).forEach(add)`)) },
+  ],
+};
+
+const health = `function healthReport(checks) {
+  const failed = checks.filter((check) => check.ms === null || check.ms > 1000);
+  const isDown = failed.some((check) => check.isNeeded);
+  const state = isDown ? "down" : failed.length > 0 ? "limited" : "ok";
+  return { status: isDown ? 503 : 200, body: { state, failed: failed.map((check) => check.name) } };
+}`;
+
+export const healthEndpointAnswers: Answers = {
+  right: [answer(health)],
+  wrong: [
+    { mistake: "takes 0 milliseconds for a missing answer", ...answer(health.replace("check.ms === null", "!check.ms")) },
+    { mistake: "forgets that a missing answer is null", ...answer(health.replace("check.ms === null || ", "")) },
+    { mistake: "is too strict at exactly 1,000 milliseconds", ...answer(health.replace("> 1000", ">= 1000")) },
+    { mistake: "answers 503 for things that are not needed", ...answer(health.replace("failed.some((check) => check.isNeeded)", "failed.length > 0")) },
+    { mistake: "names only what is needed", ...answer(health.replace("failed.map(", "failed.filter((check) => !isDown || check.isNeeded).map(")) },
+  ],
+};
