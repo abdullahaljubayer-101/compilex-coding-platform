@@ -10,7 +10,7 @@ CompileX is a demo project, so the sample world is not only for the demo. Everyo
 |---|---|---|
 | Two recruiters at once | they see and undo each other's work | each has their own story |
 | Text and files from visitors | visible to the next visitor | visible only to the visitor who wrote them |
-| Cost | none | a small number of rows for each visit, about 15 so far, removed at night |
+| Cost | none | a small number of rows for each visit, about 70 so far, removed at night |
 | Extra code | a little | a workspace filter in every query |
 
 **Recommendation: a private copy.** Shared accounts would let any visitor leave text or files for the next recruiter, and one visitor's reset would break another one's tour.
@@ -19,7 +19,7 @@ How it works:
 
 - The sample world (people, companies, jobs, past submissions) is stored once. No visitor can change it.
 - Entering the demo creates a visit with its own three users, one per role. They share one workspace, so the learner's application reaches the employer, and the employer's new job reaches the admin.
-- What the visitor may change is copied into the visit: one company with jobs and applications, companies and jobs waiting for approval, eight sample people to manage, and the learner's history.
+- What the visitor may change is copied into the visit: an approved company with three jobs and eight applications, two companies and three jobs that wait for approval, the learner's history with two applications to sample jobs, and eight sample people to manage (phase 9).
 - Editing a shared problem or lesson as the demo admin saves a private copy for this visit.
 - The learner of a new visit has solved three problems already, one on each of the three days before, with one wrong try, two bookmarks and a draft. So there is a streak that waits for today. The learner also follows four sample people. The page marks these answers with "Sample", and a test proves that they are what they say.
 - Coming back in the same browser on the same day opens the same visit.
@@ -71,8 +71,8 @@ A cron entry calls `/api/cron/nightly` once a day with `CRON_SECRET`. On the fre
 | New account | What is there on the first day |
 |---|---|
 | Learner | 0 XP and no invented history. Every page has a first step: an easy problem, a first lesson, sample people to follow, sample jobs to apply to with the sample CV |
-| Employer | a starter copy: one sample company, three jobs, eight applications to manage |
-| Admin | all sample and real rows, and a starter copy with things to approve |
+| Employer | a private copy to practice with: one sample company, three jobs, eight applications to answer. Nothing in it waits for an admin |
+| Admin | all sample and real rows, and a private copy with two companies and three jobs to approve |
 
 ## Checklist
 

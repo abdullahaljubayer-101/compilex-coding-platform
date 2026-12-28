@@ -35,9 +35,11 @@ interface Parts {
   ranking: RankingService;
   repositories: Repositories;
   clock: Clock;
+  /** What a new employer finds on the first day. */
+  addPractice: (user: User) => void;
 }
 
-export function createPeopleService({ catalog, ranking, repositories, clock }: Parts): PeopleService {
+export function createPeopleService({ catalog, ranking, repositories, clock, addPractice }: Parts): PeopleService {
   const { users, submissions, learning, badges, follows } = repositories;
 
   async function find(scope: Scope, reader: User | null, username: string): Promise<User> {
@@ -102,6 +104,7 @@ export function createPeopleService({ catalog, ranking, repositories, clock }: P
     async welcome(scope, user, input) {
       if (user.welcomedAt) throw new AppError("invalid_input", "Your account is set up already.");
       await users.update(scope, user.id, { ...input, welcomedAt: clock() });
+      addPractice({ ...user, role: input.role });
     },
 
     async list(scope, { search, role, page }) {

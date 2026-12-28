@@ -31,6 +31,14 @@ export function createCvFileRepository(db: Kysely<Tables>): CvFileRepository {
       return (row && toFile(row)[0]) ?? null;
     },
 
+    async totalSize() {
+      const { size } = await db
+        .selectFrom("files")
+        .select(({ fn }) => fn.sum<string | null>("size").as("size"))
+        .executeTakeFirstOrThrow();
+      return Number(size ?? 0);
+    },
+
     async letGo(ownerId, id) {
       const { numUpdatedRows } = await db
         .updateTable("files")

@@ -22,6 +22,8 @@ export interface CvFileRepository {
   list(ownerId: string): Promise<CvFile[]>;
   /** The file of an application. Whoever asks must have checked that the reader may see it. */
   find(id: string): Promise<CvFile | null>;
+  /** Of all files together, also those that the storage has not removed yet. */
+  totalSize(): Promise<number>;
   /** False when it belongs to somebody else. */
   letGo(ownerId: string, id: string): Promise<boolean>;
 

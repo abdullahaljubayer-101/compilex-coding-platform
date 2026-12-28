@@ -4,6 +4,7 @@ import type { Clock } from "../ports/clock.ts";
 import type { CodeRunner } from "../ports/code-runner.ts";
 import type { Database } from "../ports/database.ts";
 import type { EmailSender } from "../ports/email-sender.ts";
+import type { User } from "../ports/user-repository.ts";
 import { createCodeService } from "./account/codes.ts";
 import { createEntryService } from "./account/entry.ts";
 import { createAccountService, type AccountService } from "./account/account.ts";
@@ -21,6 +22,8 @@ import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
 import { createJobBoard, type JobBoard } from "./jobs/board.ts";
+import { createEmployerService, type EmployerService } from "./jobs/employer.ts";
+import { createPracticeCopies } from "./jobs/practice-copies.ts";
 import { createLearningService, type LearningService } from "./learning/learning.ts";
 import { createQuizService, type QuizService } from "./learning/quizzes.ts";
 import { createFollowService, type FollowService } from "./people/follows.ts";
@@ -78,6 +81,7 @@ export interface Services {
   learning: LearningService;
   quizzes: QuizService;
   jobBoard: JobBoard;
+  employer: EmployerService;
   nightly: NightlyJob;
 }
 
@@ -89,9 +93,12 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const limiter = createLimiter(repositories.rateLimits, secrets, clock);
   const mailer = createMailer(adapters.emailSender, settings.siteUrl);
   const sessions = createSessionService(database, clock);
+  const practiceCopies = createPracticeCopies(database, clock);
+  // Nobody waits for it, and the nightly job adds what could not be made.
+  const addPractice = (user: User) => runInBackground("add a practice copy", () => practiceCopies.addFor(user));
   const codes = createCodeService({ challenges: repositories.challenges, limiter, secrets, clock });
   const requirePassword = createPasswordCheck(auth, limiter);
-  const entry = createEntryService({ repositories, sessions, clock });
+  const entry = createEntryService({ repositories, sessions, clock, addPractice });
 
   const twoStep = createTwoStepService({
     database,
@@ -116,7 +123,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const weekly = createWeeklyChallenges(catalog, repositories);
   const rewards = createRewards(catalog);
   const ranking = createRankingService(repositories, clock);
-  const people = createPeopleService({ catalog, ranking, repositories, clock });
+  const people = createPeopleService({ catalog, ranking, repositories, clock, addPractice });
   const sampleWorld = createSampleWorld(database, catalog, weekly, clock);
 
   return {
@@ -139,6 +146,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     learning: createLearningService({ catalog, repositories, limiter, clock }),
     quizzes: createQuizService({ rewards, database, limiter, clock }),
     jobBoard: createJobBoard({ repositories, limiter, clock, siteUrl: settings.siteUrl }),
-    nightly: createNightlyJob({ database, sampleWorld, clock }),
+    employer: createEmployerService({ database, limiter, clock }),
+    nightly: createNightlyJob({ database, sampleWorld, practiceCopies, clock }),
   };
 }

@@ -84,6 +84,16 @@ export function describeWaiting(workspaceId: string, people: Person[], now: Date
   return copy;
 }
 
+const companyIdOf = (workspaceId: string, name: string) => sampleId(`${workspaceId} company ${name}`);
+const jobIdOf = (workspaceId: string, company: string, title: string) => sampleId(`${workspaceId} job ${company} ${title}`);
+
+/** Where to find a job of the sample world. */
+export const sampleJobId = (company: string, title: string) => jobIdOf("", company, title);
+
+/** The first row of a copy. When it is there, the others are there too. */
+export const firstOfPractice = (workspaceId: string) => companyIdOf(workspaceId, practiceCompany.name);
+export const firstOfWaiting = (workspaceId: string) => companyIdOf(workspaceId, waitingCompanies[0]!.name);
+
 const empty = (): CompanyCopy => ({ companies: [], jobs: [], applications: [], events: [] });
 
 function toCompany(
@@ -95,7 +105,7 @@ function toCompany(
 ): NewCompany {
   const createdAt = new Date(now.getTime() - (status === "pending" ? postedAgo(name, jobs[0]!) + 0.1 * day : companyAge));
   return {
-    ...{ id: sampleId(`${workspaceId} company ${name}`), ownerId, name, about, status, createdAt, updatedAt: createdAt },
+    ...{ id: companyIdOf(workspaceId, name), ownerId, name, about, status, createdAt, updatedAt: createdAt },
     ...{ website: null, reviewNote: null, isSample: true },
   };
 }
@@ -104,7 +114,7 @@ function toJob(workspaceId: string, company: NewCompany, job: SampleJob, status:
   const { title, location, isRemote = false, type = "full_time", level, salary = null, skills, description, closesInDays } = job;
   const postedAt = new Date(now.getTime() - postedAgo(company.name, job));
   return {
-    id: sampleId(`${workspaceId} job ${company.name} ${title}`),
+    id: jobIdOf(workspaceId, company.name, title),
     companyId: company.id,
     ...{ title, location, isRemote, type, level, salary, skills, description, status },
     ...{ reviewNote: null, isSample: true, createdAt: postedAt, updatedAt: postedAt },

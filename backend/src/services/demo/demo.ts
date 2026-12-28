@@ -12,6 +12,7 @@ import { sampleId } from "../people/samples.ts";
 import type { DemoHistory } from "../practice/demo-history.ts";
 import { newToken, type Secrets } from "../secrets.ts";
 import type { OpenSession, SessionService } from "../sessions.ts";
+import { addDemoJobs } from "./demo-jobs.ts";
 
 export interface DemoService {
   /**
@@ -67,7 +68,9 @@ export function createDemoService(dependencies: Dependencies): DemoService {
       await repositories.demoVisits.create(visit);
       const scope = visitScope(visit.id);
       for (const role of roles) await repositories.users.create(scope, aDemoUser(visit, role));
-      await addHistory(repositories, scope, aDemoUser(visit, "learner"));
+      const learner = aDemoUser(visit, "learner");
+      await addHistory(repositories, scope, learner);
+      await addDemoJobs(repositories, scope, { learner, employer: aDemoUser(visit, "employer") });
     });
     return { token, visit };
   }

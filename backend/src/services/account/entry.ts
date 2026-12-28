@@ -29,9 +29,11 @@ interface Dependencies {
   repositories: Repositories;
   sessions: SessionService;
   clock: Clock;
+  /** What a new employer finds on the first day. */
+  addPractice: (user: User) => void;
 }
 
-export function createEntryService({ repositories: { users, twoFactor }, sessions, clock }: Dependencies): EntryService {
+export function createEntryService({ repositories: { users, twoFactor }, sessions, clock, addPractice }: Dependencies): EntryService {
   return {
     async enter({ subject, email }, { deviceLabel, profile }) {
       const user = (await users.findBySubject(subject)) ?? (await createUser(subject, email, profile));
@@ -69,6 +71,7 @@ export function createEntryService({ repositories: { users, twoFactor }, session
       });
       // "login_taken": the same person signed in twice at the same moment, and the other request was first.
       const user = outcome === "username_taken" ? null : await users.findBySubject(subject);
+      if (outcome === "created" && user) addPractice(user);
       if (user) return user;
     }
   }

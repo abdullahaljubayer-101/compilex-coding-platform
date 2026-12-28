@@ -100,9 +100,12 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `GET /jobs` | P | open jobs, 10 on a page. `?search=&type=&level=&place=&page=` |
 | `GET /jobs/export.csv` | P | all jobs that fit the same filters, at most 1,000. No cell can start a formula. 20 files in 10 minutes for each IP address |
 | `GET /jobs/:id` | P | an open job with its company. `not_found` for all others |
-| `POST /me/company`, `PATCH /me/company` | E own | |
-| `GET /me/jobs` (own and starter jobs), `POST /me/jobs` (needs an own company), `PATCH /me/jobs/:id`, `POST /me/jobs/:id/close` | E own | |
-| `GET /me/jobs/:id/applications`, `PATCH /applications/:id/status` | E own job | |
+| `GET /me/jobs` | E own | the own companies with their jobs and the number of applications. The company to practice with comes last |
+| `POST /me/companies`, `PATCH /me/companies/:id` | E own | one company for each account. It waits for an admin, also after a change, and its jobs are not on the board meanwhile |
+| `POST /me/jobs`, `PATCH /me/jobs/:id` | E own | at most 50 jobs. A draft waits for nobody. Everything else waits for an admin, only another last day (180 days ahead at most) does not |
+| `GET /me/jobs/:id` | E own | the job with its applications: name, note and CV, never an email address |
+| `POST /me/jobs/:id/close` | E own | |
+| `PATCH /applications/:id/status` | E own job | `in_review`, `interview`, `offer` or `rejected`. Not after the applicant has taken it back |
 | `GET`, `POST /me/cvs`, `DELETE /me/cvs/:id` | L own | PDF, 2 MB. The list always holds the ready sample CV, which cannot be deleted |
 | `POST /jobs/:id/applications` | L | also for sample jobs, where the answers are automatic |
 | `GET /me/applications`, `POST /applications/:id/withdraw` | L own | |

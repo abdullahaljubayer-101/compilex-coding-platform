@@ -176,8 +176,17 @@ export const receivedApplicationSchema = z.object({
 export type ReceivedApplication = z.infer<typeof receivedApplicationSchema>;
 
 /** One job with everything that its employer, or an admin, can see. */
-export const managedJobSchema = jobInputSchema.omit({ isDraft: true }).extend({
+export const managedJobSchema = z.object({
   id: z.string(),
+  title: z.string(),
+  location: z.string(),
+  isRemote: z.boolean(),
+  type: jobTypeSchema,
+  level: jobLevelSchema,
+  salary: z.string().nullable(),
+  skills: z.array(z.string()),
+  description: z.string(),
+  closesOn: z.iso.date().nullable(),
   status: jobStatusSchema,
   reviewNote: z.string().nullable(),
   isSample: z.boolean(),

@@ -12,6 +12,8 @@ const day = hours(24);
 
 const noMoreEmails = "Our free email service has reached its limit for today.";
 
+const noMoreFiles = "Our free file storage has reached its limit for today.";
+
 /** How often something may happen. Limits per address are generous, because many people can share one. */
 export const limits = {
   signInPerEmail: { name: "sign-in:email", max: 10, seconds: minutes(15) },
@@ -34,6 +36,14 @@ export const limits = {
   savesPerUser: { name: "saves:user", max: 60, seconds: minutes(1) },
   /** The file with all jobs is larger than a page, and nobody needs it often. */
   exportsPerIp: { name: "exports:ip", max: 20, seconds: minutes(10) },
+  applicationsPerUser: { name: "applications:user", max: 20, seconds: day },
+  applicationsPerIp: { name: "applications:ip", max: 60, seconds: day },
+  uploadsPerUser: { name: "uploads:user", max: 10, seconds: day },
+  uploadsPerIp: { name: "uploads:ip", max: 30, seconds: day },
+  /** The free file storage is shared with other apps, and sends at most 5 GB a month. */
+  uploadsPerDay: { name: "uploads:everyone", max: 200, seconds: day, reason: noMoreFiles },
+  downloadsPerUser: { name: "downloads:user", max: 60, seconds: hours(1) },
+  downloadsPerDay: { name: "downloads:everyone", max: 500, seconds: day, reason: noMoreFiles },
   demoVisitsPerIp: { name: "demo-visits:ip", max: 30, seconds: day },
 } as const satisfies Record<string, Limit>;
 
@@ -43,6 +53,15 @@ export const demoLimits = {
   hours: 24,
   /** The nightly job also removes visits that nobody used for this time. */
   quietHours: 2,
+};
+
+export const cvLimits = {
+  /** How many own files somebody can keep. */
+  perUser: 5,
+  perDemoUser: 2,
+  /** All files together. The free storage holds 1 GB, and other apps need some of it too. */
+  totalBytes: 500 * 1024 * 1024,
+  linkSeconds: 60,
 };
 
 export const maxTriesPerCode = 5;

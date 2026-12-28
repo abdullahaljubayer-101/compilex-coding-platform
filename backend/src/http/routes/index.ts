@@ -3,6 +3,7 @@ import type { Route } from "../route.ts";
 import { accountRoutes } from "./account.ts";
 import { codeRoutes } from "./code.ts";
 import { demoRoutes } from "./demo.ts";
+import { employerRoutes } from "./employer.ts";
 import { healthRoutes } from "./health.ts";
 import { jobRoutes } from "./jobs.ts";
 import { learningRoutes } from "./learning.ts";
@@ -29,6 +30,7 @@ export function createRoutes(services: Services): Route[] {
     ...rankingRoutes(services),
     ...learningRoutes(services),
     ...jobRoutes(services),
+    ...employerRoutes(services),
     ...nightlyRoutes(services),
   ];
 }

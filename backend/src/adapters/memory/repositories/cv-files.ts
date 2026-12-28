@@ -25,6 +25,8 @@ export function createMemoryCvFileRepository(run: RunStep): CvFileRepository {
         return file && file.ownerId !== null ? { ...file, ownerId: file.ownerId } : null;
       }),
 
+    totalSize: () => run(({ cvFiles }) => [...cvFiles.values()].reduce((sum, { size }) => sum + size, 0)),
+
     letGo: (ownerId, id) =>
       run(({ cvFiles, applications }) => {
         const file = cvFiles.get(id);

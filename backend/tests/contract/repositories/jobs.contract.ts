@@ -348,11 +348,13 @@ export function describeJobs(database: () => Database) {
     describe("CV files", () => {
       it("belong to one person, and nobody else finds or removes them", async () => {
         const { cvFiles } = repositories;
+        expect(await cvFiles.totalSize()).toBe(0);
         const [nadia, omar] = [await person(realScope, "nadia"), await person(realScope, "omar")];
         const [older, newer] = [aFile(nadia.id), aFile(nadia.id, { createdAt: day(5) })];
         for (const file of [older, newer]) await cvFiles.create(realScope, file);
         expect(await cvFiles.list(nadia.id)).toEqual([newer, older]);
         expect(await cvFiles.list(omar.id)).toEqual([]);
+        expect(await cvFiles.totalSize()).toBe(older.size + newer.size);
         expect(await cvFiles.letGo(omar.id, older.id)).toBe(false);
         expect(await cvFiles.find(older.id)).toEqual(older);
         expect(await cvFiles.find(randomUUID())).toBeNull();
@@ -376,6 +378,7 @@ export function describeJobs(database: () => Database) {
         expect(await applications.find(realScope, id)).toMatchObject({ cvFileId: null, usesSampleCv: false });
 
         expect(await cvFiles.listLetGo(10)).toEqual([{ id: gone.id, storageKey: gone.storageKey }]);
+        expect(await cvFiles.totalSize()).toBe(gone.size + kept.size);
         await cvFiles.forget([gone.id, kept.id]);
         expect(await cvFiles.listLetGo(10)).toEqual([]);
         expect(await cvFiles.list(omar.id)).toEqual([kept]);

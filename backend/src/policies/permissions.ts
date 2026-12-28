@@ -49,9 +49,19 @@ export const permissions = {
   /** Starting and saving courses, and quizzes. Employers and admins keep their progress too, but get no points for it. */
   "learning.keep": signedIn,
   "jobs.read": everyone,
+  "jobs.apply": ["learner", "demo_learner"],
+  "jobs.post": ["employer", "demo_employer"],
+  /** Asks for the CV of an application. Whose application it is, is checked by the service. */
+  "cv.link": ["learner", "employer", "demo_learner", "demo_employer"],
+  /** Uses such a link, which works for one person only. */
+  "cv.read": signedIn,
   "demo.enter": everyone,
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],
+  "admin.jobs.read": ["admin", "demo_admin"],
+  "admin.jobs.decide": ["admin", "demo_admin"],
+  /** Every opening is written down. */
+  "admin.cv.open": ["admin", "demo_admin"],
 } as const satisfies Record<string, readonly CallerKind[]>;
 
 export type Action = keyof typeof permissions;
