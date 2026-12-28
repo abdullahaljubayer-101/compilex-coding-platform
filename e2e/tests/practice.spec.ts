@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { problems } from "../../backend/content/problems/index.ts";
 import { answersFor } from "../../backend/tests/judge/problems/index.ts";
-import { enterDemo } from "../account.ts";
+import { account, enterDemo, signUp } from "../account.ts";
 import { takeScreenshot } from "../screenshot.ts";
 import { expect, test } from "../test.ts";
 
@@ -77,6 +77,23 @@ test("a visitor without an account writes an answer, enters the demo and solves 
   const progress = page.getByRole("region", { name: "Your progress" });
   await expect(progress).toContainText(`4 of ${problems.length}`);
   await expect(progress).toContainText(/2[05]0/);
+});
+
+test("the first right answer of a new account tells about the new level and the new badge", async ({ page }, { project }) => {
+  await signUp(page, `first-${project.name}-${Date.now()}@example.com`);
+  await expect(account(page)).toBeVisible();
+  await open(page, "three-sum", "Three Sum");
+  await page.getByLabel("Language").selectOption("javascript");
+  await write(page, rightAnswer("three-sum"));
+  await submit(page);
+  await expect(result(page)).toContainText("You have reached level 2!", { timeout: 20_000 });
+  await expect(result(page)).toContainText("New badge: First Solve");
+  await takeScreenshot(page, `screenshots/problem-first-solve-${project.name}.png`);
+
+  await result(page).getByRole("link", { name: "See all your badges" }).click();
+  const badges = page.getByRole("region", { name: "Badges" }).getByRole("listitem");
+  await expect(badges.filter({ hasText: "First Solve" })).not.toContainText("not earned yet");
+  await expect(badges.filter({ hasText: "not earned yet" })).toHaveCount((await badges.count()) - 1);
 });
 
 test("a button on small screens leads from the text to the editor", async ({ page }, { project }) => {
