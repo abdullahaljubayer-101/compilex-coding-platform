@@ -66,6 +66,6 @@ Each phase adds the sample data of its own features. A feature is not finished w
 | 4 Judge | an example program for each language on the compiler page |
 | 5 Practice | problems, what the sample people have solved, their points, the challenge of the week, and a small history for the learner of each demo visit |
 | 6 Ranking | XP from very low to high, streaks, badges, follows |
-| 7 Learn | courses, tutorials, progress of sample people |
+| 7 Learn | courses, tutorials, started courses and passed lessons of about 20 sample people, and two passed lessons for the learner of each demo visit |
 | 8 Jobs | companies, jobs, applications, the sample CV, starter copies |
 | 9 AI and admin | audit entries, things to approve, example questions for the assistant |

@@ -1,7 +1,9 @@
-import type { Badge } from "@compilex/shared";
+import { badges as allBadges, type Badge } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { createMemoryDatabase } from "../../src/adapters/memory/database.ts";
 import { dayOf, monthOf, startOf, weekOf } from "../../src/services/days.ts";
+import { library } from "../../src/services/learning/library.ts";
+import { describeSampleLearning } from "../../src/services/learning/sample-learning.ts";
 import { describeSamplePeople } from "../../src/services/people/samples.ts";
 import { createCatalog } from "../../src/services/practice/catalog.ts";
 import { describeSampleActivity } from "../../src/services/practice/sample-activity.ts";
@@ -17,7 +19,9 @@ async function describeWorld(now: Date) {
   const weekly = createWeeklyChallenges(catalog, repositories);
   for (let week = 12; week >= 0; week--) await weekly.at(new Date(now.getTime() - week * 7 * 24 * 60 * 60_000));
   const people = describeSamplePeople(now);
-  const activity = describeSampleActivity(catalog, people, await repositories.weeklyChallenges.list(13), now);
+  const { submissions, xp } = describeSampleActivity(catalog, people, await repositories.weeklyChallenges.list(13), now);
+  const learning = describeSampleLearning(people, submissions, now);
+  const activity = { submissions, passed: learning.passed, enrollments: learning.enrollments, xp: [...xp, ...learning.xp] };
   const categoryOf = (slug: string) => catalog.all.find((problem) => problem.slug === slug)?.category;
   const ranking = describeSampleRanking(people, activity, categoryOf, now);
   const learners = people.filter(({ role }) => role === "learner");
@@ -59,10 +63,11 @@ describe.each(moments)("the sample people %s", (_when, time) => {
   });
 
   it("have done nothing in the future or before they joined", async () => {
-    const { people, submissions, xp, days, badges, follows } = await describeWorld(now);
+    const { people, submissions, enrollments, passed, xp, days, badges, follows } = await describeWorld(now);
     const joined = new Map(people.map(({ id, createdAt }) => [id, createdAt]));
     const moments = [
-      ...[...submissions, ...xp].map(({ userId, createdAt }) => [userId, createdAt] as const),
+      ...[...submissions, ...enrollments, ...xp].map(({ userId, createdAt }) => [userId, createdAt] as const),
+      ...passed.map(({ userId, passedAt }) => [userId, passedAt] as const),
       ...follows.map(({ followerId, createdAt }) => [followerId, createdAt] as const),
     ];
     for (const [id, moment] of moments) {
@@ -75,22 +80,49 @@ describe.each(moments)("the sample people %s", (_when, time) => {
   });
 
   it("have streaks of different lengths, all badges that can be earned, and people whom they follow", async () => {
-    const { learners, days, submissions, badges, follows } = await describeWorld(now);
+    const { learners, days, submissions, passed, badges, follows } = await describeWorld(now);
     const streaks = learners.map(({ id }) => streakOf(days.filter(({ userId }) => userId === id).map(({ day }) => day), dayOf(now)));
     const current = streaks.map((streak) => streak.current);
     expect(current.filter((length) => length === 0).length).toBeGreaterThan(3);
     expect(current.filter((length) => length >= 7).length).toBeGreaterThan(3);
     expect(Math.max(...current)).toBeGreaterThanOrEqual(30);
-    // Whoever solved something on a day was active on it.
+    // Whoever solved something or passed a quiz on a day was active on it.
     const activeDays = new Set(days.map(({ userId, day }) => `${userId} ${day}`));
     for (const { userId, createdAt } of submissions) expect(activeDays).toContain(`${userId} ${dayOf(createdAt)}`);
+    for (const { userId, passedAt } of passed) expect(activeDays).toContain(`${userId} ${dayOf(passedAt)}`);
 
     const kinds = new Set<Badge>(badges.map(({ badge }) => badge));
-    expect([...kinds].toSorted()).toEqual(["all_categories", "first_solve", "five_languages", "streak_30", "streak_7", "weekly_winner", "xp_1000"]);
+    expect([...kinds].toSorted()).toEqual([...allBadges].toSorted());
     expect(new Set(badges.map(({ userId, badge }) => `${userId} ${badge}`)).size).toBe(badges.length);
 
     const ids = new Set(learners.map(({ id }) => id));
     expect(follows.length).toBeGreaterThan(50);
     expect(follows.every(({ followerId, followedId }) => followerId !== followedId && ids.has(followerId) && ids.has(followedId))).toBe(true);
+  });
+
+  it("take the real courses in the order of their lessons, and are everywhere between the start and the end", async () => {
+    const { enrollments, passed, xp } = await describeWorld(now);
+    const lengths = new Map<string, number[]>();
+    for (const { userId, type, slug, createdAt } of enrollments) {
+      if (type === "path") {
+        expect(library.paths.map((path) => path.slug)).toContain(slug);
+        continue;
+      }
+      const own = passed.filter((entry) => entry.userId === userId && entry.course === slug);
+      expect(own.map(({ lesson }) => lesson)).toEqual(library.findCourse(slug).lessons.slice(0, own.length).map((lesson) => lesson.slug));
+      const times = [createdAt, ...own.map(({ passedAt }) => passedAt)].map((time) => time.getTime());
+      expect(times).toEqual(times.toSorted((a, b) => a - b));
+      lengths.set(slug, [...(lengths.get(slug) ?? []), own.length]);
+    }
+    for (const { slug, lessons } of library.courses) {
+      const counts = lengths.get(slug) ?? [];
+      if (lessons.length === 0) expect(counts).toEqual([]);
+      else expect([Math.min(...counts) < 3, counts.some((count) => count === 3 || count === 4), Math.max(...counts)]).toEqual([true, true, 5]);
+      expect(counts.length >= 6).toBe(lessons.length > 0);
+    }
+    // Every quiz has its points and every point its quiz.
+    const quizzes = xp.filter(({ reason }) => reason === "lesson_quiz").map(({ userId, ref }) => `${userId} ${ref}`);
+    expect(quizzes.toSorted()).toEqual(passed.map(({ userId, course, lesson }) => `${userId} ${course}/${lesson}`).toSorted());
+    expect(new Set(quizzes).size).toBe(quizzes.length);
   });
 });

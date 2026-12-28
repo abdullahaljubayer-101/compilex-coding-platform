@@ -1,18 +1,15 @@
-import { lessonQuizXp, xpFor, type Answer } from "@compilex/shared";
-import { samplePeople } from "../../../content/sample-people.ts";
+import { xpFor, type Answer } from "@compilex/shared";
 import type { Submission } from "../../ports/submission-repository.ts";
 import type { NewUser } from "../../ports/user-repository.ts";
 import type { WeeklyChallenge } from "../../ports/weekly-challenge-repository.ts";
 import type { XpEvent } from "../../ports/xp-repository.ts";
 import { languagesOf } from "../judge/judge.ts";
-import { monthOf, startOf, weekOf } from "../days.ts";
-import { chance, sampleId, sampleUsername } from "../people/samples.ts";
+import { startOf } from "../days.ts";
+import { beginners, busyTimeStart, chance, historyDays, recentMoment, sampleId } from "../people/samples.ts";
 import type { Catalog } from "./catalog.ts";
 
 const hour = 60 * 60_000;
 const day = 24 * hour;
-/** Nobody's history goes back further, so the sample world is busy now and not only long ago. */
-const historyDays = 90;
 /** How many sample people take part in the challenge of a week. Only old members, so it is the same group all week. */
 const challengers = 9;
 const oldMemberDays = 100;
@@ -20,7 +17,6 @@ const oldMemberDays = 100;
 const busyNow = 12;
 /** This part of them knows several languages. All others have a favorite. */
 const polyglots = 0.3;
-const beginners = new Map(samplePeople.flatMap(({ name, onlyDone }) => (onlyDone ? [[sampleUsername(name), onlyDone]] : [])));
 const ease = { easy: 0, medium: 1, hard: 2 };
 
 /**
@@ -34,13 +30,6 @@ export function describeSampleActivity(
   now: Date,
 ): { submissions: Submission[]; xp: XpEvent[] } {
   const learners = people.filter(({ role }) => role === "learner");
-  // The beginning of the week or of the month, whatever is later.
-  const recently = Math.max(startOf(weekOf(now)).getTime(), startOf(monthOf(now)).getTime());
-  /** Some moment since then, but not before the person joined. */
-  const recentMoment = ({ username, createdAt }: NewUser, what: string) => {
-    const start = Math.max(recently, createdAt.getTime());
-    return new Date(start + chance(username, what, "recent") * (now.getTime() - start));
-  };
   const knowsMany = ({ username }: NewUser) => chance(username, "polyglot") < polyglots;
   const solved = new Map<string, Submission>();
   const xp: XpEvent[] = [];
@@ -84,10 +73,6 @@ export function describeSampleActivity(
       const daysAgo = chance(username, problem.slug, "day") ** 2 * activeDays;
       solve(person, problem.slug, new Date(now.getTime() - daysAgo * day));
     }
-    for (let number = 1; number <= (beginner?.quizzes ?? 0); number++) {
-      const ref = `sample-quiz-${number}`;
-      xp.push({ userId: person.id, reason: "lesson_quiz", ref, amount: lessonQuizXp, createdAt: recentMoment(person, ref) });
-    }
   }
 
   const active = learners
@@ -98,7 +83,7 @@ export function describeSampleActivity(
     const newest = [...solved.values()]
       .filter(({ userId }) => userId === person.id)
       .reduce((a, b) => (a.createdAt > b.createdAt ? a : b));
-    if (newest.createdAt.getTime() < recently) newest.createdAt = recentMoment(person, newest.problemSlug);
+    if (newest.createdAt.getTime() < busyTimeStart(now)) newest.createdAt = recentMoment(person, newest.problemSlug, now);
   }
 
   const hasBonus = new Set<string>();

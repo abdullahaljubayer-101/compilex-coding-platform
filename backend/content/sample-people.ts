@@ -8,7 +8,7 @@ export interface SamplePerson {
   joinedDaysAgo: number;
   /**
    * For learners near the end of the leaderboard, so that a new person can pass somebody with the first easy problem.
-   * The quizzes belong to the lessons, which open later.
+   * The quizzes are those of the first lessons of the first course.
    */
   onlyDone?: { problems: number; quizzes: number };
 }

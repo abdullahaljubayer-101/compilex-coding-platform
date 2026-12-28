@@ -90,13 +90,14 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
     // The same for a quiz: eight attempts at the same moment on one connection bring the points once.
     const [lesson] = python.lessons;
     const seenBefore = (await site.openBrowser().get(`/courses/${python.slug}`)).body.learners;
-    for (const [browser, xp] of [[demo, 0], [reset, 10]] as const) {
+    // In the demo, the learner of the same visit has begun the course too.
+    for (const [browser, xp, others] of [[demo, 0, 1], [reset, 10, 0]] as const) {
       const results = await Promise.all(Array.from({ length: 8 }, () => answer(browser, python.slug, lesson!.slug)));
       expect(results.reduce((sum, result) => sum + result.xp, 0)).toBe(xp);
       const { learners, lastLearners, passed } = (await browser.get(`/courses/${python.slug}`)).body;
       expect(passed).toBe(1);
       expect(lastLearners[0]).toMatchObject({ isSample: false, passed: 1 });
-      expect(learners).toBe(seenBefore + 1);
+      expect(learners).toBe(seenBefore + others + 1);
     }
 
     // The boards count in the database, so this is the place to see them with its real calendar and numbers.

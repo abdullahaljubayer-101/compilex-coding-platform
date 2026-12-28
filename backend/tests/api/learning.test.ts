@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { courses, paths, tutorials } from "../../content/courses/index.ts";
 import { limits } from "../../src/policies/limits.ts";
+import { dayOf } from "../../src/services/days.ts";
 import { almostRight, answer, courseOf, learningOf, lessonOf, python, ready, rightAnswers, typescript } from "../helpers/learning.ts";
 import { standingOf, startPracticeSite, submit } from "../helpers/solving.ts";
 import type { Browser } from "../helpers/start-site.ts";
@@ -239,6 +240,42 @@ describe("starting, continuing and saving", () => {
     expect((await summaryOf(browser, slug)).isSaved).toBe(true);
     expect((await browser.delete(`/bookmarks/course/${slug}`)).status).toBe(204);
     expect((await summaryOf(browser, slug)).isSaved).toBe(false);
+  });
+});
+
+describe("the first look", () => {
+  it("shows sample people at work, and marks each of them", async () => {
+    const { site } = await startPracticeSite();
+    for (const { slug } of ready) {
+      const { learners, lastLearners } = await courseOf(site.openBrowser(), slug);
+      expect(learners).toBeGreaterThanOrEqual(5);
+      expect(lastLearners).toHaveLength(5);
+      expect(lastLearners.every(({ isSample }) => isSample)).toBe(true);
+    }
+  });
+
+  it("gives a demo learner something to go on with, marked as a sample", async () => {
+    const { site, demo } = await startPracticeSite();
+    const visitor = await demo();
+    const seen = await learningOf(visitor);
+    expect(seen.next).toMatchObject({ slug: slugs[2], number: 3, course: { slug: python.slug } });
+    expect(seen.courses.filter(({ isEnrolled }) => isEnrolled).map(({ slug, passed }) => [slug, passed])).toEqual([[python.slug, 2]]);
+    expect(seen.courses.filter(({ isSaved }) => isSaved).map(({ slug }) => slug)).toEqual([typescript.slug]);
+    expect(seen.paths.filter(({ isEnrolled }) => isEnrolled)).toHaveLength(1);
+    // Passing one of them again changes nothing, and a new one is not a sample.
+    expect((await answer(visitor, python.slug, first)).xp).toBe(0);
+    expect((await answer(visitor, python.slug, slugs[2]!)).xp).toBe(10);
+    const { plan } = await courseOf(visitor, python.slug);
+    expect(plan.map(({ passed }) => passed?.isSample ?? null)).toEqual([true, true, false, null, null]);
+    expect(plan[2]!.passed!.on).toBe(dayOf(site.now()));
+  });
+
+  it("gives a new real account nothing that it has not done", async () => {
+    const { signedIn } = await startPracticeSite();
+    const seen = await learningOf(await signedIn());
+    expect(seen.next).toBeNull();
+    expect([...seen.courses, ...seen.paths].some(({ isEnrolled }) => isEnrolled)).toBe(false);
+    expect(seen.courses.some(({ passed, isSaved }) => passed > 0 || isSaved)).toBe(false);
   });
 });
 

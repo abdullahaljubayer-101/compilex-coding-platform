@@ -71,6 +71,18 @@ order by people desc, departments.name;
   },
 ];
 
+/** The first two lessons of the first course, on days that have a right answer too. */
+export const demoLearning = {
+  path: "back-end-developer",
+  course: "introduction-to-python",
+  startedDaysAgo: 3,
+  passed: [
+    { lesson: "values-and-variables", daysAgo: 2, time: "18:30" },
+    { lesson: "making-decisions", daysAgo: 1, time: "19:40" },
+  ],
+  saved: "typescript-fundamentals",
+};
+
 export const demoBookmarks = ["binary-search-tree", "three-sum"];
 
 /** Sample people around the place of the demo learner, so the board with friends has a story from the start. */

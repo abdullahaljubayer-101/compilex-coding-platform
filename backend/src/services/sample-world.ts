@@ -1,5 +1,6 @@
 import type { Clock } from "../ports/clock.ts";
 import type { Database } from "../ports/database.ts";
+import { describeSampleLearning } from "./learning/sample-learning.ts";
 import { describeSamplePeople } from "./people/samples.ts";
 import type { Catalog } from "./practice/catalog.ts";
 import { describeSampleActivity } from "./practice/sample-activity.ts";
@@ -20,12 +21,15 @@ export function createSampleWorld(database: Database, catalog: Catalog, weekly: 
       await weekly.at(now);
       const people = describeSamplePeople(now);
       const weeks = await database.repositories.weeklyChallenges.list(weeksToRemember);
-      const { submissions, xp } = describeSampleActivity(catalog, people, weeks, now);
+      const { submissions, xp: xpOfProblems } = describeSampleActivity(catalog, people, weeks, now);
+      const { enrollments, passed, xp: xpOfQuizzes } = describeSampleLearning(people, submissions, now);
+      const xp = [...xpOfProblems, ...xpOfQuizzes];
       const categoryOf = (slug: string) => catalog.all.find((problem) => problem.slug === slug)?.category;
-      const { days, badges, follows } = describeSampleRanking(people, { submissions, xp }, categoryOf, now);
+      const { days, badges, follows } = describeSampleRanking(people, { submissions, passed, xp }, categoryOf, now);
       await database.transaction(async (repositories) => {
         await repositories.users.saveSamples(people);
         await repositories.submissions.replaceSamples(submissions);
+        await repositories.learning.replaceSamples(enrollments, passed);
         await repositories.xp.replaceSamples(xp);
         await repositories.activity.replaceSamples(days);
         await repositories.badges.replaceSamples(badges);

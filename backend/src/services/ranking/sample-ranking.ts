@@ -1,10 +1,12 @@
 import type { Category } from "@compilex/shared";
 import type { EarnedBadge } from "../../ports/badge-repository.ts";
 import type { Follow } from "../../ports/follow-repository.ts";
+import type { PassedLesson } from "../../ports/learning-repository.ts";
 import type { Submission } from "../../ports/submission-repository.ts";
 import type { NewUser } from "../../ports/user-repository.ts";
 import type { XpEvent } from "../../ports/xp-repository.ts";
 import { dayOf, daysLater } from "../days.ts";
+import { library } from "../learning/library.ts";
 import { chance } from "../people/samples.ts";
 import { earnedBadges } from "./badges.ts";
 
@@ -24,7 +26,7 @@ interface SampleRanking {
  */
 export function describeSampleRanking(
   people: NewUser[],
-  activity: { submissions: Submission[]; xp: XpEvent[] },
+  activity: { submissions: Submission[]; passed: PassedLesson[]; xp: XpEvent[] },
   categoryOf: (slug: string) => Category | undefined,
   now: Date,
 ): SampleRanking {
@@ -37,11 +39,16 @@ export function describeSampleRanking(
     const { id: userId, username } = person;
     const submissions = byTime(activity.submissions, userId);
     const answers = submissions.map((answer) => ({ ...answer, category: categoryOf(answer.problemSlug) }));
+    const lessons = activity.passed
+      .filter((lesson) => lesson.userId === userId)
+      .toSorted((a, b) => a.passedAt.getTime() - b.passedAt.getTime());
     const practiced = answers.length >= 3 ? daysInARow(person, now) : [];
-    const days = [...new Set([...practiced, ...answers.map(({ createdAt }) => dayOf(createdAt))])].sort();
+    const moments = [...answers.map(({ createdAt }) => createdAt), ...lessons.map(({ passedAt }) => passedAt)];
+    const days = [...new Set([...practiced, ...moments.map(dayOf)])].sort();
 
     ranking.days.push(...days.map((day) => ({ userId, day })));
-    ranking.badges.push(...earnedBadges({ answers, days, xp: byTime(activity.xp, userId), finishedCourses: [] }).map((badge) => ({ ...badge, userId })));
+    const history = { answers, days, xp: byTime(activity.xp, userId), finishedCourses: library.finished(lessons) };
+    ranking.badges.push(...earnedBadges(history).map((badge) => ({ ...badge, userId })));
 
     // Some follow many and some nobody, and some are followed by many.
     const interest = chance(username, "follows") * 0.45;

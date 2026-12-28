@@ -53,7 +53,7 @@ describe("the leaderboard", () => {
       expect(await rowsOf(await signedIn(), name)).toEqual(rows);
     }
     const inTheDemo = await rowsOf(await demo(), "all");
-    expect(inTheDemo.filter(({ isSample }) => !isSample)).toMatchObject([{ username: "demo-learner", isYou: true, xp: 150, solved: 3, level: 2, streak: 3 }]);
+    expect(inTheDemo.filter(({ isSample }) => !isSample)).toMatchObject([{ username: "demo-learner", isYou: true, xp: 170, solved: 3, level: 2, streak: 3 }]);
   });
 
   it("lets a new learner pass somebody with the first easy problem, on every board", async () => {
@@ -235,7 +235,7 @@ describe("who is on the boards of whom", () => {
     await submit(visitor, weekly.slug, solution("right", languageOf(weekly.slug)));
     for (const rows of await seenBy(real)) expect(rows.map(({ username }) => username)).not.toContain("demo-learner");
     expect((await boardOf(real, "all")).you?.rank).toBe(1);
-    expect((await boardOf(visitor, "all")).you!.xp).toBe(150 + weekly.xp + weekly.bonusXp);
+    expect((await boardOf(visitor, "all")).you!.xp).toBe(170 + weekly.xp + weekly.bonusXp);
   });
 
   it("leaves out people who hide, are suspended or have deleted their account, and closes the gap", async () => {

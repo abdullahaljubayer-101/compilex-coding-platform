@@ -45,7 +45,7 @@ describe("the list of problems", () => {
 
     const nothingYet = { xp: 0, rank: null, people: expect.any(Number), streak: { current: 0, longest: 0, isTodayDone: false } };
     expect(await listOf(real)).toEqual({ ...seen, progress: { solved: 0, standing: nothingYet } });
-    expect((await listOf(visitor)).progress).toMatchObject({ solved: 3, standing: { xp: 150 } });
+    expect((await listOf(visitor)).progress).toMatchObject({ solved: 3, standing: { xp: 170 } });
   });
 
   it("recommends unsolved problems from the areas with the fewest solved ones, the easy ones first", async () => {
@@ -423,14 +423,14 @@ describe("the practice pages in the demo", () => {
     const browser = await demo();
     const { xp, bonusXp } = await submit(browser, "three-sum");
     expect(xp).toBe(100);
-    expect((await listOf(browser)).progress).toMatchObject({ solved: 4, standing: { xp: 250 + bonusXp } });
+    expect((await listOf(browser)).progress).toMatchObject({ solved: 4, standing: { xp: 270 + bonusXp } });
     expect((await triesOf(browser, "three-sum"))[0]).toMatchObject({ isSample: false });
 
     site.passTime(25 * 60);
     await site.services.nightly.run();
     expect((await browser.get("/problems/three-sum/submissions")).status).toBe(401);
     await browser.post("/demo/enter", { role: "learner" });
-    expect((await listOf(browser)).progress).toMatchObject({ solved: 3, standing: { xp: 150 } });
+    expect((await listOf(browser)).progress).toMatchObject({ solved: 3, standing: { xp: 170 } });
   });
 });
 

@@ -104,7 +104,7 @@ describe("the own points, level and streak", () => {
       const { site, demo } = await startPracticeSite();
       site.passTime(minutes);
       const browser = await demo();
-      expect(await standingOf(browser)).toMatchObject({ xp: 150, streak: { current: 3, longest: 3, isTodayDone: false } });
+      expect(await standingOf(browser)).toMatchObject({ xp: 170, streak: { current: 3, longest: 3, isTodayDone: false } });
       await submit(browser, "three-sum");
       expect((await standingOf(browser)).streak).toEqual({ current: 4, longest: 4, isTodayDone: true });
     }
