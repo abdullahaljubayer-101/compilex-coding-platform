@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 5 is finished: the problem page and all 30 problems, with attempts, drafts, bookmarks and the weekly challenge. The choices from 61 on in `DECISIONS.md` wait for an answer.
+Phase 6, the ranking: levels, streaks, badges, follows, public profiles and the leaderboard.
 
 ## Done
 
@@ -28,7 +28,7 @@ Phase 5 is finished: the problem page and all 30 problems, with attempts, drafts
 - **Demo:** one click for each role, a private copy for each visitor, the demo bar, and a nightly clean-up
 - **Judge:** five languages and SQL in a closed machine that is destroyed after each job, hidden tests, 19 kinds of attacks as tests, limits for time, memory, output and files
 - **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
-- **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 and 28 December 2026. All languages, SQL and every attack passed. The six problems of the first test are fixed, and the second one passed with 106 of 106 tests, with the time limits of the first 10 problems
+- **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 and 28 December 2026. All languages, SQL and every attack passed. The six problems of the first test are fixed, and the second one passed with 106 of 106 tests. The time limits of all 30 problems are right there too, and machines that did not get ready were replaced
 - **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and a next step to three fitting problems
 - **30 problems:** five categories, from easy to hard, with our own texts, examples, hints and hidden tests. Each one is proven with right, wrong, slow and starter answers in every language it offers
 - **Practice page:** search, filters, four lists (all, recommended, completed, bookmarked), points, and the challenge of the week with a real end time
@@ -61,8 +61,6 @@ They stay until their page is rebuilt.
 
 | What | When |
 |---|---|
-| The 15 seconds to get ready and the second machine, with a real sandbox that hangs. It is rare, 1 of 87 so far | `npm run test:sandbox` tells whether it happened, steps in `HANDOVER.md` |
-| The time limits of the last 20 problems, and 1 second for C and C++, in a real sandbox | `npm run test:sandbox:times` with their names, command in `HANDOVER.md` |
 | The new tables of the practice pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
@@ -78,6 +76,7 @@ They stay until their page is rebuilt.
 | Vercel Services is in beta and may change | Only `vercel.json` depends on it. Both apps also run without it |
 | 5 hours of judge CPU a month is little: the start of a machine alone takes 3.6 seconds | Limits per person, per IP address and in total, saved results, clear messages |
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
+| About 3 of 100 machines do not get ready, and rarely the second one does not either | Another machine is tried after 15 seconds. When that fails too, the page asks to try again, and the run does not count for the visitor |
 | The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |

@@ -1,6 +1,6 @@
 # Decisions
 
-Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. 53 to 60 followed on 28 December. "Proposed" means that a choice waits for an answer.
+Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. 53 to 63 followed on 28 December. "Proposed" means that a choice waits for an answer.
 
 | # | Choice | Reason | Status |
 |---|---|---|---|
@@ -64,6 +64,6 @@ Newest at the bottom. The plan was approved on 27 December 2026, with the change
 | 58 | The learner of a new demo visit starts with three solved problems, one wrong try, two bookmarks and a draft, marked with "Sample". A new real account starts empty | No tab is empty in the demo, and nothing is invented about a real person | Approved |
 | 59 | The three small tasks on the compiler page stay until all 30 problems are there, and go in part 5b | They are no longer needed as a first look at the judge, but they do no harm | Approved and done |
 | 60 | Level, rank and streak are gone from the practice page until the ranking phase. It shows solved problems and points | The old numbers were invented | Approved |
-| 61 | A test may take 1 second in C and C++, not 2. JavaScript and SQL keep 2 seconds, Python and Java 4 | These two are so fast that slow answers needed only 1.7 to 2.9 times the limit. Longer tests would help too, but then right answers in Python would come too close to their limit. Right answers in C and C++ need a few percent. The compiler page has the same limit | Proposed |
-| 62 | In place of the small tasks, the compiler page shows three problems that fit the visitor, and a link to all of them. The old address of "Customers without orders" leads to the real problem with this name, and the other two lead to the easy problems | A first program is written, and the next step is one click away. No old link ends on a broken page | Proposed |
-| 63 | On a phone, a problem in the list shows only its title, its summary, how hard it is, its category and its points. Minutes and the number of people who solved it are on the page of the problem. The end of the list has a button back to the search | With 30 problems the page was 11 screens long on a phone, and now it is 8. Nothing is hidden behind another tap | Proposed |
+| 61 | A test may take 1 second in C and C++, not 2. JavaScript and SQL keep 2 seconds, Python and Java 4 | These two are so fast that slow answers needed only 1.7 to 2.9 times the limit. Longer tests would help too, but then right answers in Python would come too close to their limit. Right answers in C and C++ need a few percent. The compiler page has the same limit | Approved |
+| 62 | In place of the small tasks, the compiler page shows three problems that fit the visitor, and a link to all of them. The old address of "Customers without orders" leads to the real problem with this name, and the other two lead to the easy problems | A first program is written, and the next step is one click away. No old link ends on a broken page | Approved |
+| 63 | On a phone, a problem in the list shows only its title, its summary, how hard it is, its category and its points. Minutes and the number of people who solved it are on the page of the problem. The end of the list has a button back to the search | With 30 problems the page was 11 screens long on a phone, and now it is 8. Nothing is hidden behind another tap | Approved |

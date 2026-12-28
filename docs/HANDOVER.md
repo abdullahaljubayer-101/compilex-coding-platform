@@ -49,9 +49,15 @@ The demo needs no reset command. Every visitor has a private copy, and the night
 
 ### Tested in a real sandbox
 
-The owner of the site ran the steps below twice.
+The owner of the site ran the full test twice, and then the test of the time limits for the problems that were new or had a new limit.
 
-**28 December 2026, with a new snapshot from commit `136bb20`:** all 106 tests passed in about 10 minutes. The recipe works without a change by hand. All five languages, SQL and every attack passed again. For the first 10 problems, the right answers in every language stayed below 60 percent of their time limit, and the slow ones were stopped, also in C. Nobody knows whether a machine hung in this run, so the second machine after 15 seconds has only been tested with pretended answers.
+**28 December 2026, the last 20 problems, with the same snapshot:** all of them passed, and so did Two Sum, Three Sum, Linked List and Binary Search Tree, which were tested again because of the new limit of 1 second for C and C++.
+
+- The right answers that need the biggest part of their time limit: Meeting Rooms in JavaScript 17 percent, Word Search Tree in JavaScript 16 percent, Recent Items Cache in JavaScript 14 percent, Three Sum in Python 14 percent.
+- All slow answers were stopped, also the slow Python answer to Recent Items Cache, which came closest to its limit in Docker.
+- In the big run, 4 of 133 machines did not get ready and were replaced. Once, for Top K Numbers in C++, the second machine did not start either, so the visitor would have been asked to try again. All 10 tests of this problem passed when they were repeated.
+
+**28 December 2026, with a new snapshot from commit `136bb20`:** all 106 tests passed in about 10 minutes. The recipe works without a change by hand. All five languages, SQL and every attack passed again. For the first 10 problems, the right answers in every language stayed below 60 percent of their time limit, and the slow ones were stopped, also in C.
 
 **27 December 2026, with the version before that and one line changed by hand:** all five languages, SQL and every attack passed. This is what the test found, and what was done about it:
 
@@ -89,7 +95,7 @@ Node.js 24 is needed, no Docker. Run everything in the folder of the project.
    JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
    ```
 
-   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to all 30 problems, and checks that no sandbox is left. It uses about 240 of the 5,000 sandboxes of a month and about 23 minutes of the 5 hours. At the end it prints the exact numbers, how many machines did not get ready and were replaced, and the answers that come closest to their time limit. More than one or two replaced machines would be a sign of a problem. The same lines stay in `backend/sandbox-report.txt`, which git ignores, until the next run.
+   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to all 30 problems, and checks that no sandbox is left. It uses about 240 of the 5,000 sandboxes of a month and about 23 minutes of the 5 hours. At the end it prints the exact numbers, how many machines did not get ready and were replaced, and the answers that come closest to their time limit. About 3 in 100 replaced machines are normal, as measured on 28 December 2026. Many more would be a sign of a problem. When a test fails because the second machine did not start either, repeat it for that problem with the command below. The same lines stay in `backend/sandbox-report.txt`, which git ignores, until the next run.
 
 4. Only when all tests pass: add `JUDGE_SNAPSHOT_ID` and `JUDGE_TEST_SEED` to the environment variables of the Vercel project, for Production, and deploy again.
 
@@ -110,18 +116,6 @@ JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- two
 ```
 
 Before it starts, it prints how many machines and how much processor time it is going to use. A problem in all five languages that asks for a fast answer needs 10 machines and about 1 minute of processor time, one in a single language 1 to 3 machines. A name with a typo stops the command before anything is used.
-
-**Still to do for the last 20 problems.** They have only been tested in Docker, and C and C++ have a new limit of 1 second since the last test in a real sandbox. This command tests them:
-
-```bash
-JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- \
-  balanced-brackets queue-from-two-stacks class-name-builder health-endpoint customers-without-orders \
-  longest-common-start paginate-a-list monthly-sales meeting-rooms recent-items-cache \
-  undo-and-redo-state validate-a-sign-up-request second-highest-salary-per-team coin-change top-k-numbers \
-  shortest-path-in-a-grid range-sum-with-updates virtual-list-window text-edit-distance word-search-tree
-```
-
-It starts 109 machines, takes about 6 minutes and uses about 11 minutes of processor time.
 
 ### What only this test can prove
 

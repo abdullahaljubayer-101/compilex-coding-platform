@@ -98,7 +98,7 @@ No image made by Vercel has Java or the C and C++ compilers ([images](https://ve
 
 ### A machine that does not get ready
 
-One of 87 machines in the real tests hung until its end after 60 seconds. The cause is not known. So a machine gets 15 seconds from the first call until the runner says "ready", about twice as long as a whole small run. Then it is stopped, and one other machine is tried. The program of the visitor has not run until then, so nothing can run twice.
+One of 87 machines in the first real test hung until its end after 60 seconds, and in a later one 4 of 133 machines did not get ready. The cause is not known. So a machine gets 15 seconds from the first call until the runner says "ready", about twice as long as a whole small run. Then it is stopped, and one other machine is tried. The program of the visitor has not run until then, so nothing can run twice.
 
 The second machine goes through the same door as every other one: it needs a free place, and all limits must allow it. Both machines count for the address and for everyone, with the time that Vercel measured, or with the longest possible time when nobody knows it. If the second one does not get ready either, the judge is not available, and there is no third try.
 
