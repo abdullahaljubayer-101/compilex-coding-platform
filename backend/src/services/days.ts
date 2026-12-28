@@ -14,8 +14,14 @@ export function weekOf(time: Date): string {
   return daysLater(today, -daysSinceMonday);
 }
 
+/** The first day of the month, like "2027-01-01". */
+export const monthOf = (time: Date): string => `${dayOf(time).slice(0, 7)}-01`;
+
 /** The moment when a day starts in Dhaka, which has no summer time. */
-export const startOf = (day: string): Date => new Date(`${day}T00:00:00+06:00`);
+export const startOf = (day: string): Date => momentOf(day, "00:00");
+
+/** `time` is what the clock says in Dhaka, like "18:30". */
+export const momentOf = (day: string, time: string): Date => new Date(`${day}T${time}:00+06:00`);
 
 /** Until the next day starts in Dhaka. */
 export const secondsLeftToday = (time: Date): number =>

@@ -5,6 +5,7 @@ import { createPostgresDatabase } from "../../src/adapters/postgres/database.ts"
 import { migrations } from "../../src/adapters/postgres/migrations/index.ts";
 import { createMigrator, migrateToLatest } from "../../src/adapters/postgres/migrator.ts";
 import type { Tables } from "../../src/adapters/postgres/schema.ts";
+import { aSubmission, aUser, realScope } from "../helpers/people.ts";
 import { createPgliteKysely } from "../helpers/pglite.ts";
 
 describe("migrations", () => {
@@ -39,6 +40,24 @@ describe("migrations", () => {
     await expect(database.check()).rejects.toThrow("does not exist");
     await migrateToLatest(db);
     await expect(database.check()).resolves.toBeUndefined();
+  });
+
+  it("counts right answers from before there were streaks, by the date in Dhaka", async () => {
+    await createMigrator(db).migrateTo("0004-practice");
+    const [learner, admin] = [aUser(), aUser({ role: "admin" })];
+    const { users, submissions, activity } = createPostgresDatabase(db).repositories;
+    for (const user of [learner, admin]) {
+      await users.create(realScope, user);
+      const answers = [
+        ["2027-01-10T17:59:00Z", "accepted"],
+        ["2027-01-10T18:00:00Z", "accepted"],
+        ["2027-01-10T19:00:00Z", "accepted"],
+        ["2027-01-20T12:00:00Z", "wrong_answer"],
+      ] as const;
+      for (const [time, verdict] of answers) await submissions.save(realScope, aSubmission(user, { verdict, createdAt: new Date(time) }));
+    }
+    await migrateToLatest(db);
+    expect(await activity.days([learner.id, admin.id])).toEqual(new Map([[learner.id, ["2027-01-10", "2027-01-11"]]]));
   });
 
   it("can be undone and run again", async () => {

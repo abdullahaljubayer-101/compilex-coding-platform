@@ -2,75 +2,28 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import {
   draftListSchema,
-  problemListSchema,
   problemSchema,
   submissionListSchema,
-  submissionResultSchema,
   submissionSchema,
   type ProblemDetails,
   type ProblemSummary,
-  type SubmissionResult,
 } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { demoDraft, demoSubmissions } from "../../content/demo-history.ts";
 import { problems } from "../../content/problems/index.ts";
 import { limits } from "../../src/policies/limits.ts";
-import type { RunJob } from "../../src/ports/code-runner.ts";
-import { prepareProblem } from "../../src/services/judge/prepare.ts";
 import { describeSamplePeople } from "../../src/services/people/samples.ts";
-import { startSite, type Browser } from "../helpers/start-site.ts";
+import { languageOf, lastEvent, listOf, prepared, rightCode, solution, startPracticeSite, submit } from "../helpers/solving.ts";
+import type { Browser } from "../helpers/start-site.ts";
 import { reportOf } from "../helpers/test-code-runner.ts";
 
-const prepared = new Map(problems.map((problem) => [problem.slug, prepareProblem(problem, "only for tests")]));
 const testsOf = (slug: string) => prepared.get(slug)!.tests;
 const hiddenOf = (slug: string) => testsOf(slug).filter(({ isHidden }) => isHidden);
 
-/** Code with the word "right" gets every answer right, and all other code prints nothing. */
-function rightCode({ program, inputs }: RunJob) {
-  // A single input like "[[]]" belongs to several problems, but all of them together only to one.
-  const { tests } = [...prepared.values()].find((problem) => inputs.every((input, index) => problem.tests[index]?.input === input))!;
-  return reportOf(tests.slice(0, inputs.length).map(({ expected }) => ({ output: program.code.includes("right") ? expected : "" })));
-}
-
-const solution = (code = "right", language = "python") => ({ language, code });
-
-async function start() {
-  const site = await startSite();
-  await site.services.sampleWorld.save();
-  site.judge.answerWith(rightCode);
-  return {
-    site,
-    judge: site.judge,
-    signedIn: async (changes: Parameters<typeof site.addUser>[0] = {}) => {
-      const browser = site.openBrowser();
-      const user = await site.addUser(changes);
-      await site.enterAs(browser, user);
-      return Object.assign(browser, { user });
-    },
-    demo: async (role = "learner") => {
-      const browser = site.openBrowser();
-      await browser.post("/demo/enter", { role });
-      return browser;
-    },
-  };
-}
-
-const languageOf = (slug: string) => {
-  const { kind } = problems.find((problem) => problem.slug === slug)!;
-  return kind.type === "program" ? "python" : kind.type === "sql" ? "sql" : "javascript";
-};
-const listOf = async (browser: Browser) => problemListSchema.parse((await browser.get("/problems")).body);
 const problemOf = async (browser: Browser, slug: string) => problemSchema.parse((await browser.get(`/problems/${slug}`)).body);
 const stateOf = async (browser: Browser, slug: string) => (await listOf(browser)).problems.find((problem) => problem.slug === slug)?.state;
 const triesOf = async (browser: Browser, slug: string) =>
   submissionListSchema.parse((await browser.get(`/problems/${slug}/submissions`)).body).submissions;
-
-const lastEvent = (body: unknown) => (body as { event: string; result?: unknown }[]).at(-1)!;
-
-async function submit(browser: Browser, slug: string, answer = solution()): Promise<SubmissionResult> {
-  const { body } = await browser.post(`/problems/${slug}/submissions`, answer);
-  return submissionResultSchema.parse(lastEvent(body).result);
-}
 
 /** One that is not the challenge of the week, so only the points for solving it count. */
 const ordinary = async (browser: Browser) => {
@@ -80,7 +33,7 @@ const ordinary = async (browser: Browser) => {
 
 describe("the list of problems", () => {
   it("is full for everyone from the start, with numbers that come from sample people", async () => {
-    const { site, signedIn, demo } = await start();
+    const { site, signedIn, demo } = await startPracticeSite();
     const [stranger, real, visitor] = [site.openBrowser(), await signedIn(), await demo()];
 
     const seen = await listOf(stranger);
@@ -90,12 +43,13 @@ describe("the list of problems", () => {
     expect(seen.progress).toBeNull();
     expect(seen.problems.every(({ state, isBookmarked }) => state === null && !isBookmarked)).toBe(true);
 
-    expect(await listOf(real)).toEqual({ ...seen, progress: { solved: 0, xp: 0 } });
-    expect((await listOf(visitor)).progress).toEqual({ solved: 3, xp: 150 });
+    const nothingYet = { xp: 0, rank: null, people: expect.any(Number), streak: { current: 0, longest: 0, isTodayDone: false } };
+    expect(await listOf(real)).toEqual({ ...seen, progress: { solved: 0, standing: nothingYet } });
+    expect((await listOf(visitor)).progress).toMatchObject({ solved: 3, standing: { xp: 150 } });
   });
 
   it("recommends unsolved problems from the areas with the fewest solved ones, the easy ones first", async () => {
-    const { signedIn } = await start();
+    const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
     const bySlug = (list: ProblemSummary[]) => new Map(list.map((problem) => [problem.slug, problem]));
 
@@ -113,7 +67,7 @@ describe("the list of problems", () => {
 
 describe("a problem", () => {
   it.each(problems)("$slug can be read by everyone, but nobody sees more of the hidden tests than their number", async ({ slug, examples }) => {
-    const { site } = await start();
+    const { site } = await startPracticeSite();
     const body = (await site.openBrowser().get(`/problems/${slug}`)).body as ProblemDetails;
     expect(problemSchema.parse(body)).toEqual(body);
     expect(body).toMatchObject({ hiddenTests: hiddenOf(slug).length, examples: examples.map(({ input, expected }) => ({ input, expected })) });
@@ -128,7 +82,7 @@ describe("a problem", () => {
   });
 
   it("that does not exist is not found, whatever somebody wants to do with it", async () => {
-    const { signedIn } = await start();
+    const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
     for (const [method, path, body] of [
       ["GET", "/problems/unknown"],
@@ -149,7 +103,7 @@ describe("a problem", () => {
 
 describe("handing in an answer", () => {
   it("runs only the examples with Run, and keeps nothing", async () => {
-    const { judge, signedIn } = await start();
+    const { judge, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     const { body } = await browser.post("/problems/two-sum/run", solution());
     expect(lastEvent(body)).toMatchObject({ event: "done", result: { verdict: "accepted", total: 3 } });
@@ -159,7 +113,7 @@ describe("handing in an answer", () => {
   });
 
   it("runs all tests with Submit, keeps every try and marks the problem as solved", async () => {
-    const { site, judge, signedIn } = await start();
+    const { site, judge, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     const slug = await ordinary(browser);
     const { solvedBy } = await problemOf(browser, slug);
@@ -172,7 +126,7 @@ describe("handing in an answer", () => {
     site.passTime(5);
     const result = await submit(browser, slug, solution("right", "javascript"));
     expect(result).toMatchObject({ verdict: "accepted", passed: testsOf(slug).length, xp: 100, bonusXp: 0 });
-    expect(await listOf(browser)).toMatchObject({ progress: { solved: 1, xp: 100 } });
+    expect(await listOf(browser)).toMatchObject({ progress: { solved: 1, standing: { xp: 100 } } });
     const after = await problemOf(browser, slug);
     expect(after).toMatchObject({ state: "solved", solvedBy: solvedBy + 1 });
     expect(after.lastSolvers[0]).toMatchObject({ username: browser.user.username, isSample: false });
@@ -186,7 +140,7 @@ describe("handing in an answer", () => {
   });
 
   it("brings the points once, for the same code, for other code and in another language", async () => {
-    const { signedIn } = await start();
+    const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
     const slug = "two-sum";
     const first = await submit(browser, slug);
@@ -197,12 +151,12 @@ describe("handing in an answer", () => {
     expect(await triesOf(browser, slug)).toHaveLength(3);
     // A wrong answer later takes nothing away.
     await submit(browser, slug, solution("wrong"));
-    expect(await listOf(browser)).toMatchObject({ progress: { solved: 1, xp: 50 + first.bonusXp } });
+    expect(await listOf(browser)).toMatchObject({ progress: { solved: 1, standing: { xp: 50 + first.bonusXp } } });
     expect(await stateOf(browser, slug)).toBe("solved");
   });
 
   it("brings the points once when many right answers arrive at the same moment", async () => {
-    const { site, signedIn } = await start();
+    const { site, signedIn } = await startPracticeSite();
     const first = await signedIn();
     // Another tab, or another device of the same person.
     const second = site.openBrowser();
@@ -219,13 +173,13 @@ describe("handing in an answer", () => {
     expect(results.every(({ verdict }) => verdict === "accepted")).toBe(true);
     expect(results.map(({ xp }) => xp).filter(Boolean)).toEqual([weekly.xp]);
     expect(results.map(({ bonusXp }) => bonusXp).filter(Boolean)).toEqual([weekly.bonusXp]);
-    expect(await listOf(first)).toMatchObject({ progress: { solved: 1, xp: weekly.xp + weekly.bonusXp } });
+    expect(await listOf(first)).toMatchObject({ progress: { solved: 1, standing: { xp: weekly.xp + weekly.bonusXp } } });
     expect((await problemOf(first, weekly.slug)).solvedBy).toBe(solvedBy + 3);
     expect(await triesOf(first, weekly.slug)).toHaveLength(2);
   });
 
   it("never puts anything of a hidden test into an answer or into what is kept", async () => {
-    const { judge, signedIn } = await start();
+    const { judge, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     judge.answerWith(({ inputs }) => reportOf(inputs.map((input) => ({ output: `secret ${input}`, errors: `secret ${input}` }))));
     const slug = "parse-a-query-string";
@@ -239,7 +193,7 @@ describe("handing in an answer", () => {
   });
 
   it("is kept when the visitor leaves the page while the code still runs", async () => {
-    const { site, judge, signedIn } = await start();
+    const { site, judge, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     judge.answerWith(async (job) => {
       await wait(100);
@@ -262,7 +216,7 @@ describe("handing in an answer", () => {
     ["an unknown language", solution("right", "bash"), "language"],
     ["a language that the problem does not offer", solution("right", "sql"), "language"],
   ])("is refused with %s, before a machine starts", async (_what, answer, field) => {
-    const { judge, signedIn } = await start();
+    const { judge, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     for (const path of ["run", "submissions"]) {
       const { status, body } = await browser.post(`/problems/two-sum/${path}`, answer);
@@ -273,7 +227,7 @@ describe("handing in an answer", () => {
   });
 
   it("needs an account or the demo, and is not for employers", async () => {
-    const { site, judge, signedIn, demo } = await start();
+    const { site, judge, signedIn, demo } = await startPracticeSite();
     const expectRefused = async (browser: Browser, status: number) => {
       for (const path of ["run", "submissions"]) expect((await browser.post(`/problems/two-sum/${path}`, solution())).status).toBe(status);
     };
@@ -284,19 +238,19 @@ describe("handing in an answer", () => {
   });
 
   it("brings no points to an admin, also not for the challenge of the week", async () => {
-    const { signedIn, demo } = await start();
+    const { signedIn, demo } = await startPracticeSite();
     for (const admin of [await signedIn({ role: "admin" }), await demo("admin")]) {
       const { weekly } = await listOf(admin);
       const answer = solution("right", languageOf(weekly.slug));
       expect(await submit(admin, weekly.slug, answer)).toMatchObject({ verdict: "accepted", xp: 0, bonusXp: 0 });
-      expect((await listOf(admin)).progress).toEqual({ solved: 1, xp: 0 });
+      expect((await listOf(admin)).progress).toEqual({ solved: 1, standing: null });
     }
   });
 });
 
 describe("the challenge of the week", () => {
   it("ends on Sunday at midnight in Dhaka, and then another problem gets its turn", async () => {
-    const { site } = await start();
+    const { site } = await startPracticeSite();
     const browser = site.openBrowser();
     // The clock of the tests starts on Sunday the 10th at noon in Dhaka.
     const first = (await listOf(browser)).weekly;
@@ -320,7 +274,7 @@ describe("the challenge of the week", () => {
   });
 
   it("gives the bonus once, also to people who solved the problem in an earlier week", async () => {
-    const { site, signedIn } = await start();
+    const { site, signedIn } = await startPracticeSite();
     const user = (await signedIn()).user;
     const openAgain = async () => {
       const browser = site.openBrowser();
@@ -342,11 +296,11 @@ describe("the challenge of the week", () => {
     expect(await submit(browser, later, solution("right again"))).toMatchObject({ xp: 0, bonusXp: 50 });
     expect(await submit(browser, later, solution("right once more"))).toMatchObject({ xp: 0, bonusXp: 0 });
     expect((await listOf(browser)).weekly.hasBonus).toBe(true);
-    expect((await listOf(browser)).progress).toEqual({ solved: 1, xp: 150 });
+    expect((await listOf(browser)).progress).toMatchObject({ solved: 1, standing: { xp: 150 } });
   });
 
   it("counts the moment of handing in, not the moment of the result", async () => {
-    const { site, judge, signedIn } = await start();
+    const { site, judge, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     const { slug } = (await listOf(browser)).weekly;
     site.passTime(12 * 60 - 1);
@@ -361,7 +315,7 @@ describe("the challenge of the week", () => {
 
 describe("drafts and bookmarks", () => {
   it("are kept for each language, come back on another device and can be removed", async () => {
-    const { site, signedIn } = await start();
+    const { site, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     expect((await browser.send("PUT", "/problems/two-sum/drafts/python", { code: "one" })).status).toBe(204);
     site.passTime(1);
@@ -378,7 +332,7 @@ describe("drafts and bookmarks", () => {
   });
 
   it("mark a problem and unmark it again, as often as somebody clicks", async () => {
-    const { signedIn } = await start();
+    const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
     const marked = async () => (await listOf(browser)).problems.filter(({ isBookmarked }) => isBookmarked).map(({ slug }) => slug);
     for (const method of ["PUT", "PUT"]) expect((await browser.send(method, "/bookmarks/problem/three-sum")).status).toBe(204);
@@ -389,7 +343,7 @@ describe("drafts and bookmarks", () => {
   });
 
   it("refuse what does not fit, and too many at once", async () => {
-    const { signedIn } = await start();
+    const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
     const save = (language: string, code: string) => browser.send("PUT", `/problems/two-sum/drafts/${language}`, { code });
     expect((await save("sql", "x")).status).toBe(400);
@@ -407,7 +361,7 @@ describe("drafts and bookmarks", () => {
 
 describe("nobody", () => {
   it("reads or changes the answers, drafts and bookmarks of somebody else", async () => {
-    const { site, signedIn, demo } = await start();
+    const { site, signedIn, demo } = await startPracticeSite();
     const owner = await signedIn();
     const { submissionId } = await submit(owner, "two-sum", solution("right and private"));
     await owner.send("PUT", "/problems/two-sum/drafts/python", { code: "private draft" });
@@ -431,7 +385,7 @@ describe("nobody", () => {
   });
 
   it("in the demo sees a real person or another visitor, not even in a count", async () => {
-    const { site, signedIn, demo } = await start();
+    const { site, signedIn, demo } = await startPracticeSite();
     const [visitor, otherVisitor, stranger] = [await demo(), await demo(), site.openBrowser()];
     const slug = "three-sum";
     const before = await Promise.all([visitor, stranger].map(async (browser) => [await problemOf(browser, slug), await listOf(browser)]));
@@ -449,7 +403,7 @@ describe("nobody", () => {
 
 describe("the practice pages in the demo", () => {
   it("start with a small history, a draft and bookmarks, all marked as an example", async () => {
-    const { demo } = await start();
+    const { demo } = await startPracticeSite();
     const browser = await demo();
     const tries = await triesOf(browser, "two-sum");
     expect(tries.map(({ verdict, isSample }) => [verdict, isSample])).toEqual([["accepted", true], ["wrong_answer", true]]);
@@ -461,28 +415,28 @@ describe("the practice pages in the demo", () => {
     expect((await listOf(browser)).problems.filter(({ isBookmarked }) => isBookmarked)).toHaveLength(2);
 
     await browser.post("/demo/switch", { role: "admin" });
-    expect((await listOf(browser)).progress).toEqual({ solved: 0, xp: 0 });
+    expect((await listOf(browser)).progress).toEqual({ solved: 0, standing: null });
   });
 
   it("work like for a real account, and everything is gone after the visit", async () => {
-    const { site, demo } = await start();
+    const { site, demo } = await startPracticeSite();
     const browser = await demo();
     const { xp, bonusXp } = await submit(browser, "three-sum");
     expect(xp).toBe(100);
-    expect((await listOf(browser)).progress).toEqual({ solved: 4, xp: 250 + bonusXp });
+    expect((await listOf(browser)).progress).toMatchObject({ solved: 4, standing: { xp: 250 + bonusXp } });
     expect((await triesOf(browser, "three-sum"))[0]).toMatchObject({ isSample: false });
 
     site.passTime(25 * 60);
     await site.services.nightly.run();
     expect((await browser.get("/problems/three-sum/submissions")).status).toBe(401);
     await browser.post("/demo/enter", { role: "learner" });
-    expect((await listOf(browser)).progress).toEqual({ solved: 3, xp: 150 });
+    expect((await listOf(browser)).progress).toMatchObject({ solved: 3, standing: { xp: 150 } });
   });
 });
 
 describe("the sample world", () => {
   it("holds learners from nothing to a lot, and moves on every night without touching real rows", async () => {
-    const { site, signedIn } = await start();
+    const { site, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     await submit(browser, "two-sum");
     const { xp } = site.database.repositories;
@@ -510,7 +464,7 @@ describe("the sample world", () => {
   });
 
   it("never claims that somebody solved a problem in the future or before joining", async () => {
-    const { site } = await start();
+    const { site } = await startPracticeSite();
     const joined = new Map(describeSamplePeople(site.now()).map(({ username, createdAt }) => [username, createdAt]));
     for (const { slug } of problems) {
       const solvers = await site.database.repositories.submissions.lastSolvers({ reads: ["sample"], writes: null }, slug, 100);

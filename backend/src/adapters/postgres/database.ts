@@ -1,10 +1,12 @@
 import type { Kysely } from "kysely";
 import type { Database, Repositories } from "../../ports/database.ts";
+import { createActivityRepository } from "./repositories/activity.ts";
 import { createBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createChallengeRepository } from "./repositories/challenges.ts";
 import { createDemoVisitRepository } from "./repositories/demo-visits.ts";
 import { createDraftRepository } from "./repositories/drafts.ts";
 import { createOpenRunRepository } from "./repositories/open-runs.ts";
+import { createRankingRepository } from "./repositories/ranking.ts";
 import { createRateLimitRepository } from "./repositories/rate-limits.ts";
 import { createSavedResultRepository } from "./repositories/saved-results.ts";
 import { createSessionRepository } from "./repositories/sessions.ts";
@@ -44,6 +46,8 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     drafts: createDraftRepository(db),
     bookmarks: createBookmarkRepository(db),
     xp: createXpRepository(db),
+    activity: createActivityRepository(db),
+    ranking: createRankingRepository(db),
     weeklyChallenges: createWeeklyChallengeRepository(db),
   };
 }

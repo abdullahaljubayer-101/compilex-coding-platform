@@ -6,6 +6,7 @@ import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { languagesOf } from "../judge/judge.ts";
 import { recommend, relatedTo, type Catalog } from "./catalog.ts";
+import type { RankingService } from "../ranking/ranking.ts";
 import type { WeeklyChallenges } from "./weekly.ts";
 
 /** What the practice pages show. Everything here can be read by everyone. */
@@ -17,13 +18,14 @@ export interface PracticeService {
 interface Parts {
   catalog: Catalog;
   weekly: WeeklyChallenges;
+  ranking: RankingService;
   repositories: Repositories;
   clock: Clock;
 }
 
 const solversShown = 5;
 
-export function createPracticeService({ catalog, weekly, repositories, clock }: Parts): PracticeService {
+export function createPracticeService({ catalog, weekly, ranking, repositories, clock }: Parts): PracticeService {
   const { submissions, bookmarks, xp } = repositories;
 
   async function summarize(scope: Scope, reader: User | null): Promise<(problem: Problem) => ProblemSummary> {
@@ -63,7 +65,7 @@ export function createPracticeService({ catalog, weekly, repositories, clock }: 
         },
         progress: reader && {
           solved: problems.filter(({ state }) => state === "solved").length,
-          xp: await xp.total(reader.id),
+          standing: await ranking.standing(scope, reader, reader),
         },
       };
     },

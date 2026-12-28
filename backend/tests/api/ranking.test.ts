@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { listOf, solution, standingOf, startPracticeSite, submit } from "../helpers/solving.ts";
+
+/** Minutes until something happens. The clock of the tests starts on Sunday, 10 January 2027, at noon in Dhaka. */
+const untilMidnight = 12 * 60;
+const aDay = 24 * 60;
+
+describe("the own points, level and streak", () => {
+  it("start at nothing for a new account, and grow with each solved problem", async () => {
+    const { signedIn } = await startPracticeSite();
+    const browser = await signedIn();
+    const before = await standingOf(browser);
+    expect(before).toMatchObject({ xp: 0, rank: null, streak: { current: 0, longest: 0, isTodayDone: false } });
+
+    const { xp, bonusXp } = await submit(browser, "two-sum");
+    const after = await standingOf(browser);
+    expect(after).toMatchObject({ xp: xp + bonusXp, people: before.people + 1, streak: { current: 1, longest: 1, isTodayDone: true } });
+    expect(after.rank).toBeLessThanOrEqual(after.people);
+  });
+
+  it("count a day by the clock in Dhaka, and a streak lives until the next day is over", async () => {
+    const { site, signedIn } = await startPracticeSite();
+    const { user } = await signedIn();
+    const streak = async () => {
+      const browser = site.openBrowser();
+      await site.enterAs(browser, user);
+      return Object.values((await standingOf(browser)).streak);
+    };
+    const solve = async (code: string) => {
+      const browser = site.openBrowser();
+      await site.enterAs(browser, user);
+      await submit(browser, "two-sum", solution(code));
+    };
+
+    site.passTime(untilMidnight - 1);
+    await solve("right");
+    expect(await streak()).toEqual([1, 1, true]);
+    // Two minutes later it is another day, although it is still the same evening in UTC.
+    site.passTime(2);
+    expect(await streak()).toEqual([1, 1, false]);
+    await solve("right again");
+    expect(await streak()).toEqual([2, 2, true]);
+
+    site.passTime(2 * aDay - 2);
+    expect(await streak()).toEqual([2, 2, false]);
+    site.passTime(1);
+    expect(await streak()).toEqual([0, 2, false]);
+    await solve("right once more");
+    expect(await streak()).toEqual([1, 2, true]);
+  });
+
+  it("do not grow by wrong answers, by Run, or by a second answer on the same day", async () => {
+    const { signedIn } = await startPracticeSite();
+    const browser = await signedIn();
+    await submit(browser, "two-sum", solution("wrong"));
+    await browser.post("/problems/two-sum/run", solution());
+    expect(await standingOf(browser)).toMatchObject({ xp: 0, streak: { current: 0 } });
+    await submit(browser, "two-sum");
+    await submit(browser, "three-sum");
+    expect((await standingOf(browser)).streak).toEqual({ current: 1, longest: 1, isTodayDone: true });
+  });
+
+  it("do not exist for employers and admins", async () => {
+    const { site, signedIn, demo } = await startPracticeSite();
+    const [employer, admin] = [await signedIn({ role: "employer" }), await signedIn({ role: "admin" })];
+    await submit(admin, "two-sum");
+    for (const browser of [employer, admin, await demo("employer"), await demo("admin")]) {
+      expect((await listOf(browser)).progress?.standing).toBeNull();
+    }
+    expect(await site.database.repositories.activity.days([admin.user.id])).toEqual(new Map());
+  });
+
+  it("are there at once in the demo: a streak of three days that waits for today, at every time of the day", async () => {
+    for (const minutes of [0, untilMidnight - 1, untilMidnight + 1]) {
+      const { site, demo } = await startPracticeSite();
+      site.passTime(minutes);
+      const browser = await demo();
+      expect(await standingOf(browser)).toMatchObject({ xp: 150, streak: { current: 3, longest: 3, isTodayDone: false } });
+      await submit(browser, "three-sum");
+      expect((await standingOf(browser)).streak).toEqual({ current: 4, longest: 4, isTodayDone: true });
+    }
+  });
+});

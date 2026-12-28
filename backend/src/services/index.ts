@@ -27,6 +27,7 @@ import { createOwnWorkService, type OwnWorkService } from "./practice/own-work.t
 import { createPracticeService, type PracticeService } from "./practice/practice.ts";
 import { createSolutionService, type SolutionService } from "./practice/solutions.ts";
 import { createWeeklyChallenges } from "./practice/weekly.ts";
+import { createRankingService } from "./ranking/ranking.ts";
 import { createSampleWorld, type SampleWorld } from "./sample-world.ts";
 import { createSecrets, type SecretKeys } from "./secrets.ts";
 import { createSessionService, type SessionService } from "./sessions.ts";
@@ -103,6 +104,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const answers = createAnswerJudge({ codeRuns, savedResults: repositories.savedResults, secrets, clock });
   const catalog = createCatalog(settings.testSeed);
   const weekly = createWeeklyChallenges(catalog, repositories);
+  const ranking = createRankingService(repositories, clock);
   const sampleWorld = createSampleWorld(database, catalog, weekly, clock);
 
   return {
@@ -117,7 +119,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     sampleWorld,
     demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog) }),
     codeRuns,
-    practice: createPracticeService({ catalog, weekly, repositories, clock }),
+    practice: createPracticeService({ catalog, weekly, ranking, repositories, clock }),
     solutions: createSolutionService({ catalog, weekly, answers, database, secrets, clock }),
     ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),
     nightly: createNightlyJob({ database, sampleWorld, clock }),

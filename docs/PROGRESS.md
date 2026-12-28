@@ -34,6 +34,7 @@ Phase 6, the ranking: levels, streaks, badges, follows, public profiles and the 
 - **Practice page:** search, filters, four lists (all, recommended, completed, bookmarked), points, and the challenge of the week with a real end time
 - **Problem page:** examples with tables for queries, hints one by one, Run and Submit, drafts in the account for each language, past answers with code and result, people who solved it, related problems, and a button to the editor on small screens
 - **Points:** once for each problem and person, also when two answers arrive at the same moment
+- **Levels, streaks and places:** calculated for learners when somebody looks, with days, weeks and months of Dhaka, and shown on the practice page
 - **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with dates that move on every night
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 

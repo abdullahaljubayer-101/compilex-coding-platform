@@ -1,9 +1,11 @@
 import type { Database, Repositories } from "../../ports/database.ts";
+import { createMemoryActivityRepository } from "./repositories/activity.ts";
 import { createMemoryBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createMemoryChallengeRepository } from "./repositories/challenges.ts";
 import { createMemoryDemoVisitRepository } from "./repositories/demo-visits.ts";
 import { createMemoryDraftRepository } from "./repositories/drafts.ts";
 import { createMemoryOpenRunRepository } from "./repositories/open-runs.ts";
+import { createMemoryRankingRepository } from "./repositories/ranking.ts";
 import { createMemoryRateLimitRepository } from "./repositories/rate-limits.ts";
 import { createMemorySavedResultRepository } from "./repositories/saved-results.ts";
 import { createMemorySessionRepository } from "./repositories/sessions.ts";
@@ -58,6 +60,8 @@ function createRepositories(run: RunStep): Repositories {
     drafts: createMemoryDraftRepository(run),
     bookmarks: createMemoryBookmarkRepository(run),
     xp: createMemoryXpRepository(run),
+    activity: createMemoryActivityRepository(run),
+    ranking: createMemoryRankingRepository(run),
     weeklyChallenges: createMemoryWeeklyChallengeRepository(run),
   };
 }

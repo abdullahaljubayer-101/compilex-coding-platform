@@ -5,7 +5,9 @@ import { threeSum } from "./problems/three-sum.ts";
 interface DemoSubmission extends Answer {
   slug: string;
   verdict: Extract<Verdict, "accepted" | "wrong_answer">;
-  hoursAgo: number;
+  daysAgo: number;
+  /** In Dhaka. */
+  time: string;
 }
 
 const inPython = (starter: string | undefined, start: string, body: string) => {
@@ -24,15 +26,19 @@ const twoSumInPython = (firstPosition: 0 | 1) =>
         seen[price] = position`,
   );
 
-/** What the learner of every new demo visit has done already, so no page is empty. A test runs these answers. */
+/**
+ * What the learner of every new demo visit has done already, so no page is empty. A test runs these answers.
+ * One right answer on each of the three days before, so the streak is alive and waits for today.
+ */
 export const demoSubmissions: DemoSubmission[] = [
-  { slug: "two-sum", language: "python", code: twoSumInPython(0), verdict: "wrong_answer", hoursAgo: 73 },
-  { slug: "two-sum", language: "python", code: twoSumInPython(1), verdict: "accepted", hoursAgo: 72.8 },
+  { slug: "two-sum", language: "python", code: twoSumInPython(0), verdict: "wrong_answer", daysAgo: 3, time: "18:05" },
+  { slug: "two-sum", language: "python", code: twoSumInPython(1), verdict: "accepted", daysAgo: 3, time: "18:20" },
   {
     slug: "employees-by-department",
     language: "sql",
     verdict: "accepted",
-    hoursAgo: 49,
+    daysAgo: 2,
+    time: "17:45",
     code: `select departments.name, count(employees.id) as people
 from departments
 left join employees on employees.department_id = departments.id
@@ -44,7 +50,8 @@ order by people desc, departments.name;
     slug: "format-a-relative-time",
     language: "javascript",
     verdict: "accepted",
-    hoursAgo: 26,
+    daysAgo: 1,
+    time: "19:10",
     code: `function relativeTime(seconds) {
   const distance = Math.abs(seconds);
   const phrase = (size, unit) => {

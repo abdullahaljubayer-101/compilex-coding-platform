@@ -1,27 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Database, Repositories } from "../../../src/ports/database.ts";
-import type { Submission } from "../../../src/ports/submission-repository.ts";
-import type { NewUser } from "../../../src/ports/user-repository.ts";
-import { aUser, demoScope, realScope, signedOutScope } from "../../helpers/people.ts";
+import { aSubmission, aUser, demoScope, realScope, signedOutScope } from "../../helpers/people.ts";
 
 const day = (number: number) => new Date(Date.UTC(2027, 0, number));
-
-const aSubmission = (user: NewUser, changes: Partial<Submission> = {}): Submission => ({
-  id: randomUUID(),
-  userId: user.id,
-  problemSlug: "two-sum",
-  problemVersion: "v1",
-  language: "python",
-  code: "print(1)",
-  codeHash: randomUUID(),
-  verdict: "accepted",
-  passed: 5,
-  total: 5,
-  result: '{"tests":[]}',
-  createdAt: day(1),
-  ...changes,
-});
 
 export function describePractice(database: () => Database) {
   describe("practice", () => {
@@ -96,14 +78,16 @@ export function describePractice(database: () => Database) {
       });
 
       it("disappear with their owner, like everything else of the practice pages", async () => {
-        const { users, submissions, drafts, bookmarks, xp } = repositories;
+        const { users, submissions, drafts, bookmarks, xp, activity } = repositories;
         const submission = aSubmission(nadia);
         await submissions.save(realScope, submission);
         await drafts.save(nadia.id, "two-sum", { language: "c", code: "x", updatedAt: day(1) });
         await bookmarks.add(nadia.id, "problem", "two-sum", day(1));
         await xp.add(realScope, { userId: nadia.id, reason: "problem_solved", ref: "two-sum", amount: 50, createdAt: day(1) });
+        await activity.add(nadia.id, "2027-01-01");
         await users.remove(realScope, nadia.id);
 
+        expect(await activity.days([nadia.id])).toEqual(new Map());
         expect(await submissions.find(nadia.id, submission.id)).toBeNull();
         expect(await submissions.countSolvers(realScope)).toEqual(new Map());
         expect(await drafts.list(nadia.id, "two-sum")).toEqual([]);

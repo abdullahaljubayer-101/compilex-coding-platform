@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { answerSchema, codeInputSchema, judgeResultSchema, verdictSchema } from "./judge.ts";
 import { storableTextSchema } from "./people.ts";
+import { standingSchema } from "./ranking.ts";
 
 export const categories = ["algorithms", "data_structures", "frontend", "backend", "database"] as const;
 export const categorySchema = z.enum(categories);
@@ -91,7 +92,13 @@ export const problemListSchema = z.object({
   recommended: z.array(z.string()),
   weekly: weeklyChallengeSchema,
   /** Null for signed-out visitors. */
-  progress: z.object({ solved: z.number(), xp: z.number() }).nullable(),
+  progress: z
+    .object({
+      solved: z.number(),
+      /** Null for employers and admins, who get no points. */
+      standing: standingSchema.nullable(),
+    })
+    .nullable(),
 });
 export type ProblemList = z.infer<typeof problemListSchema>;
 

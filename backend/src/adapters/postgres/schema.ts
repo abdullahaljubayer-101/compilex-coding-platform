@@ -25,6 +25,7 @@ export interface Tables {
   drafts: DraftTable;
   bookmarks: BookmarkTable;
   xp_events: XpTable;
+  activity_days: ActivityTable;
   weekly_challenges: WeeklyChallengeTable;
 }
 
@@ -163,6 +164,11 @@ export interface XpTable {
   workspace_id: string;
   amount: number;
   created_at: Date;
+}
+
+interface ActivityTable {
+  user_id: string;
+  day: string;
 }
 
 interface WeeklyChallengeTable {

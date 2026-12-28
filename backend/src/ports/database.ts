@@ -1,8 +1,10 @@
+import type { ActivityRepository } from "./activity-repository.ts";
 import type { BookmarkRepository } from "./bookmark-repository.ts";
 import type { ChallengeRepository } from "./challenge-repository.ts";
 import type { DemoVisitRepository } from "./demo-visit-repository.ts";
 import type { DraftRepository } from "./draft-repository.ts";
 import type { OpenRunRepository } from "./open-run-repository.ts";
+import type { RankingRepository } from "./ranking-repository.ts";
 import type { RateLimitRepository } from "./rate-limit-repository.ts";
 import type { SavedResultRepository } from "./saved-result-repository.ts";
 import type { SessionRepository } from "./session-repository.ts";
@@ -30,6 +32,8 @@ export interface Repositories {
   drafts: DraftRepository;
   bookmarks: BookmarkRepository;
   xp: XpRepository;
+  activity: ActivityRepository;
+  ranking: RankingRepository;
   weeklyChallenges: WeeklyChallengeRepository;
 }
 

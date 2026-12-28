@@ -31,6 +31,7 @@ export interface Store {
   drafts: Map<string, Draft & { userId: string; problemSlug: string }>;
   bookmarks: Map<string, { userId: string; type: BookmarkType; id: string; createdAt: Date }>;
   xp: Map<string, XpEvent & { workspaceId: string }>;
+  activityDays: Map<string, { userId: string; day: string }>;
   weeklyChallenges: Map<string, WeeklyChallenge>;
 }
 
@@ -51,6 +52,7 @@ export function emptyStore(): Store {
     drafts: new Map(),
     bookmarks: new Map(),
     xp: new Map(),
+    activityDays: new Map(),
     weeklyChallenges: new Map(),
   };
 }
@@ -75,7 +77,7 @@ export function removeUser(store: Store, id: string): void {
   store.users.delete(id);
   store.twoFactor.delete(id);
   removeWhere(store.sessions, (session) => session.userId === id);
-  for (const own of [store.recoveryCodes, store.submissions, store.drafts, store.bookmarks, store.xp]) {
+  for (const own of [store.recoveryCodes, store.submissions, store.drafts, store.bookmarks, store.xp, store.activityDays]) {
     removeWhere<{ userId: string }>(own, ({ userId }) => userId === id);
   }
 }

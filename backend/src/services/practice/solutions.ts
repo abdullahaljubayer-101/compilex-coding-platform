@@ -20,6 +20,7 @@ import type { User } from "../../ports/user-repository.ts";
 import type { AnswerJudge } from "../judge/answers.ts";
 import type { Runner } from "../judge/quota.ts";
 import type { Secrets } from "../secrets.ts";
+import { dayOf } from "../days.ts";
 import type { Catalog } from "./catalog.ts";
 import type { WeeklyChallenges } from "./weekly.ts";
 
@@ -78,6 +79,8 @@ export function createSolutionService({ catalog, weekly, answers, database, secr
           const award = async (reason: "problem_solved" | "weekly_bonus", amount: number) =>
             (await repositories.xp.add(scope, { userId: user.id, reason, ref: slug, amount, createdAt })) ? amount : 0;
           const earnsPoints = result.verdict === "accepted" && canEarn(user);
+          // Also for a problem that was solved before, because practicing it again is practicing too.
+          if (earnsPoints) await repositories.activity.add(user.id, dayOf(createdAt));
           return {
             ...result,
             submissionId,

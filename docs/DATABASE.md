@@ -71,7 +71,7 @@ The problems themselves are files in `backend/content/problems`, with their text
 | Table | Main columns | Notes |
 |---|---|---|
 | `xp_events` | user_id, reason, ref, workspace_id, amount, created_at | key (user_id, reason, ref): this alone makes XP count once, even when two submissions arrive together. `ref` is the slug of the problem, also for the weekly bonus |
-| `activity_days` | user_id, day | key (user_id, day), Dhaka date |
+| `activity_days` | user_id, day | key (user_id, day), Dhaka date. A day with at least one right answer, also to a problem that was solved before |
 | `user_badges` | user_id, badge, earned_at | badge rules live in code |
 | `follows` | follower_id, followed_id, created_at | |
 
@@ -79,7 +79,9 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 
 - XP: Easy 50, Medium 100, Hard 150, weekly challenge bonus 50, lesson quiz passed 10.
 - Level n starts at `50 * n * (n - 1)` XP: level 2 at 100, level 3 at 300, level 5 at 1,000.
-- The week runs Monday 00:00 to Sunday 23:59 in Dhaka.
+- The week runs Monday 00:00 to Sunday 23:59 in Dhaka. The month starts at 00:00 on its first day there.
+- A streak counts days in a row up to today. When today has no right answer yet, it counts up to yesterday, so it is only lost after a whole day without one.
+- Only learners get points, days and badges. The place of a person is 1 plus the number of people with more points, so equal points mean the same place.
 - Sample people have XP from very low to high. The lowest have 10, 20 and 40 XP, so one easy problem is enough to pass someone on the first day. The monthly board follows the same rule.
 - A new learner has 0 XP, no badges and no history. Nothing is invented for real people.
 - The weekly bonus counts for a right answer that is submitted in the week, also when the problem was solved before. Each problem gives it once in a lifetime.

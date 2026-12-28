@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { noLinks } from "@compilex/shared";
 import { liveWorkspace, sampleWorkspace, type Scope } from "../../src/ports/scope.ts";
+import type { Submission } from "../../src/ports/submission-repository.ts";
 import type { NewUser } from "../../src/ports/user-repository.ts";
 
 /** The scopes as they are written into the rules, so a mistake in `policies/scope.ts` cannot hide in the tests. */
@@ -28,3 +29,19 @@ export function aUser(changes: Partial<NewUser> = {}): NewUser {
     ...changes,
   };
 }
+
+export const aSubmission = (user: NewUser, changes: Partial<Submission> = {}): Submission => ({
+  id: randomUUID(),
+  userId: user.id,
+  problemSlug: "two-sum",
+  problemVersion: "v1",
+  language: "python",
+  code: "print(1)",
+  codeHash: randomUUID(),
+  verdict: "accepted",
+  passed: 5,
+  total: 5,
+  result: '{"tests":[]}',
+  createdAt: new Date("2027-01-01T00:00:00.000Z"),
+  ...changes,
+});
