@@ -9,7 +9,7 @@ export function createCompanyRepository(db: Kysely<Tables>): CompanyRepository {
 
   return {
     async create(scope, company) {
-      await db.insertInto("companies").values(toRow(company, workspaceToWrite(scope))).execute();
+      await db.insertInto("companies").values(toCompanyRow(company, workspaceToWrite(scope))).execute();
     },
 
     async owned(scope, ownerId) {
@@ -58,7 +58,7 @@ export function createCompanyRepository(db: Kysely<Tables>): CompanyRepository {
       if (companies.length === 0) return;
       await db
         .insertInto("companies")
-        .values(companies.map((company) => toRow(company, sampleWorkspace)))
+        .values(companies.map((company) => toCompanyRow(company, sampleWorkspace)))
         .onConflict((conflict) =>
           conflict.column("id").doUpdateSet((row) => ({
             owner_id: row.ref("excluded.owner_id"),
@@ -89,7 +89,7 @@ export const toCompany = (row: Selectable<CompanyTable>): Company => ({
   updatedAt: row.updated_at,
 });
 
-const toRow = (company: NewCompany, workspaceId: string): Insertable<CompanyTable> => ({
+export const toCompanyRow = (company: NewCompany, workspaceId: string): Insertable<CompanyTable> => ({
   id: company.id,
   workspace_id: workspaceId,
   owner_id: company.ownerId,

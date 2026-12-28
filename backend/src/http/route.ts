@@ -28,6 +28,17 @@ export interface RouteContext<Body, Query> {
   readonly visitCookie: CookieJar;
 }
 
+/** A file that the browser saves. It is never opened as a page of this site, whatever is in it. */
+export class Download {
+  readonly name: string;
+  readonly type: string;
+  readonly content: string | Uint8Array;
+
+  constructor(name: string, type: string, content: string | Uint8Array) {
+    [this.name, this.type, this.content] = [name, type, content];
+  }
+}
+
 type Answer = Promise<object | void> | AsyncIterable<object>;
 
 export interface Route {
@@ -38,7 +49,7 @@ export interface Route {
   allow: Action | typeof cronJob;
   body?: z.ZodType;
   query?: z.ZodType;
-  /** The result is the answer as JSON. Without a result, the answer is empty. Events are sent one by one, as lines. */
+  /** The result is the answer as JSON. Without a result, the answer is empty. A `Download` is a file. Events are sent one by one, as lines. */
   handle(context: RouteContext<unknown, unknown>): Answer;
 }
 

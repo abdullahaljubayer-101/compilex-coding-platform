@@ -20,6 +20,7 @@ import { createNightlyJob, type NightlyJob } from "./nightly.ts";
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
+import { createJobBoard, type JobBoard } from "./jobs/board.ts";
 import { createLearningService, type LearningService } from "./learning/learning.ts";
 import { createQuizService, type QuizService } from "./learning/quizzes.ts";
 import { createFollowService, type FollowService } from "./people/follows.ts";
@@ -76,6 +77,7 @@ export interface Services {
   ownWork: OwnWorkService;
   learning: LearningService;
   quizzes: QuizService;
+  jobBoard: JobBoard;
   nightly: NightlyJob;
 }
 
@@ -136,6 +138,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),
     learning: createLearningService({ catalog, repositories, limiter, clock }),
     quizzes: createQuizService({ rewards, database, limiter, clock }),
+    jobBoard: createJobBoard({ repositories, limiter, clock, siteUrl: settings.siteUrl }),
     nightly: createNightlyJob({ database, sampleWorld, clock }),
   };
 }

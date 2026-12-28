@@ -326,6 +326,25 @@ export function describeJobs(database: () => Database) {
       });
     });
 
+    it("a private copy arrives with everything in it, and only in its own world", async () => {
+      const { applications, jobs } = repositories;
+      const visit = demoScope(randomUUID());
+      const [karen, maya] = [await samplePerson(), await samplePerson("maya-sample", { role: "learner" })];
+      const company = aCompany(karen.id);
+      const [first, second] = [aJob(company.id, { title: "First" }), aJob(company.id, { title: "Second", skills: ["Go"], publishedAt: day(1) })];
+      const application = anApplication(maya.id, first.id);
+      const copy = { companies: [company], jobs: [first, second], applications: [application], events: [anEvent(application.id)] };
+      await jobs.addCopy(visit, copy);
+      await jobs.addCopy(visit, { companies: [], jobs: [], applications: [], events: [] });
+      expect(await titles(visit)).toEqual(["First", "Second"]);
+      expect((await jobs.find(visit, second.id))?.skills).toEqual(["Go"]);
+      expect(await applications.ofJob(visit, first.id)).toHaveLength(1);
+      expect(await applications.events([application.id])).toHaveLength(1);
+      expect(await titles(realScope)).toEqual([]);
+      await expect(jobs.addCopy(signedOutScope, copy)).rejects.toThrow();
+      await expect(jobs.addCopy(visit, { ...copy, companies: [aCompany(randomUUID())], jobs: [], applications: [], events: [] })).rejects.toThrow();
+    });
+
     describe("CV files", () => {
       it("belong to one person, and nobody else finds or removes them", async () => {
         const { cvFiles } = repositories;

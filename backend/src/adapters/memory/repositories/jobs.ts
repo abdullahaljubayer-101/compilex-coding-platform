@@ -1,6 +1,6 @@
 import type { Job, JobRepository, JobWithCompany } from "../../../ports/job-repository.ts";
 import { sampleWorkspace, workspaceToWrite, type Scope } from "../../../ports/scope.ts";
-import type { RunStep, Store } from "../store.ts";
+import { requireUser, type RunStep, type Store } from "../store.ts";
 import { withoutMissing } from "./companies.ts";
 
 export function createMemoryJobRepository(run: RunStep): JobRepository {
@@ -28,6 +28,17 @@ export function createMemoryJobRepository(run: RunStep): JobRepository {
         const workspaceId = workspaceToWrite(scope);
         if (!store.companies.has(job.companyId)) throw new Error("This company does not exist");
         store.jobs.set(job.id, structuredClone({ ...job, workspaceId }));
+      }),
+
+    addCopy: (scope, { companies, jobs, applications, events }) =>
+      run((store) => {
+        const workspaceId = workspaceToWrite(scope);
+        for (const { ownerId } of companies) requireUser(store, ownerId);
+        for (const { applicantId } of applications) requireUser(store, applicantId);
+        for (const company of companies) store.companies.set(company.id, { ...company, workspaceId });
+        for (const job of jobs) store.jobs.set(job.id, { ...job, workspaceId });
+        for (const application of applications) store.applications.set(application.id, { ...application, workspaceId });
+        for (const event of events) store.applicationEvents.set(event.id, event);
       }),
 
     find: (scope, id) => run((store) => structuredClone(visible(store, scope).find((job) => job.id === id) ?? null)),

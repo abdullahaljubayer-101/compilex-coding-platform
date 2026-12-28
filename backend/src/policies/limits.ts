@@ -32,6 +32,8 @@ export const limits = {
   runsPerUser: { name: "runs:user", max: 30, seconds: minutes(1) },
   /** The editor saves a draft about every two seconds while somebody types. */
   savesPerUser: { name: "saves:user", max: 60, seconds: minutes(1) },
+  /** The file with all jobs is larger than a page, and nobody needs it often. */
+  exportsPerIp: { name: "exports:ip", max: 20, seconds: minutes(10) },
   demoVisitsPerIp: { name: "demo-visits:ip", max: 30, seconds: day },
 } as const satisfies Record<string, Limit>;
 

@@ -1,5 +1,6 @@
 import type { JobLevel, JobPlace, JobStatus, JobType } from "@compilex/shared";
-import type { Company } from "./company-repository.ts";
+import type { ApplicationEvent, NewApplication } from "./application-repository.ts";
+import type { Company, NewCompany } from "./company-repository.ts";
 import type { Scope, WorkspaceId } from "./scope.ts";
 
 export interface Job {
@@ -44,6 +45,14 @@ export interface JobSearch {
 
 export type JobChanges = Partial<Omit<Job, "id" | "workspaceId" | "companyId" | "isSample" | "createdAt">> & { updatedAt: Date };
 
+/** Whole companies with everything in them. */
+export interface CompanyCopy {
+  companies: NewCompany[];
+  jobs: NewJob[];
+  applications: NewApplication[];
+  events: ApplicationEvent[];
+}
+
 /**
  * `reads` of the scope decides what is found, and `writes` what can be changed.
  * A job is open when it is published and not over, an admin has approved its company, and its employer is not suspended.
@@ -57,6 +66,8 @@ export interface JobRepository {
   openOnes(scope: Scope, ids: string[], now: Date): Promise<Set<string>>;
 
   create(scope: Scope, job: NewJob): Promise<void>;
+  /** For a private copy. All rows go in a few steps, so nobody waits long for the demo. */
+  addCopy(scope: Scope, copy: CompanyCopy): Promise<void>;
   /** In every state. Who may see such a job is decided by the service. */
   find(scope: Scope, id: string): Promise<JobWithCompany | null>;
   /** The last changed first. */

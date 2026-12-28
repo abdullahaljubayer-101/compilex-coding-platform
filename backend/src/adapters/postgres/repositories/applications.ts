@@ -17,7 +17,7 @@ export function createApplicationRepository(db: Kysely<Tables>): ApplicationRepo
     if (events.length === 0) return;
     await db
       .insertInto("application_events")
-      .values(events.map(({ id, applicationId, status, createdAt }) => ({ id, application_id: applicationId, status, created_at: createdAt })))
+      .values(events.map(toEventRow))
       .execute();
   }
 
@@ -25,7 +25,7 @@ export function createApplicationRepository(db: Kysely<Tables>): ApplicationRepo
     async create(scope, application, event) {
       const { numInsertedOrUpdatedRows } = await db
         .insertInto("applications")
-        .values(toRow(application, workspaceToWrite(scope)))
+        .values(toApplicationRow(application, workspaceToWrite(scope)))
         .onConflict((conflict) => conflict.constraint("applications_once").doNothing())
         .executeTakeFirst();
       if (numInsertedOrUpdatedRows !== 1n) return false;
@@ -124,7 +124,7 @@ export function createApplicationRepository(db: Kysely<Tables>): ApplicationRepo
     async replaceSamples(applications, events) {
       await db.deleteFrom("applications").where("workspace_id", "=", sampleWorkspace).execute();
       if (applications.length === 0) return;
-      await db.insertInto("applications").values(applications.map((application) => toRow(application, sampleWorkspace))).execute();
+      await db.insertInto("applications").values(applications.map((application) => toApplicationRow(application, sampleWorkspace))).execute();
       await addEvents(events);
     },
   };
@@ -147,7 +147,7 @@ const toApplication = (row: Selectable<ApplicationTable>): Application => ({
   updatedAt: row.updated_at,
 });
 
-const toRow = (application: NewApplication, workspaceId: string): Insertable<ApplicationTable> => ({
+export const toApplicationRow = (application: NewApplication, workspaceId: string): Insertable<ApplicationTable> => ({
   id: application.id,
   workspace_id: workspaceId,
   job_id: application.jobId,
@@ -162,4 +162,8 @@ const toRow = (application: NewApplication, workspaceId: string): Insertable<App
   status: application.status,
   created_at: application.createdAt,
   updated_at: application.updatedAt,
+});
+
+export const toEventRow = ({ id, applicationId, status, createdAt }: ApplicationEvent) => ({
+  ...{ id, application_id: applicationId, status, created_at: createdAt },
 });

@@ -48,6 +48,7 @@ export const permissions = {
   "learning.read": everyone,
   /** Starting and saving courses, and quizzes. Employers and admins keep their progress too, but get no points for it. */
   "learning.keep": signedIn,
+  "jobs.read": everyone,
   "demo.enter": everyone,
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],

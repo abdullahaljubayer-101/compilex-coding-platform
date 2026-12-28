@@ -9,5 +9,5 @@ await withDatabase(async (database) => {
   const catalog = createCatalog("");
   const weekly = createWeeklyChallenges(catalog, database.repositories);
   await createSampleWorld(database, catalog, weekly, () => new Date()).save();
-  console.log("Done: the sample people and what they have solved are there.");
+  console.log("Done: the sample people, what they have solved, and the sample jobs are there.");
 });

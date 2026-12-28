@@ -3,7 +3,8 @@ import type { Company } from "../../../ports/company-repository.ts";
 import type { Job, JobChanges, JobRepository, JobWithCompany, NewJob } from "../../../ports/job-repository.ts";
 import { sampleWorkspace, workspaceToWrite, type Scope } from "../../../ports/scope.ts";
 import type { JobTable, Tables } from "../schema.ts";
-import { toCompany } from "./companies.ts";
+import { toApplicationRow, toEventRow } from "./applications.ts";
+import { toCompany, toCompanyRow } from "./companies.ts";
 
 type JobRow = Selectable<JobTable>;
 
@@ -90,6 +91,17 @@ export function createJobRepository(db: Kysely<Tables>): JobRepository {
     async create(scope, job) {
       await db.insertInto("jobs").values(toRow(job, workspaceToWrite(scope))).execute();
       await addSkills([job]);
+    },
+
+    async addCopy(scope, { companies, jobs, applications, events }) {
+      const workspaceId = workspaceToWrite(scope);
+      if (companies.length > 0) await db.insertInto("companies").values(companies.map((company) => toCompanyRow(company, workspaceId))).execute();
+      if (jobs.length > 0) await db.insertInto("jobs").values(jobs.map((job) => toRow(job, workspaceId))).execute();
+      await addSkills(jobs);
+      if (applications.length > 0) {
+        await db.insertInto("applications").values(applications.map((application) => toApplicationRow(application, workspaceId))).execute();
+      }
+      if (events.length > 0) await db.insertInto("application_events").values(events.map(toEventRow)).execute();
     },
 
     async find(scope, id) {

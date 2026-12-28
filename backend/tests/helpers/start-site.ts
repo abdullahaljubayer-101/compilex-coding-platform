@@ -135,7 +135,8 @@ function createBrowser(call: (path: string, init?: RequestInit) => Promise<Respo
     // Events come as one JSON object on each line.
     const areEvents = response.headers.get("Content-Type")?.startsWith("application/x-ndjson");
     const json = areEvents ? `[${text.trimEnd().replaceAll("\n", ",")}]` : text;
-    return { status: response.status, headers: response.headers, body: json ? JSON.parse(json) : null };
+    const isJson = areEvents || response.headers.get("Content-Type")?.startsWith("application/json");
+    return { status: response.status, headers: response.headers, body: json && isJson ? JSON.parse(json) : text || null };
   }
 
   return {

@@ -97,7 +97,9 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 
 | Route | Who | What |
 |---|---|---|
-| `GET /jobs`, `GET /jobs/:id`, `GET /jobs/export.csv` | P | published jobs only |
+| `GET /jobs` | P | open jobs, 10 on a page. `?search=&type=&level=&place=&page=` |
+| `GET /jobs/export.csv` | P | all jobs that fit the same filters, at most 1,000. No cell can start a formula. 20 files in 10 minutes for each IP address |
+| `GET /jobs/:id` | P | an open job with its company. `not_found` for all others |
 | `POST /me/company`, `PATCH /me/company` | E own | |
 | `GET /me/jobs` (own and starter jobs), `POST /me/jobs` (needs an own company), `PATCH /me/jobs/:id`, `POST /me/jobs/:id/close` | E own | |
 | `GET /me/jobs/:id/applications`, `PATCH /applications/:id/status` | E own job | |

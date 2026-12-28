@@ -1,5 +1,6 @@
 import type { Clock } from "../ports/clock.ts";
 import type { Database } from "../ports/database.ts";
+import { describeSampleJobs } from "./jobs/sample-jobs.ts";
 import { describeSampleLearning } from "./learning/sample-learning.ts";
 import { describeSamplePeople } from "./people/samples.ts";
 import type { Catalog } from "./practice/catalog.ts";
@@ -26,6 +27,7 @@ export function createSampleWorld(database: Database, catalog: Catalog, weekly: 
       const xp = [...xpOfProblems, ...xpOfQuizzes];
       const categoryOf = (slug: string) => catalog.all.find((problem) => problem.slug === slug)?.category;
       const { days, badges, follows } = describeSampleRanking(people, { submissions, passed, xp }, categoryOf, now);
+      const jobs = describeSampleJobs(people, now);
       await database.transaction(async (repositories) => {
         await repositories.users.saveSamples(people);
         await repositories.submissions.replaceSamples(submissions);
@@ -34,6 +36,9 @@ export function createSampleWorld(database: Database, catalog: Catalog, weekly: 
         await repositories.activity.replaceSamples(days);
         await repositories.badges.replaceSamples(badges);
         await repositories.follows.replaceSamples(follows);
+        await repositories.companies.saveSamples(jobs.companies);
+        await repositories.jobs.saveSamples(jobs.jobs);
+        await repositories.applications.replaceSamples(jobs.applications, jobs.events);
       });
     },
   };

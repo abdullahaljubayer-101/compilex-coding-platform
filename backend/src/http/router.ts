@@ -13,7 +13,7 @@ import type { SessionService } from "../services/sessions.ts";
 import { eventLines } from "./middleware/errors.ts";
 import { requireOwnSite } from "./own-site.ts";
 import { clientAddress, deviceLabel } from "./request-info.ts";
-import { cronJob, type Caller, type Route } from "./route.ts";
+import { cronJob, Download, type Caller, type Route } from "./route.ts";
 import type { createCookieJar } from "./session-cookie.ts";
 
 export interface RouterOptions {
@@ -60,7 +60,8 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
       });
       if (Symbol.asyncIterator in answer) return sendEvents(response, answer);
       const result = await answer;
-      if (result) response.json(result);
+      if (result instanceof Download) sendFile(response, result);
+      else if (result) response.json(result);
       else response.status(204).end();
     });
   }
@@ -80,6 +81,10 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
       current,
     };
   }
+}
+
+function sendFile(response: Response, { name, type, content }: Download): void {
+  response.attachment(name).type(type).send(Buffer.from(content));
 }
 
 /** Sends each event as soon as it is there. What fails before the first one gets a normal error answer. */
