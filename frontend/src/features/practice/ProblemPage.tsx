@@ -11,6 +11,7 @@ import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { formatEnd } from "@/lib/dates";
+import { scrollSmoothly } from "@/lib/scroll";
 import { BookmarkButton } from "./BookmarkButton";
 import { DifficultyBadge, StateMark } from "./ProblemBadges";
 import { Related, Solvers } from "./MoreAboutProblem";
@@ -45,8 +46,7 @@ function Problem({ problem }: { problem: ProblemDetails }) {
     // The focus goes along, so the keyboard and a screen reader go on from there too. The editor itself does not get it,
     // because a phone would cover half of the page with its keyboard at once.
     answer.current?.focus({ preventScroll: true });
-    const isCalm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    answer.current?.scrollIntoView({ behavior: isCalm ? "instant" : "smooth" });
+    scrollSmoothly(answer.current);
   }
 
   return (

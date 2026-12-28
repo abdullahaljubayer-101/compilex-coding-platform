@@ -4,10 +4,11 @@ import { Link } from "react-router";
 import { BookmarkButton } from "./BookmarkButton";
 import { DifficultyBadge, StateMark } from "./ProblemBadges";
 
+/** On a phone it shows less, because the list is long. The page of the problem has everything. */
 export function ProblemCard({ problem }: { problem: ProblemSummary }) {
   const { slug, title, summary, category, difficulty, minutes, xp, solvedBy, state } = problem;
   return (
-    <li className="relative flex flex-col gap-3 rounded-xl border border-compilex-gray-dark bg-compilex-dark-lighter p-5 transition-colors focus-within:border-compilex-red-light hover:border-compilex-red-light">
+    <li className="relative flex flex-col gap-2 rounded-xl border border-compilex-gray-dark bg-compilex-dark-lighter p-4 sm:gap-3 sm:p-5 transition-colors focus-within:border-compilex-red-light hover:border-compilex-red-light">
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 text-lg leading-7 font-semibold">
           {/* The link covers the whole card. The bookmark lies above it. */}
@@ -26,9 +27,12 @@ export function ProblemCard({ problem }: { problem: ProblemSummary }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
         <DifficultyBadge difficulty={difficulty} />
         <span>{categoryNames[category]}</span>
+        <span className="flex items-center gap-1.5 sm:hidden">
+          <Zap className="size-4" aria-hidden /> {xp} XP
+        </span>
         <StateMark state={state} />
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+      <ul className="hidden flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground sm:flex">
         <li className="flex items-center gap-1.5">
           <Zap className="size-4" aria-hidden /> {xp} XP
         </li>

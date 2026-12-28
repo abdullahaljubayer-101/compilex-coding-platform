@@ -178,6 +178,12 @@ test("search, filters, lists and bookmarks work, and the address keeps them", as
   await expect(cards).toHaveCount(problems.length);
   await expect(page.getByRole("region", { name: "Challenge of the week" })).toContainText("It ends on ");
   await takeScreenshot(page, `screenshots/practice-demo-${project.name}.png`);
+  if (project.name === "phone") {
+    // The list is long, so its end leads back to the search and the filters.
+    await page.getByRole("button", { name: "Back to the search" }).click();
+    await expect(page.getByRole("searchbox")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByLabel("Category")).toBeInViewport({ ratio: 1 });
+  }
 
   await page.getByRole("searchbox").pressSequentially("binary tree");
   await expect(page.getByRole("searchbox")).toHaveValue("binary tree");

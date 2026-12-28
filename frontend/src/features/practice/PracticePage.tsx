@@ -1,6 +1,6 @@
 import { categories, categoryNames, categorySchema, difficulties, difficultyNames, difficultySchema, type ProblemList, type ProblemSummary } from "@compilex/shared";
-import { Search } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowUp, Search } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { NavigationType, useLocation, useNavigationType, useSearchParams } from "react-router";
 import { useMe } from "@/api/me";
 import { useProblems } from "@/api/practice";
@@ -8,9 +8,11 @@ import { LoadFailed } from "@/components/LoadFailed";
 import { Loading, Page, PageHeading } from "@/components/Page";
 import { SampleBadge } from "@/components/PersonBadges";
 import { TextButton, TextLink } from "@/components/TextLink";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/components/ui/panel";
 import { withNext } from "@/lib/next-path";
+import { scrollSmoothly } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 import { ProblemCard } from "./ProblemCard";
 import { Progress } from "./Progress";
@@ -62,7 +64,7 @@ function choose({ problems, recommended }: ProblemList, tab: Tab): ProblemSummar
 }
 
 const select =
-  "h-11 rounded-md border border-compilex-gray-light bg-compilex-dark-lighter px-3 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden md:text-sm";
+  "h-11 min-w-0 rounded-md border border-compilex-gray-light bg-compilex-dark-lighter px-3 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden md:text-sm";
 
 function Problems({ list }: { list: ProblemList }) {
   // Everything lives in the address, so a reload, the back button and a shared link keep it.
@@ -95,6 +97,12 @@ function Problems({ list }: { list: ProblemList }) {
     setParams(tab === "all" ? {} : { tab }, { replace: true, preventScrollReset: true });
   }
 
+  const heading = useRef<HTMLHeadingElement>(null);
+  function goToSearch() {
+    heading.current?.focus({ preventScroll: true });
+    scrollSmoothly(heading.current);
+  }
+
   const inTab = choose(list, tab);
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const found = inTab.filter((problem) => {
@@ -108,7 +116,7 @@ function Problems({ list }: { list: ProblemList }) {
 
   return (
     <section aria-labelledby="problems" className="space-y-6">
-      <h2 id="problems" className="text-2xl font-bold">
+      <h2 ref={heading} tabIndex={-1} id="problems" className="scroll-mt-24 text-2xl font-bold outline-hidden">
         Problems
       </h2>
       <div role="group" aria-label="Which problems" className="grid grid-cols-2 gap-1 rounded-lg border border-compilex-gray-light p-1 sm:inline-flex">
@@ -127,8 +135,8 @@ function Problems({ list }: { list: ProblemList }) {
           </button>
         ))}
       </div>
-      <form role="search" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-        <div className="relative">
+      <form role="search" onSubmit={(event) => event.preventDefault()} className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_auto_auto]">
+        <div className="relative col-span-2 sm:col-span-1">
           <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground" aria-hidden />
           <Input
             type="search"
@@ -165,17 +173,24 @@ function Problems({ list }: { list: ProblemList }) {
         {tab === "recommended" && (
           <p>Problems that you have not solved yet, from the categories where you solved the fewest, the easy ones first.</p>
         )}
-        <p className="flex flex-wrap items-center gap-2">
+        <p className="hidden flex-wrap items-center gap-2 sm:flex">
           <SampleBadge /> Sample people are part of the number of people who solved a problem.
         </p>
       </div>
 
       {found.length > 0 ? (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {found.map((problem) => (
-            <ProblemCard key={problem.slug} problem={problem} />
-          ))}
-        </ul>
+        <>
+          <ul className="grid gap-3 sm:gap-4 md:grid-cols-2">
+            {found.map((problem) => (
+              <ProblemCard key={problem.slug} problem={problem} />
+            ))}
+          </ul>
+          {found.length > 8 && (
+            <Button variant="outline" className="w-full md:hidden" onClick={goToSearch}>
+              <ArrowUp aria-hidden /> Back to the search
+            </Button>
+          )}
+        </>
       ) : (
         <Panel className="py-12 text-center">
           {inTab.length > 0 ? (
