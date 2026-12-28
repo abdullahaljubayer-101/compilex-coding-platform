@@ -17,6 +17,12 @@ export class ApiError extends Error {
 export const api = {
   get: <T>(path: string, schema: z.ZodType<T>) => request("GET", path, undefined, schema),
   post: <T>(path: string, body: object, schema: z.ZodType<T>) => request("POST", path, body, schema),
+  /** Sends a file as it is, without a form around it. */
+  upload: async <T>(path: string, file: File, schema: z.ZodType<T>): Promise<T> => {
+    const headers = { "Content-Type": file.type || "application/octet-stream", "X-File-Name": encodeURIComponent(file.name) };
+    const response = await call("POST", path, undefined, { headers, body: file });
+    return schema.parse(await response.json());
+  },
   events: streamEvents,
   /** For calls that answer with nothing. */
   send: async (method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body: object = {}): Promise<void> => {
@@ -60,13 +66,16 @@ async function* streamEvents<Result>(
   }
 }
 
-async function call(method: string, path: string, body: object | undefined, options: Pick<RequestInit, "signal" | "keepalive"> = {}): Promise<Response> {
+type CallOptions = Pick<RequestInit, "signal" | "keepalive" | "body"> & { headers?: Record<string, string> };
+
+async function call(method: string, path: string, body: object | undefined, { headers, ...options }: CallOptions = {}): Promise<Response> {
   const response = await fetch(`/api${path}`, {
     method,
     headers: {
       // Another site cannot send this header, so the API knows that the request comes from our own pages.
       "X-CompileX": "1",
       ...(body && { "Content-Type": "application/json" }),
+      ...headers,
     },
     ...(body && { body: JSON.stringify(body) }),
     ...options,

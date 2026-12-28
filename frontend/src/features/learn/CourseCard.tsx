@@ -2,7 +2,7 @@ import type { CourseSummary } from "@compilex/shared";
 import { BookOpen, Clock, Users } from "lucide-react";
 import { Link } from "react-router";
 import { Meter } from "@/components/Meter";
-import { count } from "./describe";
+import { count } from "@/lib/utils";
 import { LevelLabel, Tags } from "./labels";
 import { SaveButton } from "./SaveButton";
 

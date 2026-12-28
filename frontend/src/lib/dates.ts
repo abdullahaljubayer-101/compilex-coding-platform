@@ -1,3 +1,4 @@
+const moment = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const dateOnly = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
@@ -6,6 +7,8 @@ const endHere = endFormat();
 const endInDhaka = endFormat("Asia/Dhaka");
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
+/** "3 Jan, 14:05", where the reader is. */
+export const formatMoment = (time: string) => moment.format(new Date(time));
 export const formatDay = (time: string) => day.format(new Date(time));
 export const formatMonth = (time: string) => month.format(new Date(time));
 
@@ -34,6 +37,19 @@ function endFormat(timeZone?: string) {
   const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
   return (time: Date) => ({ day: day.format(time), clock: clock.format(time) });
 }
+
+/** "in 2 minutes", "tomorrow", "in 3 days". */
+export function formatUntil(time: string, now = Date.now()): string {
+  const minutes = Math.ceil((new Date(time).getTime() - now) / 60_000);
+  if (minutes < 1) return "in a moment";
+  if (minutes < 60) return relative.format(minutes, "minute");
+  if (minutes < 24 * 60) return relative.format(Math.round(minutes / 60), "hour");
+  return relative.format(Math.round(minutes / 60 / 24), "day");
+}
+
+/** A day in Dhaka, like "2027-01-31", counted from today. For a field with a date. */
+export const dayInDhaka = (daysFromNow: number, now = Date.now()): string =>
+  new Date(now + (daysFromNow * 24 + 6) * 60 * 60_000).toISOString().slice(0, 10);
 
 /** "5 minutes ago", "yesterday", and a date for everything older than a month. */
 export function formatAgo(time: string, now = Date.now()): string {

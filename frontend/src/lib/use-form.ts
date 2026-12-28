@@ -4,7 +4,7 @@ import { ApiError, messageOf } from "@/api/client";
 
 interface FormOptions<Schema extends z.ZodType> {
   schema: Schema;
-  /** Reads the inputs. Without it, every input counts under its own name. */
+  /** Reads the inputs, and the button that was pressed when it has a name. Without it, every input counts under its own name. */
   read?: (data: FormData) => unknown;
   submit: (values: z.output<Schema>) => Promise<unknown>;
   /** For passwords and codes, which nobody wants to find in the form afterwards. */
@@ -27,11 +27,11 @@ export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEn
   const [state, setState] = useState<FormState>(untouched);
   const isSending = useRef(false);
 
-  async function send(form: HTMLFormElement) {
-    const result = schema.safeParse(read(new FormData(form)));
+  async function send(form: HTMLFormElement, button: HTMLElement | null) {
+    const result = schema.safeParse(read(new FormData(form, button)));
     if (!result.success) {
       const errors: Record<string, string> = {};
-      for (const issue of result.error.issues) errors[issue.path.join(".")] ??= issue.message;
+      for (const issue of result.error.issues) errors[nameOf(issue.path)] ??= issue.message;
       showErrors(form, errors, null);
       return;
     }
@@ -62,7 +62,10 @@ export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEn
     ...state,
     onSubmit: (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
-      if (!isSending.current) void send(event.currentTarget);
+      if (!isSending.current) void send(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
     },
   };
 }
+
+/** The input that a problem belongs to. One input can hold a whole list, so the place in the list says nothing. */
+const nameOf = (path: PropertyKey[]) => path.filter((part) => typeof part === "string").join(".");

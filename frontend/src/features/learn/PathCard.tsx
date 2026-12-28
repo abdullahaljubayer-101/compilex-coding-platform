@@ -8,7 +8,7 @@ import { Meter } from "@/components/Meter";
 import { TextButton, TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { withNext } from "@/lib/next-path";
-import { count } from "./describe";
+import { count } from "@/lib/utils";
 import { LevelLabel } from "./labels";
 
 /** Several courses in a good order, with the own way through them. */

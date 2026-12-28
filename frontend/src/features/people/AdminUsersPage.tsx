@@ -4,10 +4,9 @@ import { Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { NavigationType, useNavigationType, useSearchParams } from "react-router";
 import { api } from "@/api/client";
-import { SignedInPage } from "@/app/SignedInPage";
+import { RolePage } from "@/app/RolePage";
 import { LoadFailed } from "@/components/LoadFailed";
-import { Notice } from "@/components/Notice";
-import { Loading, PageHeading } from "@/components/Page";
+import { Loading } from "@/components/Page";
 import { Pages } from "@/components/Pages";
 import { Initials, RoleBadge, SampleBadge } from "@/components/PersonBadges";
 import { TextLink } from "@/components/TextLink";
@@ -17,29 +16,21 @@ import { Panel } from "@/components/ui/panel";
 import { formatDay } from "@/lib/dates";
 import { roleInfo } from "@/lib/roles";
 
-export default function AdminUsersPage() {
-  return (
-    <SignedInPage title="People">
-      {(user) => (
-        <>
-          <PageHeading title="People">
-            {user.isDemo
-              ? "Everyone in the demo: sample people and your own demo accounts. Real people are never shown here."
-              : "Everyone with an account, and the sample people."}
-          </PageHeading>
-          {user.role !== "admin" && <Notice>This page is only for admins.</Notice>}
-          {user.needsTwoStep && (
-            <Notice>
-              <p>This page shows personal data. Please turn on two-step sign-in first.</p>
-              <TextLink to="/settings#two-step">Turn it on in the settings</TextLink>
-            </Notice>
-          )}
-          {user.role === "admin" && !user.needsTwoStep && <People />}
-        </>
-      )}
-    </SignedInPage>
-  );
-}
+const AdminUsersPage = () => (
+  <RolePage
+    title="People"
+    role="admin"
+    about={(user) =>
+      user.isDemo
+        ? "Everyone in the demo: sample people and your own demo accounts. Real people are never shown here."
+        : "Everyone with an account, and the sample people."
+    }
+  >
+    {() => <People />}
+  </RolePage>
+);
+
+export default AdminUsersPage;
 
 function People() {
   // The search lives in the address, so the back button and a reload keep it.

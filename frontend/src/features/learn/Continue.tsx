@@ -7,7 +7,8 @@ import { Meter } from "@/components/Meter";
 import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
-import { count, lessonPath } from "./describe";
+import { count } from "@/lib/utils";
+import { lessonPath } from "./describe";
 
 /** The next step for whoever looks at the page. Nobody sees an empty box here. */
 export function Continue({ learning: { courses, next } }: { learning: Learning }) {
