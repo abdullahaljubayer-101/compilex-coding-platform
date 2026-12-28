@@ -73,7 +73,7 @@ The problems themselves are files in `backend/content/problems`, with their text
 | `xp_events` | user_id, reason, ref, workspace_id, amount, created_at | key (user_id, reason, ref): this alone makes XP count once, even when two submissions arrive together. `ref` is the slug of the problem, also for the weekly bonus |
 | `activity_days` | user_id, day | key (user_id, day), Dhaka date. A day with at least one right answer, also to a problem that was solved before |
 | `user_badges` | user_id, badge, earned_at | key (user_id, badge), so a badge counts once and keeps its date. The rules live in `services/ranking/badges.ts` |
-| `follows` | follower_id, followed_id, created_at | |
+| `follows` | follower_id, followed_id, created_at | key (follower_id, followed_id), and nobody follows themselves. It belongs to the world of the follower |
 
 Totals, ranks, levels, streaks and "weekly improvers" are always calculated from `xp_events` and `activity_days`. No total is stored, so none can be wrong.
 
@@ -82,7 +82,8 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 - The week runs Monday 00:00 to Sunday 23:59 in Dhaka. The month starts at 00:00 on its first day there.
 - A streak counts days in a row up to today. When today has no right answer yet, it counts up to yesterday, so it is only lost after a whole day without one.
 - Only learners get points, days and badges. The place of a person is 1 plus the number of people with more points, so equal points mean the same place.
-- Sample people have XP from very low to high. The lowest have 10, 20 and 40 XP, so one easy problem is enough to pass someone on the first day. The monthly board follows the same rule.
+- Sample people have XP from very low to high. The lowest have 10, 20 and 40 XP, so one easy problem is enough to pass someone on the first day. The boards of the month and of the week follow the same rule, also on their first day. These few points come from lesson quizzes, which only sample people have until the lessons open.
+- Hidden and suspended people do not exist for others: not on a board, not in a place, not as a follower and not in a count. A hidden person still sees the own place.
 - A new learner has 0 XP, no badges and no history. Nothing is invented for real people.
 - The weekly bonus counts for a right answer that is submitted in the week, also when the problem was solved before. Each problem gives it once in a lifetime.
 - Points, the day and the badges of an answer are given in the same transaction that saves it. It locks the person first, so two answers at the same moment go one after the other, and a badge that needs both is not missed.
@@ -140,7 +141,7 @@ IP addresses are stored only as a keyed hash. Limits for minutes and hours are d
 ## The nightly job
 
 1. Moves all dates of the sample world forward by the days since the last move. Totals and streaks of sample people stay the same, and "this week" and "this month" are never empty.
-2. Writes the solved problems and points of the sample people again, and the challenge of the week if nobody has looked yet.
+2. Writes the solved problems, points, streaks, badges and follows of the sample people again, and the challenge of the week if nobody has looked yet.
 3. Deletes demo visits that are over, with their files.
 4. Deletes expired sessions, used or expired codes, old counters, old results of the judge, and files that belong to a deleted account.
 

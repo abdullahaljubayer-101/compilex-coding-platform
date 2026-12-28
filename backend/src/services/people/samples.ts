@@ -7,7 +7,7 @@ const day = 24 * 60 * 60_000;
 
 export function describeSamplePeople(now: Date): NewUser[] {
   return samplePeople.map(({ name, role = "learner", bio, joinedDaysAgo }) => {
-    const username = `${name.toLowerCase().replaceAll(/[^a-z]+/g, "-")}${sampleEnding}`;
+    const username = sampleUsername(name);
     const joined = new Date(now.getTime() - joinedDaysAgo * day);
     return {
       id: sampleId(`person ${username}`),
@@ -26,6 +26,11 @@ export function describeSamplePeople(now: Date): NewUser[] {
     };
   });
 }
+
+export const sampleUsername = (name: string) => `${name.toLowerCase().replaceAll(/[^a-z]+/g, "-")}${sampleEnding}`;
+
+/** A number from 0 to 1 that is always the same for the same words. */
+export const chance = (...words: string[]) => createHash("sha256").update(words.join(" ")).digest().readUInt32BE() / 2 ** 32;
 
 /** The same name always gives the same id, so saving again finds the row and other rows can point to it. */
 export function sampleId(name: string): string {

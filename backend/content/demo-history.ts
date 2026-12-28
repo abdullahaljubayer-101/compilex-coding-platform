@@ -73,6 +73,9 @@ order by people desc, departments.name;
 
 export const demoBookmarks = ["binary-search-tree", "three-sum"];
 
+/** Sample people around the place of the demo learner, so the board with friends has a story from the start. */
+export const demoFollows = ["leo-fontaine-sample", "maliha-tasnim-sample", "farhan-kabir-sample", "ayesha-siddika-sample"];
+
 /** An idea that somebody left in the middle. */
 export const demoDraft = {
   slug: "three-sum",

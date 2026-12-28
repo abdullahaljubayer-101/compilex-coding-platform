@@ -4,6 +4,7 @@ import type { BookmarkRepository } from "./bookmark-repository.ts";
 import type { ChallengeRepository } from "./challenge-repository.ts";
 import type { DemoVisitRepository } from "./demo-visit-repository.ts";
 import type { DraftRepository } from "./draft-repository.ts";
+import type { FollowRepository } from "./follow-repository.ts";
 import type { OpenRunRepository } from "./open-run-repository.ts";
 import type { RankingRepository } from "./ranking-repository.ts";
 import type { RateLimitRepository } from "./rate-limit-repository.ts";
@@ -35,6 +36,7 @@ export interface Repositories {
   xp: XpRepository;
   activity: ActivityRepository;
   badges: BadgeRepository;
+  follows: FollowRepository;
   ranking: RankingRepository;
   weeklyChallenges: WeeklyChallengeRepository;
 }

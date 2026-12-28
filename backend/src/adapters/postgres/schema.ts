@@ -27,6 +27,7 @@ export interface Tables {
   xp_events: XpTable;
   activity_days: ActivityTable;
   user_badges: BadgeTable;
+  follows: FollowTable;
   weekly_challenges: WeeklyChallengeTable;
 }
 
@@ -176,6 +177,12 @@ interface BadgeTable {
   user_id: string;
   badge: Badge;
   earned_at: Date;
+}
+
+interface FollowTable {
+  follower_id: string;
+  followed_id: string;
+  created_at: Date;
 }
 
 interface WeeklyChallengeTable {

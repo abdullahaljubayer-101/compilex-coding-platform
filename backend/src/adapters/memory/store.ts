@@ -3,7 +3,9 @@ import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { Challenge } from "../../ports/challenge-repository.ts";
 import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
 import type { Draft } from "../../ports/draft-repository.ts";
+import type { Follow } from "../../ports/follow-repository.ts";
 import type { OpenRun } from "../../ports/open-run-repository.ts";
+import { sampleWorkspace } from "../../ports/scope.ts";
 import type { Session } from "../../ports/session-repository.ts";
 import type { Submission } from "../../ports/submission-repository.ts";
 import type { TaskRun } from "../../ports/task-run-repository.ts";
@@ -34,6 +36,7 @@ export interface Store {
   xp: Map<string, XpEvent & { workspaceId: string }>;
   activityDays: Map<string, { userId: string; day: string }>;
   badges: Map<string, EarnedBadge & { userId: string }>;
+  follows: Map<string, Follow>;
   weeklyChallenges: Map<string, WeeklyChallenge>;
 }
 
@@ -56,6 +59,7 @@ export function emptyStore(): Store {
     xp: new Map(),
     activityDays: new Map(),
     badges: new Map(),
+    follows: new Map(),
     weeklyChallenges: new Map(),
   };
 }
@@ -83,7 +87,10 @@ export function removeUser(store: Store, id: string): void {
   for (const own of [store.recoveryCodes, store.submissions, store.drafts, store.bookmarks, store.xp, store.activityDays, store.badges]) {
     removeWhere<{ userId: string }>(own, ({ userId }) => userId === id);
   }
+  removeWhere(store.follows, ({ followerId, followedId }) => followerId === id || followedId === id);
 }
+
+export const isSample = (store: Store, userId: string) => store.users.get(userId)?.workspaceId === sampleWorkspace;
 
 /** Postgres refuses a row that belongs to nobody. */
 export function requireUser(store: Store, id: string): void {

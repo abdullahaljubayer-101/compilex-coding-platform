@@ -6,6 +6,7 @@ import { createBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createChallengeRepository } from "./repositories/challenges.ts";
 import { createDemoVisitRepository } from "./repositories/demo-visits.ts";
 import { createDraftRepository } from "./repositories/drafts.ts";
+import { createFollowRepository } from "./repositories/follows.ts";
 import { createOpenRunRepository } from "./repositories/open-runs.ts";
 import { createRankingRepository } from "./repositories/ranking.ts";
 import { createRateLimitRepository } from "./repositories/rate-limits.ts";
@@ -49,6 +50,7 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     xp: createXpRepository(db),
     activity: createActivityRepository(db),
     badges: createBadgeRepository(db),
+    follows: createFollowRepository(db),
     ranking: createRankingRepository(db),
     weeklyChallenges: createWeeklyChallengeRepository(db),
   };

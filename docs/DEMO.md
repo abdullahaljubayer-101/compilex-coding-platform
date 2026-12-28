@@ -21,7 +21,7 @@ How it works:
 - Entering the demo creates a visit with its own three users, one per role. They share one workspace, so the learner's application reaches the employer, and the employer's new job reaches the admin.
 - What the visitor may change is copied into the visit: one company with jobs and applications, companies and jobs waiting for approval, eight sample people to manage, and the learner's history.
 - Editing a shared problem or lesson as the demo admin saves a private copy for this visit.
-- The learner of a new visit has solved three problems already, with one wrong try, two bookmarks and a draft. The page marks these answers with "Sample", and a test proves that they are what they say.
+- The learner of a new visit has solved three problems already, one on each of the three days before, with one wrong try, two bookmarks and a draft. So there is a streak that waits for today. The learner also follows four sample people. The page marks these answers with "Sample", and a test proves that they are what they say.
 - Coming back in the same browser on the same day opens the same visit.
 
 The demo users are not logins. Our backend creates the session itself, so the shared user list stays clean, no password exists that could leak, and **`DEMO_PASSWORD` is not needed**.
@@ -94,9 +94,9 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | "Go to the editor" on small screens | learner | `/practice/problem/:slug` | 5b | yes |
 | Saved drafts, past submissions | learner | `/practice/problem/:slug` | 5a | yes |
 | Weekly challenge with bonus | learner | `/practice` | 5a | yes |
-| XP, level, streak, badges | learner | `/people/:username` | 6 | |
+| XP, level, streak, badges | learner | `/people/:username`, `/practice` | 6 | yes |
 | Leaderboard: global, monthly, friends, improvers | learner | `/leaderboard` | 6 | |
-| Follow people, public profile | learner | `/people/:username` | 6 | |
+| Follow people, public profile | learner | `/people/:username` | 6 | yes |
 | Paths, courses, enroll, continue, save | learner | `/learn` | 7a, all six courses in 7b | |
 | Lessons and quizzes | learner | `/learn/course/:slug` | 7a | |
 | Tutorials | all | `/learn/tutorial/:slug` | 7b | |

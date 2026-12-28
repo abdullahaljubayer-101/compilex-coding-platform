@@ -8,6 +8,7 @@ const tableNames = Object.keys({
   xp_events: true,
   activity_days: true,
   user_badges: true,
+  follows: true,
   weekly_challenges: true,
   recovery_codes: true,
   two_factor: true,

@@ -79,8 +79,8 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `GET /leaderboard?period=all` or `month` | P | |
 | `GET /leaderboard?period=friends` | S | the people you follow and you |
 | `GET /leaderboard/improvers` | P | |
-| `GET /people/:username` | P | public profile |
-| `PUT`, `DELETE /people/:username/follow` | L, A | |
+| `GET /people/:username` | P | public profile. For learners also points, place, streak, badges, the last solved problems, and how many people follow them |
+| `PUT`, `DELETE /people/:username/follow` | L, A | only learners can be followed, and nobody can follow themselves. Doing it twice changes nothing |
 
 ## Learning
 

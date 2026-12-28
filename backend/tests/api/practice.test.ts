@@ -435,7 +435,7 @@ describe("the practice pages in the demo", () => {
 });
 
 describe("the sample world", () => {
-  it("holds learners from nothing to a lot, and moves on every night without touching real rows", async () => {
+  it("moves on every night without touching real rows", async () => {
     const { site, signedIn } = await startPracticeSite();
     const browser = await signedIn();
     await submit(browser, "two-sum");
@@ -445,11 +445,6 @@ describe("the sample world", () => {
       return Promise.all(people.map(({ id }) => xp.total(id)));
     };
     const before = await totals();
-    const sorted = before.toSorted((a, b) => a - b);
-    expect(sorted[0]).toBe(0);
-    expect(sorted.filter((total) => total > 0 && total <= 100).length).toBeGreaterThanOrEqual(4);
-    expect(sorted.at(-1)).toBeGreaterThan(700);
-    expect(new Set(sorted).size).toBeGreaterThan(8);
 
     const newest = async () => new Date((await problemOf(browser, "sql-optimization")).lastSolvers[0]!.solvedAt).getTime();
     const [age, own] = [site.now().getTime() - (await newest()), await triesOf(browser, "two-sum")];

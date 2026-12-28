@@ -5,4 +5,7 @@ export interface ActivityRepository {
 
   /** The oldest first. People without any day are not in it. */
   days(userIds: string[]): Promise<Map<string, string[]>>;
+
+  /** Puts these in the place of all days that sample people had before. */
+  replaceSamples(days: { userId: string; day: string }[]): Promise<void>;
 }

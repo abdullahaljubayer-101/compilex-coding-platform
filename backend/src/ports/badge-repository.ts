@@ -10,4 +10,7 @@ export interface BadgeRepository {
   add(userId: string, badge: EarnedBadge): Promise<void>;
   /** The oldest first. */
   list(userId: string): Promise<EarnedBadge[]>;
+
+  /** Puts these in the place of all badges that sample people had before. */
+  replaceSamples(badges: (EarnedBadge & { userId: string })[]): Promise<void>;
 }

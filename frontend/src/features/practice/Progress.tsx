@@ -1,11 +1,12 @@
-import { levelOf, levelStartsAt, type ProblemList, type Standing } from "@compilex/shared";
+import type { ProblemList, Standing } from "@compilex/shared";
 import { Link, useLocation } from "react-router";
 import { useMe } from "@/api/me";
 import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { describeStreak } from "@/features/ranking/describe";
-import { Figure, Meter } from "@/features/ranking/Figure";
+import { Figure } from "@/features/ranking/Figure";
+import { LevelMeter } from "@/features/ranking/LevelMeter";
 import { withNext } from "@/lib/next-path";
 
 export function Progress({ progress, total }: { progress: ProblemList["progress"]; total: number }) {
@@ -46,8 +47,6 @@ export function Progress({ progress, total }: { progress: ProblemList["progress"
 }
 
 function Learner({ solved, total, standing: { xp, rank, people, streak } }: { solved: number; total: number; standing: Standing }) {
-  const level = levelOf(xp);
-  const [start, end] = [levelStartsAt(level), levelStartsAt(level + 1)];
   return (
     <>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5">
@@ -56,15 +55,7 @@ function Learner({ solved, total, standing: { xp, rank, people, streak } }: { so
         <Figure label="Day streak" value={streak.current} />
         <Figure label="Place" value={rank ?? "None yet"} of={rank === null ? undefined : people} />
       </dl>
-      <div className="space-y-2">
-        <p className="flex justify-between gap-4 text-sm">
-          <span className="font-medium">Level {level}</span>
-          <span className="text-muted-foreground">
-            {(end - xp).toLocaleString("en")} XP to level {level + 1}
-          </span>
-        </p>
-        <Meter share={(xp - start) / (end - start)} />
-      </div>
+      <LevelMeter xp={xp} />
       <p className="text-sm text-muted-foreground">
         {describeStreak(streak)} <TextLink to="/leaderboard">See the leaderboard</TextLink>
       </p>

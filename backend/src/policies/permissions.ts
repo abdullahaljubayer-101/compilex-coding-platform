@@ -35,6 +35,8 @@ export const permissions = {
   /** Password, two-step sign-in and deleting the account. Demo accounts have no login that could change. */
   "account.secure": real,
   "people.read": everyone,
+  /** Following is about points, so it is for the people who solve problems. */
+  "people.follow": ["learner", "admin", "demo_learner", "demo_admin"],
   /** The compiler page. Demo visitors have their own part of the free computing time. */
   "code.run": signedIn,
   "practice.read": everyone,

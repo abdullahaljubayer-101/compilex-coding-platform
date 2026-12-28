@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { badgeSchema, standingSchema } from "./ranking.ts";
 
 /** Any text that is kept or searched. Our database cannot store the null character, and nobody can type it. */
 export const storableTextSchema = z
@@ -56,6 +57,23 @@ export type ProfileInput = z.infer<typeof profileSchema>;
 /** The first page for someone who already had a login from another app. */
 export const welcomeSchema = z.object({ displayName: displayNameSchema, role: signUpRoleSchema });
 
+const learnerProfileSchema = z.object({
+  standing: standingSchema,
+  /** How many problems, and how many there are. */
+  solved: z.number(),
+  problems: z.number(),
+  /** The newest first. */
+  lastSolved: z.array(z.object({ slug: z.string(), title: z.string(), solvedAt: z.iso.datetime() })),
+  /** The oldest first. */
+  badges: z.array(z.object({ badge: badgeSchema, earnedAt: z.iso.datetime() })),
+  /** Only people whom the reader can see. */
+  followers: z.number(),
+  following: z.number(),
+  /** By the reader. */
+  isFollowed: z.boolean(),
+});
+export type LearnerProfile = z.infer<typeof learnerProfileSchema>;
+
 /** What everyone may see of a person. An email address is never part of it. */
 export const publicProfileSchema = z.object({
   username: z.string(),
@@ -66,6 +84,8 @@ export const publicProfileSchema = z.object({
   isSample: z.boolean(),
   isYou: z.boolean(),
   joinedAt: z.iso.datetime(),
+  /** Null for employers and admins. */
+  learner: learnerProfileSchema.nullable(),
 });
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 

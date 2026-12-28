@@ -28,6 +28,9 @@ export const xpFor: Record<Difficulty, number> = { easy: 50, medium: 100, hard: 
 /** Extra points for a right answer to the challenge of the week, in that week. */
 export const weeklyBonusXp = 50;
 
+/** Points for a passed quiz. The lessons are not open yet, so only sample people have them. */
+export const lessonQuizXp = 10;
+
 /** An answer to a problem is kept, so it is smaller than what the compiler page allows. */
 export const maxSolutionKb = 16;
 const solutionLanguageSchema = answerSchema.shape.language;

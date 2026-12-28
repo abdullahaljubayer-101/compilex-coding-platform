@@ -62,7 +62,7 @@ export function ProfileForm({ user }: { user: SignedInUser }) {
         <input type="checkbox" name="isPublic" defaultChecked={user.isPublic} className="mt-0.5 size-5 shrink-0 accent-compilex-red-dark" />
         <span className="text-sm">
           <span className="block font-medium">Public profile</span>
-          <span className="block text-muted-foreground">Everyone can open your profile page. Without it, only you can.</span>
+          <span className="block text-muted-foreground">People can open your profile page and see you on the leaderboard. Without it, only you can.</span>
         </span>
       </label>
       {message && <Notice kind="error">{message}</Notice>}

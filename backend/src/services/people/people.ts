@@ -1,5 +1,6 @@
 import {
   storableTextSchema,
+  type LearnerProfile,
   type ProfileInput,
   type PublicProfile,
   type SignUpRole,
@@ -11,11 +12,15 @@ import type { Clock } from "../../ports/clock.ts";
 import type { Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
+import type { Catalog } from "../practice/catalog.ts";
+import type { RankingService } from "../ranking/ranking.ts";
 
 const pageSize = 20;
+const solvedShown = 5;
 
 export interface PeopleService {
   /** Someone who is outside the scope, or who hides the profile, does not exist for the reader. */
+  find(scope: Scope, reader: User | null, username: string): Promise<User>;
   profile(scope: Scope, reader: User | null, username: string): Promise<PublicProfile>;
   saveProfile(scope: Scope, user: User, input: ProfileInput): Promise<void>;
   /** The name and role of someone who came with a login from another app. It works once. */
@@ -23,16 +28,60 @@ export interface PeopleService {
   list(scope: Scope, query: UserListQuery): Promise<UserList>;
 }
 
-export function createPeopleService({ users }: Repositories, clock: Clock): PeopleService {
+interface Parts {
+  catalog: Pick<Catalog, "all">;
+  ranking: RankingService;
+  repositories: Repositories;
+  clock: Clock;
+}
+
+export function createPeopleService({ catalog, ranking, repositories, clock }: Parts): PeopleService {
+  const { users, submissions, badges, follows } = repositories;
+
+  async function find(scope: Scope, reader: User | null, username: string): Promise<User> {
+    const user = storableTextSchema.safeParse(username).success ? await users.findByUsername(scope, username) : null;
+    if (!user || (!user.isPublic && user.id !== reader?.id) || user.status === "suspended") {
+      throw new AppError("not_found", "This person does not exist or keeps the profile private.");
+    }
+    return user;
+  }
+
+  /** What somebody has done as a learner. Null for employers and admins. */
+  async function learnerProfile(scope: Scope, reader: User | null, person: User): Promise<LearnerProfile | null> {
+    const standing = await ranking.standing(scope, reader, person);
+    if (!standing) return null;
+
+    const solved = new Map<string, Date>();
+    for (const { problemSlug, createdAt } of await submissions.accepted(person.id)) {
+      if (!solved.has(problemSlug)) solved.set(problemSlug, createdAt);
+    }
+    const problems = catalog.all.flatMap(({ slug, title }) => {
+      const solvedAt = solved.get(slug);
+      return solvedAt ? [{ slug, title, solvedAt: solvedAt.toISOString() }] : [];
+    });
+    return {
+      standing,
+      solved: problems.length,
+      problems: catalog.all.length,
+      lastSolved: problems.toSorted((a, b) => (a.solvedAt < b.solvedAt ? 1 : -1)).slice(0, solvedShown),
+      badges: (await badges.list(person.id)).map(({ badge, earnedAt }) => ({ badge, earnedAt: earnedAt.toISOString() })),
+      ...(await follows.count(scope, reader?.id ?? null, person.id)),
+      isFollowed: reader !== null && (await follows.followedBy(scope, reader.id)).includes(person.id),
+    };
+  }
+
   return {
+    find,
+
     async profile(scope, reader, username) {
-      const user = storableTextSchema.safeParse(username).success ? await users.findByUsername(scope, username) : null;
-      const isYou = user !== null && user.id === reader?.id;
-      if (!user || (!user.isPublic && !isYou) || user.status === "suspended") {
-        throw new AppError("not_found", "This person does not exist or keeps the profile private.");
-      }
-      const { displayName, role, bio, links, isSample, createdAt } = user;
-      return { username, displayName, role, bio, links, isSample, isYou, joinedAt: createdAt.toISOString() };
+      const person = await find(scope, reader, username);
+      const { displayName, role, bio, links, isSample, createdAt } = person;
+      return {
+        ...{ username, displayName, role, bio, links, isSample },
+        isYou: person.id === reader?.id,
+        joinedAt: createdAt.toISOString(),
+        learner: await learnerProfile(scope, reader, person),
+      };
     },
 
     async saveProfile(scope, user, input) {

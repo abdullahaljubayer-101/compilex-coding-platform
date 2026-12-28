@@ -1,6 +1,7 @@
 import type { Scope } from "./scope.ts";
 
-export type XpReason = "problem_solved" | "weekly_bonus";
+/** Only sample people have points for quizzes so far. Everybody else can get them when the lessons open. */
+export type XpReason = "problem_solved" | "weekly_bonus" | "lesson_quiz";
 
 /** Points that somebody earned. */
 export interface XpEvent {

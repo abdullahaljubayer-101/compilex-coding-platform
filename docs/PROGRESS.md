@@ -24,7 +24,7 @@ Phase 6, the ranking: levels, streaks, badges, follows, public profiles and the 
 - **Accounts:** sign-up with an emailed code, sign-in with a password or a code, forgotten password, change of password, two-step sign-in with an app and recovery codes, list of devices and signing them out, deleting the account
 - **Emails:** our own templates, sent through SMTP. On a computer they become files
 - **Permissions:** one table says who may call each route, and a test calls every route as each kind of caller. The scope of a session decides which rows it reads
-- **People:** profile, public profile page, 40 sample people with a label, list of people for admins
+- **People:** profile, public profile page with points, badges and solved problems, following somebody, 40 sample people with a label, list of people for admins
 - **Demo:** one click for each role, a private copy for each visitor, the demo bar, and a nightly clean-up
 - **Judge:** five languages and SQL in a closed machine that is destroyed after each job, hidden tests, 19 kinds of attacks as tests, limits for time, memory, output and files
 - **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
@@ -36,7 +36,7 @@ Phase 6, the ranking: levels, streaks, badges, follows, public profiles and the 
 - **Points:** once for each problem and person, also when two answers arrive at the same moment
 - **Levels, streaks and places:** calculated for learners when somebody looks, with days, weeks and months of Dhaka, and shown on the practice page
 - **Badges:** seven of the eight can be earned. Course Finisher waits for the courses
-- **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with dates that move on every night
+- **Sample activity:** what 32 sample learners have solved, from nothing to nearly all 30, with their streaks, badges and follows, and with dates that move on every night
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done

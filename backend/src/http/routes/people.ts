@@ -2,12 +2,24 @@ import { profileSchema, userListQuerySchema, welcomeSchema } from "@compilex/sha
 import type { Services } from "../../services/index.ts";
 import { readerOf, route, sessionOf } from "../route.ts";
 
-export const peopleRoutes = ({ people }: Pick<Services, "people">) => [
+export const peopleRoutes = ({ people, follows }: Pick<Services, "people" | "follows">) => [
   route({
     method: "get",
     path: "/people/:username",
     allow: "people.read",
     handle: ({ params, caller }) => people.profile(caller.scope, readerOf(caller), params["username"] ?? ""),
+  }),
+  route({
+    method: "put",
+    path: "/people/:username/follow",
+    allow: "people.follow",
+    handle: ({ params, caller }) => follows.follow(caller.scope, sessionOf(caller).user, params["username"] ?? ""),
+  }),
+  route({
+    method: "delete",
+    path: "/people/:username/follow",
+    allow: "people.follow",
+    handle: ({ params, caller }) => follows.unfollow(caller.scope, sessionOf(caller).user, params["username"] ?? ""),
   }),
   route({
     method: "patch",

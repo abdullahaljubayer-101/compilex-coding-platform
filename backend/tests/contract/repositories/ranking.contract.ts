@@ -24,6 +24,9 @@ export function describeRanking(database: () => Database) {
     const earn = (scope: Scope, { id }: NewUser, amount: number, on: number) =>
       repositories.xp.add(scope, { userId: id, reason: "problem_solved", ref: `problem-${on}`, amount, createdAt: day(on) });
 
+    const followers = async (scope: Scope, readerId: string | null, { id }: NewUser) =>
+      Object.values(await repositories.follows.count(scope, readerId, id));
+
     describe("days with a right answer", () => {
       it("are kept once and come back in order, for the people who are asked for", async () => {
         const { activity } = repositories;
@@ -48,6 +51,90 @@ export function describeRanking(database: () => Database) {
           { badge: "streak_7", earnedAt: day(7) },
         ]);
         expect(await badges.list(omar.id)).toEqual([]);
+      });
+    });
+
+    describe("follows", () => {
+      it("are kept once, can be taken back, and end when one of the two is gone", async () => {
+        const { follows, users } = repositories;
+        const [nadia, omar, lena] = [await learner(realScope, "nadia"), await learner(realScope, "omar"), await learner(realScope, "lena")];
+        await Promise.all([1, 2, 3].map(() => follows.add(nadia.id, omar.id, day(1))));
+        await follows.add(omar.id, nadia.id, day(1));
+        await follows.add(lena.id, omar.id, day(1));
+        expect(await followers(realScope, null, omar)).toEqual([2, 1]);
+        expect(await follows.followedBy(realScope, nadia.id)).toEqual([omar.id]);
+
+        await follows.remove(nadia.id, omar.id);
+        await follows.remove(nadia.id, omar.id);
+        expect(await followers(realScope, null, omar)).toEqual([1, 1]);
+        expect(await follows.followedBy(realScope, nadia.id)).toEqual([]);
+
+        await users.remove(realScope, lena.id);
+        expect(await followers(realScope, null, omar)).toEqual([0, 1]);
+        await users.remove(realScope, nadia.id);
+        expect(await followers(realScope, null, omar)).toEqual([0, 0]);
+        await expect(follows.add(omar.id, nadia.id, day(1))).rejects.toThrow();
+      });
+
+      it("show nobody who is hidden or suspended, and nobody but the reader when that is the reader", async () => {
+        const { follows } = repositories;
+        const omar = await learner(realScope, "omar");
+        const hidden = await learner(realScope, "hidden", [], { isPublic: false });
+        const suspended = await learner(realScope, "suspended", [], { status: "suspended" });
+        const employer = await learner(realScope, "employer", [], { role: "employer" });
+        for (const { id } of [hidden, suspended]) {
+          await follows.add(id, omar.id, day(1));
+          await follows.add(omar.id, id, day(1));
+        }
+        await follows.add(omar.id, employer.id, day(1));
+        expect(await followers(realScope, null, omar)).toEqual([0, 1]);
+        expect(await followers(realScope, hidden.id, omar)).toEqual([1, 2]);
+        expect(await follows.followedBy(realScope, omar.id)).toEqual([]);
+        expect(await follows.followedBy(realScope, hidden.id)).toEqual([omar.id]);
+      });
+
+      it("of real people, sample people and demo visits are counted apart", async () => {
+        const { users, follows } = repositories;
+        const [visit, otherVisit] = [demoScope(randomUUID()), demoScope(randomUUID())];
+        const [maya, leo] = [aUser({ username: "maya-sample" }), aUser({ username: "leo-sample" })];
+        await users.saveSamples([maya, leo]);
+        const [nadia, omar] = [await learner(realScope, "nadia"), await learner(realScope, "omar")];
+        const [visitor, otherVisitor] = [await learner(visit, "visitor"), await learner(otherVisit, "visitor")];
+        for (const { id } of [leo, nadia, omar, visitor, otherVisitor]) await follows.add(id, maya.id, day(1));
+
+        expect(await followers(signedOutScope, null, maya)).toEqual([1, 0]);
+        expect(await followers(visit, visitor.id, maya)).toEqual([2, 0]);
+        expect(await followers(realScope, nadia.id, maya)).toEqual([3, 0]);
+        expect(await follows.followedBy(visit, visitor.id)).toEqual([maya.id]);
+      });
+    });
+
+    describe("new days, badges and follows of the sample people", () => {
+      it("replace the old ones and touch nothing of real people, also not whom they follow", async () => {
+        const { users, activity, badges, follows } = repositories;
+        const [maya, leo] = [aUser({ username: "maya-sample" }), aUser({ username: "leo-sample" })];
+        await users.saveSamples([maya, leo]);
+        const nadia = await learner(realScope, "nadia");
+        await follows.add(nadia.id, maya.id, day(1));
+        await activity.add(nadia.id, "2027-01-01");
+        await badges.add(nadia.id, { badge: "first_solve", earnedAt: day(1) });
+
+        for (const number of [1, 2]) {
+          await activity.replaceSamples([{ userId: maya.id, day: `2027-01-0${number}` }]);
+          await badges.replaceSamples([{ userId: maya.id, badge: number === 1 ? "streak_7" : "xp_1000", earnedAt: day(number) }]);
+          await follows.replaceSamples([{ followerId: number === 1 ? maya.id : leo.id, followedId: number === 1 ? leo.id : maya.id, createdAt: day(1) }]);
+        }
+        expect(await activity.days([maya.id, nadia.id])).toEqual(new Map([[maya.id, ["2027-01-02"]], [nadia.id, ["2027-01-01"]]]));
+        expect(await badges.list(maya.id)).toEqual([{ badge: "xp_1000", earnedAt: day(2) }]);
+        expect(await badges.list(nadia.id)).toHaveLength(1);
+        expect(await followers(signedOutScope, null, maya)).toEqual([1, 0]);
+        expect(await followers(realScope, null, maya)).toEqual([2, 0]);
+
+        await activity.replaceSamples([]);
+        await badges.replaceSamples([]);
+        await follows.replaceSamples([]);
+        expect(await activity.days([maya.id, nadia.id])).toEqual(new Map([[nadia.id, ["2027-01-01"]]]));
+        expect(await followers(realScope, null, maya)).toEqual([1, 0]);
       });
     });
 

@@ -20,6 +20,7 @@ import { createNightlyJob, type NightlyJob } from "./nightly.ts";
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
+import { createFollowService, type FollowService } from "./people/follows.ts";
 import { createPeopleService, type PeopleService } from "./people/people.ts";
 import { createCatalog } from "./practice/catalog.ts";
 import { createDemoHistory } from "./practice/demo-history.ts";
@@ -63,6 +64,7 @@ export interface Services {
   twoStep: TwoStepService;
   account: AccountService;
   people: PeopleService;
+  follows: FollowService;
   sampleWorld: SampleWorld;
   demo: DemoService;
   codeRuns: CodeRunService;
@@ -107,6 +109,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const weekly = createWeeklyChallenges(catalog, repositories);
   const rewards = createRewards(catalog);
   const ranking = createRankingService(repositories, clock);
+  const people = createPeopleService({ catalog, ranking, repositories, clock });
   const sampleWorld = createSampleWorld(database, catalog, weekly, clock);
 
   return {
@@ -117,7 +120,8 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     reset: createResetService({ auth, codes, entry, mailer, repositories, runInBackground }),
     twoStep,
     account: createAccountService({ repositories, auth, twoStep, mailer, clock, requirePassword, runInBackground }),
-    people: createPeopleService(repositories, clock),
+    people,
+    follows: createFollowService({ people, repositories, limiter, clock }),
     sampleWorld,
     demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog, rewards) }),
     codeRuns,

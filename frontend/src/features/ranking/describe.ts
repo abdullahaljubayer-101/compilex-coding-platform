@@ -2,6 +2,9 @@ import type { Streak } from "@compilex/shared";
 
 const days = (count: number) => (count === 1 ? "1 day" : `${count} days`);
 
+/** For everybody else. */
+export const describeLongest = ({ longest }: Streak) => (longest === 0 ? "No streak yet." : `Longest streak: ${days(longest)}.`);
+
 /** For the person who owns the streak. */
 export function describeStreak({ current, longest, isTodayDone }: Streak): string {
   if (current === 0) {
