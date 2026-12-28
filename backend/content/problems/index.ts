@@ -28,6 +28,7 @@ import { twoSum } from "./two-sum.ts";
 import { undoAndRedo } from "./undo-and-redo.ts";
 import { validateSignUp } from "./validate-sign-up.ts";
 import { virtualList } from "./virtual-list.ts";
+import { wordSearchTree } from "./word-search-tree.ts";
 
 /** Every problem, in the order of the practice page: the easy ones first, and the categories mixed. */
 export const problems: Problem[] = [
@@ -60,4 +61,5 @@ export const problems: Problem[] = [
   restfulApi,
   sqlOptimization,
   editDistance,
+  wordSearchTree,
 ];

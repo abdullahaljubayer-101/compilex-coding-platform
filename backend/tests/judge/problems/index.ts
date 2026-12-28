@@ -15,6 +15,7 @@ import { shortestPathAnswers } from "./shortest-path.ts";
 import { threeSumAnswers } from "./three-sum.ts";
 import { topKNumbersAnswers } from "./top-k-numbers.ts";
 import { twoSumAnswers } from "./two-sum.ts";
+import { wordSearchTreeAnswers } from "./word-search-tree.ts";
 
 /** For each problem, by its slug. */
 export const answersFor: Record<string, Answers> = {
@@ -47,4 +48,5 @@ export const answersFor: Record<string, Answers> = {
   "restful-api": restfulApiAnswers,
   "sql-optimization": sqlOptimizationAnswers,
   "text-edit-distance": editDistanceAnswers,
+  "word-search-tree": wordSearchTreeAnswers,
 };
