@@ -4,9 +4,10 @@ import { liveScope } from "../../policies/scope.ts";
 import type { AuthProvider } from "../../ports/auth-provider.ts";
 import type { RunInBackground } from "../../ports/background.ts";
 import type { Clock } from "../../ports/clock.ts";
-import type { Repositories } from "../../ports/database.ts";
+import type { Database } from "../../ports/database.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { emails } from "../emails/contents.ts";
+import type { CvService } from "../jobs/cvs.ts";
 import type { Mailer } from "../mailer.ts";
 import type { CurrentSession } from "../sessions.ts";
 import type { RequirePassword } from "./password-check.ts";
@@ -23,18 +24,19 @@ export interface AccountService {
 }
 
 interface Dependencies {
-  repositories: Repositories;
+  database: Database;
   auth: AuthProvider;
   twoStep: TwoStepService;
   mailer: Mailer;
+  cvs: Pick<CvService, "cleanUp">;
   clock: Clock;
   requirePassword: RequirePassword;
   runInBackground: RunInBackground;
 }
 
 export function createAccountService(dependencies: Dependencies): AccountService {
-  const { auth, twoStep, mailer, clock, requirePassword, runInBackground } = dependencies;
-  const { users, sessions } = dependencies.repositories;
+  const { database, auth, twoStep, mailer, cvs, clock, requirePassword, runInBackground } = dependencies;
+  const { sessions } = database.repositories;
 
   return {
     async changePassword({ user, session }, { currentPassword, newPassword }) {
@@ -69,7 +71,8 @@ export function createAccountService(dependencies: Dependencies): AccountService
         if (code === undefined) throw fieldError("code", "Enter a code from your authenticator app.");
         await twoStep.requireCode(user, code);
       }
-      await users.remove(liveScope, user.id);
+      await database.transaction((repositories) => repositories.users.remove(liveScope, user.id));
+      runInBackground("remove the files of a deleted account", cvs.cleanUp);
       runInBackground("tell about a deleted account", () => mailer.send(user.email, emails.accountDeleted()));
     },
   };

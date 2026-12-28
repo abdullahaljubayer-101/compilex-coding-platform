@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { onTestFinished } from "vitest";
 import { createMemoryAuthProvider, type MemoryLogin } from "../../src/adapters/memory/auth-provider.ts";
 import { createMemoryDatabase } from "../../src/adapters/memory/database.ts";
+import { createMemoryFileStorage } from "../../src/adapters/memory/file-storage.ts";
 import { createMemoryEmailSender } from "../../src/adapters/memory/email-sender.ts";
 import { createRouter } from "../../src/http/router.ts";
 import type { Route } from "../../src/http/route.ts";
@@ -9,6 +10,7 @@ import { createRoutes } from "../../src/http/routes/index.ts";
 import { createCookieJar } from "../../src/http/session-cookie.ts";
 import type { AuthProvider } from "../../src/ports/auth-provider.ts";
 import type { Database } from "../../src/ports/database.ts";
+import type { FileStorage } from "../../src/ports/file-storage.ts";
 import type { Session } from "../../src/ports/session-repository.ts";
 import type { NewUser, User } from "../../src/ports/user-repository.ts";
 import type { Scope } from "../../src/ports/scope.ts";
@@ -24,6 +26,7 @@ export const cronSecret = "only-for-tests-0123456789";
 interface SiteOptions {
   database?: Database;
   auth?: AuthProvider;
+  fileStorage?: FileStorage;
   /** Logins that another app has made in the shared list. */
   logins?: MemoryLogin[];
   extraRoutes?: Route[];
@@ -33,16 +36,16 @@ interface SiteOptions {
 
 /** The whole API with adapters that live in memory, a clock that the test moves, and browsers that keep cookies. */
 export async function startSite(options: SiteOptions = {}) {
-  const { database = createMemoryDatabase(), logins, extraRoutes = [], healthTimeoutMs = 5_000 } = options;
+  const { database = createMemoryDatabase(), fileStorage = createMemoryFileStorage(), logins, extraRoutes = [], healthTimeoutMs = 5_000 } = options;
   const auth = options.auth ?? createMemoryAuthProvider(logins);
   let now = new Date("2027-01-10T06:00:00.000Z");
   const clock = () => now;
   const emailSender = createMemoryEmailSender();
   const judge = createTestCodeRunner();
-  const background: Promise<void>[] = [];
+  const background: Promise<unknown>[] = [];
   const services = createServices(
     {
-      ...{ database, auth, emailSender, clock, codeRunner: judge.codeRunner },
+      ...{ database, auth, emailSender, clock, fileStorage, codeRunner: judge.codeRunner },
       runInBackground: (_name, work) => void background.push(work()),
     },
     {
@@ -85,6 +88,9 @@ export async function startSite(options: SiteOptions = {}) {
   return {
     database,
     auth,
+    fileStorage,
+    /** Waits until everything is done that nobody waits for. */
+    settle: () => Promise.all(background),
     judge,
     mailbox,
     /** The code of the newest email, as a person would read it. */
@@ -123,13 +129,16 @@ function createBrowser(call: (path: string, init?: RequestInit) => Promise<Respo
         Cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; "),
         ...headers,
       },
-      ...(body !== undefined && { body: JSON.stringify(body) }),
+      ...(body !== undefined && { body: body instanceof Uint8Array ? body.slice() : JSON.stringify(body) }),
     });
     for (const line of response.headers.getSetCookie()) {
       const [pair = ""] = line.split(";");
       const [name = "", value = ""] = pair.split("=");
       if (value) cookies.set(name, value);
       else cookies.delete(name);
+    }
+    if (response.headers.get("Content-Type") === "application/pdf") {
+      return { status: response.status, headers: response.headers, body: Buffer.from(await response.arrayBuffer()) };
     }
     const text = await response.text();
     // Events come as one JSON object on each line.
@@ -145,6 +154,8 @@ function createBrowser(call: (path: string, init?: RequestInit) => Promise<Respo
     patch: (path: string, body: unknown) => send("PATCH", path, body),
     delete: (path: string, body: unknown = {}) => send("DELETE", path, body),
     send,
+    upload: (content: Uint8Array, name = "my-cv.pdf", type = "application/pdf") =>
+      send("POST", "/me/cvs", content, { "Content-Type": type, "X-File-Name": encodeURIComponent(name) }),
     cookies,
     setCookie: (name: string, value: string) => void cookies.set(name, value),
   };

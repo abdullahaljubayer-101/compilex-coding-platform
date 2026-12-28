@@ -76,3 +76,13 @@ export const aFile = (ownerId: string, changes: Partial<CvFile> = {}): CvFile =>
   createdAt: start,
   ...changes,
 });
+
+/** The smallest text that has the frame of a PDF. It can be filled up to a size. */
+export function aPdf(text = "a CV", size = 0): Buffer {
+  const head = `%PDF-1.7\n%${text}\n`;
+  const tailFor = (place: number) => `\nxref\n0 1\n0000000000 65535 f \ntrailer\n<< /Size 1 >>\nstartxref\n${place}\n%%EOF\n`;
+  const filling = "x".repeat(Math.max(0, size - head.length - tailFor(size).length - 1));
+  const body = `${head}%${filling}`;
+  const file = body + tailFor(body.length + 1);
+  return Buffer.from(size ? file.padEnd(size, "\n") : file, "latin1");
+}

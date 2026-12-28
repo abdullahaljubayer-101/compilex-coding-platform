@@ -4,7 +4,7 @@ import type { Scope } from "../../src/ports/scope.ts";
 import type { User } from "../../src/ports/user-repository.ts";
 import { aCompany, aJob } from "./jobs.ts";
 import { realScope } from "./people.ts";
-import { startSite, type Browser } from "./start-site.ts";
+import { startSite, type Browser, type Site } from "./start-site.ts";
 
 /** The site with the sample world, and quick ways to be somebody and to have a job. */
 export async function startJobSite(options: Parameters<typeof startSite>[0] = {}) {
@@ -35,6 +35,12 @@ interface AddedJob {
   company?: Parameters<typeof aCompany>[1];
   job?: Parameters<typeof aJob>[1];
   scope?: Scope;
+}
+
+export async function turnOnTwoStep(site: Site, { id }: User) {
+  const { twoFactor } = site.database.repositories;
+  await twoFactor.start(id, "x");
+  await twoFactor.enable(id, { enabledAt: site.now(), step: 1, recoveryCodeHashes: ["x"] });
 }
 
 /** A company with one job, straight into the database. */

@@ -4,6 +4,7 @@ import type { Clock } from "../ports/clock.ts";
 import type { CodeRunner } from "../ports/code-runner.ts";
 import type { Database } from "../ports/database.ts";
 import type { EmailSender } from "../ports/email-sender.ts";
+import type { FileStorage } from "../ports/file-storage.ts";
 import type { User } from "../ports/user-repository.ts";
 import { createCodeService } from "./account/codes.ts";
 import { createEntryService } from "./account/entry.ts";
@@ -22,6 +23,7 @@ import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
 import { createMailer } from "./mailer.ts";
 import { createJobBoard, type JobBoard } from "./jobs/board.ts";
+import { createCvService, type CvService } from "./jobs/cvs.ts";
 import { createEmployerService, type EmployerService } from "./jobs/employer.ts";
 import { createPracticeCopies } from "./jobs/practice-copies.ts";
 import { createLearningService, type LearningService } from "./learning/learning.ts";
@@ -46,6 +48,7 @@ export interface Adapters {
   auth: AuthProvider;
   emailSender: EmailSender;
   codeRunner: CodeRunner;
+  fileStorage: FileStorage;
   clock: Clock;
   runInBackground: RunInBackground;
 }
@@ -82,6 +85,7 @@ export interface Services {
   quizzes: QuizService;
   jobBoard: JobBoard;
   employer: EmployerService;
+  cvs: CvService;
   nightly: NightlyJob;
 }
 
@@ -111,6 +115,9 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     runInBackground,
   });
 
+  const { fileStorage } = adapters;
+  const cvs = createCvService({ database, fileStorage, limiter, secrets, clock, runInBackground });
+
   const codeRuns = createCodeRunService({
     codeRunner: adapters.codeRunner,
     quota: createQuota(database, secrets, clock),
@@ -133,7 +140,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     signIn: createSignInService({ auth, codes, entry, limiter, mailer, runInBackground }),
     reset: createResetService({ auth, codes, entry, mailer, repositories, runInBackground }),
     twoStep,
-    account: createAccountService({ repositories, auth, twoStep, mailer, clock, requirePassword, runInBackground }),
+    account: createAccountService({ database, auth, twoStep, mailer, cvs, clock, requirePassword, runInBackground }),
     people,
     follows: createFollowService({ people, repositories, limiter, clock }),
     sampleWorld,
@@ -147,6 +154,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     quizzes: createQuizService({ rewards, database, limiter, clock }),
     jobBoard: createJobBoard({ repositories, limiter, clock, siteUrl: settings.siteUrl }),
     employer: createEmployerService({ database, limiter, clock }),
-    nightly: createNightlyJob({ database, sampleWorld, practiceCopies, clock }),
+    cvs,
+    nightly: createNightlyJob({ database, sampleWorld, practiceCopies, cvs, clock }),
   };
 }

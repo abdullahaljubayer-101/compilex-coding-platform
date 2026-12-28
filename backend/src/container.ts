@@ -3,6 +3,7 @@ import { attachDatabasePool, waitUntil } from "@vercel/functions";
 import { createEmailFolder } from "./adapters/local/email-folder.ts";
 import { createMemoryAuthProvider } from "./adapters/memory/auth-provider.ts";
 import { createMemoryDatabase } from "./adapters/memory/database.ts";
+import { createMemoryFileStorage } from "./adapters/memory/file-storage.ts";
 import { createUnavailableCodeRunner } from "./adapters/runner/unavailable.ts";
 import { createDockerCodeRunner } from "./adapters/runner/docker.ts";
 import { createSandboxCodeRunner } from "./adapters/runner/vercel-sandbox.ts";
@@ -10,6 +11,7 @@ import { createKyselyForPool, createPool } from "./adapters/postgres/connection.
 import { createPostgresDatabase } from "./adapters/postgres/database.ts";
 import { createSmtpEmailSender } from "./adapters/smtp/email-sender.ts";
 import { createSupabaseAuthProvider } from "./adapters/supabase/auth-provider.ts";
+import { createSupabaseFileStorage } from "./adapters/supabase/file-storage.ts";
 import type { Environment } from "./config/environment.ts";
 import { describeError, type Logger } from "./http/logger.ts";
 import type { AuthProvider } from "./ports/auth-provider.ts";
@@ -17,6 +19,7 @@ import type { RunInBackground } from "./ports/background.ts";
 import type { CodeRunner } from "./ports/code-runner.ts";
 import type { Database } from "./ports/database.ts";
 import type { EmailSender } from "./ports/email-sender.ts";
+import type { FileStorage } from "./ports/file-storage.ts";
 import { createServices, type Services } from "./services/index.ts";
 
 /**
@@ -31,6 +34,7 @@ export function createContainer(environment: Environment, logger: Logger): Servi
       auth: chooseAuthProvider(environment),
       emailSender: chooseEmailSender(environment),
       codeRunner: chooseCodeRunner(environment),
+      fileStorage: chooseFileStorage(environment),
       clock: () => new Date(),
       runInBackground,
     },
@@ -65,6 +69,14 @@ function chooseDatabase(environment: Environment, logger: Logger): Database {
 function chooseAuthProvider({ SUPABASE_URL, SUPABASE_SECRET_KEY }: Environment): AuthProvider {
   if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) return createMemoryAuthProvider();
   return createSupabaseAuthProvider({ url: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY });
+}
+
+/** The private bucket for the CVs. `docs/HANDOVER.md` says how to make it. */
+const bucket = "compilex";
+
+function chooseFileStorage({ SUPABASE_URL, SUPABASE_SECRET_KEY }: Environment): FileStorage {
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) return createMemoryFileStorage();
+  return createSupabaseFileStorage({ url: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY }, bucket);
 }
 
 function chooseEmailSender({ GMAIL_USER, GMAIL_APP_PASSWORD, EMAIL_FOLDER }: Environment): EmailSender {

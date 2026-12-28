@@ -151,4 +151,4 @@ It never changes or deletes what a real account did: no submission, follow, XP, 
 
 ## Deleting an account
 
-One transaction deletes the profile, sessions, drafts, submissions, XP, follows, chats, applications and CV records, and closes the person's jobs. The CV files are removed from storage next. If that step fails, the nightly task tries again. The login itself stays, because other apps may use it.
+One transaction deletes the profile, sessions, drafts, submissions, XP, follows, chats, applications, CV records, companies, jobs and the private copy to practice with. Whoever has applied for one of these jobs keeps the history, with the title and the name of the company. The CV files are removed from storage next. If that step fails, the nightly task tries again. The login itself stays, because other apps may use it.

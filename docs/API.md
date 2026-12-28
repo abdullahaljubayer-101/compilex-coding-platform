@@ -106,11 +106,15 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `GET /me/jobs/:id` | E own | the job with its applications: name, note and CV, never an email address |
 | `POST /me/jobs/:id/close` | E own | |
 | `PATCH /applications/:id/status` | E own job | `in_review`, `interview`, `offer` or `rejected`. Not after the applicant has taken it back |
-| `GET`, `POST /me/cvs`, `DELETE /me/cvs/:id` | L own | PDF, 2 MB. The list always holds the ready sample CV, which cannot be deleted |
+| `GET /me/cvs` | L own | the own files and the ready sample CV, with the number of applications that use each |
+| `POST /me/cvs` | L own | the file itself as `application/pdf`, with its name in `X-File-Name`. At most 2 MB, and its content must be a PDF. 5 files for each person, 2 in the demo |
+| `DELETE /me/cvs/:id` | L own | the employers who have it cannot open it any more either |
+| `POST /me/cvs/:id/link` | L own | a link that works for 60 seconds |
+| `POST /applications/:id/cv-link` | applicant, that job's employer | the same for the CV of an application |
+| `POST /admin/applications/:id/cv-link` | A | the same, and written into the audit log |
+| `GET /cv/:token` | S same person | sends the file as a download. Checks the time, the person, and whether this person may still see it |
 | `POST /jobs/:id/applications` | L | also for sample jobs, where the answers are automatic |
 | `GET /me/applications`, `POST /applications/:id/withdraw` | L own | |
-| `POST /applications/:id/cv-link` | applicant, that job's employer, A | gives a link that works for 60 seconds |
-| `GET /cv/:token` | same person | streams the file and checks the session again |
 
 ## Assistant
 

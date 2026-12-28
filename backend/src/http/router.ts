@@ -1,4 +1,4 @@
-import { Router, type Request, type Response } from "express";
+import express, { Router, type Request, type Response } from "express";
 import { AppError } from "../app-error.ts";
 import {
   isAllowed,
@@ -43,10 +43,12 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
         const token = cookie.read();
         if (token) await sessions.end(token);
       };
+      const file = await readUpload(request, response, route.upload);
       const answer = route.handle({
         body: route.body?.parse(request.body ?? {}),
         query: route.query?.parse(request.query),
         params: request.params as Record<string, string>,
+        file,
         caller,
         visitCookie: visitCookie(request, response),
         async endSession() {
@@ -80,6 +82,27 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
       scope: scopeOf(isActive ? current.user : null),
       current,
     };
+  }
+}
+
+/** The name comes in a header of its own, because it can hold letters that a header normally cannot. */
+export const fileNameHeader = "x-file-name";
+
+async function readUpload(request: Request, response: Response, upload: Route["upload"]) {
+  if (!upload) return { name: "", content: new Uint8Array() };
+  const read = express.raw({ type: upload.type, limit: upload.maxBytes });
+  await new Promise<void>((resolve, reject) => {
+    read(request, response, (error?: unknown) => (error ? reject(error) : resolve()));
+  });
+  const body = request.body as unknown;
+  return { name: decode(request.headers[fileNameHeader]), content: Buffer.isBuffer(body) ? body : new Uint8Array() };
+}
+
+function decode(name: string | string[] | undefined): string {
+  try {
+    return decodeURIComponent(String(name ?? ""));
+  } catch {
+    return "";
   }
 }
 

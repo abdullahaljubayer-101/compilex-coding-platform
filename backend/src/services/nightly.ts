@@ -3,6 +3,7 @@ import type { Database } from "../ports/database.ts";
 import { daysOfMonth } from "../policies/run-budgets.ts";
 import { dayOf, daysLater } from "./days.ts";
 import { removeOldVisits } from "./demo/demo.ts";
+import type { CvService } from "./jobs/cvs.ts";
 import type { PracticeCopies } from "./jobs/practice-copies.ts";
 import type { SampleWorld } from "./sample-world.ts";
 
@@ -18,13 +19,14 @@ interface Dependencies {
   database: Database;
   sampleWorld: SampleWorld;
   practiceCopies: PracticeCopies;
+  cvs: Pick<CvService, "cleanUp">;
   clock: Clock;
 }
 
 const task = "nightly";
 const daysToKeepResults = 30;
 
-export function createNightlyJob({ database, sampleWorld, practiceCopies, clock }: Dependencies): NightlyJob {
+export function createNightlyJob({ database, sampleWorld, practiceCopies, cvs, clock }: Dependencies): NightlyJob {
   const { taskRuns, sessions, challenges, rateLimits, usage, savedResults } = database.repositories;
 
   return {
@@ -38,6 +40,8 @@ export function createNightlyJob({ database, sampleWorld, practiceCopies, clock 
       await practiceCopies.addMissing();
       const removed = {
         visits: await database.transaction((repositories) => removeOldVisits(repositories, now)),
+        // After the visits, because their files can go now. When the storage does not answer, the next night does it.
+        files: await cvs.cleanUp().catch(() => "the storage did not answer"),
         sessions: await sessions.removeExpired(now),
         codes: await challenges.removeExpired(now),
         counters: await rateLimits.deleteExpired(now),

@@ -20,6 +20,8 @@ export interface RouteContext<Body, Query> {
   body: Body;
   query: Query;
   params: Record<string, string>;
+  /** For routes with `upload`. */
+  file: { name: string; content: Uint8Array };
   caller: Caller;
   /** Puts a new session into the cookie and ends the one that was there. */
   readonly startSession: (session: OpenSession) => Promise<void>;
@@ -49,6 +51,8 @@ export interface Route {
   allow: Action | typeof cronJob;
   body?: z.ZodType;
   query?: z.ZodType;
+  /** The body is one file of this type. It is read only after the caller was checked. */
+  upload?: { type: string; maxBytes: number };
   /** The result is the answer as JSON. Without a result, the answer is empty. A `Download` is a file. Events are sent one by one, as lines. */
   handle(context: RouteContext<unknown, unknown>): Answer;
 }
