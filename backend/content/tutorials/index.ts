@@ -1,5 +1,6 @@
+import { cssGridLayout } from "./css-grid-layout.ts";
 import { restApiWithNodeAndExpress } from "./rest-api-with-node-and-express.ts";
 import type { Tutorial } from "./tutorial.ts";
 
 /** The first version of the site had numbers as addresses, and they follow this order. */
-export const tutorials: Tutorial[] = [restApiWithNodeAndExpress];
+export const tutorials: Tutorial[] = [restApiWithNodeAndExpress, cssGridLayout];
