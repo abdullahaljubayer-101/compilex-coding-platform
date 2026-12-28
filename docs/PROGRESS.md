@@ -78,6 +78,7 @@ They stay until their page is rebuilt.
 | 5 hours of judge CPU a month is little: the start of a machine alone takes 3.6 seconds | Limits per person, per IP address and in total, saved results, clear messages |
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
 | About 3 of 100 machines do not get ready, and rarely the second one does not either | Another machine is tried after 15 seconds. When that fails too, the page asks to try again, and the run does not count for the visitor |
+| A Docker machine of the tests can hang on the computers of GitHub. It happened once, on 28 December, with a Java answer that normally takes 3 seconds | The same answer passed 100 of 100 times on another computer, so no limit was changed. The live site does not use Docker. If it happens again, look for the cause |
 | The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
 | Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
