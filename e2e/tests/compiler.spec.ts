@@ -86,6 +86,28 @@ test("the editor has its colors and can be used with the keyboard alone", async 
   await expect(result(page).getByText("Finished")).toBeVisible();
 });
 
+test("the compiler page leads on to the problems, also with the old addresses of its small tasks", async ({ page }, { project }) => {
+  await page.goto("/compiler");
+  const next = page.getByRole("region", { name: "Ready for a real problem?" });
+  await expect(next.getByRole("listitem")).toHaveCount(3);
+  await takeScreenshot(page, `screenshots/compiler-next-${project.name}.png`);
+  await next.getByRole("listitem").first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/practice\/problem\/./);
+  await expect(editor(page)).toBeVisible();
+  await page.goBack();
+  await next.getByRole("link", { name: /^See all \d+ problems$/ }).click();
+  await expect(page).toHaveURL("/practice");
+
+  await page.goto("/compiler/customers-without-orders");
+  await expect(page).toHaveURL("/practice/problem/customers-without-orders");
+  await expect(page.getByRole("heading", { name: "Customers without Orders", level: 1 })).toBeVisible();
+  for (const old of ["sum-of-a-list", "remove-repeats"]) {
+    await page.goto(`/compiler/${old}`);
+    await expect(page).toHaveURL("/practice?difficulty=easy");
+    await expect(page.getByLabel("Difficulty")).toHaveValue("easy");
+  }
+});
+
 test("every language keeps its own code, and Start again can be undone", async ({ page }) => {
   await open(page);
   await write(page, "print('mine')");

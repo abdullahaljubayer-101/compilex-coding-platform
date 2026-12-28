@@ -29,7 +29,7 @@ Part 5a is finished and approved: the problem page and the first 10 problems, wi
 - **Judge:** five languages and SQL in a closed machine that is destroyed after each job, hidden tests, 19 kinds of attacks as tests, limits for time, memory, output and files
 - **Limits for free computing time:** for each person or demo visit, each IP address and everyone, for a day and for 30 days, always below what Vercel gives for free, with the measured 3.6 seconds for the start of each machine
 - **Judge in a real Vercel Sandbox:** tested by the owner of the site on 27 and 28 December 2026. All languages, SQL and every attack passed. The six problems of the first test are fixed, and the second one passed with 106 of 106 tests, with the time limits of the first 10 problems
-- **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and three small tasks with hidden tests
+- **Compiler page:** editor with colors that works with the strict security headers and the keyboard, input and output, a clear message for every way a run can end, and a next step to three fitting problems
 - **First 10 problems:** two for each category, with our own texts, examples, hints and hidden tests. Each one is proven with right, wrong, slow and starter answers in every language it offers
 - **Practice page:** search, filters, four lists (all, recommended, completed, bookmarked), points, and the challenge of the week with a real end time
 - **Problem page:** examples with tables for queries, hints one by one, Run and Submit, drafts in the account for each language, past answers with code and result, people who solved it, related problems

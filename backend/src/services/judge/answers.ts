@@ -8,7 +8,7 @@ import { giveVerdict, jobFor, type Answer } from "./judge.ts";
 import type { ProblemToJudge } from "./problem.ts";
 import type { Runner } from "./quota.ts";
 
-/** Judges an answer to a task or to a problem. The same answer to the same tests uses a machine only once. */
+/** Judges an answer to a problem. The same answer to the same tests uses a machine only once. */
 export interface AnswerJudge {
   /**
    * `examples` runs only the tests that everyone can see. `finish` gets the result before anybody else, also when the

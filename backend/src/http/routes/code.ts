@@ -1,8 +1,8 @@
-import { answerSchema, runCodeSchema } from "@compilex/shared";
+import { runCodeSchema } from "@compilex/shared";
 import type { Services } from "../../services/index.ts";
 import { route, runnerOf } from "../route.ts";
 
-export const codeRoutes = ({ codeRuns, tasks }: Pick<Services, "codeRuns" | "tasks">) => [
+export const codeRoutes = ({ codeRuns }: Pick<Services, "codeRuns">) => [
   route({
     method: "get",
     path: "/compiler/runs-left",
@@ -15,31 +15,5 @@ export const codeRoutes = ({ codeRuns, tasks }: Pick<Services, "codeRuns" | "tas
     allow: "code.run",
     body: runCodeSchema,
     handle: ({ body, caller }) => codeRuns.run(runnerOf(caller), body),
-  }),
-  route({
-    method: "get",
-    path: "/tasks",
-    allow: "tasks.read",
-    handle: () => Promise.resolve(tasks.list()),
-  }),
-  route({
-    method: "get",
-    path: "/tasks/:slug",
-    allow: "tasks.read",
-    handle: async ({ params }) => Promise.resolve(tasks.read(params["slug"] ?? "")),
-  }),
-  route({
-    method: "post",
-    path: "/tasks/:slug/run",
-    allow: "code.run",
-    body: answerSchema,
-    handle: ({ body, params, caller }) => tasks.judge(runnerOf(caller), params["slug"] ?? "", body, "examples"),
-  }),
-  route({
-    method: "post",
-    path: "/tasks/:slug/submit",
-    allow: "code.run",
-    body: answerSchema,
-    handle: ({ body, params, caller }) => tasks.judge(runnerOf(caller), params["slug"] ?? "", body, "all"),
   }),
 ];

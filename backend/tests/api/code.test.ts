@@ -1,19 +1,18 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { jobEventSchema, judgeResultSchema, runResultSchema, taskListSchema, taskSchema } from "@compilex/shared";
+import { jobEventSchema, runResultSchema } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
-import { tasks } from "../../content/tasks/index.ts";
+import { twoSum } from "../../content/problems/two-sum.ts";
 import { limits } from "../../src/policies/limits.ts";
 import { runBudgets } from "../../src/policies/run-budgets.ts";
 import { longestJobCpuMs } from "../../src/policies/run-limits.ts";
 import { RunnerUnavailable } from "../../src/ports/code-runner.ts";
-import { prepareTask } from "../../src/services/judge/prepare.ts";
+import { prepareProblem } from "../../src/services/judge/prepare.ts";
 import { startSite, type Browser } from "../helpers/start-site.ts";
 import { reportOf } from "../helpers/test-code-runner.ts";
 
 const hello = { language: "python", code: "print('Hello')", input: "" };
 const answer = { language: "python", code: "print(6)" };
-const sumTests = prepareTask(tasks[0]!, "only for tests").tests;
-const hiddenTests = sumTests.filter(({ isHidden }) => isHidden);
+const { tests } = prepareProblem(twoSum, "only for tests");
 
 async function start(options: Parameters<typeof startSite>[0] = {}) {
   const site = await startSite(options);
@@ -112,77 +111,36 @@ describe("the compiler page", () => {
   });
 });
 
-describe("a task", () => {
-  it("can be read by everyone, but nobody sees more of the hidden tests than their number", async () => {
-    const { site } = await start();
-    const browser = site.openBrowser();
-    const list = taskListSchema.parse((await browser.get("/tasks")).body);
-    expect(list.tasks.map(({ slug }) => slug)).toEqual(tasks.map(({ slug }) => slug));
-
-    const { body } = await browser.get("/tasks/sum-of-a-list");
-    expect(taskSchema.parse(body)).toEqual(body);
-    expect(body).toMatchObject({ hiddenTests: hiddenTests.length, examples: [{ input: "3\n1 2 3\n", expected: "6\n" }, {}, {}] });
-    for (const { input } of hiddenTests) expect(JSON.stringify(body)).not.toContain(JSON.stringify(input));
-    expect((await browser.get("/tasks/unknown")).status).toBe(404);
-  });
-
-  it("runs only the visible examples with Run, and all tests with Submit", async () => {
+describe("an answer to a problem", () => {
+  it("is accepted only when every test passed", async () => {
     const { judge, signedIn } = await start();
     const browser = await signedIn();
-    judge.answerWith(({ inputs }) => reportOf(inputs.map(() => ({ output: "6" }))));
+    judge.answerWith(() => reportOf(tests.map(({ expected }) => ({ output: expected }))));
+    const { body } = await browser.post("/problems/two-sum/submissions", answer);
+    expect(lastEvent(body)).toMatchObject({ result: { verdict: "accepted", passed: tests.length } });
 
-    const run = lastEvent((await browser.post("/tasks/sum-of-a-list/run", answer)).body);
-    expect(run).toMatchObject({ event: "done", result: { verdict: "wrong_answer", passed: 1, total: 3 } });
-    expect(judge.jobs[0]!.inputs).toEqual(sumTests.slice(0, 3).map(({ input }) => input));
-
-    const submit = lastEvent((await browser.post("/tasks/sum-of-a-list/submit", answer)).body);
-    expect(submit).toMatchObject({ event: "done", result: { verdict: "wrong_answer", passed: 1, total: sumTests.length } });
-    expect(judge.jobs[1]!.inputs).toEqual(sumTests.map(({ input }) => input));
+    judge.answerWith(() => reportOf(tests.map(({ expected }, index) => ({ output: index === 7 ? "0" : expected }))));
+    const { body: almost } = await browser.post("/problems/two-sum/submissions", { ...answer, code: "almost" });
+    expect(lastEvent(almost)).toMatchObject({ result: { verdict: "wrong_answer", passed: tests.length - 1 } });
   });
 
-  it("accepts only when every test passed", async () => {
+  it.each(["run", "submissions"])("is refused by /%s with broken characters, before a machine starts", async (path) => {
     const { judge, signedIn } = await start();
     const browser = await signedIn();
-    const outputs = new Map(sumTests.map(({ input, expected }) => [input, expected]));
-    judge.answerWith(({ inputs }) => reportOf(inputs.map((input) => ({ output: outputs.get(input)! }))));
-    const { body } = await browser.post("/tasks/sum-of-a-list/submit", answer);
-    expect(lastEvent(body)).toMatchObject({ result: { verdict: "accepted", passed: sumTests.length } });
-
-    judge.answerWith(({ inputs }) => reportOf(inputs.map((input, index) => ({ output: index === 9 ? "0" : outputs.get(input)! }))));
-    const { body: almost } = await browser.post("/tasks/sum-of-a-list/submit", { ...answer, code: "almost" });
-    expect(lastEvent(almost)).toMatchObject({ result: { verdict: "wrong_answer", passed: sumTests.length - 1 } });
-  });
-
-  it("never puts anything of a hidden test into an answer, whatever the program prints", async () => {
-    const { judge, signedIn } = await start();
-    // The program prints its input, also as an error, and the runner reports it.
-    judge.answerWith(({ inputs }) => reportOf(inputs.map((input) => ({ output: `secret ${input}`, errors: `secret ${input}` }))));
-    const { body } = await (await signedIn()).post("/tasks/sum-of-a-list/submit", answer);
-
-    const { tests } = judgeResultSchema.parse(lastEvent(body)?.result);
-    expect(tests.filter(({ isHidden }) => isHidden).map(({ details }) => details)).toEqual(hiddenTests.map(() => null));
-    const visible = tests.filter(({ isHidden }) => !isHidden);
-    expect(JSON.stringify(body).split("secret")).toHaveLength(visible.length * 2 + 1);
-    for (const { input } of hiddenTests) expect(JSON.stringify(body)).not.toContain(JSON.stringify(input).slice(1, -1));
-  });
-
-  it.each(["run", "submit"])("refuses broken characters with %s, before a machine starts", async (mode) => {
-    const { judge, signedIn } = await start();
-    const browser = await signedIn();
-    const { status, body } = await browser.post(`/tasks/sum-of-a-list/${mode}`, { ...answer, code: "print(6) # \ud800" });
+    const { status, body } = await browser.post(`/problems/two-sum/${path}`, { ...answer, code: "print(6) # \ud800" });
     expect([status, body.error.fields.code]).toEqual([400, expect.stringContaining("broken character")]);
     expect(judge.jobs).toEqual([]);
     expect(await runsLeft(browser)).toBe(runBudgets.live.each.runsPerDay);
 
     // Whole pairs, like an emoji, are fine.
-    expect((await browser.post(`/tasks/sum-of-a-list/${mode}`, { ...answer, code: "print(6) # \u{1F600}" })).status).toBe(200);
+    expect((await browser.post(`/problems/two-sum/${path}`, { ...answer, code: "print(6) # \u{1F600}" })).status).toBe(200);
   });
 
-  it("refuses a language that it does not offer", async () => {
+  it("is refused in a language that the problem does not offer", async () => {
     const { judge, signedIn } = await start();
     const browser = await signedIn();
-    for (const [slug, language] of [["remove-repeats", "python"], ["customers-without-orders", "javascript"], ["sum-of-a-list", "sql"]]) {
-      const { status, body } = await browser.post(`/tasks/${slug}/submit`, { language, code: "x" });
+    for (const [slug, language] of [["class-name-builder", "python"], ["customers-without-orders", "javascript"], ["two-sum", "sql"]]) {
+      const { status, body } = await browser.post(`/problems/${slug}/submissions`, { language, code: "x" });
       expect([status, body.error.fields]).toEqual([400, { language: "This problem does not offer this language." }]);
     }
     expect(judge.jobs).toEqual([]);
@@ -193,10 +151,11 @@ describe("a saved result", () => {
   it("answers the same code again without a machine and without using anything up", async () => {
     const { judge, signedIn } = await start();
     const [first, second] = [await signedIn(), await signedIn()];
-    const { body: before } = await first.post("/tasks/sum-of-a-list/submit", answer);
-    const { body: after } = await second.post("/tasks/sum-of-a-list/submit", answer);
+    const { body: before } = await first.post("/problems/two-sum/submissions", answer);
+    const { body: after } = await second.post("/problems/two-sum/submissions", answer);
 
-    const result = lastEvent(before)?.result;
+    // Each person gets an entry of their own, with the same result.
+    const result = { ...(lastEvent(before)?.result as object), submissionId: expect.any(String) };
     expect(after).toEqual([{ event: "done", result, isSaved: true, runsLeftToday: runBudgets.live.each.runsPerDay }]);
     expect(judge.jobs).toHaveLength(1);
   });
@@ -204,17 +163,17 @@ describe("a saved result", () => {
   it("is not used for other code, other tests, another language, the demo or after a time limit", async () => {
     const { judge, signedIn, demo } = await start();
     const browser = await signedIn();
-    await browser.post("/tasks/sum-of-a-list/submit", answer);
-    await browser.post("/tasks/sum-of-a-list/run", answer);
-    await browser.post("/tasks/sum-of-a-list/submit", { ...answer, code: `${answer.code} ` });
-    await browser.post("/tasks/sum-of-a-list/submit", { ...answer, language: "javascript" });
-    await (await demo()).post("/tasks/sum-of-a-list/submit", answer);
+    await browser.post("/problems/two-sum/submissions", answer);
+    await browser.post("/problems/two-sum/run", answer);
+    await browser.post("/problems/two-sum/submissions", { ...answer, code: `${answer.code} ` });
+    await browser.post("/problems/two-sum/submissions", { ...answer, language: "javascript" });
+    await (await demo()).post("/problems/two-sum/submissions", answer);
     expect(judge.jobs).toHaveLength(5);
 
     judge.answerWith(() => reportOf([{ outcome: "time_limit" }]));
     const slow = { ...answer, code: "slow" };
-    await browser.post("/tasks/sum-of-a-list/submit", slow);
-    await browser.post("/tasks/sum-of-a-list/submit", slow);
+    await browser.post("/problems/two-sum/submissions", slow);
+    await browser.post("/problems/two-sum/submissions", slow);
     expect(judge.jobs).toHaveLength(7);
   });
 
@@ -223,7 +182,7 @@ describe("a saved result", () => {
     const browser = await signedIn();
     const statuses: number[] = [];
     for (let count = 0; count <= limits.runsPerUser.max; count++) {
-      statuses.push((await browser.post("/tasks/sum-of-a-list/submit", answer)).status);
+      statuses.push((await browser.post("/problems/two-sum/submissions", answer)).status);
     }
     expect(statuses.filter((status) => status === 200)).toHaveLength(limits.runsPerUser.max);
     expect(statuses.at(-1)).toBe(429);
@@ -299,7 +258,7 @@ describe("a machine that does not work", () => {
     const { site, judge, signedIn } = await start();
     const browser = await signedIn();
     judge.answerWith(() => Promise.reject(new RunnerUnavailable("broken", "the inside of the machine")));
-    const { body } = await browser.post("/tasks/sum-of-a-list/submit", answer);
+    const { body } = await browser.post("/problems/two-sum/submissions", answer);
     expect(lastEvent(body)).toMatchObject({ event: "failed", error: { code: "judge_unavailable" } });
     expect(JSON.stringify(body)).not.toContain("the inside of the machine");
     expect(site.log).toMatchObject([{ message: "Request failed", details: { error: { cause: { message: "the inside of the machine" } } } }]);
@@ -307,7 +266,7 @@ describe("a machine that does not work", () => {
 
     // Nothing was saved, so the next try runs again.
     judge.answerWith(({ inputs }) => reportOf(inputs.map(() => ({ output: "6" }))));
-    expect(lastEvent((await browser.post("/tasks/sum-of-a-list/submit", answer)).body)).toMatchObject({ event: "done", isSaved: false });
+    expect(lastEvent((await browser.post("/problems/two-sum/submissions", answer)).body)).toMatchObject({ event: "done", isSaved: false });
   });
 
   it("frees the place also after an error that nobody expected", async () => {

@@ -53,7 +53,7 @@ export const runCodeSchema = z.object({
 });
 export type RunCode = z.input<typeof runCodeSchema>;
 
-/** An answer to a task. */
+/** An answer to a problem. */
 export const answerSchema = z.object({
   language: z.enum([...languages, "sql"], "Choose one of the languages"),
   code: codeInputSchema,
@@ -128,21 +128,3 @@ export type JobEvent<Result> =
   | { event: "done"; result: Result; isSaved: boolean; runsLeftToday: number };
 
 export const runsLeftSchema = z.object({ runsLeftToday: z.number() });
-
-export const taskListSchema = z.object({
-  tasks: z.array(z.object({ slug: z.string(), title: z.string(), languages: z.array(answerSchema.shape.language) })),
-});
-export type TaskList = z.infer<typeof taskListSchema>;
-
-export const taskSchema = z.object({
-  slug: z.string(),
-  title: z.string(),
-  statement: z.array(z.string()),
-  languages: z.array(answerSchema.shape.language),
-  /** The code to begin with, for each language. */
-  starters: z.partialRecord(answerSchema.shape.language, z.string()),
-  examples: z.array(z.object({ input: z.string(), expected: z.string() })),
-  /** Only their number. Nobody gets to see them. */
-  hiddenTests: z.number(),
-});
-export type TaskDetails = z.infer<typeof taskSchema>;

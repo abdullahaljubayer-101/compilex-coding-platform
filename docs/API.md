@@ -48,7 +48,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `GET /problems` | P | all problems with the marks of the reader, the recommended ones, the challenge of the week, solved problems and points |
 | `GET /problems/:slug` | P | everything for the page. Of the hidden tests only their number |
 | `POST /problems/:slug/run` | L, A | the visible examples. Events. Nothing is stored |
-| `POST /problems/:slug/submissions` | L, A | all tests. Events. The answer is stored, and the result says how many points it brought |
+| `POST /problems/:slug/submissions` | L, A | all tests. Events. The answer is stored, and the result says how many points it brought. A saved result needs no machine |
 | `GET /problems/:slug/submissions` | S own | the last 20, without the code |
 | `GET /submissions/:id` | S own | with the code and the result. `not_found` for the answer of somebody else, also for admins |
 | `GET /problems/:slug/drafts` | S own | the newest first |
@@ -56,9 +56,6 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `PUT`, `DELETE /bookmarks/problem/:slug` | S own | doing it twice changes nothing |
 | `POST /compiler/run` | S | any program with its input. Events, see below |
 | `GET /compiler/runs-left` | S own | how many runs are left today |
-| `GET /tasks`, `GET /tasks/:slug` | P | the three small tasks of the compiler page. Of the hidden tests only their number |
-| `POST /tasks/:slug/run` | S | the visible examples. Events |
-| `POST /tasks/:slug/submit` | S | all tests. Events. A saved result needs no machine |
 
 ### Events
 

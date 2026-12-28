@@ -87,10 +87,11 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Change password, two-step, other devices, delete account (shown, explained) | all | `/settings` | 3 | yes |
 | Edit profile | all | `/settings` | 3 | yes |
 | Run code in JavaScript, Python, Java, C, C++ with input | all | `/compiler` | 4 | yes |
-| Three small tasks: run the examples, submit with hidden tests | all | `/compiler/:slug` | 4 | yes |
+| Next step to three fitting problems and to the practice page | all | `/compiler` | 5b | yes |
 | Search, filters, four tabs, bookmarks | learner | `/practice` | 5a | yes |
 | Run and submit, all results, hints, related problems | learner | `/practice/problem/:slug` | 5a | yes |
-| SQL, backend and frontend problems | learner | `/practice/problem/:slug` | 5a, all 30 in 5b | yes, the first 10 |
+| SQL, backend and frontend problems | learner | `/practice/problem/:slug` | 5a, all 30 in 5b | yes |
+| "Go to the editor" on small screens | learner | `/practice/problem/:slug` | 5b | yes |
 | Saved drafts, past submissions | learner | `/practice/problem/:slug` | 5a | yes |
 | Weekly challenge with bonus | learner | `/practice` | 5a | yes |
 | XP, level, streak, badges | learner | `/people/:username` | 6 | |

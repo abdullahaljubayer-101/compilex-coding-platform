@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { ApiError } from "@/api/client";
 import { ScrollToTop } from "@/app/ScrollToTop";
 import { Toaster } from "@/components/ui/toaster";
@@ -11,7 +11,6 @@ import WelcomePage from "@/features/auth/WelcomePage";
 import AdminUsersPage from "@/features/people/AdminUsersPage";
 import ProfilePage from "@/features/people/ProfilePage";
 import CompilerPage from "@/features/compiler/CompilerPage";
-import TaskPage from "@/features/compiler/TaskPage";
 import PracticePage from "@/features/practice/PracticePage";
 import ProblemPage from "@/features/practice/ProblemPage";
 import SettingsPage from "@/features/settings/SettingsPage";
@@ -43,7 +42,10 @@ const App = () => (
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/practice/problem/:slug" element={<ProblemPage />} />
         <Route path="/compiler" element={<CompilerPage />} />
-        <Route path="/compiler/:slug" element={<TaskPage />} />
+        {/* Three small tasks had these addresses. One of them became a real problem, the others were the first steps. */}
+        <Route path="/compiler/customers-without-orders" element={<Navigate to="/practice/problem/customers-without-orders" replace />} />
+        <Route path="/compiler/sum-of-a-list" element={<Navigate to="/practice?difficulty=easy" replace />} />
+        <Route path="/compiler/remove-repeats" element={<Navigate to="/practice?difficulty=easy" replace />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/sign-in" element={<SignInPage />} />

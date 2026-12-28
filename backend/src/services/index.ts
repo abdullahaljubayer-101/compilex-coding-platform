@@ -16,7 +16,6 @@ import { createDemoService, type DemoService } from "./demo/demo.ts";
 import { createCodeRunService, type CodeRunService } from "./judge/code-runs.ts";
 import { createQuota } from "./judge/quota.ts";
 import { createAnswerJudge } from "./judge/answers.ts";
-import { createTaskService, type TaskService } from "./judge/tasks.ts";
 import { createNightlyJob, type NightlyJob } from "./nightly.ts";
 import { createHealthService, type HealthService } from "./health.ts";
 import { createLimiter } from "./limiter.ts";
@@ -65,7 +64,6 @@ export interface Services {
   sampleWorld: SampleWorld;
   demo: DemoService;
   codeRuns: CodeRunService;
-  tasks: TaskService;
   practice: PracticeService;
   solutions: SolutionService;
   ownWork: OwnWorkService;
@@ -119,7 +117,6 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     sampleWorld,
     demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog) }),
     codeRuns,
-    tasks: createTaskService(answers, settings.testSeed),
     practice: createPracticeService({ catalog, weekly, repositories, clock }),
     solutions: createSolutionService({ catalog, weekly, answers, database, secrets, clock }),
     ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),
