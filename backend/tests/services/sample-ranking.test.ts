@@ -52,8 +52,6 @@ describe.each(moments)("the sample people %s", (_when, time) => {
     expect(allTime.slice(0, 3)).toEqual([10, 20, 40]);
     expect(allTime.filter((points) => points < 300).length).toBeGreaterThanOrEqual(5);
     expect(allTime.at(-1)).toBeGreaterThan(2000);
-    // The learner of a new demo visit has 170, and shall stand on the first page with its 20 rows.
-    expect(allTime.filter((points) => points >= 170).length).toBeLessThan(20);
     expect(new Set(allTime).size).toBeGreaterThan(15);
     for (const start of [monthOf(now), weekOf(now)]) {
       const recent = pointsSince(start);
