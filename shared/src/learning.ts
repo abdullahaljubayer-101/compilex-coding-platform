@@ -13,7 +13,7 @@ export const courseLevelNames: Record<CourseLevel, string> = {
   advanced: "Advanced",
 };
 
-export const exampleLanguages = ["python", "typescript", "tsx"] as const;
+export const exampleLanguages = ["python", "typescript", "tsx", "html", "css"] as const;
 export const exampleLanguageSchema = z.enum(exampleLanguages);
 export type ExampleLanguage = z.infer<typeof exampleLanguageSchema>;
 
@@ -21,6 +21,8 @@ export const exampleLanguageNames: Record<ExampleLanguage, string> = {
   python: "Python",
   typescript: "TypeScript",
   tsx: "React",
+  html: "HTML",
+  css: "CSS",
 };
 
 /** What the visualizer can show. */
@@ -46,7 +48,6 @@ export const courseSummarySchema = named.extend({
   level: courseLevelSchema,
   tags: z.array(z.string()),
   summary: z.string(),
-  /** 0 as long as nobody has written them. Then the course has only a page that says so. */
   lessons: z.number(),
   /** For all lessons together. */
   minutes: z.number(),
@@ -96,7 +97,7 @@ const passedSchema = z.object({ on: z.iso.date(), isSample: z.boolean() }).nulla
 export const courseSchema = courseSummarySchema.extend({
   goals: z.array(z.string()),
   plan: z.array(named.extend({ summary: z.string(), minutes: z.number(), passed: passedSchema })),
-  /** Where to begin or to go on in this course. Null when it is finished or not ready. */
+  /** Where to begin or to go on in this course. Null when it is finished. */
   next: nextLessonSchema.nullable(),
   paths: z.array(named),
   lastLearners: z.array(
@@ -125,12 +126,30 @@ export type PlayStep = z.infer<typeof playStepSchema>;
 const codeExampleSchema = z.object({
   language: exampleLanguageSchema,
   code: z.string(),
-  /** One of three: what the program prints, the message about its mistake, or what a component shows. */
+  /** One of three: what the program prints, the message about its mistake, or what a component shows. HTML and CSS have none. */
   prints: z.string().optional(),
   fails: z.string().optional(),
   shows: z.array(playStepSchema).optional(),
 });
 export type CodeExample = z.infer<typeof codeExampleSchema>;
+
+/** A small page inside of a lesson. */
+const pictureSchema = z.object({
+  verdict: z.enum(["good", "bad"]).optional(),
+  /** For everybody, below the picture. */
+  caption: z.string(),
+  /** What there is to see, for people who cannot see it. */
+  description: z.string(),
+  html: z.string(),
+  css: z.string(),
+  /** It can be used with the mouse and the keyboard. All others are only there to look at. */
+  isLive: z.boolean(),
+});
+export type Picture = z.infer<typeof pictureSchema>;
+
+/** Texts, programs and pictures, in the order of reading. */
+const contentSchema = z.array(z.union([z.string(), codeExampleSchema, z.object({ pictures: z.array(pictureSchema) })]));
+export type Content = z.infer<typeof contentSchema>;
 
 const questionSchema = z.object({
   prompt: z.string(),
@@ -146,7 +165,7 @@ export const lessonSchema = named.extend({
   /** How many lessons the course has. */
   of: z.number(),
   minutes: z.number(),
-  sections: z.array(z.object({ title: z.string(), content: z.array(z.union([z.string(), codeExampleSchema])) })),
+  sections: z.array(z.object({ title: z.string(), content: contentSchema })),
   quiz: z.array(questionSchema),
   /** Problems that ask for what the lesson has shown. */
   practice: z.array(named.extend({ difficulty: difficultySchema })),

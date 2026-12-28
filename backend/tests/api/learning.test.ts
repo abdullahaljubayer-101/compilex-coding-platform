@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { courses, paths, tutorials } from "../../content/courses/index.ts";
 import { limits } from "../../src/policies/limits.ts";
 import { dayOf } from "../../src/services/days.ts";
-import { almostRight, answer, courseOf, learningOf, lessonOf, python, ready, rightAnswers, typescript } from "../helpers/learning.ts";
+import { almostRight, answer, courseOf, learningOf, lessonOf, python, rightAnswers, typescript } from "../helpers/learning.ts";
 import { standingOf, startPracticeSite, submit } from "../helpers/solving.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
@@ -23,7 +23,7 @@ describe("the learning pages", () => {
     expect(seen.next).toBeNull();
     for (const course of seen.courses) {
       expect(course).toMatchObject({ passed: 0, isEnrolled: false, isSaved: false });
-      expect(course.minutes > 0).toBe(course.lessons > 0);
+      expect(course.minutes).toBeGreaterThan(0);
       const details = await courseOf(site.openBrowser(), course.slug);
       expect(details.plan).toHaveLength(course.lessons);
       expect(details.plan.reduce((sum, { minutes }) => sum + minutes, 0)).toBe(course.minutes);
@@ -61,7 +61,7 @@ describe("the learning pages", () => {
 
 describe("the right answers", () => {
   /** Every explanation, and the names of the two fields that only the server knows. */
-  const secrets = ready.flatMap(({ lessons }) => lessons.flatMap(({ quiz }) => quiz.flatMap(({ options }) => options.map(({ why }) => why))));
+  const secrets = courses.flatMap(({ lessons }) => lessons.flatMap(({ quiz }) => quiz.flatMap(({ options }) => options.map(({ why }) => why))));
   const expectNoSecret = (body: unknown) => {
     const text = JSON.stringify(body);
     expect(text).not.toMatch(/"(isRight|why)"/);
@@ -74,7 +74,7 @@ describe("the right answers", () => {
     await answer(passed, python.slug, first);
     for (const browser of [site.openBrowser(), passed, await signedIn({ role: "admin" }), await demo("admin")]) {
       expectNoSecret((await browser.get("/learning")).body);
-      for (const { slug, lessons } of ready) {
+      for (const { slug, lessons } of courses) {
         expectNoSecret((await browser.get(`/courses/${slug}`)).body);
         for (const lesson of lessons) expectNoSecret((await browser.get(`/courses/${slug}/lessons/${lesson.slug}`)).body);
       }
@@ -215,13 +215,14 @@ describe("starting, continuing and saving", () => {
     expect((await learningOf(browser)).next?.course.slug).toBe(typescript.slug);
   });
 
-  it("follows the order of a path, and passes over courses that are not ready", async () => {
+  it("follows the order of a path", async () => {
     const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
     expect((await put(browser, "/enrollments/path/back-end-developer")).status).toBe(204);
     expect((await learningOf(browser)).paths.filter(({ isEnrolled }) => isEnrolled).map(({ slug }) => slug)).toEqual(["back-end-developer"]);
     const { courses: steps } = paths.find(({ slug }) => slug === "back-end-developer")!;
-    for (const { slug, lessons } of ready.filter((course) => steps.includes(course.slug))) {
+    expect(steps).toHaveLength(3);
+    for (const { slug, lessons } of steps.map((step) => courses.find((course) => course.slug === step)!)) {
       expect((await learningOf(browser)).next?.course.slug).toBe(slug);
       for (const lesson of lessons) await answer(browser, slug, lesson.slug);
     }
@@ -239,23 +240,22 @@ describe("starting, continuing and saving", () => {
     expect(await summaryOf(browser, python.slug)).toMatchObject({ isEnrolled: false, passed: 1 });
   });
 
-  it("does not start a course without lessons, but saves it for later", async () => {
+  it("saves a course for later without starting it", async () => {
     const { signedIn } = await startPracticeSite();
     const browser = await signedIn();
-    const { slug } = courses.find(({ lessons }) => lessons.length === 0)!;
-    const refused = await put(browser, `/enrollments/course/${slug}`);
-    expect([refused.status, refused.body.error.message]).toEqual([400, "This course is not ready yet. You can save it for later."]);
-    expect((await put(browser, `/bookmarks/course/${slug}`)).status).toBe(204);
-    expect((await summaryOf(browser, slug)).isSaved).toBe(true);
-    expect((await browser.delete(`/bookmarks/course/${slug}`)).status).toBe(204);
-    expect((await summaryOf(browser, slug)).isSaved).toBe(false);
+    for (const { slug } of courses) {
+      expect((await put(browser, `/bookmarks/course/${slug}`)).status).toBe(204);
+      expect(await summaryOf(browser, slug)).toMatchObject({ isSaved: true, isEnrolled: false });
+    }
+    expect((await browser.delete(`/bookmarks/course/${python.slug}`)).status).toBe(204);
+    expect((await summaryOf(browser, python.slug)).isSaved).toBe(false);
   });
 });
 
 describe("the first look", () => {
   it("shows sample people at work, and marks each of them", async () => {
     const { site } = await startPracticeSite();
-    for (const { slug } of ready) {
+    for (const { slug } of courses) {
       const { learners, lastLearners } = await courseOf(site.openBrowser(), slug);
       expect(learners).toBeGreaterThanOrEqual(5);
       expect(lastLearners).toHaveLength(5);

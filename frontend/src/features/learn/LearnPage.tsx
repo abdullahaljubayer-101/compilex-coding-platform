@@ -48,7 +48,6 @@ function Library({ learning }: { learning: Learning }) {
   const tab = tabs.find(({ id }) => id === params.get("tab"))?.id ?? "paths";
   const open = (id: Tab) => setParams(id === "paths" ? {} : { tab: id }, { replace: true, preventScrollReset: true });
   const { paths, courses, tutorials } = learning;
-  const ready = courses.filter(({ lessons }) => lessons > 0).length;
 
   return (
     <section aria-labelledby="library" className="space-y-6">
@@ -69,7 +68,7 @@ function Library({ learning }: { learning: Learning }) {
       {tab === "courses" && (
         <>
           <Note>
-            {ready} of {courses.length} courses are ready. The others are not written yet.{" "}
+            {courses.length} courses with {courses.reduce((sum, { lessons }) => sum + lessons, 0)} lessons. You can take them in any order.{" "}
             <span className="inline-flex flex-wrap items-center gap-2">
               <SampleBadge /> Sample people are part of the number of learners.
             </span>

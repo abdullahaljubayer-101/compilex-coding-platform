@@ -9,10 +9,9 @@ import { library } from "./library.ts";
 const day = 24 * 60 * 60_000;
 /** Whoever has solved less than this has no lessons either, so the lowest totals on the leaderboard stay as low as they are. */
 const solvedBeforeLearning = 4;
-/** These parts of the others take courses, and follow a whole path. */
-const learners = 0.8;
+/** All others take courses. This part of them follows a whole path. */
 const followers = 0.4;
-/** Where their courses stand in the list, seen from the first one. Everybody takes two or three. */
+/** Where their courses stand in the list, seen from the first one. */
 const courseSteps = [0, 1, 3];
 /** How many lessons they have passed, one after the other. So every course has people at the start, in the middle and at the end. */
 const progress = [5, 3, 1, 4, 2, 5, 0];
@@ -28,7 +27,7 @@ interface SampleLearning {
  * middle, and some have finished. Like everything about them, it follows only from their names and the date.
  */
 export function describeSampleLearning(people: NewUser[], submissions: Submission[], now: Date): SampleLearning {
-  const courses = library.courses.filter(({ lessons }) => lessons.length > 0);
+  const { courses } = library;
   const learning: SampleLearning = { enrollments: [], passed: [], xp: [] };
 
   function take(person: NewUser, courseSlug: string, startedAt: Date, times: Date[]): void {
@@ -52,11 +51,11 @@ export function describeSampleLearning(people: NewUser[], submissions: Submissio
       continue;
     }
     const solved = submissions.filter((submission) => submission.userId === userId).length;
-    if (solved < solvedBeforeLearning || chance(username, "learns") > learners) continue;
+    if (solved < solvedBeforeLearning) continue;
 
     const activeTime = Math.min(historyDays * day, now.getTime() - createdAt.getTime());
-    const wantedCourses = courseSteps.slice(0, chance(username, "courses") < 0.5 ? 2 : 3).map((step) => courses[(index + step) % courses.length]!);
-    const started = [...new Set(wantedCourses)].map(({ slug, lessons }, place) => {
+    const started = courseSteps.map((step, place) => {
+      const { slug, lessons } = courses[(index + step) % courses.length]!;
       const startedAt = now.getTime() - (0.1 + 0.9 * chance(username, slug, "start")) * activeTime;
       const wanted = Math.min(lessons.length, progress[(Math.floor(index / courses.length) + 2 * place) % progress.length]!);
       // From the start until now, and never two at the same time.

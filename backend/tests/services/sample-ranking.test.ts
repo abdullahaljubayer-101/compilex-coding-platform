@@ -116,9 +116,9 @@ describe.each(moments)("the sample people %s", (_when, time) => {
     }
     for (const { slug, lessons } of library.courses) {
       const counts = lengths.get(slug) ?? [];
-      if (lessons.length === 0) expect(counts).toEqual([]);
-      else expect([Math.min(...counts) < 3, counts.some((count) => count === 3 || count === 4), Math.max(...counts)]).toEqual([true, true, 5]);
-      expect(counts.length >= 6).toBe(lessons.length > 0);
+      expect(lessons).toHaveLength(5);
+      expect([Math.min(...counts) < 3, counts.some((count) => count === 3 || count === 4), Math.max(...counts)]).toEqual([true, true, 5]);
+      expect(counts.length).toBeGreaterThanOrEqual(6);
     }
     // Every quiz has its points and every point its quiz.
     const quizzes = xp.filter(({ reason }) => reason === "lesson_quiz").map(({ userId, ref }) => `${userId} ${ref}`);

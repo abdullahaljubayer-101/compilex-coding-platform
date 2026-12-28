@@ -110,10 +110,4 @@ describe("a finished course", () => {
     const another = { course: "typescript-fundamentals", lesson: "generics", passedAt: new Date(2027, 0, 9) };
     expect(library.finished([...passed, another])).toEqual([{ slug: python.slug, finishedAt: passed.at(-1)!.passedAt }]);
   });
-
-  it("is never one that nobody has written yet", () => {
-    const empty = library.courses.filter(({ lessons }) => lessons.length === 0);
-    const invented = empty.map(({ slug }) => ({ course: slug, lesson: "one", passedAt: new Date() }));
-    expect(library.finished(invented)).toEqual([]);
-  });
 });

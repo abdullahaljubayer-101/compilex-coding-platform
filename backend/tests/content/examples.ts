@@ -1,12 +1,17 @@
 import type { ExampleLanguage } from "@compilex/shared";
 import { expect } from "vitest";
-import type { CodeExample, Lesson, Question } from "../../content/courses/course.ts";
+import type { CodeExample, Lesson, Picture, Question } from "../../content/courses/course.ts";
 import { courses } from "../../content/courses/index.ts";
 
 export const lessons = courses.flatMap((course) => course.lessons.map((lesson) => ({ course, lesson, name: `${course.slug}/${lesson.slug}` })));
 
-export const examplesOf = ({ sections }: Lesson): CodeExample[] =>
-  sections.flatMap(({ content }) => content.filter((part) => typeof part !== "string"));
+const partsOf = ({ sections }: Lesson) => sections.flatMap(({ content }) => content);
+
+export const examplesOf = (lesson: Lesson): CodeExample[] =>
+  partsOf(lesson).filter((part) => typeof part === "object" && "code" in part);
+
+export const picturesOf = (lesson: Lesson): Picture[] =>
+  partsOf(lesson).flatMap((part) => (typeof part === "object" && "pictures" in part ? part.pictures : []));
 
 /** Everything in the lessons that is code in this language: what the texts show, and what the questions ask about. */
 export function codeIn<L extends ExampleLanguage>(language: L) {

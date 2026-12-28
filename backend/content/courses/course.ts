@@ -11,7 +11,6 @@ export interface Course {
   summary: string;
   /** What somebody can do afterwards. */
   goals: string[];
-  /** Empty as long as nobody has written them. The site then says that the course is not ready. */
   lessons: Lesson[];
 }
 
@@ -35,20 +34,40 @@ export interface Section {
    * Paragraphs and code in the order of reading. Words between backticks are shown as code, "**important**" words
    * are bold, and lines that start with "- " become a list.
    */
-  content: (string | CodeExample)[];
+  content: (string | CodeExample | { pictures: Picture[] })[];
 }
 
 /** A whole little program. A test runs every one of them, so no lesson shows code that does not work. */
-export type CodeExample = Example<"python", { prints: string }> | Example<"typescript", { prints: string }> | ReactExample;
+export type CodeExample = Example<"python", { prints: string }> | Example<"typescript", { prints: string }> | ReactExample | PagePart;
 
 /** The component `App`, and what it shows. The test does the same steps. */
 type ReactExample = Example<"tsx", { shows: PlayStep[] }>;
 
 type Example<L extends ExampleLanguage, Result> = { language: L; code: string } & (Result | Fails);
 
+/** HTML or CSS that also belongs to a picture of the same lesson, where a browser tests it. */
+interface PagePart {
+  language: "html" | "css";
+  code: string;
+}
+
 /** The last line of what Python says, or what the TypeScript compiler says. */
 interface Fails {
   fails: string;
+}
+
+/** A small page that the reader sees. In the styles, `.page` is the page itself. */
+export interface Picture {
+  verdict?: "good" | "bad";
+  caption: string;
+  /** What there is to see, for people who cannot see it. */
+  description: string;
+  html: string;
+  css: string;
+  /** It works with the mouse and the keyboard. Only for pages on which everything does something. */
+  isLive?: true;
+  /** The rule of the accessibility checker axe that a bad example breaks. A test looks if it really does. */
+  breaks?: string;
 }
 
 export interface Question {

@@ -2,8 +2,7 @@ import { courseSchema, learningSchema, lessonSchema, quizResultSchema, type Quiz
 import { courses } from "../../content/courses/index.ts";
 import type { Browser } from "./start-site.ts";
 
-export const ready = courses.filter(({ lessons }) => lessons.length > 0);
-export const [python, typescript] = ready as [(typeof ready)[number], (typeof ready)[number]];
+export const [python, typescript] = courses as [(typeof courses)[number], (typeof courses)[number]];
 
 const quizOf = (course: string, lesson: string) =>
   courses.find(({ slug }) => slug === course)!.lessons.find(({ slug }) => slug === lesson)!.quiz;

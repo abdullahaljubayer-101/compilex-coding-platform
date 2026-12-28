@@ -208,7 +208,7 @@ test("whatever is not written yet says so, and no link ends on a page that does 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText(/^Loading/)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /does not exist/ })).toHaveCount(0);
-    const isPlanned = tutorials.some(({ slug }) => link.endsWith(slug)) || courses.some(({ slug, lessons }) => link.endsWith(slug) && lessons.length === 0);
+    const isPlanned = tutorials.some(({ slug }) => link.endsWith(slug));
     if (isPlanned) await expect(page.getByText(/^Nobody has written/)).toBeVisible();
   }
 
@@ -232,7 +232,7 @@ test("the pages of a learner fit every screen and have no accessibility problem"
   }
 });
 
-for (const course of courses.filter(({ lessons }) => lessons.length > 0)) {
+for (const course of courses) {
   test(`every lesson of ${course.title} fits every screen and has no accessibility problem`, async ({ page }, { project }) => {
     test.skip(project.name === "phone", "It sets the sizes itself");
     await enterDemo(page, "Learner");

@@ -4,23 +4,16 @@ import { dataStructuresAndAlgorithms } from "./data-structures-and-algorithms/in
 import { introductionToPython } from "./introduction-to-python/index.ts";
 import { machineLearningBasics } from "./machine-learning-basics/index.ts";
 import { typescriptFundamentals } from "./typescript-fundamentals/index.ts";
+import { uiUxDesignPrinciples } from "./ui-ux-design-principles/index.ts";
 
-/** The ones that are ready stand first. */
+/** From the easy ones to the hard ones. */
 export const courses: Course[] = [
   introductionToPython,
   typescriptFundamentals,
+  uiUxDesignPrinciples,
   dataStructuresAndAlgorithms,
   advancedReactPatterns,
   machineLearningBasics,
-  {
-    slug: "ui-ux-design-principles",
-    title: "UI/UX Design Principles",
-    level: "beginner",
-    tags: ["Design", "Frontend"],
-    summary: "Make pages that people understand at once, with contrast, space, clear words and honest buttons.",
-    goals: [],
-    lessons: [],
-  },
 ];
 
 export const paths: Path[] = [

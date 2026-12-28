@@ -1,5 +1,5 @@
 import type { CourseSummary, PathSummary } from "@compilex/shared";
-import { CircleCheck, CircleDashed, Hammer } from "lucide-react";
+import { CircleCheck, CircleDashed } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { messageOf } from "@/api/client";
 import { useEnroll } from "@/api/learning";
@@ -15,10 +15,9 @@ import { LevelLabel } from "./labels";
 export function PathCard({ path, courses }: { path: PathSummary; courses: CourseSummary[] }) {
   const { slug, title, level, summary, isEnrolled } = path;
   const steps = path.courses.flatMap((wanted) => courses.find((course) => course.slug === wanted) ?? []);
-  const ready = steps.filter(({ lessons }) => lessons > 0);
-  const lessons = ready.reduce((sum, course) => sum + course.lessons, 0);
-  const passed = ready.reduce((sum, course) => sum + course.passed, 0);
-  const next = ready.find((course) => course.passed < course.lessons);
+  const lessons = steps.reduce((sum, course) => sum + course.lessons, 0);
+  const passed = steps.reduce((sum, course) => sum + course.passed, 0);
+  const next = steps.find((course) => course.passed < course.lessons);
 
   return (
     <li className="flex flex-col gap-5 rounded-xl border border-compilex-gray-dark bg-compilex-dark-lighter p-5 sm:p-6">
@@ -32,16 +31,11 @@ export function PathCard({ path, courses }: { path: PathSummary; courses: Course
           <Step key={course.slug} course={course} />
         ))}
       </ol>
-      {ready.length < steps.length && (
-        <p className="text-sm text-muted-foreground">
-          {ready.length} of {count(steps.length, "course")} {ready.length === 1 ? "is" : "are"} ready. The others are not written yet.
-        </p>
-      )}
       {passed > 0 && (
         <div className="space-y-2">
           <Meter part={passed / lessons} />
           <p className="text-sm text-gray-300">
-            {passed} of the {lessons} ready lessons passed
+            {passed} of {count(lessons, "lesson")} passed
           </p>
         </div>
       )}
@@ -52,11 +46,9 @@ export function PathCard({ path, courses }: { path: PathSummary; courses: Course
 
 function Step({ course: { slug, title, lessons, passed } }: { course: CourseSummary }) {
   const [Icon, state] =
-    lessons === 0
-      ? [Hammer, "Not ready yet"]
-      : passed === lessons
-        ? [CircleCheck, "Finished"]
-        : [CircleDashed, passed > 0 ? `${passed} of ${lessons} lessons passed` : count(lessons, "lesson")];
+    passed === lessons
+      ? [CircleCheck, "Finished"]
+      : [CircleDashed, passed > 0 ? `${passed} of ${lessons} lessons passed` : count(lessons, "lesson")];
   return (
     <li className="flex gap-3">
       <Icon className={state === "Finished" ? "mt-0.5 size-5 shrink-0 text-emerald-400" : "mt-0.5 size-5 shrink-0 text-gray-400"} aria-hidden />
@@ -101,7 +93,7 @@ function Actions({ slug, title, isEnrolled, next }: ActionsProps) {
                 </Link>
               </Button>
             ) : (
-              <p className="text-sm text-emerald-300">You have finished everything that is ready.</p>
+              <p className="text-sm text-emerald-300">You have finished this path.</p>
             )}
             <TextButton className="text-sm" onClick={() => !enroll.isPending && enroll.mutate(false)}>
               Leave this path

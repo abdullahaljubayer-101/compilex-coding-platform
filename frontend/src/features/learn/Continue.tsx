@@ -12,11 +12,10 @@ import { count, lessonPath } from "./describe";
 /** The next step for whoever looks at the page. Nobody sees an empty box here. */
 export function Continue({ learning: { courses, next } }: { learning: Learning }) {
   const { user } = useMe();
-  const ready = courses.filter(({ lessons }) => lessons > 0);
-  const lessons = ready.reduce((sum, course) => sum + course.lessons, 0);
-  const passed = ready.reduce((sum, course) => sum + course.passed, 0);
+  const lessons = courses.reduce((sum, course) => sum + course.lessons, 0);
+  const passed = courses.reduce((sum, course) => sum + course.passed, 0);
   // Without a started course, the first one that is not finished.
-  const suggested = ready.find((course) => course.passed < course.lessons);
+  const suggested = courses.find((course) => course.passed < course.lessons);
 
   return (
     <Panel aria-labelledby="continue" className="mb-12 grid gap-8 sm:p-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:p-8">
@@ -31,7 +30,7 @@ export function Continue({ learning: { courses, next } }: { learning: Learning }
           </Button>
         </Step>
       ) : (
-        <Step title="You have finished every course" text="The other courses are not written yet. Until they are, use what you know on real problems.">
+        <Step title="You have finished every course" text="Well done! Now use what you know on real problems, or build something with a tutorial.">
           <Button asChild>
             <Link to="/practice?tab=recommended">
               Find a problem <ArrowRight aria-hidden />

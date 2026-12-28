@@ -14,7 +14,7 @@ import { Panel } from "@/components/ui/panel";
 import { formatAgo } from "@/lib/dates";
 import { withNext } from "@/lib/next-path";
 import { count, lessonPath } from "./describe";
-import { LevelLabel, NotReadyLabel, PassedMark, Tags } from "./labels";
+import { LevelLabel, PassedMark, Tags } from "./labels";
 import { NotFoundHere } from "./NotFoundHere";
 import { SaveButton } from "./SaveButton";
 
@@ -38,18 +38,17 @@ export default function CoursePage() {
 }
 
 function Course({ course }: { course: CourseDetails }) {
-  const isReady = course.lessons > 0;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="space-y-6">
         <Panel className="space-y-5">
           <Heading course={course} />
-          {isReady ? <Actions course={course} /> : <NotReady title={course.title} />}
+          <Actions course={course} />
         </Panel>
-        {isReady && <Plan course={course} />}
+        <Plan course={course} />
       </div>
       <div className="space-y-6">
-        {isReady && <Goals goals={course.goals} />}
+        <Goals goals={course.goals} />
         <Learners course={course} />
         <Paths paths={course.paths} />
       </div>
@@ -64,43 +63,24 @@ function Heading({ course }: { course: CourseDetails }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-bold text-balance md:text-3xl">{title}</h1>
-          {lessons > 0 && <p className="text-sm text-muted-foreground">Written by the CompileX Team</p>}
+          <p className="text-sm text-muted-foreground">Written by the CompileX Team</p>
         </div>
         <SaveButton course={course} />
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
         <LevelLabel level={level} />
-        {lessons > 0 ? (
-          <>
-            <span className="flex items-center gap-1.5">
-              <BookOpen className="size-4" aria-hidden /> {count(lessons, "lesson")}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="size-4" aria-hidden /> About {minutes} minutes
-            </span>
-          </>
-        ) : (
-          <NotReadyLabel />
-        )}
+        <span className="flex items-center gap-1.5">
+          <BookOpen className="size-4" aria-hidden /> {count(lessons, "lesson")}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock className="size-4" aria-hidden /> About {minutes} minutes
+        </span>
       </div>
       <p className="leading-7 text-gray-300">{summary}</p>
       <Tags tags={tags} />
     </header>
   );
 }
-
-const NotReady = ({ title }: { title: string }) => {
-  return (
-    <div className="space-y-4 border-t border-compilex-gray-dark pt-5">
-      <p className="leading-7">
-        Nobody has written the lessons of {title} yet, so you cannot start this course. You can save it with the bookmark and look again later.
-      </p>
-      <Button asChild>
-        <Link to="/learn?tab=courses">See the courses that are ready</Link>
-      </Button>
-    </div>
-  );
-};
 
 /** What the reader can do next. It depends on who that is and how far they are. */
 function Actions({ course }: { course: CourseDetails }) {

@@ -8,8 +8,8 @@ const colors = tagHighlighter([
   { tag: [tags.keyword, tags.modifier, tags.operatorKeyword], class: "text-purple-300" },
   { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.function(tags.definition(tags.variableName))], class: "text-blue-300" },
   { tag: [tags.string, tags.special(tags.string), tags.regexp], class: "text-green-300" },
-  { tag: [tags.number, tags.bool, tags.null], class: "text-orange-300" },
-  { tag: [tags.typeName, tags.className, tags.standard(tags.name), tags.attributeName], class: "text-teal-300" },
+  { tag: [tags.number, tags.unit, tags.color, tags.bool, tags.null], class: "text-orange-300" },
+  { tag: [tags.typeName, tags.className, tags.standard(tags.name), tags.attributeName, tags.propertyName], class: "text-teal-300" },
   { tag: tags.tagName, class: "text-blue-300" },
   { tag: [tags.comment, tags.meta], class: "text-gray-400" },
 ]);
@@ -18,6 +18,8 @@ const parsers: Record<ExampleLanguage, () => Promise<LRParser>> = {
   python: async () => (await import("@lezer/python")).parser,
   typescript: async () => (await import("@lezer/javascript")).parser.configure({ dialect: "ts" }),
   tsx: async () => (await import("@lezer/javascript")).parser.configure({ dialect: "ts jsx" }),
+  html: async () => (await import("@lezer/html")).parser,
+  css: async () => (await import("@lezer/css")).parser,
 };
 
 type Piece = { text: string; color: string };
@@ -72,6 +74,7 @@ export function CodeBlock({ code, language, label }: { code: string; language: E
 /** A program of a lesson, with what happens when it runs. */
 export function Example({ example, number }: { example: CodeExample; number: number }) {
   const { language, code, prints, fails, shows } = example;
+  const result = fails ?? prints;
   const says = language === "python" ? "Python stops and says" : "The TypeScript compiler says";
   if (shows) {
     return (
@@ -81,6 +84,7 @@ export function Example({ example, number }: { example: CodeExample; number: num
       </div>
     );
   }
+  if (result === undefined) return <CodeBlock code={code} language={language} label={`Example ${number}`} />;
   return (
     <div className="space-y-2">
       <CodeBlock code={code} language={language} label={`Example ${number}`} />
@@ -92,7 +96,7 @@ export function Example({ example, number }: { example: CodeExample; number: num
           tabIndex={0}
           className="overflow-x-auto rounded-sm text-sm leading-6 whitespace-pre-wrap text-gray-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
         >
-          {fails ?? prints}
+          {result}
         </pre>
       </div>
     </div>

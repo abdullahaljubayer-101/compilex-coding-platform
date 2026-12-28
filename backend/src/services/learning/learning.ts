@@ -1,5 +1,5 @@
-import type { CourseDetails, CourseSummary, Learning, LessonDetails, NextLesson } from "@compilex/shared";
-import type { Course, Lesson } from "../../../content/courses/course.ts";
+import type { Content, CourseDetails, CourseSummary, Learning, LessonDetails, NextLesson } from "@compilex/shared";
+import type { Course, Lesson, Section } from "../../../content/courses/course.ts";
 import { AppError } from "../../app-error.ts";
 import { limits } from "../../policies/limits.ts";
 import type { Clock } from "../../ports/clock.ts";
@@ -95,7 +95,7 @@ export function createLearningService({ catalog, repositories: { learning, bookm
         number: index + 1,
         of: course.lessons.length,
         minutes: library.minutesOf(lesson),
-        sections: lesson.sections,
+        sections: lesson.sections.map(({ title, content }) => ({ title, content: content.map(toPublic) })),
         quiz: lesson.quiz.map(({ prompt, code, options }) => ({
           prompt,
           code: code ? { language: code.language, text: code.text } : null,
@@ -113,9 +113,7 @@ export function createLearningService({ catalog, repositories: { learning, bookm
     },
 
     async setEnrolled(scope, user, type, slug, shouldBeEnrolled) {
-      if (type === "course" && library.findCourse(slug).lessons.length === 0 && shouldBeEnrolled) {
-        throw new AppError("invalid_input", "This course is not ready yet. You can save it for later.");
-      }
+      if (type === "course") library.findCourse(slug);
       if (type === "path" && !library.paths.some((path) => path.slug === slug)) {
         throw new AppError("not_found", "This learning path does not exist.");
       }
@@ -132,6 +130,12 @@ export function createLearningService({ catalog, repositories: { learning, bookm
     },
   };
 }
+
+/** Everything but what only the tests need to know. */
+const toPublic = (part: Section["content"][number]): Content[number] =>
+  typeof part === "object" && "pictures" in part
+    ? { pictures: part.pictures.map(({ breaks: _, isLive = false, ...picture }) => ({ ...picture, isLive })) }
+    : part;
 
 const nameOf = ({ slug, title }: { slug: string; title: string }) => ({ slug, title });
 

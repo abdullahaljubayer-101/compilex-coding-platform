@@ -1,4 +1,4 @@
-import type { Course, Lesson } from "../../../content/courses/course.ts";
+import type { Course, Lesson, Section } from "../../../content/courses/course.ts";
 import { courses, paths, tutorials } from "../../../content/courses/index.ts";
 import { AppError } from "../../app-error.ts";
 import type { PassedLesson } from "../../ports/learning-repository.ts";
@@ -8,6 +8,11 @@ const wordsPerMinute = 100;
 const minutesPerQuestion = 1;
 
 type Passed = Pick<PassedLesson, "course" | "lesson" | "passedAt">;
+
+function wordsOf(part: Section["content"][number]): string[] {
+  if (typeof part === "string") return [part];
+  return "pictures" in part ? part.pictures.map(({ caption }) => caption) : [part.code];
+}
 
 /** All courses, lessons and paths. The lessons hold the right answers, so nothing of them goes out without a selection. */
 export const library = {
@@ -29,7 +34,7 @@ export const library = {
 
   /** How long a lesson takes: our guess from the number of its words, and some time for the quiz. */
   minutesOf({ sections, quiz }: Lesson): number {
-    const texts = sections.flatMap(({ content }) => content.map((part) => (typeof part === "string" ? part : part.code)));
+    const texts = sections.flatMap(({ content }) => content.flatMap(wordsOf));
     const words = texts.join(" ").split(/\s+/).length;
     return Math.round(words / wordsPerMinute) + quiz.length * minutesPerQuestion;
   },
