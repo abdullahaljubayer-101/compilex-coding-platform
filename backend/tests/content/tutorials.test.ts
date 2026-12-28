@@ -1,7 +1,12 @@
+import { execFile } from "node:child_process";
 import { randomInt } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import { problems } from "../../content/problems/index.ts";
 import { tutorials } from "../../content/tutorials/index.ts";
+import type { Program, Step } from "../../content/tutorials/tutorial.ts";
 import { Follower, forReal } from "../helpers/follow.ts";
 import { createPreparedDatabase, testServerUrl } from "../helpers/real-postgres.ts";
 import { expectCleanText } from "./examples.ts";
@@ -32,6 +37,21 @@ describe.each(tutorials)("the tutorial $title", ({ slug, title, summary, result,
   });
 });
 
+const isProgram = (step: Step): step is Program => typeof step === "object" && "language" in step && step.language === "javascript" && !("file" in step);
+
+describe("the small programs between the steps", () => {
+  const programs = tutorials.flatMap(({ slug, sections }) =>
+    sections
+      .flatMap(({ content }) => content.filter((step) => isProgram(step)))
+      .map((step, index) => ({ name: `${slug}, program ${index + 1}`, ...step })),
+  );
+
+  it.each(programs)("print what the text says: $name", async ({ code, prints }) => {
+    const { stdout } = await promisify(execFile)(process.execPath, ["--input-type=module", "--eval", code]);
+    expect(stdout.trimEnd()).toBe(prints);
+  });
+});
+
 describe("somebody who follows the tutorial", () => {
   it.skipIf(!testServerUrl && !forReal)("about the REST API gets a server that keeps books and answers wrong requests", async () => {
     const database = forReal ? null : await createPreparedDatabase(testServerUrl!);
@@ -59,4 +79,12 @@ describe("somebody who follows the tutorial", () => {
       await database?.drop();
     }
   }, 5 * minutes);
+
+  it("about closures gets three tools, and tests that notice a mistake in them", async () => {
+    follower = await Follower.start();
+    await follower.follow(find("javascript-closures"));
+    const tools = await readFile(join(follower.folder, "tools.mjs"), "utf8");
+    await writeFile(join(follower.folder, "tools.mjs"), tools.replace("    clearTimeout(timer);\n", ""));
+    await follower.run({ code: "node --test", prints: "ℹ pass 2\nℹ fail 1" });
+  }, minutes);
 });

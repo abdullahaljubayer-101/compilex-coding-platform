@@ -10,7 +10,7 @@ import { expect, test } from "../test.ts";
 const site = "http://tutorial.test";
 const types: Record<string, string> = { html: "text/html", css: "text/css", js: "text/javascript" };
 
-test.beforeEach(({}, { project }) => test.skip(project.name === "phone", "They set the sizes themselves"));
+test.skip(({ isMobile }) => isMobile, "They set the sizes themselves");
 
 const filesOf = (slug: string) =>
   tutorials.find((tutorial) => tutorial.slug === slug)!.sections.flatMap(({ content }) => content.filter((step) => typeof step === "object" && "file" in step));
