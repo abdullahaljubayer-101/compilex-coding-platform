@@ -11,7 +11,7 @@ import { answer, python } from "../helpers/learning.ts";
 import { createPreparedDatabase, testServerUrl } from "../helpers/real-postgres.ts";
 import { startSite } from "../helpers/start-site.ts";
 import { reportOf } from "../helpers/test-code-runner.ts";
-import { authServerKey, authServerUrl, startGateway } from "../helpers/supabase-auth-server.ts";
+import { testServerKey, authServerUrl, startGateway } from "../helpers/supabase-servers.ts";
 
 /** The other API tests use adapters in memory. This one tells a whole story on a real Postgres and a real login server. */
 describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connection to the database", () => {
@@ -19,7 +19,7 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
   let gateway: Awaited<ReturnType<typeof startGateway>>;
 
   beforeAll(async () => {
-    [prepared, gateway] = await Promise.all([createPreparedDatabase(testServerUrl!), startGateway(authServerUrl!)]);
+    [prepared, gateway] = await Promise.all([createPreparedDatabase(testServerUrl!), startGateway({ auth: authServerUrl })]);
   });
   afterAll(async () => {
     gateway.close();
@@ -31,7 +31,7 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
       createPool({ url: prepared.appUrl, caCertificate: undefined, maxConnections: 1, onIdleError: () => {} }),
     );
     await migrateToLatest(db);
-    const auth = createSupabaseAuthProvider({ url: gateway.url, secretKey: authServerKey });
+    const auth = createSupabaseAuthProvider({ url: gateway.url, secretKey: testServerKey });
     const site = await startSite({ database: createPostgresDatabase(db), auth });
     await site.services.sampleWorld.save();
 

@@ -40,7 +40,7 @@ backend/
     ports/               the interfaces (no outside package is imported here)
     adapters/
       postgres/          repositories, migrations, Postgres-only SQL
-      supabase/          login, later file storage
+      supabase/          login and file storage
       gmail/
       runner/            code sandbox: Docker for a computer, Vercel Sandbox live
       ai/                one file per provider

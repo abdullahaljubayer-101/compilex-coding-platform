@@ -5,8 +5,11 @@ import type { AddressInfo } from "node:net";
 /** Address of the login server from `tests/auth-server`. Without it, its tests are skipped. */
 export const authServerUrl = process.env["TEST_AUTH_URL"];
 
-/** The secret stands in `tests/auth-server/compose.yaml` and opens nothing but that server. */
-export const authServerKey = signToken("only-for-tests-on-this-computer-0123456789");
+/** Address of the file server from the same place. */
+export const storageServerUrl = process.env["TEST_STORAGE_URL"];
+
+/** The secret stands in `tests/auth-server/compose.yaml` and opens nothing but these servers. */
+export const testServerKey = signToken("only-for-tests-on-this-computer-0123456789");
 
 function signToken(secret: string): string {
   const encode = (part: object) => Buffer.from(JSON.stringify(part)).toString("base64url");
@@ -15,11 +18,11 @@ function signToken(secret: string): string {
   return `${content}.${createHmac("sha256", secret).update(content).digest("base64url")}`;
 }
 
-/** In a Supabase project the login server answers below /auth/v1. This small gateway does the same. */
-export async function startGateway(target: string) {
+/** In a Supabase project, all servers answer at one address, each below a path of its own. This small gateway does the same. */
+export async function startGateway(targets: { auth?: string | undefined; storage?: string | undefined }) {
   const server = createServer((incoming, answer) => {
-    const path = incoming.url!.replace(/^\/auth\/v1/, "");
-    const forwarded = request(target + path, { method: incoming.method, headers: incoming.headers }, (reply) => {
+    const [, name, rest] = incoming.url!.match(/^\/(auth|storage)\/v1(.*)$/)!;
+    const forwarded = request(targets[name as "auth" | "storage"]! + rest, { method: incoming.method, headers: incoming.headers }, (reply) => {
       answer.writeHead(reply.statusCode!, reply.headers);
       reply.pipe(answer);
     });

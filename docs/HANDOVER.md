@@ -29,6 +29,17 @@ All of them belong to the backend. "Where" says where to get the value. Never wr
 
 `DATABASE_MAX_CONNECTIONS` is optional and 1 by default, which is right for Vercel. `PORT` and `EMAIL_FOLDER` are only for a computer. In production the API does not start when something is missing, and names what it misses.
 
+## File storage
+
+CVs live in one bucket of Supabase Storage. Make it once, under Storage, New bucket:
+
+- Name: `compilex`
+- Public bucket: **off**
+- File size limit: 2 MB, allowed MIME types: `application/pdf`
+- Leave versioning off. With it, Supabase would keep files that somebody has deleted.
+
+It needs no policies. The API is the only one that reads it, with `SUPABASE_SECRET_KEY`, and without a policy nobody else can.
+
 ## Commands
 
 They read `backend/.env`.

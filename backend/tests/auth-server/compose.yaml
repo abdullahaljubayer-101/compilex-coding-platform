@@ -1,4 +1,4 @@
-# The login server of Supabase with its own empty database, for the contract tests.
+# The login server and the file server of Supabase with their own empty database, for the contract tests.
 # Everything in here is made up and local. Start it with `npm run auth-server --workspace backend`.
 services:
   database:
@@ -35,3 +35,27 @@ services:
       test: ["CMD", "wget", "--quiet", "--spider", "http://localhost:9999/health"]
       interval: 1s
       retries: 30
+  storage:
+    image: supabase/storage-api:v1.112.51
+    depends_on:
+      database:
+        condition: service_healthy
+    ports: ["9998:5000"]
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@database:5432/postgres
+      # Makes the roles that every Supabase project has.
+      DB_INSTALL_ROLES: "true"
+      AUTH_JWT_SECRET: only-for-tests-on-this-computer-0123456789
+      ANON_KEY: not-used
+      SERVICE_KEY: not-used
+      TENANT_ID: tests
+      REGION: local
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /tmp/files
+      GLOBAL_S3_BUCKET: files
+      FILE_SIZE_LIMIT: "52428800"
+      IMAGE_TRANSFORMATION_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/status').then((answer) => process.exit(answer.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 1s
+      retries: 60

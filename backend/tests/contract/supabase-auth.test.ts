@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSupabaseAuthProvider } from "../../src/adapters/supabase/auth-provider.ts";
-import { authServerKey, authServerUrl, startGateway } from "../helpers/supabase-auth-server.ts";
+import { testServerKey, authServerUrl, startGateway } from "../helpers/supabase-servers.ts";
 import { describeAuthProvider } from "./auth-provider.contract.ts";
 
 describe.skipIf(!authServerUrl)("with a real login server", () => {
@@ -9,14 +9,14 @@ describe.skipIf(!authServerUrl)("with a real login server", () => {
   let otherApp: ReturnType<typeof connectOtherApp>;
 
   beforeAll(async () => {
-    gateway = await startGateway(authServerUrl!);
+    gateway = await startGateway({ auth: authServerUrl });
     otherApp = connectOtherApp();
   });
   afterAll(() => gateway.close());
 
   const connectOtherApp = () =>
-    createClient(gateway.url, authServerKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const createProvider = () => createSupabaseAuthProvider({ url: gateway.url, secretKey: authServerKey });
+    createClient(gateway.url, testServerKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const createProvider = () => createSupabaseAuthProvider({ url: gateway.url, secretKey: testServerKey });
 
   describeAuthProvider("Supabase Auth", async (logins) => {
     for (const { email, password, isConfirmed } of logins) {
