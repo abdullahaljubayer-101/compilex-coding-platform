@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { ApiError } from "@/api/client";
+import { LazyPage } from "@/app/LazyPage";
 import { ScrollToTop } from "@/app/ScrollToTop";
 import { Toaster } from "@/components/ui/toaster";
 import ForgotPage from "@/features/auth/ForgotPage";
@@ -19,8 +21,12 @@ import { DemoBar } from "@/features/demo/DemoBar";
 import DemoPage from "@/features/demo/DemoPage";
 import Index from "./pages/Index";
 import Jobs from "./pages/Jobs";
-import Learn from "./pages/Learn";
 import NotFound from "./pages/NotFound";
+
+const LearnPage = lazy(() => import("@/features/learn/LearnPage"));
+const CoursePage = lazy(() => import("@/features/learn/CoursePage"));
+const LessonPage = lazy(() => import("@/features/learn/LessonPage"));
+const TutorialPage = lazy(() => import("@/features/learn/TutorialPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,7 +52,10 @@ const App = () => (
         <Route path="/compiler/customers-without-orders" element={<Navigate to="/practice/problem/customers-without-orders" replace />} />
         <Route path="/compiler/sum-of-a-list" element={<Navigate to="/practice?difficulty=easy" replace />} />
         <Route path="/compiler/remove-repeats" element={<Navigate to="/practice?difficulty=easy" replace />} />
-        <Route path="/learn" element={<Learn />} />
+        <Route path="/learn" element={<LazyPage title="Learn"><LearnPage /></LazyPage>} />
+        <Route path="/learn/course/:slug" element={<LazyPage title="Course"><CoursePage /></LazyPage>} />
+        <Route path="/learn/course/:slug/:lesson" element={<LazyPage title="Lesson"><LessonPage /></LazyPage>} />
+        <Route path="/learn/tutorial/:slug" element={<LazyPage title="Tutorial"><TutorialPage /></LazyPage>} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />

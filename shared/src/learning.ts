@@ -16,6 +16,8 @@ export const exampleLanguages = ["python", "typescript"] as const;
 export const exampleLanguageSchema = z.enum(exampleLanguages);
 export type ExampleLanguage = z.infer<typeof exampleLanguageSchema>;
 
+export const exampleLanguageNames: Record<ExampleLanguage, string> = { python: "Python", typescript: "TypeScript" };
+
 /** Points for a quiz that is passed for the first time. */
 export const lessonQuizXp = 10;
 

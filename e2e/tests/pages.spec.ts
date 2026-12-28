@@ -18,6 +18,7 @@ for (const { name, path, heading } of pages) {
     const response = await page.goto(path);
     expect(response?.headers()["content-security-policy"]).toContain("default-src 'none'");
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+    await expect(page.getByText(/^Loading/)).toHaveCount(0);
     await takeScreenshot(page, `screenshots/${name}-${testInfo.project.name}.png`);
 
     expect(errors).toEqual([]);

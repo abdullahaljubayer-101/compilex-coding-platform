@@ -1,9 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { problems } from "../../backend/content/problems/index.ts";
 import { demoSubmissions } from "../../backend/content/demo-history.ts";
 import { answersFor } from "../../backend/tests/judge/problems/index.ts";
 import { account, enterDemo, signUp } from "../account.ts";
+import { fitsEveryScreen } from "../fits.ts";
 import { takeScreenshot } from "../screenshot.ts";
 import { expect, test } from "../test.ts";
 
@@ -23,15 +23,6 @@ async function open(page: Page, slug: string, title: string) {
   await page.goto(`/practice/problem/${slug}`);
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
   await expect(editor(page)).toBeVisible();
-}
-
-async function fitsEveryScreen(page: Page) {
-  for (const width of [320, 390, 768, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    expect([width, await page.evaluate(() => document.documentElement.scrollWidth)]).toEqual([width, width]);
-  }
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(" | ")}`)).toEqual([]);
 }
 
 test("a visitor without an account writes an answer, enters the demo and solves the problem", async ({ page }, { project }) => {

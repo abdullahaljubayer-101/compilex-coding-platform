@@ -1,5 +1,6 @@
 import type { Answer } from "@compilex/shared";
-import { Component, lazy, Suspense, type ReactNode, type Ref, useImperativeHandle, useRef } from "react";
+import { lazy, Suspense, type Ref, useImperativeHandle, useRef } from "react";
+import { Fallback } from "@/components/Fallback";
 
 export type CodeLanguage = Answer["language"];
 
@@ -45,18 +46,6 @@ export function CodeEditor(props: CodeEditorProps) {
 }
 
 /** When the editor cannot be loaded, a simple text field does the job. */
-class Fallback extends Component<{ instead: ReactNode; children: ReactNode }, { hasFailed: boolean }> {
-  override state = { hasFailed: false };
-
-  static getDerivedStateFromError() {
-    return { hasFailed: true };
-  }
-
-  override render() {
-    return this.state.hasFailed ? this.props.instead : this.props.children;
-  }
-}
-
 function PlainEditor({ label, initialCode, onChange, onRun, ref }: CodeEditorProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => ({
