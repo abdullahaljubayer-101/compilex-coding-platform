@@ -9,7 +9,9 @@
 
 ## Now
 
-Phase 6, the ranking, is finished. The choices from 64 on in `DECISIONS.md` wait for an answer.
+Phase 7a: learning pages, the visualizer and the first 2 courses. Before that, three points of the ranking are corrected: the same code does not count for the streak twice, the day of a streak badge is right in every time zone, and every end time says whose time it is.
+
+Phase 6, the ranking, is finished and approved. The owner of the site ran all 1,397 backend tests on their own computer on 28 December 2026. They pass, and lint, types and builds are clean.
 
 ## Done
 
