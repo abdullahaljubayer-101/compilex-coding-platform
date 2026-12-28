@@ -253,9 +253,9 @@ function fewLetters(random: Random, count: number, longest: number): Command[] {
   });
 }
 
-/** Names that all begin with the same 9 letters, so comparing them one by one takes long. */
-function alikeNames(random: Random, count: number): { stem: string; names: string[] } {
-  const stem = word(random, 9, "abcdefghijklmnopqrstuvwxyz");
+/** Names that all begin with the same letters, so comparing them one by one takes long. */
+function alikeNames(random: Random, count: number, sameLetters: number): { stem: string; names: string[] } {
+  const stem = word(random, sameLetters, "abcdefghijklmnopqrstuvwxyz");
   const names = new Set<string>();
   while (names.size < count) names.add(stem + word(random, random.between(4, 6), "abcdefghijklmnopqrst"));
   return { stem, names: [...names] };
@@ -263,22 +263,22 @@ function alikeNames(random: Random, count: number): { stem: string; names: strin
 
 /** Each question is about a few of 40,000 names. */
 function manyNames(random: Random): Command[] {
-  const { stem, names } = alikeNames(random, 40_000);
+  const { stem, names } = alikeNames(random, 40_000, 8);
   const commands: Command[] = names.map((name): Command => `add ${name}`);
   let counts = 0;
   while (commands.length < 69_999) {
     const name = names[random.between(0, names.length - 1)]!;
     if (counts < 13_900 && random.between(1, 2) === 1) {
-      commands.push(`count ${name.slice(0, random.between(11, 12))}`);
+      commands.push(`count ${name.slice(0, random.between(10, 11))}`);
       counts++;
     } else commands.push(`${random.between(1, 3) === 1 ? "remove" : "add"} ${name}`);
   }
-  return [...commands, `count ${stem.slice(0, 8)}`];
+  return [...commands, `count ${stem.slice(0, 7)}`];
 }
 
 /** Each question is about nearly all names, so walking over the ones that fit takes long too. */
 function manyFit(random: Random): Command[] {
-  const { stem, names } = alikeNames(random, 20_000);
-  const counts = Array.from({ length: 7_000 }, (): Command => `count ${stem.slice(0, random.between(1, 9))}`);
+  const { stem, names } = alikeNames(random, 30_000, 4);
+  const counts = Array.from({ length: 7_000 }, (): Command => `count ${stem.slice(0, random.between(1, 4))}`);
   return [...names.map((name): Command => `add ${name}`), ...counts];
 }
