@@ -15,8 +15,12 @@ export const languageNames: Record<Language | "sql", string> = {
   sql: "SQL",
 };
 
-/** Processor time for one test. */
-export const timeLimitSeconds: Record<Language | "sql", number> = { javascript: 2, python: 4, java: 4, c: 2, cpp: 2, sql: 2 };
+/**
+ * Processor time for one test. C and C++ are so fast that a slow way to solve a problem would still pass in 2 seconds,
+ * while the best way in Python needs a big part of its 4.
+ */
+export const timeLimitSeconds: Record<Language | "sql", number> = { javascript: 2, python: 4, java: 4, c: 1, cpp: 1, sql: 2 };
+export const inSeconds = (seconds: number) => `${seconds} second${seconds === 1 ? "" : "s"}`;
 
 /** What the pages say about the other limits. The languages themselves get a little more memory on top. */
 export const memoryLimitMb = 256;

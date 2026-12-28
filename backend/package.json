@@ -13,6 +13,7 @@
     "seed": "node --env-file-if-exists=.env scripts/seed.ts",
     "make-admin": "node --env-file-if-exists=.env scripts/make-admin.ts",
     "judge:image": "node scripts/judge-image.ts",
+    "judge:speed": "node tests/judge/speed.ts",
     "judge:snapshot": "node --env-file=../.env.local scripts/judge-snapshot.ts",
     "auth-server": "docker compose --file tests/auth-server/compose.yaml up --detach --wait",
     "typecheck": "tsc --noEmit",

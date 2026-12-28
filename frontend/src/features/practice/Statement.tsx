@@ -1,4 +1,4 @@
-import { languageNames, memoryLimitMb, timeLimitSeconds, type ProblemDetails } from "@compilex/shared";
+import { inSeconds, languageNames, memoryLimitMb, timeLimitSeconds, type ProblemDetails } from "@compilex/shared";
 import { Lightbulb } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -75,10 +75,14 @@ function List({ items }: { items: string[] }) {
   );
 }
 
+const inWords = new Intl.ListFormat("en");
+
 function describeLimits(languages: ProblemDetails["languages"]): string {
   const times = Map.groupBy(languages, (language) => timeLimitSeconds[language]);
-  const parts = [...times].map(([seconds, names]) => `${seconds} seconds in ${names.map((name) => languageNames[name]).join(", ")}`);
-  return `Each test may take ${parts.join(" and ")}, and ${memoryLimitMb} MB of memory.`;
+  const parts = [...times]
+    .toSorted(([a], [b]) => a - b)
+    .map(([seconds, names]) => `${inSeconds(seconds)} in ${inWords.format(names.map((name) => languageNames[name]))}`);
+  return `Each test may take ${inWords.format(parts)}. It may use ${memoryLimitMb} MB of memory.`;
 }
 
 function Hints({ hints }: { hints: string[] }) {

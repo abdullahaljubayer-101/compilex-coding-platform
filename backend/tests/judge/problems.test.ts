@@ -74,8 +74,11 @@ describe("the problems", () => {
 describe.skipIf(!hasImage).each(problems)("the judge and the problem $slug", (problem) => {
   const prepared = prepareProblem(problem, "only for tests");
   const { right, wrong, slow = [] } = answersFor[problem.slug]!;
-  const judge = async (answer: Answer) =>
-    giveVerdict(prepared, prepared.tests, await runner.run(jobFor(prepared, answer, prepared.tests)));
+  const judge = async (answer: Answer, timesTheLimit = 1) => {
+    const { limits, ...job } = jobFor(prepared, answer, prepared.tests);
+    const report = await runner.run({ ...job, limits: { ...limits, cpuMs: limits.cpuMs * timesTheLimit } });
+    return giveVerdict(prepared, prepared.tests, report);
+  };
   const named = <A extends Answer>(answers: A[]) => answers.map((answer) => [answer.language, answer] as const);
 
   it("have a right answer for every language, and a slow one where the problem asks for a fast one", () => {
@@ -96,8 +99,9 @@ describe.skipIf(!hasImage).each(problems)("the judge and the problem $slug", (pr
     expect([result.verdict, result.compileMessage]).toEqual(["wrong_answer", null]);
   });
 
-  it.concurrent.each(named(slow))("stop a slow answer in %s, only at a hidden test", async (_language, answer) => {
-    const result = await judge(answer);
+  it.concurrent.each(named(slow))("stop a slow answer in %s, only at a hidden test", async (language, answer) => {
+    // In these two, a slow way is only a little too slow on a fast computer. So it must also fail with three times the limit.
+    const result = await judge(answer, language === "c" || language === "cpp" ? 3 : 1);
     expect(result.verdict).toBe("time_limit");
     expect(result.tests.find(({ status }) => status === "time_limit")?.isHidden).toBe(true);
     // It is not wrong, only slow.

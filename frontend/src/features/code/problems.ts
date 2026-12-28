@@ -1,4 +1,4 @@
-import { maxOutputKb, memoryLimitMb, timeLimitSeconds } from "@compilex/shared";
+import { inSeconds, maxOutputKb, memoryLimitMb, timeLimitSeconds } from "@compilex/shared";
 import { CircleX, Clock, MemoryStick, ScrollText } from "lucide-react";
 import type { CodeLanguage } from "./CodeEditor";
 
@@ -14,7 +14,7 @@ export const problems = {
 export function explainLimit(limit: "time_limit" | "memory_limit" | "output_limit", language: CodeLanguage): string {
   switch (limit) {
     case "time_limit":
-      return `It may use ${timeLimitSeconds[language]} seconds of computing time and was stopped. Look for a loop that never ends.`;
+      return `It may use ${inSeconds(timeLimitSeconds[language])} of computing time and was stopped. Look for a loop that never ends.`;
     case "memory_limit":
       return `It may use ${memoryLimitMb} MB of memory and was stopped. Look for a list that never stops growing.`;
     case "output_limit":

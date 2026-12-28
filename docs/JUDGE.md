@@ -71,7 +71,7 @@ They run three times: in a closed container, in a container that is as open as p
 
 | Limit | Value |
 |---|---|
-| Processor time per test | 2 s for C, C++, JavaScript and SQL, 4 s for Java and Python. On the clock: twice that plus 1 s |
+| Processor time per test | 1 s for C and C++, 2 s for JavaScript and SQL, 4 s for Java and Python. On the clock: twice that plus 1 s |
 | Processor time of all tests together | 15 s |
 | Compile time | 10 s |
 | Memory per program | 256 MB, and more for the language itself: 64 MB for JavaScript, 128 MB for Java |
@@ -193,6 +193,8 @@ A test runs a right answer in every offered language (must pass) and wrong ones 
 | the code to begin with, in every language | it runs, and is wrong |
 | one that only knows the visible examples | the examples pass, the hidden tests do not |
 | typical mistakes, each with a name | wrong |
-| a slow one, in every language, where the problem asks for a fast one | right on the examples, and stopped by the time limit at a hidden test |
+| a slow one, in every language, where the problem asks for a fast one | right on the examples, and stopped by the time limit at a hidden test. In C and C++ also with three times the limit |
 
-The time limit is the same for every problem: 2 seconds for each test, and 4 seconds for Python and Java. The hungriest right answer, Three Sum in Python, needs about 0.5 seconds in Docker. The slow answers in C need about 3.5 seconds, so they stay too slow on a machine that is one and a half times as fast. `backend/tests/live/problems.live.ts` checks the same in a real sandbox and prints the eight answers that come closest to their limit. It fails when one needs more than 60 percent.
+The time limit is the same for every problem: 1 second for each test in C and C++, 2 seconds in JavaScript and SQL, and 4 seconds in Python and Java. `npm run judge:speed --workspace backend` measures how much room it leaves on a computer, for all problems or for some.
+
+`backend/tests/live/problems.live.ts` checks the same in a real sandbox and prints the eight answers that come closest to their limit. It fails when one needs more than 60 percent.
