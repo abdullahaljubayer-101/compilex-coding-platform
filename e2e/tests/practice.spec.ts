@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { problems } from "../../backend/content/problems/index.ts";
 import { answersFor } from "../../backend/tests/judge/problems/index.ts";
 import { enterDemo } from "../account.ts";
 import { takeScreenshot } from "../screenshot.ts";
@@ -70,7 +71,7 @@ test("a visitor without an account writes an answer, enters the demo and solves 
 
   await page.getByRole("link", { name: "Practice" }).last().click();
   const progress = page.getByRole("region", { name: "Your progress" });
-  await expect(progress).toContainText("4 of 10");
+  await expect(progress).toContainText(`4 of ${problems.length}`);
   await expect(progress).toContainText(/2[05]0/);
 });
 
@@ -145,7 +146,7 @@ test("search, filters, lists and bookmarks work, and the address keeps them", as
   await enterDemo(page, "Learner");
   await page.goto("/practice");
   const cards = page.getByRole("region", { name: "Problems" }).getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3 }) });
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(problems.length);
   await expect(page.getByRole("region", { name: "Challenge of the week" })).toContainText("It ends on ");
   await takeScreenshot(page, `screenshots/practice-demo-${project.name}.png`);
 
@@ -165,7 +166,7 @@ test("search, filters, lists and bookmarks work, and the address keeps them", as
   await expect(cards.getByRole("heading")).toHaveText("SQL Optimization");
   await page.getByRole("searchbox").fill("nothing like this");
   await page.getByRole("button", { name: "Clear the search and the filters" }).click();
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(problems.length);
 
   await page.getByRole("button", { name: "Completed" }).click();
   await expect(cards).toHaveCount(3);
@@ -253,6 +254,6 @@ test("the practice page of a demo visit fits every screen", async ({ page }, { p
   test.skip(project.name === "phone", "It sets the sizes itself");
   await enterDemo(page, "Learner");
   await page.goto("/practice");
-  await expect(page.getByRole("region", { name: "Your progress" })).toContainText("3 of 10");
+  await expect(page.getByRole("region", { name: "Your progress" })).toContainText(`3 of ${problems.length}`);
   await fitsEveryScreen(page);
 });
