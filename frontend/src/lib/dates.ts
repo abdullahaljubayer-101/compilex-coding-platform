@@ -1,4 +1,5 @@
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const dateOnly = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
 const monthInDhaka = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 const dayAndTime = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
@@ -6,6 +7,9 @@ const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 export const formatDay = (time: string) => day.format(new Date(time));
 export const formatMonth = (time: string) => month.format(new Date(time));
+
+/** For a date without a time, like "2027-01-31". It is the same date everywhere, so no time zone may move it. */
+export const formatDate = (date: string) => dateOnly.format(new Date(`${date}T00:00:00Z`));
 
 /** For the first moment of a month, which is still the month before in most other places. */
 export const formatMonthInDhaka = (time: string) => monthInDhaka.format(new Date(time));

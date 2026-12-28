@@ -1,4 +1,4 @@
-import { badgeInfo, badges } from "@compilex/shared";
+import { badgeInfo, badges, publicProfileSchema } from "@compilex/shared";
 import { enterDemo } from "../account.ts";
 import { takeScreenshot } from "../screenshot.ts";
 import { expect, test } from "../test.ts";
@@ -45,3 +45,20 @@ test("a signed-out visitor who wants to follow somebody comes back to the same p
   await expect(page).toHaveURL(sample);
   await expect(page.getByRole("button", { name: "Follow Lucas Meyer" })).toBeVisible();
 });
+
+for (const timezoneId of ["Europe/Dublin", "America/New_York"]) {
+  test.describe(`somebody in ${timezoneId}`, () => {
+    test.use({ timezoneId });
+
+    test("sees a streak badge on the day when it was earned in Dhaka", async ({ page }) => {
+      await page.route(`**/api${sample}`, async (route) => {
+        const response = await route.fetch();
+        const person = publicProfileSchema.parse(await response.json());
+        const badges = [{ badge: "streak_7", earnedOn: "2026-12-28" }];
+        await route.fulfill({ response, json: { ...person, learner: { ...person.learner, badges } } });
+      });
+      await page.goto(sample);
+      await expect(page.getByRole("region", { name: "Badges" }).getByRole("listitem")).toContainText("28 Dec 2026");
+    });
+  });
+}

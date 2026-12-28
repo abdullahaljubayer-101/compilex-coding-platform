@@ -64,8 +64,8 @@ const learnerProfileSchema = z.object({
   problems: z.number(),
   /** The newest first. */
   lastSolved: z.array(z.object({ slug: z.string(), title: z.string(), solvedAt: z.iso.datetime() })),
-  /** The oldest first. */
-  badges: z.array(z.object({ badge: badgeSchema, earnedAt: z.iso.datetime() })),
+  /** The oldest first. The date is the one in Dhaka, like every day here, so it is the same wherever somebody lives. */
+  badges: z.array(z.object({ badge: badgeSchema, earnedOn: z.iso.date() })),
   /** Only people whom the reader can see. */
   followers: z.number(),
   following: z.number(),

@@ -95,11 +95,27 @@ describe("a public profile", () => {
     expect(learner).toMatchObject({
       solved: 1,
       lastSolved: [{ slug: "two-sum", title: "Two Sum" }],
-      badges: expect.arrayContaining([expect.objectContaining({ badge: "first_solve" })]),
+      badges: expect.arrayContaining([{ badge: "first_solve", earnedOn: "2027-01-10" }]),
       standing: { streak: { current: 1, longest: 1 } },
     });
     expect(learner!.standing.rank).toBeGreaterThan(0);
     for (const secret of ["private.example", "secret", nadia.user.id]) expect(JSON.stringify(body)).not.toContain(secret);
+  });
+
+  it("dates a streak badge with the day in Dhaka on which the streak was long enough", async () => {
+    const { site, signedIn } = await startPracticeSite();
+    const { user } = await signedIn({ username: "nadia" });
+    // Shortly after midnight in Dhaka. In Europe and America it is still the day before.
+    site.passTime(12 * 60 + 5);
+    const browser = site.openBrowser();
+    for (let day = 0; day < 7; day++) {
+      await site.enterAs(browser, user);
+      await submit(browser, "two-sum", solution(`right on day ${day}`));
+      if (day < 6) site.passTime(24 * 60);
+    }
+    expect((await learnerOf(browser, "nadia")).badges).toEqual(
+      expect.arrayContaining([{ badge: "first_solve", earnedOn: "2027-01-11" }, { badge: "streak_7", earnedOn: "2027-01-17" }]),
+    );
   });
 
   it("has nothing about points for employers and admins", async () => {

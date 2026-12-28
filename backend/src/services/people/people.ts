@@ -12,6 +12,7 @@ import type { Clock } from "../../ports/clock.ts";
 import type { Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
+import { dayOf } from "../days.ts";
 import type { Catalog } from "../practice/catalog.ts";
 import type { RankingService } from "../ranking/ranking.ts";
 
@@ -64,7 +65,7 @@ export function createPeopleService({ catalog, ranking, repositories, clock }: P
       solved: problems.length,
       problems: catalog.all.length,
       lastSolved: problems.toSorted((a, b) => (a.solvedAt < b.solvedAt ? 1 : -1)).slice(0, solvedShown),
-      badges: (await badges.list(person.id)).map(({ badge, earnedAt }) => ({ badge, earnedAt: earnedAt.toISOString() })),
+      badges: (await badges.list(person.id)).map(({ badge, earnedAt }) => ({ badge, earnedOn: dayOf(earnedAt) })),
       ...(await follows.count(scope, reader?.id ?? null, person.id)),
       isFollowed: reader !== null && (await follows.followedBy(scope, reader.id)).includes(person.id),
     };

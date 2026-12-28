@@ -1,6 +1,6 @@
 import { badges, badgeInfo, badgesForLater, type Badge, type LearnerProfile } from "@compilex/shared";
 import type { ReactNode } from "react";
-import { formatDay } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { badgeIcons } from "./badge-icons";
 
@@ -9,9 +9,9 @@ export function BadgeList({ earned, withMissing = false }: { earned: LearnerProf
   const missing = withMissing ? badges.filter((badge) => !earned.some((entry) => entry.badge === badge)) : [];
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
-      {earned.map(({ badge, earnedAt }) => (
+      {earned.map(({ badge, earnedOn }) => (
         <BadgeCard key={badge} badge={badge} isEarned>
-          <time dateTime={earnedAt}>{formatDay(earnedAt)}</time>
+          <time dateTime={earnedOn}>{formatDate(earnedOn)}</time>
         </BadgeCard>
       ))}
       {missing.map((badge) => (
