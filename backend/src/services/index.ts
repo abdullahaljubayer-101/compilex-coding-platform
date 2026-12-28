@@ -28,7 +28,7 @@ import { createOwnWorkService, type OwnWorkService } from "./practice/own-work.t
 import { createPracticeService, type PracticeService } from "./practice/practice.ts";
 import { createSolutionService, type SolutionService } from "./practice/solutions.ts";
 import { createWeeklyChallenges } from "./practice/weekly.ts";
-import { createRankingService } from "./ranking/ranking.ts";
+import { createRankingService, type RankingService } from "./ranking/ranking.ts";
 import { createRewards } from "./ranking/rewards.ts";
 import { createSampleWorld, type SampleWorld } from "./sample-world.ts";
 import { createSecrets, type SecretKeys } from "./secrets.ts";
@@ -68,6 +68,7 @@ export interface Services {
   sampleWorld: SampleWorld;
   demo: DemoService;
   codeRuns: CodeRunService;
+  ranking: RankingService;
   practice: PracticeService;
   solutions: SolutionService;
   ownWork: OwnWorkService;
@@ -125,6 +126,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     sampleWorld,
     demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog, rewards) }),
     codeRuns,
+    ranking,
     practice: createPracticeService({ catalog, weekly, ranking, repositories, clock }),
     solutions: createSolutionService({ catalog, weekly, answers, rewards, database, secrets, clock }),
     ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),

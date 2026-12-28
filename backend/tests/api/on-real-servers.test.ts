@@ -86,6 +86,18 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
       expect((await browser.get("/problems/two-sum")).body.lastSolvers).toHaveLength(5);
     }
 
+    // The boards count in the database, so this is the place to see them with its real calendar and numbers.
+    for (const username of ["nadia", "mira-joshi-sample"]) {
+      expect((await reset.send("PUT", `/people/${username}/follow`)).status).toBe(username === "nadia" ? 400 : 204);
+    }
+    await site.services.nightly.run();
+    for (const board of ["?board=all", "?board=month", "?board=improvers", "/friends"]) {
+      const seen = (await reset.get(`/leaderboard${board}`)).body;
+      expect([board, seen.you]).toEqual([board, expect.objectContaining({ username: "nadia", solved: 1, streak: 1, isYou: true })]);
+      expect(JSON.stringify((await demo.get(`/leaderboard${board}`)).body)).not.toContain("nadia");
+    }
+    expect((await reset.get("/people/nadia")).body.learner).toMatchObject({ solved: 1, following: 1, badges: expect.arrayContaining([expect.objectContaining({ badge: "first_solve" })]) });
+
     site.passTime(1);
     expect((await reset.post("/me/delete", { password: newPassword, code: appCode() })).status).toBe(204);
     expect((await reset.get("/me")).body.state).toBe("signed_out");

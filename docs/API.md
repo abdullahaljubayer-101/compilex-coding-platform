@@ -76,9 +76,8 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 
 | Route | Who | What |
 |---|---|---|
-| `GET /leaderboard?period=all` or `month` | P | |
-| `GET /leaderboard?period=friends` | S | the people you follow and you |
-| `GET /leaderboard/improvers` | P | |
+| `GET /leaderboard?board=all`, `month` or `improvers`, `&page=` | P | 20 people on a page, and always the own place. `month` counts the points since the first day of the month, `improvers` those since Monday, with the places won on the board of all time |
+| `GET /leaderboard/friends?page=` | L, A | the people you follow and you, with all points, also those without any |
 | `GET /people/:username` | P | public profile. For learners also points, place, streak, badges, the last solved problems, and how many people follow them |
 | `PUT`, `DELETE /people/:username/follow` | L, A | only learners can be followed, and nobody can follow themselves. Doing it twice changes nothing |
 

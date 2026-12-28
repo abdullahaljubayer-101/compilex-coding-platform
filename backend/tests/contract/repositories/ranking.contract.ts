@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Database, Repositories } from "../../../src/ports/database.ts";
+import type { Board } from "../../../src/ports/ranking-repository.ts";
 import type { Scope } from "../../../src/ports/scope.ts";
 import type { NewUser } from "../../../src/ports/user-repository.ts";
 import { aUser, demoScope, realScope, signedOutScope } from "../../helpers/people.ts";
@@ -36,6 +37,92 @@ export function describeRanking(database: () => Database) {
         expect(await activity.days([nadia.id, lena.id])).toEqual(new Map([[nadia.id, ["2026-12-31", "2027-01-02"]]]));
         expect(await activity.days([])).toEqual(new Map());
         await expect(activity.add(randomUUID(), "2027-01-01")).rejects.toThrow();
+      });
+    });
+
+    describe("a board", () => {
+      const everything = { readerId: null, from: null, among: null, limit: 10, offset: 0 };
+      const short = ({ entries }: Board) => entries.map(({ username, rank, xp }) => [username, rank, xp]);
+
+      it("puts the best first, and with the same points the one who had them first", async () => {
+        const { ranking } = repositories;
+        await learner(realScope, "late", [50, 50, 50]);
+        await learner(realScope, "early", [150]);
+        await learner(realScope, "best", [100, 100]);
+        await learner(realScope, "last", [50]);
+        await learner(realScope, "nothing");
+        const board = await ranking.board(realScope, everything);
+        expect(short(board)).toEqual([["best", 1, 200], ["early", 2, 150], ["late", 2, 150], ["last", 4, 50]]);
+        expect(board).toMatchObject({ own: null, total: 4 });
+      });
+
+      it("counts only points and solved problems from a moment on, and knows the places before and now", async () => {
+        const { ranking, xp } = repositories;
+        const nadia = await learner(realScope, "nadia", [50, 50, 50, 100]);
+        await learner(realScope, "omar", [200]);
+        await learner(realScope, "lena", [10, 10]);
+        const fresh = await learner(realScope, "fresh");
+        await earn(realScope, fresh, 100, 5);
+        await xp.add(realScope, { userId: fresh.id, reason: "weekly_bonus", ref: "problem-5", amount: 50, createdAt: day(5) });
+
+        // Day 3 itself counts.
+        const board = await ranking.board(realScope, { ...everything, from: day(3) });
+        expect(board.total).toBe(2);
+        expect(board.entries).toEqual([
+          expect.objectContaining({ username: "nadia", xp: 150, solved: 2, rank: 1, totalXp: 250, totalRank: 1, rankBefore: 2 }),
+          expect.objectContaining({ username: "fresh", xp: 150, solved: 1, rank: 1, totalXp: 150, totalRank: 3, rankBefore: null }),
+        ]);
+        expect((await ranking.board(realScope, { ...everything, from: day(20), readerId: nadia.id }))).toEqual({ entries: [], own: null, total: 0 });
+      });
+
+      it("has pages, and always tells the place of the reader", async () => {
+        const { ranking } = repositories;
+        const people = [];
+        for (const number of [5, 4, 3, 2, 1]) people.push(await learner(realScope, `person-${number}`, [number * 10]));
+        const readerId = people[4]!.id;
+        const page = (offset: number) => ranking.board(realScope, { ...everything, readerId, limit: 2, offset });
+        const [first, second, third, none] = [await page(0), await page(2), await page(4), await page(6)];
+        expect(short(first)).toEqual([["person-5", 1, 50], ["person-4", 2, 40]]);
+        expect(short(second)).toEqual([["person-3", 3, 30], ["person-2", 4, 20]]);
+        expect(short(third)).toEqual([["person-1", 5, 10]]);
+        expect(short(none)).toEqual([]);
+        for (const { own, total } of [first, second, third, none]) {
+          expect(total).toBe(5);
+          expect(own).toMatchObject({ username: "person-1", rank: 5 });
+        }
+      });
+
+      it("can compare a few people only, and then lists those without points too", async () => {
+        const { ranking } = repositories;
+        const nadia = await learner(realScope, "nadia");
+        const omar = await learner(realScope, "omar", [50]);
+        const hidden = await learner(realScope, "hidden", [100], { isPublic: false });
+        await learner(realScope, "stranger", [100]);
+        const among = [nadia.id, omar.id, hidden.id];
+        const board = await ranking.board(realScope, { ...everything, readerId: nadia.id, among });
+        expect(short(board)).toEqual([["omar", 1, 50], ["nadia", null, 0]]);
+        expect(board).toMatchObject({ total: 2, own: { username: "nadia", rank: null } });
+        expect(await ranking.board(realScope, { ...everything, among: [] })).toEqual({ entries: [], own: null, total: 0 });
+      });
+
+      it("shows exactly the people whom the reader can see", async () => {
+        const { users, xp, ranking } = repositories;
+        const [visit, otherVisit] = [demoScope(randomUUID()), demoScope(randomUUID())];
+        const maya = aUser({ username: "maya-sample", isSample: true });
+        await users.saveSamples([maya]);
+        await xp.replaceSamples([{ userId: maya.id, reason: "lesson_quiz", ref: "one", amount: 10, createdAt: day(1) }]);
+        await learner(realScope, "real", [40]);
+        const hidden = await learner(realScope, "hidden", [50], { isPublic: false });
+        await learner(realScope, "suspended", [60], { status: "suspended" });
+        await learner(realScope, "boss", [70], { role: "employer" });
+        const visitor = await learner(visit, "visitor", [20]);
+        await learner(otherVisit, "other-visitor", [30]);
+        const names = async (scope: Scope, readerId: string | null = null) =>
+          (await ranking.board(scope, { ...everything, readerId })).entries.map(({ username }) => username);
+        expect(await names(signedOutScope)).toEqual(["maya-sample"]);
+        expect(await names(visit, visitor.id)).toEqual(["visitor", "maya-sample"]);
+        expect(await names(realScope)).toEqual(["real", "maya-sample"]);
+        expect(await names(realScope, hidden.id)).toEqual(["hidden", "real", "maya-sample"]);
       });
     });
 

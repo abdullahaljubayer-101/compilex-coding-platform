@@ -8,6 +8,7 @@ import { meRoutes } from "./me.ts";
 import { nightlyRoutes } from "./nightly.ts";
 import { peopleRoutes } from "./people.ts";
 import { practiceRoutes } from "./practice.ts";
+import { rankingRoutes } from "./ranking.ts";
 import { signInRoutes } from "./sign-in.ts";
 import { twoStepRoutes } from "./two-step.ts";
 
@@ -23,6 +24,7 @@ export function createRoutes(services: Services): Route[] {
     ...demoRoutes(services),
     ...codeRoutes(services),
     ...practiceRoutes(services),
+    ...rankingRoutes(services),
     ...nightlyRoutes(services),
   ];
 }

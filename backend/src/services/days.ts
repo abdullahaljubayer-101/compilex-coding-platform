@@ -17,6 +17,9 @@ export function weekOf(time: Date): string {
 /** The first day of the month, like "2027-01-01". */
 export const monthOf = (time: Date): string => `${dayOf(time).slice(0, 7)}-01`;
 
+/** The first day of the next month. */
+export const monthAfter = (time: Date): string => `${daysLater(monthOf(time), 31).slice(0, 7)}-01`;
+
 /** The moment when a day starts in Dhaka, which has no summer time. */
 export const startOf = (day: string): Date => momentOf(day, "00:00");
 

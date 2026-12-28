@@ -87,6 +87,7 @@ Totals, ranks, levels, streaks and "weekly improvers" are always calculated from
 - A new learner has 0 XP, no badges and no history. Nothing is invented for real people.
 - The weekly bonus counts for a right answer that is submitted in the week, also when the problem was solved before. Each problem gives it once in a lifetime.
 - Points, the day and the badges of an answer are given in the same transaction that saves it. It locks the person first, so two answers at the same moment go one after the other, and a badge that needs both is not missed.
+- The four boards are one query, which counts the points and compares everybody in the database. All time, this month (since the first day), friends (you and whom you follow, all points) and weekly improvers (points since Monday, with the places won on the board of all time).
 - Recommended: four unsolved problems from the categories where you solved the fewest, easiest first. The page says so.
 
 ## Learning

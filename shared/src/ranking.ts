@@ -55,3 +55,42 @@ export const badgeInfo: Record<Badge, { name: string; rule: string }> = {
 
 /** Badges that nobody can earn yet, because their part of the site is not open. */
 export const badgesForLater: readonly Badge[] = ["course_finisher"];
+
+/** `improvers` is about the points of this week. */
+export const boardNames = ["all", "month", "friends", "improvers"] as const;
+export type BoardName = (typeof boardNames)[number];
+
+export const boardPageSchema = z.object({ page: z.coerce.number().int().min(1).max(10_000).default(1) });
+/** Friends have an address of their own, because it is only for people who can follow somebody. */
+export const boardQuerySchema = boardPageSchema.extend({ board: z.enum(["all", "month", "improvers"]).default("all") });
+
+const boardRowSchema = z.object({
+  /** Null for a friend without points. */
+  rank: z.number().nullable(),
+  username: z.string(),
+  displayName: z.string(),
+  isSample: z.boolean(),
+  isYou: z.boolean(),
+  isFollowed: z.boolean(),
+  /** In the time that the board looks at. */
+  xp: z.number(),
+  solved: z.number(),
+  /** Today, with all points. */
+  level: z.number(),
+  streak: z.number(),
+  /** Only for `improvers`: places won on the board of all time since Monday. Null for somebody who is new on it. */
+  climbed: z.number().nullable(),
+});
+export type BoardRow = z.infer<typeof boardRowSchema>;
+
+export const boardSchema = z.object({
+  rows: z.array(boardRowSchema),
+  /** The reader, also when it is on another page. Null for somebody who is not on this board. */
+  you: boardRowSchema.nullable(),
+  total: z.number(),
+  pageSize: z.number(),
+  /** Null when all points count. */
+  startsAt: z.iso.datetime().nullable(),
+  endsAt: z.iso.datetime().nullable(),
+});
+export type Board = z.infer<typeof boardSchema>;
