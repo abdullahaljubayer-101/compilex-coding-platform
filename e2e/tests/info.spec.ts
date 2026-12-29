@@ -21,6 +21,23 @@ test("the footer leads to all pages about the site", async ({ page }) => {
   await expect(page.getByText("The assistant is only for people who are 18 or older.")).toBeVisible();
 });
 
+test("the footer has links that fit the person", async ({ page }, { project }) => {
+  const links = page.getByRole("contentinfo").getByRole("navigation").nth(1).getByRole("link");
+  await page.goto("/privacy");
+  await expect(links).toHaveText(["Try the demo", "Create an account", "Sign in"]);
+  await enterDemo(page, "Employer");
+  await expect(links).toHaveText(["Your jobs", "Settings", "Create an account"]);
+
+  await page.context().clearCookies();
+  await signUp(page, `footer-${project.name}-${Date.now()}@example.com`);
+  await expect(links).toHaveText(["Go on with practice", "Settings", "Your profile"]);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /sign in|create an account/i })).toHaveCount(0);
+  await links.nth(1).click();
+  await expect(page).toHaveURL("/settings");
+  await links.nth(0).click();
+  await expect(page).toHaveURL("/practice");
+});
+
 test("the privacy page says who passes a question on, and how a login can be deleted", async ({ page }) => {
   await page.goto("/privacy");
   const main = page.getByRole("main");
