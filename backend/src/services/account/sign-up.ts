@@ -35,7 +35,7 @@ export function createSignUpService({ auth, codes, entry, mailer, runInBackgroun
       const { challengeId, code } = await codes.create("sign-up", { email, displayName, role }, ip);
       runInBackground("send a sign-up code", async () => {
         const login = await auth.findLogin(email);
-        const content = login?.isConfirmed ? emails.signUpWithKnownEmail(code) : emails.signUp(displayName, code);
+        const content = login?.isConfirmed ? emails.signUpWithKnownEmail(code) : emails.signUp(code);
         await mailer.send(email, content);
       });
       return { challengeId };

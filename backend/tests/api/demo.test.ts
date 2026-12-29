@@ -124,7 +124,7 @@ describe("the demo", () => {
     const { browser } = await enter();
     const { body } = await browser.get("/demo/emails");
     expect(Object.keys(body).toSorted()).toEqual(["reset", "signIn", "signUp"]);
-    expect(body.signUp.title).toBe("Welcome, Demo Learner");
+    expect(body.signUp.title).toBe("Welcome to CompileX");
     expect(await site.mailbox("demo-learner@example.com")).toEqual([]);
     expect((await site.openBrowser().get("/demo/emails")).status).toBe(401);
   });

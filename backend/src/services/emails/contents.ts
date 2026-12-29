@@ -5,9 +5,10 @@ const ignoreNote = "If this was not you, you can ignore this email. Nobody can u
 const wasItYou = "If this was not you, reset your password now with \"Forgot password\" on the sign-in page.";
 
 export const emails = {
-  signUp: (name: string, code: string): EmailContent => ({
+  /** Without the name, because anybody can write anything there and any address next to it. */
+  signUp: (code: string): EmailContent => ({
     subject: `${code} is your CompileX code`,
-    title: `Welcome, ${name}`,
+    title: "Welcome to CompileX",
     lines: ["One more step to create your account.", codeLine],
     code,
     note: ignoreNote,

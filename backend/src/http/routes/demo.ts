@@ -38,9 +38,9 @@ export const demoRoutes = ({ demo }: Pick<Services, "demo">) => [
     method: "get",
     path: "/demo/emails",
     allow: "demo.use",
-    handle: ({ caller }): Promise<EmailPreviews> =>
+    handle: (): Promise<EmailPreviews> =>
       Promise.resolve({
-        signUp: emails.signUp(sessionOf(caller).user.displayName, exampleCode),
+        signUp: emails.signUp(exampleCode),
         signIn: emails.signIn(exampleCode),
         reset: emails.reset(exampleCode),
       }),
