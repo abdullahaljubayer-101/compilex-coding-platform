@@ -185,7 +185,7 @@ Everything else was tested with the same recipe and the same runner script in Do
 
 Everything here passes with the same login server on a computer (version 2.200.0) and a local Postgres 17. The live project may answer differently.
 
-1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate. The ranking added the tables `activity_days`, `user_badges` and `follows`, and the learning pages added `enrollments` and `passed_lessons`, so a database from before needs both commands again. The other four courses and the tutorials added no table, but the sample people learn in all six courses now. `seed` brings that up to date. The jobs added seven tables: `companies`, `jobs`, `job_skills`, `files`, `applications`, `application_events` and `audit_log`.
+1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate. The ranking added the tables `activity_days`, `user_badges` and `follows`, and the learning pages added `enrollments` and `passed_lessons`, so a database from before needs both commands again. The other four courses and the tutorials added no table, but the sample people learn in all six courses now. `seed` brings that up to date. The jobs added seven tables: `companies`, `jobs`, `job_skills`, `files`, `applications`, `application_events` and `audit_log`. The assistant and the admin pages added five: `ai_consents`, `ai_chats`, `ai_messages`, `ai_provider_state` and `content_edits`. After `migrate`, `seed` also adds the made-up people whom an admin can manage and the entries of the sample admins in the audit log.
 2. Sign up with a new address. The login appears in Supabase with `app_metadata.app = "compilex"`, and Supabase sends no email itself.
 3. A password that is too weak for the rules of the project. We ask for 10 characters, a letter from a to z and a digit. If the project asks for more, the page says so and another password works with the same code. Check the rules under Authentication, Sign In / Providers, Email. If they ask for more than ours, change `newPasswordSchema` and `newPasswordRule` in `shared/src/account.ts`.
 4. Sign in with a password, with an email code, with two-step sign-in, and reset a password.
@@ -218,6 +218,10 @@ The owner of the site does these checks after the last phase, when the site is o
 15. Upload a PDF of nearly 2 MB as a real learner, from a computer and from a phone. Vercel allows 4.5 MB for each request, so it must pass.
 16. With two real accounts, apply for a job of the other one with an own PDF. The employer can open it. Copy the address of the download within a minute into a browser where somebody else is signed in: it opens nothing. A demo visitor sees neither the job nor the company, and the number of jobs stays the same.
 17. Open the file with all jobs in Excel or Google Sheets. Letters like ü and ব are right, and nothing is calculated.
+18. Ask the assistant a question in the demo and with a real account. Under the answer stands the name of the company. Then take the first key out of the settings and release again: the next company answers.
+19. As an admin, open "Numbers". Under "Free limits" stands every AI model that has a key, and none of them rests with "Please check its key".
+20. Make a second real account, and give it another role and suspend it as an admin while it is open in another browser. It is signed out with the next click. Then take it back, and look at the audit log.
+21. Change the title of a problem as a real admin, and look at it signed out. Then bring the original back.
 
 ## Vercel settings
 

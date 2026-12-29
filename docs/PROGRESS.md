@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 9, the assistant and the admin pages. All choices up to 111 in `DECISIONS.md` are approved.
+Phase 9, the assistant and the admin pages, is finished and waits for approval, with the choices 112 to 131 in `DECISIONS.md`.
 
 ## Done
 
@@ -57,25 +57,19 @@ Phase 9, the assistant and the admin pages. All choices up to 111 in `DECISIONS.
 ## Not done
 
 - The home page is still the old one
+- New problems, lessons and tutorials cannot be made on the site. They come as files, with tests
 - Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
-
-## Known problems of the old pages
-
-They stay until their page is rebuilt.
-
-| Problem | Where |
-|---|---|
 
 ## Not checked yet
 
 | What | When |
 |---|---|
-| The new tables of the practice pages, the ranking, the learning pages and the jobs in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
+| The new tables of the practice pages, the ranking, the learning pages, the jobs, the assistant and the admin pages in the real Supabase project | `migrate` and `seed`, steps in `HANDOVER.md` |
 | Whether the cron entries run together with Vercel Services. The local build keeps them | first deployment |
 | Saving, opening and deleting a file in the real bucket. The same file server passed in a container | first deployment, list in `HANDOVER.md` |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
-| Gemini's daily limits and today's free models | before the assistant |
+| The assistant with a real company. All tests use a made-up one | when the keys are made, `npm run ask-ai` |
 | Whether Groq, OpenRouter and Cloudflare open an account without a card | when the keys are made |
 | How often other apps already use the shared free quotas | by the person who deploys |
 

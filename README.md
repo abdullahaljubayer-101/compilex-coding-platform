@@ -26,6 +26,8 @@ It started as a **university team project**, where we designed and built the who
 | 📚 **Learn** | `/learn` | Three learning paths, six courses with 30 lessons and quizzes, and six step-by-step tutorials. Every example is tested, and the progress is kept |
 | 🏆 **Leaderboard** | `/leaderboard` | All time, this month, friends and weekly improvers, with XP, levels, streaks and badges |
 | 💼 **Jobs** | `/jobs`, `/applications`, `/employer`, `/admin/approvals` | Learners search, save the list as CSV, apply with a CV and follow the answers. Employers post jobs and answer. Admins approve them first |
+| 🤖 **Assistant** | `/assistant` | Questions about code, errors, reviews and hints, answered by free AI models. When one is used up, the next one takes over |
+| 🛠️ **Admin** | `/admin`, `/admin/users`, `/admin/content`, `/admin/audit` | Numbers, people and roles, the texts of the content, and a log of every change |
 | 🔑 **Accounts** | `/sign-in`, `/sign-up`, `/settings` | Email codes, passwords, two-step sign-in, devices and your profile |
 | 🎬 **Demo** | `/demo` | One click to look around as a learner, an employer or an admin, without an account |
 
