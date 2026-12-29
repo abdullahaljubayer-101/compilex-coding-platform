@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 8 is finished and waits for approval, together with the choices from 98 in `DECISIONS.md`.
+Phase 9, the assistant and the admin pages. All choices up to 111 in `DECISIONS.md` are approved.
 
 ## Done
 
@@ -106,4 +106,4 @@ They stay until their page is rebuilt.
 
 ## Next
 
-Phase 9: assistant and admin. Only after the approval of phase 8.
+Phase 10: demo and design. Only after the approval of phase 9.
