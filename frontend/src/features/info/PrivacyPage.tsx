@@ -2,7 +2,7 @@ import { assistantCompanies, codeMinutes, maxChats } from "@compilex/shared";
 import { TextLink } from "@/components/TextLink";
 import { Facts, InfoPage, List, Section } from "./InfoPage";
 import { owner } from "./owner";
-import { OwnerLines } from "./OwnerLines";
+import { OwnerEmail } from "./OwnerLines";
 
 const aiCompanies = new Intl.ListFormat("en").format(assistantCompanies);
 
@@ -11,22 +11,26 @@ export default function PrivacyPage() {
   return (
     <InfoPage title="Privacy" changedOn="29 December 2026" about="What CompileX stores about you, for how long, who gets it, and how you get rid of it.">
       <Section title="In short">
+        <p>
+          CompileX is a free portfolio project. I, {owner.name}, run it as a person, and there is no company behind it. So I am the one who answers for
+          your data. The people, companies and jobs with the label "Sample" are made up.
+        </p>
         <List>
           <li>There are no ads, no statistics about visitors and no cookies that follow you.</li>
           <li>You can look at everything without an account. The demo needs no name and no email address.</li>
           <li>What you save belongs to your account, and "Delete my account" removes it at once.</li>
-          <li>Some companies work for this site, so they get some data. They are listed below.</li>
+          <li>The site uses some outside services, and they get some data. They are listed below.</li>
         </List>
       </Section>
 
       <Section title="When you only look around">
         <p>
-          Every server needs the IP address of a visitor to send an answer. We never store the address itself. Some things have a limit, like "30 demo
-          visits a day". To count them, we store a scrambled form of the address, and it takes our secret key to make it. Most of these counters are
+          Every server needs the IP address of a visitor to send an answer. The site never stores the address itself. Some things have a limit, like "30 demo
+          visits a day". To count them, it stores a scrambled form of the address, which nobody can make without a secret key. Most of these counters are
           deleted the next night, and those for running code and for questions to the assistant after about 30 days.
         </p>
         <p>
-          When something breaks, our log keeps a technical description of the error. Vercel, where the site runs,
+          When something breaks, the log of the site keeps a technical description of the error. Vercel, where the site runs,
           also keeps technical records of visits for a short time.
         </p>
       </Section>
@@ -34,16 +38,16 @@ export default function PrivacyPage() {
       <Section title="In the demo">
         <p>
           The demo makes three users for you with made-up names. What you do as one of them, a CV that you upload included, is seen only in your own
-          visit. The visit ends after 24 hours at the latest. Every night we delete the visits that are over, and those that nobody has used for 2 hours.
+          visit. The visit ends after 24 hours at the latest. Every night the site deletes the visits that are over, and those that nobody has used for 2 hours.
         </p>
       </Section>
 
       <Section title="With an account">
         <Facts
           facts={[
-            ["Login", "Your email address and your password. The login service of Supabase keeps the password in a scrambled form, and we cannot read it."],
+            ["Login", "Your email address and your password. The login service of Supabase keeps the password in a scrambled form, and I cannot read it."],
             ["Profile", "Your name, your user name, your role, and what you write about yourself with your links."],
-            ["Sign-ins", "For each device a name like \"Chrome on Windows\", and when it signed in and was last used. We delete it when you sign out, or 30 days after the last use."],
+            ["Sign-ins", "For each device a name like \"Chrome on Windows\", and when it signed in and was last used. It is deleted when you sign out, or 30 days after the last use."],
             ["Email codes", `A scrambled form of the code, and in encrypted form what belongs to it, like the name for a new account. A code works for ${codeMinutes} minutes and is deleted the next night.`],
             ["Two-step sign-in", "If you turn it on: the key of your app in encrypted form, and your recovery codes in a scrambled form."],
             ["Practice and lessons", "The code you submit with its result, drafts, bookmarks, started courses and passed lessons, points, active days, badges, and whom you follow."],
@@ -52,7 +56,7 @@ export default function PrivacyPage() {
             ["Admins", "What an admin changes, and each CV that an admin opens, is written into a log with the name of the admin."],
           ]}
         />
-        <p>Results of runs are kept for 30 days without a name, so the same code does not have to run twice.</p>
+        <p>What has no time here stays until you delete it or your account. Results of runs are kept for 30 days without a name, so the same code does not have to run twice.</p>
       </Section>
 
       <Section title="Who can see what">
@@ -72,30 +76,30 @@ export default function PrivacyPage() {
             your drafts or your chats.
           </li>
           <li>
-            <strong>Whoever runs this site</strong> looks after the database, and could read there what is not scrambled or encrypted.
+            <strong>I</strong> look after the database, and could read there what is not scrambled or encrypted.
           </li>
         </List>
       </Section>
 
-      <Section title="Companies that get data">
+      <Section title="Outside services that get data">
         <Facts
           facts={[
-            ["Vercel", "Runs the site, so all requests go through it. It also runs your code, in a closed machine that gets only the code, its input and our tests."],
+            ["Vercel", "Runs the site, so all requests go through it. It also runs your code, in a closed machine that gets only the code, its input and the tests."],
             ["Supabase", "Keeps the database, the logins and the CV files."],
-            ["Google Gmail", "Sends our emails, so it gets your address and the text: codes, and short notes like \"Your password was changed\"."],
+            ["Google Gmail", "Sends the emails of the site, so it gets your address and the text: codes, and short notes like \"Your password was changed\"."],
             [
               "AI companies",
               <>
                 Only when you ask the assistant. One of {aiCompanies} gets your question, the chat before it and, next to a problem, the text of the
                 problem. Your own name, email addresses and phone numbers are taken out first. Google can use the text to improve its products, and people
-                there may read it. We ask Google last, and only for visitors from countries where its free plan may be used. For that, we look at the
-                country of your connection and do not store it. The <TextLink to="/assistant">assistant</TextLink> shows a notice with all details before
+                there may read it. Google is asked last, and only for visitors from countries where its free plan may be used. For that, the site looks at the
+                country of your connection and does not store it. The <TextLink to="/assistant">assistant</TextLink> shows a notice with all details before
                 the first question.
               </>,
             ],
           ]}
         />
-        <p>These companies have rules of their own about what they keep. We give your data to nobody else.</p>
+        <p>These companies have rules of their own about what they keep. Nobody else gets your data.</p>
       </Section>
 
       <Section title="Cookies and the memory of your browser">
@@ -122,7 +126,7 @@ export default function PrivacyPage() {
         <p>This stays:</p>
         <List>
           <li>
-            <strong>Your login</strong>, which is your email address and your password. Other apps of our team may use the same one. If you sign in here
+            <strong>Your login</strong>, which is your email address and your password. Some of my other demo apps use the same list of logins. If you sign in here
             again, you start with an empty account.
           </li>
           <li>
@@ -143,9 +147,8 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Questions">
-        {owner.name || owner.email ? <OwnerLines /> : null}
         <p>
-          The <TextLink to="/contact">contact page</TextLink> says where to write.
+          Write to me at <OwnerEmail />.
         </p>
       </Section>
     </InfoPage>

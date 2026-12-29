@@ -206,7 +206,7 @@ Everything here passes with the same login server on a computer (version 2.200.0
 
 ## Before the site goes online
 
-1. Fill in `frontend/src/features/info/owner.ts`: the name, an email address that visitors may see, and links. All three are empty now, and About, Contact, Privacy and Terms leave them out. The only way to write is then the list of issues on GitHub, which everybody can read. Somebody with a question about private data needs an address.
+1. Look at About, Contact, Privacy and Terms. The name, the email address, the links and the team stand in `frontend/src/features/info/owner.ts`.
 2. Read `/privacy` and `/terms` once from start to end. They say what the code does, in plain words, and no lawyer has read them. Whether they are enough for you depends on where you and your visitors live.
 3. Whoever changes later what the site stores, or adds a company, changes these pages and their date too.
 

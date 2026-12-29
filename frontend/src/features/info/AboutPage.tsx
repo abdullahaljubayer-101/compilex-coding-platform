@@ -1,7 +1,7 @@
 import { TextLink } from "@/components/TextLink";
-import { InfoPage, List, Section } from "./InfoPage";
-import { owner, repository } from "./owner";
-import { OutsideLink } from "./OwnerLines";
+import { Facts, InfoPage, List, Section } from "./InfoPage";
+import { owner, repository, team } from "./owner";
+import { OutsideLink, OwnerLinks } from "./OwnerLines";
 
 export default function AboutPage() {
   return (
@@ -12,9 +12,19 @@ export default function AboutPage() {
           has a quiz and a fitting problem, and a test that fails shows what came out and what should have come out, unless it is one of the hidden ones.
         </p>
         <p>
-          {owner.name ? `CompileX is a project by ${owner.name}. ` : ""}It is a demo project. It costs nothing, it has no ads, and its code is open:{" "}
+          CompileX is a free portfolio project. It costs nothing, it has no ads, and its code is open:{" "}
           <OutsideLink to={repository}>read it on GitHub</OutsideLink>.
         </p>
+      </Section>
+      <Section title="Who made it">
+        <p>
+          CompileX started as a university team project. Four of us built the first version, a frontend with mock data:
+        </p>
+        <Facts facts={team.map(({ name, part }) => [name, part])} />
+        <p>
+          Then I, {owner.name}, rebuilt it as the full-stack app that it is now. I am a {owner.title}, and I run this site.
+        </p>
+        <OwnerLinks />
       </Section>
       <Section title="What is real, and what is made up">
         <p>An empty site shows nothing. That is why a small sample world lives here, and everybody sees it. It always has the label "Sample".</p>
@@ -39,7 +49,7 @@ export default function AboutPage() {
       <Section title="Look around">
         <p>
           <TextLink to="/demo">The demo</TextLink> opens with one click, as a learner, an employer or an admin. If something is wrong or missing,{" "}
-          <TextLink to="/contact">tell us</TextLink>.
+          <TextLink to="/contact">tell me</TextLink>.
         </p>
       </Section>
     </InfoPage>

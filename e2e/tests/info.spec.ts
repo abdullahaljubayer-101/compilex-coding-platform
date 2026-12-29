@@ -21,6 +21,30 @@ test("the footer leads to all pages about the site", async ({ page }) => {
   await expect(page.getByText("The assistant is only for people who are 18 or older.")).toBeVisible();
 });
 
+test("the pages name the owner and the team, with the given links and nothing else", async ({ page }) => {
+  await page.goto("/about");
+  const main = page.getByRole("main");
+  const outside = async () =>
+    (await main.getByRole("link").evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""))).filter((address) => !address.startsWith("/")).toSorted();
+  const links = ["https://abdullahaljubayer.com", "https://github.com/abdullahaljubayer-101", "https://www.linkedin.com/in/abdullahaljubayer101/"];
+  const repository = "https://github.com/abdullahaljubayer-101/compilex-coding-platform";
+  const mail = "mailto:imjubayer08@gmail.com";
+  await expect(main.getByRole("term")).toHaveText(["Abdullah Al Jubayer", "Tansim Zannat Ridita", "Suriya Najnine Nisamoni", "Sadia Afrin Anika"]);
+  expect(await outside()).toEqual([...links, repository].toSorted());
+
+  await page.goto("/contact");
+  await expect(main).toContainText("I am Abdullah Al Jubayer, Full-Stack Software Engineer, and I run CompileX");
+  await expect(main.getByRole("textbox")).toHaveCount(0);
+  expect(await outside()).toEqual([...links, `${repository}/issues`, mail].toSorted());
+
+  for (const address of ["/privacy", "/terms"]) {
+    await page.goto(address);
+    await expect(main).toContainText("free portfolio project. I, Abdullah Al Jubayer, run it as a person, and there is no company behind it");
+    await expect(main).toContainText(/label "Sample" are made up/);
+    expect(await outside()).toContain(mail);
+  }
+});
+
 test("the browser keeps only what the privacy page says", async ({ page }, { project }) => {
   await page.goto("/compiler");
   await expect(page.getByRole("heading", { name: "Compiler" })).toBeVisible();

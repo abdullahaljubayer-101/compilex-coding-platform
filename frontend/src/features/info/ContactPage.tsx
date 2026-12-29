@@ -1,14 +1,20 @@
 import { TextLink } from "@/components/TextLink";
 import { InfoPage, Section } from "./InfoPage";
 import { owner, repository } from "./owner";
-import { OutsideLink, OwnerLines } from "./OwnerLines";
+import { OutsideLink, OwnerEmail, OwnerLinks } from "./OwnerLines";
 
 export default function ContactPage() {
   return (
-    <InfoPage title="Contact" about="Most things can be solved right here. For everything else, this is where to write.">
+    <InfoPage title="Contact" about="Most things can be solved right here. For everything else, write to me.">
+      <Section title="Write to me">
+        <p>
+          I am {owner.name}, {owner.title}, and I run CompileX. My email address is <OwnerEmail />.
+        </p>
+        <OwnerLinks />
+      </Section>
       <Section title="You cannot sign in">
         <p>
-          <TextLink to="/forgot">Choose a new password</TextLink>, or sign in with a code that we send to your email address. The code can land in the
+          <TextLink to="/forgot">Choose a new password</TextLink>, or sign in with a code that the site sends to your email address. The code can land in the
           spam folder. At most 3 codes go to one address in 15 minutes.
         </p>
       </Section>
@@ -21,14 +27,9 @@ export default function ContactPage() {
       <Section title="Something is broken, or a problem or lesson is wrong">
         <p>
           <OutsideLink to={`${repository}/issues`}>Write it down on GitHub</OutsideLink>. Say what you did, what you saw, and what you expected.
-          Everybody can read what stands there, so leave out everything private.
+          Everybody can read what stands there, so send everything private by email.
         </p>
       </Section>
-      {(owner.email ?? owner.links.length > 0) && (
-        <Section title="Write to us">
-          <OwnerLines />
-        </Section>
-      )}
     </InfoPage>
   );
 }

@@ -10,7 +10,7 @@
 
 **CompileX** is a place to practice real coding: write code, let hidden tests judge it, climb the leaderboard, take short courses, and play a whole job story as a learner, an employer and an admin. 👨‍💻🏆
 
-It started as a **university team project**, where we designed and built the whole frontend. Now every page works with a real backend and a database. People, companies and jobs with the label "Sample" are made up, so that nobody finds an empty site.
+It started as a **university team project**, where we designed and built the whole frontend. Then I rebuilt it as a **full-stack app**: now every page works with a real backend and a database. People, companies and jobs with the label "Sample" are made up, so that nobody finds an empty site.
 
 > 🚧 **What's next:** a last review of everything, and then the site goes online.
 

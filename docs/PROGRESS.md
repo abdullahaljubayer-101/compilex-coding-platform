@@ -55,7 +55,7 @@ Phase 10, demo and design, is built and waits for a look and a yes. Then comes p
 - **Pages:** header with a phone menu and an account menu, footer without dead links. Each page is loaded when somebody opens it, so the first download is 151 kB and not 218 kB (compressed)
 - **Home page:** a small program with a bug that visitors fix in the page, what the site can do, and the demo with one click. A test compares every number on it with the content
 - **Things to try:** a list on the first page of each role, with the five steps of the story in the demo and with first steps for real accounts. It can be closed and opened again
-- **About, Contact, Privacy, Terms and 404:** written from what the code does, in plain words. The name and the address of the owner are still missing, see `HANDOVER.md`
+- **About, Contact, Privacy, Terms and 404:** written from what the code does, in plain words. They name the owner with an email address and three links, and the team that built the first version
 - **Tour:** a browser test uses the main features of each role and plays the whole story, with clicks only
 
 ## Not done

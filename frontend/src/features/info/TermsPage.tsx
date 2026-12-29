@@ -1,18 +1,18 @@
 import { TextLink } from "@/components/TextLink";
 import { InfoPage, List, Section } from "./InfoPage";
 import { owner, repository } from "./owner";
-import { OutsideLink } from "./OwnerLines";
+import { OutsideLink, OwnerEmail } from "./OwnerLines";
 
 export default function TermsPage() {
   return (
     <InfoPage title="Terms" changedOn="29 December 2026" about="The rules for using CompileX, in plain words. Whoever uses the site agrees to them.">
       <Section title="What you get">
         <p>
-          CompileX is a demo project for learning{owner.name ? `, run by ${owner.name}` : ""}. It costs nothing, and nothing here asks for money. Its
-          free computing time, emails and AI answers have limits for each day.
+          CompileX is a free portfolio project. I, {owner.name}, run it as a person, and there is no company behind it. It costs nothing, and nothing here
+          asks for money. Its free computing time, emails and AI answers have limits for each day.
         </p>
         <p>
-          We take care, but we cannot promise that the site always works, that nothing gets lost, or that everything on it is right. It can change or
+          I take care, but I cannot promise that the site always works, that nothing gets lost, or that everything on it is right. It can change or
           end. So keep a copy of code that matters to you.
         </p>
       </Section>
@@ -40,7 +40,7 @@ export default function TermsPage() {
       </Section>
       <Section title="What you write">
         <p>
-          Your code, your texts and your CV stay yours. We store them and show them only where the site needs it, for example your note to the employer
+          Your code, your texts and your CV stay yours. The site stores them and shows them only where the site needs it, for example your note to the employer
           you apply to. The code of the site itself is open, with its own license: <OutsideLink to={repository}>see it on GitHub</OutsideLink>.
         </p>
       </Section>
@@ -59,7 +59,7 @@ export default function TermsPage() {
       </Section>
       <Section title="Changes and questions">
         <p>
-          When these rules change, the date at the top changes too. The <TextLink to="/contact">contact page</TextLink> says where to write.
+          When these rules change, the date at the top changes too. If you have a question, write to <OwnerEmail />.
         </p>
       </Section>
     </InfoPage>

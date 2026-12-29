@@ -8,23 +8,14 @@ export const OutsideLink = ({ to, children }: { to: string; children: string }) 
   </a>
 );
 
-/** The ways to reach the owner that are filled in, or nothing. */
-export function OwnerLines() {
-  const { name, email, links } = owner;
-  if (!name && !email && links.length === 0) return null;
-  return (
-    <ul className="space-y-1">
-      {name && <li>{name}</li>}
-      {email && (
-        <li>
-          <OutsideLink to={`mailto:${email}`}>{email}</OutsideLink>
-        </li>
-      )}
-      {links.map(({ label, url }) => (
-        <li key={url}>
-          <OutsideLink to={url}>{label}</OutsideLink>
-        </li>
-      ))}
-    </ul>
-  );
-}
+export const OwnerEmail = () => <OutsideLink to={`mailto:${owner.email}`}>{owner.email}</OutsideLink>;
+
+export const OwnerLinks = () => (
+  <ul className="flex flex-wrap gap-x-6 gap-y-2">
+    {owner.links.map(({ label, url }) => (
+      <li key={url}>
+        <OutsideLink to={url}>{label}</OutsideLink>
+      </li>
+    ))}
+  </ul>
+);
