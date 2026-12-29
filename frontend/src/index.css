@@ -112,10 +112,6 @@
     cursor: pointer;
   }
 
-  html {
-    @apply scroll-smooth;
-  }
-
   body {
     @apply bg-compilex-dark text-foreground font-sans;
   }

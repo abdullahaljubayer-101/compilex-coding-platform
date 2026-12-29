@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-/** A menu that opens with a button and closes with Escape, a click outside, or when the page changes. */
-export function useDisclosure<Container extends HTMLElement>(currentPage: string) {
+/** A menu that opens with a button and closes with Escape, a click outside, or a link. Each visit of a page has its own key. */
+export function useDisclosure<Container extends HTMLElement>(visit: string) {
   const [openOn, setOpenOn] = useState<string | null>(null);
   const container = useRef<Container>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const isOpen = openOn === currentPage;
+  const isOpen = openOn === visit;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -25,5 +25,5 @@ export function useDisclosure<Container extends HTMLElement>(currentPage: string
     };
   }, [isOpen]);
 
-  return { isOpen, container, button, toggle: () => setOpenOn(isOpen ? null : currentPage), close: () => setOpenOn(null) };
+  return { isOpen, container, button, toggle: () => setOpenOn(isOpen ? null : visit), close: () => setOpenOn(null) };
 }

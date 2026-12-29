@@ -35,8 +35,8 @@ const focusRing = "rounded-md focus-visible:ring-2 focus-visible:ring-ring focus
 
 export default function Navbar() {
   const { me, user } = useMe();
-  const { pathname } = useLocation();
-  const { isOpen, container, button, toggle } = useDisclosure<HTMLElement>(pathname);
+  const { key } = useLocation();
+  const { isOpen, container, button, toggle } = useDisclosure<HTMLElement>(key);
 
   return (
     <header
@@ -135,8 +135,8 @@ function PhoneGuestLinks() {
 }
 
 function AccountMenu({ user }: { user: User }) {
-  const { pathname } = useLocation();
-  const { isOpen, container, button, toggle } = useDisclosure<HTMLDivElement>(pathname);
+  const { key } = useLocation();
+  const { isOpen, container, button, toggle } = useDisclosure<HTMLDivElement>(key);
   const signOut = useSignOut();
   const item = cn(
     "flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-200 hover:bg-compilex-gray-dark hover:text-white",
