@@ -37,8 +37,12 @@ export function Agreement({ isDemo, Heading = "h2" }: { isDemo: boolean; Heading
           <strong>Google can use it to improve its products, and people there may read it.</strong> We ask Google last.
         </li>
         <li>
+          <strong>One of the free models at OpenRouter belongs to a company that may keep your text and train its AI with it.</strong> We ask it
+          only when the ones before it have no free answer.
+        </li>
+        <li>
           Groq and Cloudflare say that they do not train an AI with it. Vercel says the same about texts for AI models, although its general terms
-          for free accounts allow training with content. From OpenRouter we only take models of companies that do not collect it.
+          for free accounts allow training with content.
         </li>
         <li>
           We never send your profile, a CV or an application. We cannot find the names of other people, so please write nothing private or

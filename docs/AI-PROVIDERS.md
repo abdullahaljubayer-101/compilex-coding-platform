@@ -45,7 +45,8 @@ This list is also in `backend/src/adapters/ai/free-models.ts`, and nothing else 
 | 4 | Groq | `openai/gpt-oss-20b` | the same |
 | 5 | Cloudflare | `@cf/google/gemma-4-26b-a4b-it` | `chat_template_kwargs: { enable_thinking: false }` |
 | 6 | OpenRouter | `z-ai/glm-5.3:free` | `reasoning: { effort: "low", exclude: true }`. It cannot be switched off, and "max" would be the default |
-| 7 | Google | `gemini-3.5-flash-lite` | `reasoning_effort: "low"` |
+| 7 | OpenRouter | `prime-intellect/intellect-4:free` | the same. It knows low, high and max |
+| 8 | Google | `gemini-3.5-flash-lite` | `reasoning_effort: "low"` |
 
 What a model thinks counts for the 1,200 tokens of an answer. Without these settings, an answer could be empty or stop in the middle. `npm run ask-ai --workspace backend` says when that happens.
 
@@ -82,10 +83,10 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 
 **OpenRouter.** [Prices](https://openrouter.ai/pricing), [limits](https://openrouter.ai/docs/api-reference/limits) and [thinking](https://openrouter.ai/docs/use-cases/reasoning-tokens) (copies from 5 November 2026), [choice of companies](https://openrouter.ai/docs/guides/routing/provider-selection), [terms](https://openrouter.ai/terms).
 
-- Each request asks only for companies that do not collect the text (`data_collection: "deny"`) and for a highest price of 0.
+- Each request asks for a highest price of 0. GLM is only asked at companies that do not collect the text (`data_collection: "deny"`).
 - It takes requests without a card and without credits. Never buy any.
-- I turned off training with the text in the privacy settings of the account. `prime-intellect/intellect-4:free` cannot be used with that, so I took it out.
-- **It is only a small reserve.** One company runs the free GLM for everybody. On 30 December 2026 it was busy and answered 429 four times out of four.
+- `prime-intellect/intellect-4:free` works only when free models may keep the text and train with it. I allowed that in the privacy settings of the account, but not that texts are published. The notice tells people about it before their first question.
+- **It is only a small reserve.** One company runs the free GLM for everybody. On 30 December 2026 it was busy and answered 429 four times out of four, so there is a second model.
 
 **Google Gemini.** [Prices](https://ai.google.dev/gemini-api/docs/pricing), [limits](https://ai.google.dev/gemini-api/docs/rate-limits), [billing](https://ai.google.dev/gemini-api/docs/billing), [terms](https://ai.google.dev/gemini-api/terms), [countries](https://ai.google.dev/gemini-api/docs/available-regions).
 

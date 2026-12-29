@@ -9,7 +9,7 @@ const aiCompanies = new Intl.ListFormat("en").format(assistantCompanies);
 /** Every sentence here describes what the code does. Whoever changes that code changes the sentence too. */
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy" changedOn="29 December 2026" about="What CompileX stores about you, for how long, who gets it, and how you get rid of it.">
+    <InfoPage title="Privacy" changedOn="30 December 2026" about="What CompileX stores about you, for how long, who gets it, and how you get rid of it.">
       <Section title="In short">
         <p>
           CompileX is a free portfolio project. I, {owner.name}, run it as a person, and there is no company behind it. So I am the one who answers for
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
               <>
                 Only when you ask the assistant. One of {aiCompanies} gets your question, the chat before it and, next to a problem, the text of the
                 problem. Your own name, email addresses and phone numbers are taken out first. Google can use the text to improve its products, and people
-                there may read it. Vercel and OpenRouter pass it on to the company that runs the AI model. Google is asked last, and only for visitors from countries where its free plan may be used. For that, the site looks at the
+                there may read it. Vercel and OpenRouter pass it on to the company that runs the AI model, and one of those at OpenRouter may keep it and train its AI with it. Google is asked last, and only for visitors from countries where its free plan may be used. For that, the site looks at the
                 country of your connection and does not store it. The <TextLink to="/assistant">assistant</TextLink> shows a notice with all details before
                 the first question.
               </>,
