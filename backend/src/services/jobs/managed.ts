@@ -1,4 +1,4 @@
-import type { JobStatus, ManagedJob, ReceivedApplication } from "@compilex/shared";
+import type { JobStatus, ManagedJob, ReceivedApplication, TurnedDown } from "@compilex/shared";
 import type { ApplicationWithPerson } from "../../ports/application-repository.ts";
 import type { Company } from "../../ports/company-repository.ts";
 import type { Job, JobWithCompany } from "../../ports/job-repository.ts";
@@ -8,6 +8,15 @@ import { isOver, lastDayOf } from "./dates.ts";
 
 /** The made-up company of a real employer lies in a workspace with the id of this person. Nothing in it waits for an admin. */
 export const isPractice = ({ workspaceId, ownerId }: Company) => workspaceId === ownerId;
+
+/**
+ * Whether an admin has said no and not yes since then. Then the employer sees no names, notes and CVs and cannot answer.
+ * The status says nothing about it, because the employer changes it by editing or closing the job.
+ */
+export function turnedDown({ turnedDownAt, company }: Pick<JobWithCompany, "turnedDownAt" | "company">): TurnedDown {
+  if (company.turnedDownAt) return "company";
+  return turnedDownAt ? "job" : null;
+}
 
 /** A job whose last day is over needs nobody to close it. */
 export const shownStatus = (job: Pick<Job, "status" | "closesAt">, now: Date): JobStatus =>
@@ -27,6 +36,7 @@ export function describeManagedJob(job: JobWithCompany, applications: Applicatio
       ...{ status: company.status, isSample: company.isSample },
     },
     updatedAt: updatedAt.toISOString(),
+    hiddenBecause: turnedDown(job),
     applications: applications.map((application) => describeReceived(application, now)),
   };
 }

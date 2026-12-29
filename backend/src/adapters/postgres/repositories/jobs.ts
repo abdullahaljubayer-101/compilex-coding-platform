@@ -19,6 +19,7 @@ export function createJobRepository(db: Kysely<Tables>): JobRepository {
       .where("jobs.status", "=", "published")
       .where("companies.status", "=", "approved")
       .where("users.status", "=", "active")
+      .where("users.role", "=", "employer")
       .where((is) => is.or([is("jobs.closes_at", "is", null), is("jobs.closes_at", ">", now)]));
 
   async function addSkills(jobs: Pick<Job, "id" | "skills">[]): Promise<void> {
@@ -178,6 +179,7 @@ const toJob = (row: JobRow, skills: string[]): Job => ({
   description: row.description,
   status: row.status,
   reviewNote: row.review_note,
+  turnedDownAt: row.turned_down_at,
   isSample: row.is_sample,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
@@ -198,6 +200,7 @@ const toRow = (job: NewJob, workspaceId: string): Insertable<JobTable> => ({
   description: job.description,
   status: job.status,
   review_note: job.reviewNote,
+  turned_down_at: job.turnedDownAt,
   is_sample: job.isSample,
   created_at: job.createdAt,
   updated_at: job.updatedAt,
@@ -206,11 +209,12 @@ const toRow = (job: NewJob, workspaceId: string): Insertable<JobTable> => ({
 });
 
 /** Kysely leaves out columns that are undefined. */
-function toChangedColumns({ isRemote, reviewNote, updatedAt, publishedAt, closesAt, skills: _, ...sameName }: JobChanges) {
+function toChangedColumns({ isRemote, reviewNote, turnedDownAt, updatedAt, publishedAt, closesAt, skills: _, ...sameName }: JobChanges) {
   return {
     ...sameName,
     is_remote: isRemote,
     review_note: reviewNote,
+    turned_down_at: turnedDownAt,
     updated_at: updatedAt,
     published_at: publishedAt,
     closes_at: closesAt,

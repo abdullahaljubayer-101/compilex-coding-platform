@@ -36,7 +36,7 @@ function Review() {
 }
 
 function Details({ job }: { job: JobReview }) {
-  const { id, title, status, company, owner, isSample, reviewNote, canDecide, updatedAt, applications } = job;
+  const { id, title, status, company, owner, isSample, reviewNote, canDecide, updatedAt, applications, hiddenBecause } = job;
   const isCompanyApproved = company.status === "approved";
   return (
     <div className="space-y-10">
@@ -84,7 +84,10 @@ function Details({ job }: { job: JobReview }) {
       </Panel>
       <div className="space-y-4">
         {applications.length > 0 && (
-          <p className="text-sm text-muted-foreground">Open a CV only when you have to check something. Each time is written down.</p>
+          <p className="text-sm text-muted-foreground">
+            Open a CV only when you have to check something. Each time is written down.
+            {hiddenBecause && ` The employer cannot see these applications until the ${hiddenBecause} is approved again.`}
+          </p>
         )}
         <ReceivedApplications applications={applications} cvPath={(id) => `/admin/applications/${id}/cv-link`} />
       </div>

@@ -84,6 +84,7 @@ export const toCompany = (row: Selectable<CompanyTable>): Company => ({
   about: row.about,
   status: row.status,
   reviewNote: row.review_note,
+  turnedDownAt: row.turned_down_at,
   isSample: row.is_sample,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
@@ -98,14 +99,16 @@ export const toCompanyRow = (company: NewCompany, workspaceId: string): Insertab
   about: company.about,
   status: company.status,
   review_note: company.reviewNote,
+  turned_down_at: company.turnedDownAt,
   is_sample: company.isSample,
   created_at: company.createdAt,
   updated_at: company.updatedAt,
 });
 
 /** Kysely leaves out columns that are undefined. */
-const toChangedColumns = ({ reviewNote, updatedAt, ...sameName }: CompanyChanges) => ({
+const toChangedColumns = ({ reviewNote, turnedDownAt, updatedAt, ...sameName }: CompanyChanges) => ({
   ...sameName,
   review_note: reviewNote,
+  turned_down_at: turnedDownAt,
   updated_at: updatedAt,
 });

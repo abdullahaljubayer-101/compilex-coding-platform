@@ -103,14 +103,14 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `GET /me/jobs` | E own | the own companies with their jobs and the number of applications. The company to practice with comes last |
 | `POST /me/companies`, `PATCH /me/companies/:id` | E own | one company for each account. It waits for an admin, also after a change, and its jobs are not on the board meanwhile |
 | `POST /me/jobs`, `PATCH /me/jobs/:id` | E own | at most 50 jobs. A draft waits for nobody. Everything else waits for an admin, only another last day (180 days ahead at most) does not |
-| `GET /me/jobs/:id` | E own | the job with its applications: name, note and CV, never an email address |
+| `GET /me/jobs/:id` | E own | the job with its applications: name, note and CV, never an email address. After an admin has said no to the job or its company, `hiddenBecause` says which, and there are no applications until the next yes |
 | `POST /me/jobs/:id/close` | E own | |
-| `PATCH /applications/:id/status` | E own job | `in_review`, `interview`, `offer` or `rejected`. Not after the applicant has taken it back |
+| `PATCH /applications/:id/status` | E own job | `in_review`, `interview`, `offer` or `rejected`. Not after the applicant has taken it back, and not after a no to the job or its company |
 | `GET /me/cvs` | L own | the own files and the ready sample CV, with the number of applications that use each |
 | `POST /me/cvs` | L own | the file itself as `application/pdf`, with its name in `X-File-Name`. At most 2 MB, and its content must be a PDF. 5 files for each person, 2 in the demo |
 | `DELETE /me/cvs/:id` | L own | the employers who have it cannot open it any more either |
 | `POST /me/cvs/:id/link` | L own | a link that works for 60 seconds |
-| `POST /applications/:id/cv-link` | applicant, that job's employer | the same for the CV of an application |
+| `POST /applications/:id/cv-link` | applicant, that job's employer | the same for the CV of an application. For the employer not after a no to the job or its company |
 | `POST /admin/applications/:id/cv-link` | A | the same, and written into the audit log |
 | `GET /cv/:token` | S same person | sends the file as a download. Checks the time, the person, and whether this person may still see it |
 | `POST /jobs/:id/applications` | L | once for each job, 20 a day. Applications to sample jobs are answered by the time: in review after 2 minutes, interview after a day, a decision after 3 days |

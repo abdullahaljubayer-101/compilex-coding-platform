@@ -227,6 +227,7 @@ export interface CompanyTable {
   about: string;
   status: CompanyStatus;
   review_note: string | null;
+  turned_down_at: Date | null;
   is_sample: boolean;
   created_at: Date;
   updated_at: Date;
@@ -245,6 +246,7 @@ export interface JobTable {
   description: string;
   status: JobStatus;
   review_note: string | null;
+  turned_down_at: Date | null;
   is_sample: boolean;
   created_at: Date;
   updated_at: Date;

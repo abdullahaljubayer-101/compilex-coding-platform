@@ -1,4 +1,4 @@
-import { answerStatuses, applicationStatusNames, type ApplicationStatus, type JobStatus, type ManagedJob, type ReceivedApplication } from "@compilex/shared";
+import { answerStatuses, applicationStatusNames, type ApplicationStatus, type JobStatus, type ManagedJob, type ReceivedApplication, type TurnedDown } from "@compilex/shared";
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { ApiError, messageOf } from "@/api/client";
@@ -12,6 +12,7 @@ import { SampleBadge } from "@/components/PersonBadges";
 import { Tabs } from "@/components/Tabs";
 import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { JobText } from "@/features/jobs/JobText";
 import { JobBadge, PlainText } from "@/features/jobs/labels";
 import { NothingHere } from "@/features/jobs/NothingHere";
@@ -45,7 +46,7 @@ const explain = (status: JobStatus, isCompanyApproved: boolean): string | null =
 };
 
 function Details({ job }: { job: ManagedJob }) {
-  const { id, title, status, reviewNote, company, isSample, applications } = job;
+  const { id, title, status, reviewNote, company, isSample, applications, hiddenBecause } = job;
   const close = useCloseJob(id);
   const explanation = explain(status, company.status === "approved");
   return (
@@ -81,7 +82,7 @@ function Details({ job }: { job: ManagedJob }) {
           {status !== "closed" && (
             <Confirm
               label="Close the job"
-              question="Nobody can find it or apply for it any more. The applications stay here, and you can still answer them."
+              question={`Nobody can find it or apply for it any more.${hiddenBecause ? "" : " The applications stay here, and you can still answer them."}`}
               yes="Yes, close it"
               no="Leave it open"
               act={() => close.mutateAsync(undefined)}
@@ -89,13 +90,32 @@ function Details({ job }: { job: ManagedJob }) {
           )}
         </div>
       </header>
-      <ReceivedApplications applications={applications} cvPath={(id) => `/applications/${id}/cv-link`}>
-        {(application) => application.status !== "withdrawn" && <Answer application={application} />}
-      </ReceivedApplications>
+      {hiddenBecause ? (
+        <HiddenApplications because={hiddenBecause} />
+      ) : (
+        <ReceivedApplications applications={applications} cvPath={(id) => `/applications/${id}/cv-link`}>
+          {(application) => application.status !== "withdrawn" && <Answer application={application} />}
+        </ReceivedApplications>
+      )}
       <JobText job={job} />
     </div>
   );
 }
+
+const HiddenApplications = ({ because }: { because: NonNullable<TurnedDown> }) => (
+  <section aria-labelledby="applications" className="space-y-4">
+    <h2 id="applications" className="text-2xl font-semibold">
+      Applications
+    </h2>
+    <Panel className="space-y-2">
+      <p className="font-medium">You cannot see the applications at the moment.</p>
+      <p className="text-sm text-muted-foreground">
+        An admin has turned down {because === "company" ? "your company" : "this job"}. Until an admin approves it, the names, the notes and the CVs are
+        hidden, and you cannot answer anybody. Change what the admin wrote and send it again. After a yes, everything is back.
+      </p>
+    </Panel>
+  </section>
+);
 
 const answers = answerStatuses.map((id) => ({ id, label: applicationStatusNames[id] }));
 

@@ -11,6 +11,8 @@ export interface Company {
   status: CompanyStatus;
   /** What the admin wrote with the last decision. */
   reviewNote: string | null;
+  /** Set when an admin says no, and empty again after the next yes. Whatever the employer changes meanwhile, it stays. */
+  turnedDownAt: Date | null;
   isSample: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -24,7 +26,7 @@ export interface ListedCompany extends Company {
   jobs: number;
 }
 
-export type CompanyChanges = Partial<Pick<Company, "name" | "website" | "about" | "status" | "reviewNote">> & { updatedAt: Date };
+export type CompanyChanges = Partial<Pick<Company, "name" | "website" | "about" | "status" | "reviewNote" | "turnedDownAt">> & { updatedAt: Date };
 
 /** `reads` of the scope decides what is found, and `writes` what can be changed. */
 export interface CompanyRepository {

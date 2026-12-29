@@ -26,6 +26,10 @@ export const reviewStatuses = ["pending", "approved", "rejected"] as const;
 export const companyStatusSchema = z.enum(reviewStatuses);
 export type CompanyStatus = z.infer<typeof companyStatusSchema>;
 
+/** What an admin has turned down. Until the next yes, its employer cannot see who has applied. */
+const turnedDownSchema = z.enum(["company", "job"]).nullable();
+export type TurnedDown = z.infer<typeof turnedDownSchema>;
+
 /** A published job whose last day is over counts as closed. */
 export const jobStatusSchema = z.enum(["draft", "pending", "published", "rejected", "closed"]);
 export type JobStatus = z.infer<typeof jobStatusSchema>;
@@ -139,6 +143,8 @@ const employerJobSchema = z.object({
   applications: z.number(),
   /** Nobody has looked at them yet. */
   newApplications: z.number(),
+  /** With a value, both numbers are 0. */
+  hiddenBecause: turnedDownSchema,
 });
 export type EmployerJob = z.infer<typeof employerJobSchema>;
 
@@ -193,6 +199,8 @@ export const managedJobSchema = z.object({
   isPractice: z.boolean(),
   company: companySchema.extend({ id: z.string(), status: companyStatusSchema }),
   updatedAt: z.iso.datetime(),
+  /** With a value, the employer gets no applications. An admin still does. */
+  hiddenBecause: turnedDownSchema,
   applications: z.array(receivedApplicationSchema),
 });
 export type ManagedJob = z.infer<typeof managedJobSchema>;

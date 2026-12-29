@@ -116,7 +116,7 @@ function Company({ company }: { company: EmployerCompany }) {
   );
 }
 
-function JobRow({ job: { id, title, status, note, closesOn, applications, newApplications } }: { job: EmployerJob }) {
+function JobRow({ job: { id, title, status, note, closesOn, applications, newApplications, hiddenBecause } }: { job: EmployerJob }) {
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 py-4">
       <div className="min-w-0 space-y-1">
@@ -124,7 +124,7 @@ function JobRow({ job: { id, title, status, note, closesOn, applications, newApp
           {title}
         </TextLink>
         <p className="text-sm text-muted-foreground">
-          {count(applications, "application")}
+          {hiddenBecause ? "Applications hidden until the next approval" : count(applications, "application")}
           {newApplications > 0 && <span className="font-medium text-amber-200">, {newApplications} new</span>}
           {closesOn && `, last day ${formatDate(closesOn)}`}
         </p>

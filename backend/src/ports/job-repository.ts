@@ -17,6 +17,8 @@ export interface Job {
   description: string;
   status: JobStatus;
   reviewNote: string | null;
+  /** Set when an admin says no, and empty again after the next yes. Whatever the employer changes meanwhile, it stays. */
+  turnedDownAt: Date | null;
   isSample: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -55,7 +57,8 @@ export interface CompanyCopy {
 
 /**
  * `reads` of the scope decides what is found, and `writes` what can be changed.
- * A job is open when it is published and not over, an admin has approved its company, and its employer is not suspended.
+ * A job is open when it is published and not over, an admin has approved its company, and its owner is still an employer
+ * and not suspended.
  */
 export interface JobRepository {
   /** Open jobs, the newest first. */

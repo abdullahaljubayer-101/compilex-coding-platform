@@ -88,14 +88,14 @@ export function describeJobs(database: () => Database) {
       it("change only in the own workspace, and not when somebody else was faster", async () => {
         const { companies } = repositories;
         const { company } = await employer(realScope, "nadia", { status: "pending" });
-        const change = { status: "approved" as const, reviewNote: "Welcome", updatedAt: day(3) };
+        const change = { status: "approved" as const, reviewNote: "Welcome", turnedDownAt: day(2), updatedAt: day(3) };
         for (const scope of [signedOutScope, demoScope(randomUUID())]) expect(await companies.update(scope, company.id, change)).toBe(false);
         expect(await companies.update(realScope, company.id, change, day(1))).toBe(false);
         expect(await companies.update(realScope, company.id, change, company.updatedAt)).toBe(true);
         expect(await companies.update(realScope, company.id, change, company.updatedAt)).toBe(false);
         expect(await companies.find(realScope, company.id)).toEqual({ ...company, ...change, workspaceId: liveWorkspace });
         expect(await companies.update(realScope, company.id, { website: null, updatedAt: day(4) })).toBe(true);
-        expect(await companies.find(realScope, company.id)).toMatchObject({ website: null, name: company.name, status: "approved" });
+        expect(await companies.find(realScope, company.id)).toMatchObject({ website: null, name: company.name, status: "approved", turnedDownAt: day(2) });
       });
     });
 
@@ -110,13 +110,17 @@ export function describeJobs(database: () => Database) {
           const { company } = await employer(realScope, `company-${status}`, { status });
           await post(realScope, company.id, { title: `Company ${status}` });
         }
-        const suspended = await employer(realScope, "suspended");
-        const hidden = await post(realScope, suspended.company.id, { title: "Suspended" });
-        await repositories.users.update(realScope, suspended.owner.id, { status: "suspended" });
+        const owners = { suspended: { status: "suspended" }, learning: { role: "learner" }, admin: { role: "admin" } } as const;
+        const hidden: string[] = [];
+        for (const [name, change] of Object.entries(owners)) {
+          const { owner, company } = await employer(realScope, name);
+          hidden.push((await post(realScope, company.id, { title: name })).id);
+          await repositories.users.update(realScope, owner.id, change);
+        }
 
         expect(await titles(realScope)).toEqual(["Open", "Open until tomorrow"]);
-        expect(await repositories.jobs.findOpen(realScope, hidden.id, now)).toBeNull();
-        expect(await repositories.jobs.openOnes(realScope, [hidden.id], now)).toEqual(new Set());
+        for (const id of hidden) expect(await repositories.jobs.findOpen(realScope, id, now)).toBeNull();
+        expect(await repositories.jobs.openOnes(realScope, hidden, now)).toEqual(new Set());
       });
 
       it("shows each reader exactly the own world", async () => {
@@ -200,14 +204,14 @@ export function describeJobs(database: () => Database) {
         const { jobs } = repositories;
         const { company } = await employer(realScope, "nadia");
         const job = await post(realScope, company.id, { status: "pending" });
-        const change = { skills: ["Rust"], status: "published" as const, updatedAt: day(4) };
+        const change = { skills: ["Rust"], status: "published" as const, turnedDownAt: day(3), updatedAt: day(4) };
         for (const scope of [signedOutScope, demoScope(randomUUID())]) expect(await jobs.update(scope, job.id, change)).toBe(false);
         expect(await jobs.update(realScope, job.id, change, day(3))).toBe(false);
         expect((await jobs.find(realScope, job.id))?.skills).toEqual(["TypeScript", "SQL"]);
         expect(await jobs.update(realScope, job.id, change, job.updatedAt)).toBe(true);
         expect(await jobs.find(realScope, job.id)).toMatchObject({ ...change, title: job.title });
         await jobs.update(realScope, job.id, { status: "closed", updatedAt: day(5) });
-        expect(await jobs.find(realScope, job.id)).toMatchObject({ skills: ["Rust"], status: "closed" });
+        expect(await jobs.find(realScope, job.id)).toMatchObject({ skills: ["Rust"], status: "closed", turnedDownAt: day(3) });
       });
 
       it("waits for the admin in the order of the last change", async () => {

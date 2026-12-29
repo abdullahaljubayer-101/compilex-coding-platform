@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { sql, type Kysely } from "kysely";
 import { NO_MIGRATIONS } from "kysely/migration";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -5,6 +6,7 @@ import { createPostgresDatabase } from "../../src/adapters/postgres/database.ts"
 import { migrations } from "../../src/adapters/postgres/migrations/index.ts";
 import { createMigrator, migrateToLatest } from "../../src/adapters/postgres/migrator.ts";
 import type { Tables } from "../../src/adapters/postgres/schema.ts";
+import { aCompany } from "../helpers/jobs.ts";
 import { aSubmission, aUser, realScope } from "../helpers/people.ts";
 import { createPgliteKysely } from "../helpers/pglite.ts";
 
@@ -58,6 +60,27 @@ describe("migrations", () => {
     }
     await migrateToLatest(db);
     expect(await activity.days([learner.id, admin.id])).toEqual(new Map([[learner.id, ["2027-01-10", "2027-01-11"]]]));
+  });
+
+  it("remembers what an admin turned down before, also when the employer has changed it since then", async () => {
+    await createMigrator(db).migrateTo("0009-jobs");
+    const owner = aUser({ role: "employer" });
+    const { users, audit, companies } = createPostgresDatabase(db).repositories;
+    await users.create(realScope, owner);
+    const stories = { never: [], approved: ["company.rejected", "company.approved"], rejected: ["company.approved", "company.rejected"] } as const;
+    const ids: Record<string, string> = {};
+    for (const [name, decisions] of Object.entries(stories)) {
+      const { id, status, createdAt } = aCompany(owner.id, { status: "pending" });
+      ids[name] = id;
+      await sql`insert into compilex.companies (id, workspace_id, owner_id, name, about, status, is_sample, created_at, updated_at)
+        values (${id}, 'live', ${owner.id}, ${name}, '', ${status}, false, ${createdAt}, ${createdAt})`.execute(db);
+      for (const [index, action] of decisions.entries()) {
+        await audit.add(realScope, { id: randomUUID(), actorId: null, action, targetId: id, createdAt: new Date(Date.UTC(2027, 0, 5 + index)) });
+      }
+    }
+    await migrateToLatest(db);
+    const turnedDownAt = async (name: string) => (await companies.find(realScope, ids[name]!))!.turnedDownAt;
+    expect([await turnedDownAt("never"), await turnedDownAt("approved"), await turnedDownAt("rejected")]).toEqual([null, null, new Date("2027-01-06")]);
   });
 
   it("can be undone and run again", async () => {

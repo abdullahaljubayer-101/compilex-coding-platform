@@ -14,11 +14,13 @@ import type { User } from "../../ports/user-repository.ts";
 import type { Limiter } from "../limiter.ts";
 import type { Secrets } from "../secrets.ts";
 import { isId } from "./ids.ts";
+import { turnedDown } from "./managed.ts";
 import { cleanName, isPdf } from "./pdf.ts";
 import { sampleCv, sampleCvName } from "./sample-cv.ts";
 
 /**
  * A CV is open only to its owner, to the employer who got it with an application, and to an admin.
+ * An employer whose company or job was turned down by an admin has lost it, until the next yes.
  * Whoever may see one gets a link that works for a minute and only for this person.
  */
 export interface CvService {
@@ -83,7 +85,8 @@ export function createCvService({ database, fileStorage, limiter, secrets, clock
       if (application.applicantId !== user.id) {
         const job = await jobs.find(scopeOf(user), application.jobId);
         const applicant = await users.find(scopeOf(user), application.applicantId);
-        if (job?.company.ownerId !== user.id || applicant?.status !== "active") return null;
+        const isTheirs = user.role === "employer" && job?.company.ownerId === user.id;
+        if (!isTheirs || turnedDown(job) || applicant?.status !== "active") return null;
       }
       return fileOf(application);
     },
@@ -106,7 +109,7 @@ export function createCvService({ database, fileStorage, limiter, secrets, clock
   };
 
   async function link(to: Way, user: User, id: string): Promise<CvLink> {
-    if (!(await finders[to](user, id))) throw new AppError("not_found", "This CV does not exist or was taken back.");
+    if (!(await finders[to](user, id))) throw new AppError("not_found", "This CV is not there, or you cannot open it any more.");
     const until = clock().getTime() + cvLimits.linkSeconds * 1000;
     const content: z.infer<typeof linkSchema> = { to, id, reader: user.id, until };
     return { path: `/cv/${secrets.encrypt(JSON.stringify(content))}` };

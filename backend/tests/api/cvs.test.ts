@@ -11,7 +11,7 @@ import { realScope } from "../helpers/people.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
 const cvsOf = async (browser: Browser) => cvListSchema.parse((await browser.get("/me/cvs")).body);
-const isPrivate = "This CV does not exist or was taken back.";
+const isPrivate = "This CV is not there, or you cannot open it any more.";
 const isOver = "This link does not work any more. Please open the CV again.";
 
 /** A learner with an own CV who has applied for the job of an employer. */

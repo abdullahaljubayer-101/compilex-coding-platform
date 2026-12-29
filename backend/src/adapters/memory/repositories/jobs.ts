@@ -82,10 +82,8 @@ const visible = (store: Store, scope: Scope): JobWithCompany[] =>
     .map((job: Job) => ({ ...job, company: store.companies.get(job.companyId)! }));
 
 const openJobs = (store: Store, scope: Scope, now: Date): JobWithCompany[] =>
-  visible(store, scope).filter(
-    ({ status, closesAt, company }) =>
-      status === "published" &&
-      (closesAt === null || closesAt > now) &&
-      company.status === "approved" &&
-      store.users.get(company.ownerId)!.status === "active",
-  );
+  visible(store, scope).filter(({ status, closesAt, company }) => {
+    const owner = store.users.get(company.ownerId)!;
+    const isOnline = status === "published" && (closesAt === null || closesAt > now);
+    return isOnline && company.status === "approved" && owner.status === "active" && owner.role === "employer";
+  });

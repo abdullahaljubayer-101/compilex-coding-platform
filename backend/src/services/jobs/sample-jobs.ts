@@ -106,7 +106,7 @@ function toCompany(
   const createdAt = new Date(now.getTime() - (status === "pending" ? postedAgo(name, jobs[0]!) + 0.1 * day : companyAge));
   return {
     ...{ id: companyIdOf(workspaceId, name), ownerId, name, about, status, createdAt, updatedAt: createdAt },
-    ...{ website: null, reviewNote: null, isSample: true },
+    ...{ website: null, reviewNote: null, turnedDownAt: null, isSample: true },
   };
 }
 
@@ -117,7 +117,7 @@ function toJob(workspaceId: string, company: NewCompany, job: SampleJob, status:
     id: jobIdOf(workspaceId, company.name, title),
     companyId: company.id,
     ...{ title, location, isRemote, type, level, salary, skills, description, status },
-    ...{ reviewNote: null, isSample: true, createdAt: postedAt, updatedAt: postedAt },
+    ...{ reviewNote: null, turnedDownAt: null, isSample: true, createdAt: postedAt, updatedAt: postedAt },
     publishedAt: status === "published" ? postedAt : null,
     closesAt: closesInDays === undefined ? null : closingTime(now, closesInDays),
   };

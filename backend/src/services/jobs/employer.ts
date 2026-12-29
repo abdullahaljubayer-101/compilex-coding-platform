@@ -13,7 +13,7 @@ import { dayOf, daysLater } from "../days.ts";
 import type { Limiter } from "../limiter.ts";
 import { endOfDay, lastDayOf } from "./dates.ts";
 import { isId } from "./ids.ts";
-import { describeManagedJob, isPractice, shownStatus } from "./managed.ts";
+import { describeManagedJob, isPractice, shownStatus, turnedDown } from "./managed.ts";
 
 /** What employers do with their own companies, jobs and applications. Everything else does not exist for them. */
 export interface EmployerService {
@@ -67,14 +67,17 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
       const owned = await companies.owned(scope, user.id);
       const all = await jobs.ofCompanies(scope, owned.map(({ id }) => id));
       const counts = await applications.count(scope, all.map(({ id }) => id));
-      const describeJob = (job: (typeof all)[number], company: Company): EmployerJob => ({
-        ...{ id: job.id, title: job.title, status: shownStatus(job, now), note: job.reviewNote },
-        isSample: job.isSample || company.isSample,
-        updatedAt: job.updatedAt.toISOString(),
-        closesOn: lastDayOf(job.closesAt),
-        applications: counts.get(job.id)?.total ?? 0,
-        newApplications: counts.get(job.id)?.received ?? 0,
-      });
+      const describeJob = (job: (typeof all)[number], company: Company): EmployerJob => {
+        const hiddenBecause = turnedDown({ ...job, company });
+        const { total, received } = (!hiddenBecause && counts.get(job.id)) || { total: 0, received: 0 };
+        return {
+          ...{ id: job.id, title: job.title, status: shownStatus(job, now), note: job.reviewNote },
+          isSample: job.isSample || company.isSample,
+          updatedAt: job.updatedAt.toISOString(),
+          closesOn: lastDayOf(job.closesAt),
+          ...{ applications: total, newApplications: received, hiddenBecause },
+        };
+      };
       return {
         companies: owned
           .toSorted((a, b) => Number(a.isSample) - Number(b.isSample))
@@ -95,7 +98,7 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
         const owned = await companies.owned(scope, user.id);
         if (owned.some(({ isSample }) => !isSample)) throw new AppError("invalid_input", "You have a company already. You can change it.");
         await companies.create(scope, {
-          ...{ ...input, id, ownerId: user.id, status: "pending", reviewNote: null },
+          ...{ ...input, id, ownerId: user.id, status: "pending", reviewNote: null, turnedDownAt: null },
           ...{ isSample: false, createdAt: now, updatedAt: now },
         });
       });
@@ -125,7 +128,7 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
         await jobs.create(scope, {
           ...{ ...textOf(input), id, companyId, status, publishedAt, closesAt },
           // Only the jobs that we have written are samples. What somebody writes in the demo is their own text.
-          ...{ reviewNote: null, isSample: false, createdAt: now, updatedAt: now },
+          ...{ reviewNote: null, turnedDownAt: null, isSample: false, createdAt: now, updatedAt: now },
         });
       });
       return { id };
@@ -133,7 +136,7 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
 
     async readJob(user, id) {
       const job = await ownJob(user, id);
-      return describeManagedJob(job, await applications.ofJob(scopeOf(user), id), clock());
+      return describeManagedJob(job, turnedDown(job) ? [] : await applications.ofJob(scopeOf(user), id), clock());
     },
 
     async saveJob(user, id, input) {
@@ -163,9 +166,12 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
       await limiter.take(limits.savesPerUser, user.id);
       const application = isId(applicationId) ? await applications.find(scopeOf(user), applicationId) : null;
       if (!application?.jobId) throw noSuchApplication();
-      await ownJob(user, application.jobId).catch(() => {
+      const job = await ownJob(user, application.jobId).catch(() => {
         throw noSuchApplication();
       });
+      if (turnedDown(job)) {
+        throw new AppError("not_allowed", "An admin has turned this down, so you cannot answer until it is approved again.");
+      }
       if (application.status === status) return;
       const event = { id: randomUUID(), applicationId, status, createdAt: clock() };
       // Everything but "withdrawn", also an earlier "Not selected", because people make mistakes.

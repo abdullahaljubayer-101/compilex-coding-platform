@@ -95,11 +95,12 @@ export function createReviewService(database: Database, clock: Clock): ReviewSer
       const company = isId(id) ? await companies.find(scopeOf(admin), id) : null;
       if (!company) throw new AppError("not_found", "This company does not exist.");
       const scope = changeable(admin, company);
+      const now = clock();
       await decide(admin, scope, isApproved ? "company.approved" : "company.rejected", id, (repositories) =>
         repositories.companies.update(
           scope,
           id,
-          { status: isApproved ? "approved" : "rejected", reviewNote: note || null, updatedAt: clock() },
+          { status: isApproved ? "approved" : "rejected", turnedDownAt: isApproved ? null : now, reviewNote: note || null, updatedAt: now },
           new Date(seen),
         ),
       );
@@ -114,8 +115,8 @@ export function createReviewService(database: Database, clock: Clock): ReviewSer
       }
       const now = clock();
       const status = isApproved
-        ? ({ status: "published", publishedAt: job.publishedAt ?? now } as const)
-        : ({ status: "rejected" } as const);
+        ? ({ status: "published", publishedAt: job.publishedAt ?? now, turnedDownAt: null } as const)
+        : ({ status: "rejected", turnedDownAt: now } as const);
       await decide(admin, scope, isApproved ? "job.approved" : "job.rejected", id, (repositories) =>
         repositories.jobs.update(scope, id, { ...status, reviewNote: note || null, updatedAt: now }, new Date(seen)),
       );

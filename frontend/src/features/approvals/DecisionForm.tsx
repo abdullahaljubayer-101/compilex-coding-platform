@@ -34,7 +34,7 @@ export function DecisionForm({ kind, item, notYet }: DecisionFormProps) {
           rows={3}
           maxLength={500}
           autoFocus
-          hint="The employer reads this, can correct it and send it again."
+          hint="The employer reads this, can correct it and send it again. Until the next approval, the employer cannot see any applications."
           error={errors["note"]}
         />
       )}

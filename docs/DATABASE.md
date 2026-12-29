@@ -104,15 +104,17 @@ Saved courses and tutorials are `bookmarks` with the type `course` or `tutorial`
 
 | Table | Main columns | Notes |
 |---|---|---|
-| `companies` | id, workspace_id, owner_id, name, website, about, status, review_note, is_sample, created_at, updated_at | `pending`, `approved`, `rejected`. Editing an approved company sends it back to `pending` |
-| `jobs` | id, workspace_id, company_id, title, location, is_remote, type, level, salary, description, status, review_note, is_sample, created_at, updated_at, published_at, closes_at | `draft`, `pending`, `published`, `rejected`, `closed`. Editing the text of a published job sends it back to `pending` |
+| `companies` | id, workspace_id, owner_id, name, website, about, status, review_note, turned_down_at, is_sample, created_at, updated_at | `pending`, `approved`, `rejected`. Editing an approved company sends it back to `pending` |
+| `jobs` | id, workspace_id, company_id, title, location, is_remote, type, level, salary, description, status, review_note, turned_down_at, is_sample, created_at, updated_at, published_at, closes_at | `draft`, `pending`, `published`, `rejected`, `closed`. Editing the text of a published job sends it back to `pending` |
 | `job_skills` | job_id, place, skill | in the order of the employer |
 | `files` | id, workspace_id, owner_id, storage_key, original_name, size, sha256, created_at | uploaded CVs. The key is random and holds no name. Without an owner, a row only says which file the storage still has to remove |
 | `applications` | id, workspace_id, job_id, applicant_id, job_title, company_name, is_sample_job, is_automatic, uses_sample_cv, cv_file_id, note, status, created_at, updated_at | unique (job_id, applicant_id). Title and company are copied, so the history stays right when the job changes or goes away |
 | `application_events` | id, application_id, status, created_at | the history that the applicant follows |
 | `audit_log` | id, workspace_id, actor_id, action, target_id, created_at | what admins decide, and which CVs they open |
 
-A job is open for others when it is published, its last day is not over, its company is approved and its employer is not suspended. This is worked out when somebody looks, so no job has to run on time. The last day ends at midnight in Dhaka.
+A job is open for others when it is published, its last day is not over, its company is approved, and its owner is still an employer and not suspended. This is worked out when somebody looks, so no job has to run on time. The last day ends at midnight in Dhaka.
+
+`turned_down_at` is set when an admin says no to a company or a job, and only a yes empties it. As long as one of the two is set, the employer gets no names, notes and CVs of the applicants, cannot answer them, and links from before stop working. The status cannot say this, because the employer changes it by editing, closing or saving a draft. A job that was closed normally keeps its applications, and so does one that only waits for a new yes. The applicants keep their history, and an admin can still open a CV.
 
 `updated_at` also protects decisions: the admin sends back the time of the text that was on the screen. When the employer has changed it meanwhile, nothing is decided.
 

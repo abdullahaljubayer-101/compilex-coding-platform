@@ -195,6 +195,9 @@ test("a job and a company are sent back with a reason, corrected and sent again"
   await page.goto("/employer");
   await expect(page.getByText("The admin wrote: Please name the salary.")).toBeVisible();
   await page.getByRole("link", { name: "Design Intern" }).click();
+  await expect(box(page, "Applications").getByText("You cannot see the applications at the moment.")).toBeVisible();
+  await expect(box(page, "Applications").getByRole("listitem")).toHaveCount(0);
+  await takeScreenshot(page, `screenshots/applications-hidden-${project.name}.png`);
   await page.getByRole("link", { name: "Change the job" }).click();
   await page.getByLabel("Salary").fill("BDT 70,000 a month");
   await page.getByRole("button", { name: "Send for approval" }).click();
@@ -204,7 +207,9 @@ test("a job and a company are sent back with a reason, corrected and sent again"
   await page.getByRole("button", { name: "Close the job" }).click();
   await page.getByRole("button", { name: "Yes, close it" }).click();
   await expect(page.getByText("Closed", { exact: true })).toBeVisible();
+  await expect(page.getByText("You cannot see the applications at the moment.")).toBeVisible();
   await page.goto("/employer");
+  await expect(page.getByText("Applications hidden until the next approval")).toBeVisible();
   await page.getByRole("button", { name: "Add your company" }).click();
   await page.getByLabel("Name of the company").fill("Rain Department");
   await page.getByLabel("Website").fill("http://rain.example.com");
