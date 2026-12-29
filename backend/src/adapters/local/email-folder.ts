@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { assertSafeHeaders, type EmailSender } from "../../ports/email-sender.ts";
 
@@ -16,7 +16,9 @@ export function createEmailFolder(folder: string): EmailSender {
       const name = `${Date.now()}-${String(++count).padStart(4, "0")}`;
       await writeFile(join(folder, `${name}.html`), message.html);
       // Last, so a reader who waits for this file finds the other one too.
-      await writeFile(join(folder, `${name}.json`), JSON.stringify(message, null, 2));
+      // It gets its name when it is complete, so nobody reads half of it.
+      await writeFile(join(folder, `${name}.part`), JSON.stringify(message, null, 2));
+      await rename(join(folder, `${name}.part`), join(folder, `${name}.json`));
     },
   };
 }

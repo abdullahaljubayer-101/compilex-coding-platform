@@ -29,7 +29,7 @@ test("the demo shows the sign-up form and its email, and can be left for a real 
 
   await page.goto("/sign-up");
   await expect(page.getByText("The demo has no passwords and sends no emails")).toBeVisible();
-  await expect(page.getByText("Welcome, Demo Employer")).toBeVisible();
+  await expect(page.getByText("Welcome to CompileX")).toBeVisible();
   await expect(page.locator("[inert]").getByRole("button", { name: "Send me the code" })).toBeAttached();
   await takeScreenshot(page, `screenshots/demo-sign-up-${project.name}.png`);
 

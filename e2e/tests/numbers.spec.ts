@@ -6,7 +6,7 @@ import { expect, test } from "../test.ts";
 test("the numbers of the demo are full, and never change because of a real person", async ({ page }, { project }) => {
   await enterDemo(page, "Admin");
   await page.getByRole("button", { name: "Account of Demo Admin" }).click();
-  await page.getByRole("link", { name: "Numbers" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Numbers" }).click();
   await expect(page).toHaveURL("/admin");
   const people = page.getByRole("main").getByRole("listitem").filter({ hasText: "learners" });
   await expect(people).toContainText("51");
