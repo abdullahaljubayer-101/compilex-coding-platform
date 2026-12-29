@@ -56,7 +56,6 @@ Phase 9, the assistant and the admin pages, is approved. Five corrections come f
 
 ## Not done
 
-- The home page is still the old one
 - New problems, lessons and tutorials cannot be made on the site. They come as files, with tests
 - Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
 

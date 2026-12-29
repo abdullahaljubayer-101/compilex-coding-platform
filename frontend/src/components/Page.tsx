@@ -5,7 +5,7 @@ export function Page({ title, children }: { title: string; children: ReactNode }
   useEffect(() => {
     document.title = `${title} - CompileX`;
     return () => {
-      document.title = "CompileX - Your All-in-One Coding Platform";
+      document.title = "CompileX - Practice real coding";
     };
   }, [title]);
 

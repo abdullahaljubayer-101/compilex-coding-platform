@@ -3,9 +3,6 @@ import { fitsEveryScreen } from "../fits.ts";
 import { pages } from "../pages.ts";
 import { expect, test } from "../test.ts";
 
-/** Pages that are finished. The old one joins when it is rebuilt. */
-const finished = pages.filter(({ name }) => name !== "home");
-
 /** Pages for signed-in people, each seen by somebody in the demo who can open it. */
 const signedIn = [
   { name: "settings", path: "/settings", heading: "Settings", role: "Admin" },
@@ -22,7 +19,7 @@ const signedIn = [
   { name: "applications", path: "/applications", heading: "Your applications", role: "Learner" },
 ] as const;
 
-for (const { name, path, heading, role } of [...finished.map((page) => ({ ...page, role: null })), ...signedIn]) {
+for (const { name, path, heading, role } of [...pages.map((page) => ({ ...page, role: null })), ...signedIn]) {
   test(`${name} fits every screen and has no accessibility problem`, async ({ page }, { project }) => {
     test.skip(project.name === "phone", "It sets the sizes itself");
     if (role) await enterDemo(page, role);

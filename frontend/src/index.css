@@ -69,36 +69,6 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
-
-  --animate-typing: typing 4s steps(40) infinite;
-  --animate-fadeIn: fadeIn 0.5s ease-out forwards;
-  --animate-glow: glow 2s ease-in-out infinite;
-
-  @keyframes typing {
-    0%, 100% { width: 0; }
-    50% { width: 100%; }
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes glow {
-    0%, 100% { box-shadow: 0 0 10px 2px #e9456033; }
-    50% { box-shadow: 0 0 20px 5px #e9456066; }
-  }
-}
-
-@utility container {
-  margin-inline: auto;
-  padding-inline: 2rem;
-  @media (width >= theme(--breakpoint-sm)) {
-    max-width: none;
-  }
-  @media (width >= 1400px) {
-    max-width: 1400px;
-  }
 }
 
 @layer base {
@@ -124,36 +94,5 @@
     @apply font-mono;
     /* The font would draw "===" as one sign, and nobody could see what to type. */
     font-variant-ligatures: none;
-  }
-}
-
-@layer components {
-  .code-snippet {
-    @apply bg-compilex-dark-lighter rounded-md p-4 font-mono text-sm relative overflow-hidden;
-  }
-
-  .code-line {
-    @apply block;
-  }
-
-  .terminal {
-    @apply bg-compilex-dark-lighter rounded-md p-4 font-mono text-sm border border-compilex-gray-light;
-  }
-
-  .feature-card {
-    @apply bg-compilex-dark-lighter rounded-lg p-6 transition-all duration-300 hover:shadow-md hover:shadow-compilex-red/10 border border-compilex-gray-dark hover:border-compilex-red/50;
-  }
-
-  .feature-icon {
-    @apply bg-compilex-gray-dark p-3 rounded-md text-compilex-red mb-4 inline-flex items-center justify-center;
-  }
-
-  .typing-container {
-    @apply inline-block;
-  }
-
-  .typing-text {
-    @apply font-mono overflow-hidden whitespace-nowrap border-r-2 border-compilex-red pr-1 animate-typing;
-    animation-delay: 0s;
   }
 }

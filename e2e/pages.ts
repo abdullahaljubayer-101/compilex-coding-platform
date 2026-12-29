@@ -2,7 +2,7 @@ import { sampleJobId } from "../backend/src/services/jobs/sample-jobs.ts";
 
 /** Every page of the site, with the heading that proves that it opened. */
 export const pages = [
-  { name: "home", path: "/", heading: "Your All-in-One Coding Platform" },
+  { name: "home", path: "/", heading: "Find the bug" },
   { name: "practice", path: "/practice", heading: "Practice" },
   { name: "problem", path: "/practice/problem/two-sum", heading: "Two Sum" },
   { name: "compiler", path: "/compiler", heading: "Compiler" },

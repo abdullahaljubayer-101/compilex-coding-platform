@@ -39,7 +39,7 @@ export default function Footer() {
             </span>
           </p>
           <p className="max-w-xs text-sm text-gray-400">
-            Your all-in-one platform for coding, learning, and professional growth.
+            Write code, let tests judge it, and learn from what fails.
           </p>
         </div>
         {groups.map(({ title, links }) => (

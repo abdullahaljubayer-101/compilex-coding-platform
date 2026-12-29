@@ -1,6 +1,6 @@
 import { lazy, type ComponentType, type ReactNode } from "react";
 import { Navigate } from "react-router";
-import HomePage from "@/pages/Index";
+import HomePage from "@/features/home/HomePage";
 import { LazyPage } from "./LazyPage";
 
 /** A page whose code is downloaded when somebody opens it. The title is there from the start. */
