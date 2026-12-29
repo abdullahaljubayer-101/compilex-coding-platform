@@ -1,11 +1,9 @@
 import type React from "react";
 import { useEffect } from "react";
-import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Features from "@/components/Features";
 import CodePreview from "@/components/CodePreview";
 import CallToAction from "@/components/CallToAction";
-import Footer from "@/components/Footer";
 
 const Index: React.FC = () => {
   useEffect(() => {
@@ -32,14 +30,12 @@ const Index: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-compilex-dark text-white">
-      <Navbar />
+    <main className="bg-compilex-dark text-white">
       <Hero />
       <Features />
       <CodePreview />
       <CallToAction />
-      <Footer />
-    </div>
+    </main>
   );
 };
 

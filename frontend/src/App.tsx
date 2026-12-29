@@ -3,6 +3,8 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { ApiError } from "@/api/client";
 import { routes } from "@/app/routes";
 import { ScrollToTop } from "@/app/ScrollToTop";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
 import { Toasts } from "@/components/Toasts";
 import { DemoBar } from "@/features/demo/DemoBar";
 
@@ -20,11 +22,16 @@ const App = () => (
     <Toasts />
     <BrowserRouter>
       <ScrollToTop />
-      <Routes>
-        {routes.map((route) => (
-          <Route key={route.path} {...route} />
-        ))}
-      </Routes>
+      {/* The header and the footer stay in place while a page loads. */}
+      <div className="flex min-h-screen flex-col">
+        <Navbar />
+        <Routes>
+          {routes.map((route) => (
+            <Route key={route.path} {...route} />
+          ))}
+        </Routes>
+        <Footer />
+      </div>
       <DemoBar />
     </BrowserRouter>
   </QueryClientProvider>

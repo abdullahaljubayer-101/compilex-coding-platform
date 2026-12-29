@@ -1,8 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
 
-/** The frame of a page: header, content, footer and the title of the browser tab. */
+/** The content of a page, between the header and the footer, and the title of the browser tab. */
 export function Page({ title, children }: { title: string; children: ReactNode }) {
   useEffect(() => {
     document.title = `${title} - CompileX`;
@@ -11,13 +9,7 @@ export function Page({ title, children }: { title: string; children: ReactNode }
     };
   }, [title]);
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="flex-1 px-4 pt-28 pb-20">{children}</main>
-      <Footer />
-    </div>
-  );
+  return <main className="flex-1 px-4 pt-28 pb-20">{children}</main>;
 }
 
 export function PageHeading({ title, children }: { title: string; children?: ReactNode }) {
