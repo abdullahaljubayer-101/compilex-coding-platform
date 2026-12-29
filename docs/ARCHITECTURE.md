@@ -26,7 +26,7 @@ frontend/
     app/                 router, providers, layout, error boundary
     api/                 one typed client, one file of query hooks per feature
     features/            auth, practice, compiler, learn, ranking, people,
-                         visualizer, jobs, assistant, admin, demo, pages
+                         visualizer, jobs, assistant, admin, demo, home, info
     components/          small shared pieces (ui/ holds only what is used)
     styles/              design tokens and base styles
 backend/
@@ -56,7 +56,8 @@ docs/
 Rules that a lint rule or test checks:
 
 - `routes -> services -> ports`. A service never imports from `adapters/`. Only `container.ts` does.
-- `frontend/` has no Supabase package, key or URL. A test searches the source and the built files.
+- Each page of `frontend/` is a file of its own that the browser loads when somebody opens it. Only the home page is in the first download. When a file is gone after a deployment, the page offers to load again.
+- `frontend/` has no Supabase package, key or URL. A test searches the source and the built files. Only the text of the privacy page names the company.
 - `shared/` imports only Zod.
 
 ## Interfaces

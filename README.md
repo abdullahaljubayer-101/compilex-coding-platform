@@ -6,13 +6,13 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Becoming%20Full%20Stack-orange?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Full%20Stack%2C%20in%20review-orange?style=flat-square)
 
-**CompileX** is an all-in-one coding platform: write and run code, solve problems, climb the leaderboard, follow learning paths and find tech jobs, all in one place. 👨‍💻🏆
+**CompileX** is a place to practice real coding: write code, let hidden tests judge it, climb the leaderboard, take short courses, and play a whole job story as a learner, an employer and an admin. 👨‍💻🏆
 
-It started as a **university team project**, where we designed and built the whole frontend. Accounts, the demo, the compiler and the practice problems are real now. The older pages are interactive but still run on mock data.
+It started as a **university team project**, where we designed and built the whole frontend. Now every page works with a real backend and a database. People, companies and jobs with the label "Sample" are made up, so that nobody finds an empty site.
 
-> 🚧 **What's next:** I'm turning CompileX into a **full-stack app**, with a real backend, database, authentication and a working code runner and judge. This README will grow as those pieces land.
+> 🚧 **What's next:** a last review of everything, and then the site goes online.
 
 ---
 
@@ -20,7 +20,7 @@ It started as a **university team project**, where we designed and built the who
 
 | Page | Route | What's there |
 | ---- | ----- | ------------ |
-| 🏠 **Landing** | `/` | Hero, feature cards, a live-looking code preview and a call to action |
+| 🏠 **Home** | `/` | A small bug to find and fix, what the site can do line by line, and the demo with one click |
 | 🧩 **Practice** | `/practice` | Problems from algorithms to SQL with search, filters, bookmarks, points and a weekly challenge |
 | 📝 **Problem detail** | `/practice/problem/:slug` | Statement, examples and hints, a code editor for five languages or SQL, *Run* and *Submit* with hidden tests, saved drafts and past answers |
 | 📚 **Learn** | `/learn` | Three learning paths, six courses with 30 lessons and quizzes, and six step-by-step tutorials. Every example is tested, and the progress is kept |
@@ -29,11 +29,12 @@ It started as a **university team project**, where we designed and built the who
 | 🤖 **Assistant** | `/assistant` | Questions about code, errors, reviews and hints, answered by free AI models. When one is used up, the next one takes over |
 | 🛠️ **Admin** | `/admin`, `/admin/users`, `/admin/content`, `/admin/audit` | Numbers, people and roles, the texts of the content, and a log of every change |
 | 🔑 **Accounts** | `/sign-in`, `/sign-up`, `/settings` | Email codes, passwords, two-step sign-in, devices and your profile |
-| 🎬 **Demo** | `/demo` | One click to look around as a learner, an employer or an admin, without an account |
+| 🎬 **Demo** | `/demo` | One click to look around as a learner, an employer or an admin, without an account. Each role starts with a list of things to try |
+| 📄 **Good to know** | `/about`, `/contact`, `/privacy`, `/terms` | Who made it, where to write, what is stored and which companies get data, and the rules |
 
 ### 🗺️ Roadmap
 
-The full-stack version will bring the features the landing page promises:
+What the full-stack version has added:
 
 - [x] Backend API and database
 - [x] User accounts and authentication
@@ -43,6 +44,7 @@ The full-stack version will bring the features the landing page promises:
 - [x] **Algorithm visualizer**, courses and tutorials
 - [x] **Jobs portal** with applications, CVs and approvals
 - [x] Built-in **AI assistant** that explains errors, reviews code and gives hints
+- [x] A **demo** that tells one story through all three roles
 
 ## 🛠️ Tech stack
 
@@ -85,12 +87,13 @@ backend/            # The API: Express + TypeScript
 shared/             # Types and checks that both sides use
 frontend/           # The website: React + Vite + TypeScript
 └── src/
-    ├── components/ # Navbar, Hero, Features, CodePreview, Footer + shadcn/ui components
+    ├── api/        # One file for each part of the API
+    ├── app/        # Routes, and what all pages share
+    ├── components/ # Header, footer, fields, tabs + shadcn/ui components
     ├── features/   # One folder for each part: practice, learn, jobs, employer, approvals...
-    ├── pages/      # Index, NotFound
     ├── hooks/
-    ├── lib/
-    └── App.tsx     # Routes
+    └── lib/
+e2e/                # Browser tests, on a phone and on a desktop
 docs/               # Plan, decisions and progress
 ```
 

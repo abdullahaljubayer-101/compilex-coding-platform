@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 9, the assistant and the admin pages, is approved. Five corrections come first, and then phase 10: demo and design.
+Phase 10, demo and design, is built and waits for a look and a yes. Then comes phase 11: review and handover.
 
 ## Done
 
@@ -52,7 +52,11 @@ Phase 9, the assistant and the admin pages, is approved. Five corrections come f
 - **Managing content:** admins change the texts of problems, courses, lessons and tutorials on the site, and hide problems and tutorials. The files keep the original, and a demo admin changes only the own copy
 - **Numbers:** people, answers of the last 14 days, lessons and jobs, real and made-up ones apart, and what is left of every free limit
 - **Audit log:** what admins have changed and which CVs they have opened, with names, real and made-up entries apart
-- **Pages:** header with a phone menu and an account menu, footer without dead links
+- **Pages:** header with a phone menu and an account menu, footer without dead links. Each page is loaded when somebody opens it, so the first download is 151 kB and not 218 kB (compressed)
+- **Home page:** a small program with a bug that visitors fix in the page, what the site can do, and the demo with one click. A test compares every number on it with the content
+- **Things to try:** a list on the first page of each role, with the five steps of the story in the demo and with first steps for real accounts. It can be closed and opened again
+- **About, Contact, Privacy, Terms and 404:** written from what the code does, in plain words. The name and the address of the owner are still missing, see `HANDOVER.md`
+- **Tour:** a browser test uses the main features of each role and plays the whole story, with clicks only
 
 ## Not done
 

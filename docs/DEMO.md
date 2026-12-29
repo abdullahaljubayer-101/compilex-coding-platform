@@ -10,7 +10,7 @@ CompileX is a demo project, so the sample world is not only for the demo. Everyo
 |---|---|---|
 | Two recruiters at once | they see and undo each other's work | each has their own story |
 | Text and files from visitors | visible to the next visitor | visible only to the visitor who wrote them |
-| Cost | none | a small number of rows for each visit, about 70 so far, removed at night |
+| Cost | none | a small number of rows for each visit, about 100 rows with 33 KB, removed at night. All 300 visits together take 10 MB |
 | Extra code | a little | a workspace filter in every query |
 
 **Recommendation: a private copy.** Shared accounts would let any visitor leave text or files for the next recruiter, and one visitor's reset would break another one's tour.
@@ -64,6 +64,7 @@ A cron entry calls `/api/cron/nightly` once a day with `CRON_SECRET`. On the fre
 - it removes visits that were quiet for two hours, and all visits older than a day
 - it moves the dates of the sample world forward, so "this week" is not empty. It runs at 18:00 UTC, in the first hour of a new day in Dhaka. In the minutes between midnight and this run, a new week or month has no sample points yet, and the board says that it has just started, with a button to a problem
 - it never touches what real accounts did
+- a test (`backend/tests/api/nightly-everything.test.ts`) lets real people and demo visitors use every feature, and then compares every row of every table: nothing of an old visit is left, real people and open visits are as before, and a second run on the same day changes nothing, also when both start at once or the first one stopped in the middle
 - visits also expire by themselves after 24 hours, so a missed night is harmless
 
 ## Real accounts are never empty either
@@ -76,7 +77,7 @@ A cron entry calls `/api/cron/nightly` once a day with `CRON_SECRET`. On the fre
 
 ## Checklist
 
-Filled in as each phase adds its features. "Page" is where a demo visitor can use it.
+"Page" is where a demo visitor can use it. `e2e/tests/tour.spec.ts` walks through each role and through the whole story, on a phone and on a desktop, and only clicks what a visitor sees.
 
 | Feature | Role | Page | Phase | Works |
 |---|---|---|---|---|
