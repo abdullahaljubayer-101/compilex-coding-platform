@@ -204,6 +204,12 @@ Everything here passes with the same login server on a computer (version 2.200.0
 
 9. Make the bucket as described under "File storage", before anybody uploads a CV. Then upload one, open it, and look in Supabase under Storage: the file has a random name in the folder `cv`. Its address must not open without a key. Delete the CV, and the file is gone from the bucket too.
 
+## Before the site goes online
+
+1. Fill in `frontend/src/features/info/owner.ts`: the name, an email address that visitors may see, and links. All three are empty now, and About, Contact, Privacy and Terms leave them out. The only way to write is then the list of issues on GitHub, which everybody can read. Somebody with a question about private data needs an address.
+2. Read `/privacy` and `/terms` once from start to end. They say what the code does, in plain words, and no lawyer has read them. Whether they are enough for you depends on where you and your visitors live.
+3. Whoever changes later what the site stores, or adds a company, changes these pages and their date too.
+
 ## To test on the live site
 
 The owner of the site does these checks after the last phase, when the site is online. The same goes for `seed` on the real Supabase project.

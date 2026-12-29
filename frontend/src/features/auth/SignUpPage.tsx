@@ -18,6 +18,7 @@ import { useWithNext } from "@/lib/use-next-path";
 import { AuthPage } from "./AuthPage";
 import { CodeSentNotice } from "./CodeSentNotice";
 import { RoleField } from "./RoleField";
+import { RulesLine } from "./RulesLine";
 import { useFinishSignIn } from "./use-finish-sign-in";
 
 type Step =
@@ -72,6 +73,7 @@ function DetailsForm({ onSent }: { onSent: (email: string, challengeId: string) 
         error={errors["email"]}
       />
       <RoleField error={errors["role"]} />
+      <RulesLine />
       <Button type="submit" className="h-11 w-full" disabled={isBusy}>
         {isBusy ? "Sending..." : "Send me the code"}
       </Button>

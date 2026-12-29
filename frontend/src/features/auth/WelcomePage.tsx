@@ -10,6 +10,7 @@ import { Panel } from "@/components/ui/panel";
 import { useForm } from "@/lib/use-form";
 import { startPage, useNextPath, useWithNext } from "@/lib/use-next-path";
 import { RoleField } from "./RoleField";
+import { RulesLine } from "./RulesLine";
 
 /** For people who already had a login from another app and are here for the first time. */
 export default function WelcomePage() {
@@ -56,6 +57,7 @@ function WelcomeForm() {
         error={errors["displayName"]}
       />
       <RoleField error={errors["role"]} />
+      <RulesLine />
       <Button type="submit" className="h-11 w-full" disabled={isBusy}>
         {isBusy ? "Saving..." : "Start"}
       </Button>

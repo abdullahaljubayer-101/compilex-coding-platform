@@ -22,6 +22,15 @@ const groups = [
       { to: "/sign-in", label: "Sign in" },
     ],
   },
+  {
+    title: "Good to know",
+    links: [
+      { to: "/about", label: "About" },
+      { to: "/contact", label: "Contact" },
+      { to: "/privacy", label: "Privacy" },
+      { to: "/terms", label: "Terms" },
+    ],
+  },
 ];
 
 const linkStyle =
@@ -30,7 +39,7 @@ const linkStyle =
 export default function Footer() {
   return (
     <footer className="border-t border-compilex-gray-dark bg-compilex-dark-lighter px-4 py-12">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 md:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 md:grid-cols-5">
         <div className="col-span-2">
           <p className="mb-3 flex items-center gap-2 text-xl font-bold">
             <Code className="size-6 text-compilex-red" aria-hidden />

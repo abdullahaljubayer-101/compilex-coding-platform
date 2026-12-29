@@ -59,5 +59,10 @@ export const routes: { path: string; element: ReactNode }[] = [
   { path: "/welcome", element: page("Welcome", () => import("@/features/auth/WelcomePage")) },
   { path: "/settings", element: page("Settings", () => import("@/features/settings/SettingsPage")) },
 
-  { path: "*", element: page("Page not found", () => import("@/pages/NotFound")) },
+  { path: "/about", element: page("About", () => import("@/features/info/AboutPage")) },
+  { path: "/contact", element: page("Contact", () => import("@/features/info/ContactPage")) },
+  { path: "/privacy", element: page("Privacy", () => import("@/features/info/PrivacyPage")) },
+  { path: "/terms", element: page("Terms", () => import("@/features/info/TermsPage")) },
+
+  { path: "*", element: page("Page not found", () => import("@/features/info/NotFoundPage")) },
 ];

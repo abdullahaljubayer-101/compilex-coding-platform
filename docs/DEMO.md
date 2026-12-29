@@ -112,4 +112,5 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Change a role, suspend somebody | admin | `/admin/users` | 9 | yes |
 | Read the audit log | admin | `/admin/audit` | 9 | yes |
 | See the numbers of the site | admin | `/admin` | 9 | yes |
-| About, contact, privacy, terms, 404 | all | footer | 10 | |
+| About, contact, privacy, terms, 404 | all | footer | 10 | yes |
+| Home page with a bug to fix, and the demo with each role | - | `/` | 10 | yes |
