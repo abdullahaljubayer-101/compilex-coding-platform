@@ -57,8 +57,8 @@ function Controls({ player }: { player: Player }) {
   const { isPlaying, isAtStart, isAtEnd, speed, setSpeed, toggle, restart, back, forward } = player;
   const speedId = useId();
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div role="group" aria-label="Steps" className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Steps" className="contents">
         <Button onClick={toggle} className="w-24">
           {isPlaying ? <Pause aria-hidden /> : <Play aria-hidden />} {isPlaying ? "Pause" : "Play"}
         </Button>

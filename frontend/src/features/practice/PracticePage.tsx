@@ -6,7 +6,7 @@ import { useMe } from "@/api/me";
 import { useProblems } from "@/api/practice";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Loading, Page, PageHeading } from "@/components/Page";
-import { SampleBadge } from "@/components/PersonBadges";
+import { SampleNote } from "@/components/PersonBadges";
 import { Tabs } from "@/components/Tabs";
 import { TextButton, TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
@@ -166,9 +166,7 @@ function Problems({ list }: { list: ProblemList }) {
         {tab === "recommended" && (
           <p>Problems that you have not solved yet, from the categories where you solved the fewest, the easy ones first.</p>
         )}
-        <p className="hidden flex-wrap items-center gap-2 sm:flex">
-          <SampleBadge /> Sample people are part of the number of people who solved a problem.
-        </p>
+        <SampleNote className="hidden sm:flex">Sample people are part of the number of people who solved a problem.</SampleNote>
       </div>
 
       {found.length > 0 ? (

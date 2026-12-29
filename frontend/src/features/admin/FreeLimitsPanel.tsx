@@ -62,7 +62,7 @@ const Usage = ({ label, used: { used, max } }: { label: string; used: Used }) =>
   <div className="space-y-1.5">
     <p className="flex justify-between gap-4 text-sm">
       <span>{label}</span>
-      <span className="text-muted-foreground tabular-nums">
+      <span className="whitespace-nowrap text-muted-foreground tabular-nums">
         {used.toLocaleString("en")} of {max.toLocaleString("en")}
       </span>
     </p>

@@ -5,7 +5,7 @@ import { useBoard } from "@/api/leaderboard";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Loading, Page, PageHeading } from "@/components/Page";
 import { Pages } from "@/components/Pages";
-import { SampleBadge } from "@/components/PersonBadges";
+import { SampleNote } from "@/components/PersonBadges";
 import { Tabs } from "@/components/Tabs";
 import { formatEnd, formatMonthInDhaka } from "@/lib/dates";
 import { BoardTable } from "./BoardTable";
@@ -71,14 +71,13 @@ function Board({ name, page, addressOf }: { name: BoardName; page: number; addre
           <Pages page={page} count={Math.ceil(total / pageSize)} addressOf={addressOf} />
         </>
       )}
-      <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <SampleBadge />
+      <SampleNote>
         {user && !user.isDemo
           ? "These people are made up, so that there is always somebody to pass. All others are real."
           : user
             ? "These people are made up. In the demo, nobody sees you, and you see no real people."
             : "These people are made up. Real learners are only shown to people with an account."}
-      </p>
+      </SampleNote>
     </div>
   );
 }

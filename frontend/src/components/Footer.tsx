@@ -4,6 +4,7 @@ import { Link } from "react-router";
 const groups = [
   {
     title: "Explore",
+    isLong: true,
     links: [
       { to: "/practice", label: "Practice" },
       { to: "/compiler", label: "Compiler" },
@@ -51,8 +52,9 @@ export default function Footer() {
             Write code, let tests judge it, and learn from what fails.
           </p>
         </div>
-        {groups.map(({ title, links }) => (
-          <nav key={title} aria-label={title}>
+        {groups.map(({ title, links, isLong }) => (
+          // On a phone, the two short lists stand beside the long one.
+          <nav key={title} aria-label={title} className={isLong ? "row-span-2 md:row-span-1" : undefined}>
             <h2 className="mb-4 font-semibold">{title}</h2>
             <ul className="space-y-3">
               {links.map(({ to, label }) => (

@@ -5,7 +5,7 @@ import { useLearning } from "@/api/learning";
 import { useMe } from "@/api/me";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Loading, Page, PageHeading } from "@/components/Page";
-import { SampleBadge } from "@/components/PersonBadges";
+import { SampleNote } from "@/components/PersonBadges";
 import { Tabs } from "@/components/Tabs";
 import { TextButton, TextLink } from "@/components/TextLink";
 import { Panel } from "@/components/ui/panel";
@@ -67,12 +67,12 @@ function Library({ learning }: { learning: Learning }) {
       )}
       {tab === "courses" && (
         <>
-          <Note>
-            {courses.length} courses with {courses.reduce((sum, { lessons }) => sum + lessons, 0)} lessons. You can take them in any order.{" "}
-            <span className="inline-flex flex-wrap items-center gap-2">
-              <SampleBadge /> Sample people are part of the number of learners.
-            </span>
-          </Note>
+          <div className="space-y-2">
+            <Note>
+              {courses.length} courses with {courses.reduce((sum, { lessons }) => sum + lessons, 0)} lessons. You can take them in any order.
+            </Note>
+            <SampleNote>Sample people are part of the number of learners.</SampleNote>
+          </div>
           <Courses courses={courses} />
         </>
       )}

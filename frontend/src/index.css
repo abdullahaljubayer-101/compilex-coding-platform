@@ -92,7 +92,10 @@
 
   code, pre {
     @apply font-mono;
-    /* The font would draw "===" as one sign, and nobody could see what to type. */
+  }
+
+  /* The font would draw "===" as one sign, and nobody could see what to type. */
+  code, pre, .font-mono, .cm-editor {
     font-variant-ligatures: none;
   }
 }

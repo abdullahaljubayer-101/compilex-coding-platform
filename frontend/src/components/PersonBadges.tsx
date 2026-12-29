@@ -1,4 +1,5 @@
 import type { Role } from "@compilex/shared";
+import type { ReactNode } from "react";
 import { roleInfo } from "@/lib/roles";
 import { cn, initialsOf } from "@/lib/utils";
 
@@ -17,6 +18,14 @@ export function RoleBadge({ role }: { role: Role }) {
 /** Marks people, companies and jobs that are made up. */
 export const SampleBadge = () => (
   <span className={cn(pill, "border-amber-400/40 bg-amber-400/10 text-amber-200")}>Sample</span>
+);
+
+/** Says below or above a list what "Sample" means there. */
+export const SampleNote = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <p className={cn("flex items-start gap-2 text-sm text-muted-foreground", className)}>
+    <SampleBadge />
+    <span>{children}</span>
+  </p>
 );
 
 export const SuspendedBadge = () => (

@@ -33,7 +33,7 @@ export function BugHunt({ chosen, run: { results, passed, isFixed }, onChoose }:
           {fixes.map((fix) => (
             <label
               key={fix.id}
-              className="cursor-pointer rounded-md border border-compilex-gray-light px-3 py-2 font-mono text-sm transition-colors [font-variant-ligatures:none] hover:border-white has-checked:border-white has-checked:bg-compilex-gray-dark has-focus-visible:ring-2 has-focus-visible:ring-ring"
+              className="cursor-pointer rounded-md border border-compilex-gray-light px-3 py-2 font-mono text-sm transition-colors hover:border-white has-checked:border-white has-checked:bg-compilex-gray-dark has-focus-visible:ring-2 has-focus-visible:ring-ring"
             >
               <input type="radio" name="fix" className="sr-only" checked={fix === chosen} onChange={() => onChoose(fix)} />
               {fix.condition}
