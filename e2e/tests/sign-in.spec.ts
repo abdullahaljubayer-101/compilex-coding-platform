@@ -84,5 +84,5 @@ test("a person signs in with a code and sets a new password", async ({ page }, {
 test("a link cannot send a person to another site after the sign-in", async ({ page, baseURL }) => {
   await signUp(page, newAddress("nadia"), "/sign-up?next=//evil.example/steal");
   await expect(account(page)).toBeVisible();
-  expect(page.url()).toBe(`${baseURL}/`);
+  expect(page.url()).toBe(`${baseURL}/practice`);
 });

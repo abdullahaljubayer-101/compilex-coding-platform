@@ -61,7 +61,7 @@ export function FriendsNeedAccount() {
   return (
     <Empty title="Friends are for learners" text="As an employer you have no points, so there is nothing to compare. You can look at everybody on the other boards.">
       {user.isDemo ? (
-        <Button aria-disabled={switchRole.isPending} onClick={() => !switchRole.isPending && switchRole.mutate("learner")}>
+        <Button aria-disabled={switchRole.isPending} onClick={() => !switchRole.isPending && switchRole.mutate({ role: "learner" })}>
           Go on as a learner
         </Button>
       ) : (

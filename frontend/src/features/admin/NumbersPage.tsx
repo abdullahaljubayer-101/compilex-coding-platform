@@ -8,6 +8,8 @@ import { Loading } from "@/components/Page";
 import { Tabs } from "@/components/Tabs";
 import { TextLink } from "@/components/TextLink";
 import { Panel } from "@/components/ui/panel";
+import { adminThings } from "@/features/start/things";
+import { ThingsToTry } from "@/features/start/ThingsToTry";
 import { count } from "@/lib/utils";
 import { AnswersChart } from "./AnswersChart";
 import { FreeLimitsPanel } from "./FreeLimitsPanel";
@@ -23,7 +25,12 @@ const NumbersPage = () => (
         : "How many people, answers and jobs there are, and what is left of the free limits."
     }
   >
-    {() => <Loaded />}
+    {(user) => (
+      <div className="space-y-10">
+        <ThingsToTry user={user} things={adminThings} />
+        <Loaded />
+      </div>
+    )}
   </RolePage>
 );
 

@@ -8,6 +8,8 @@ import { CodeField, PasswordField } from "@/components/Field";
 import { Notice } from "@/components/Notice";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import { forgetClosedList } from "@/features/start/closed-list";
+import { clearDrafts } from "@/lib/drafts";
 import { useForm } from "@/lib/use-form";
 
 export function DeleteAccount({ user }: { user: SignedInUser }) {
@@ -24,7 +26,7 @@ export function DeleteAccount({ user }: { user: SignedInUser }) {
         </p>
       </div>
       {isOpen ? (
-        <DeleteForm hasTwoStep={user.hasTwoStep} onCancel={() => setIsOpen(false)} />
+        <DeleteForm user={user} onCancel={() => setIsOpen(false)} />
       ) : (
         <Button variant="outline" onClick={() => setIsOpen(true)}>
           Delete my account
@@ -34,13 +36,15 @@ export function DeleteAccount({ user }: { user: SignedInUser }) {
   );
 }
 
-function DeleteForm({ hasTwoStep, onCancel }: { hasTwoStep: boolean; onCancel: () => void }) {
+function DeleteForm({ user, onCancel }: { user: SignedInUser; onCancel: () => void }) {
   const refresh = useIdentityChange();
   const navigate = useNavigate();
   const { form, errors, message, isBusy } = useForm({
     schema: deleteAccountSchema,
     submit: async (values) => {
       await api.send("POST", "/me/delete", values);
+      clearDrafts();
+      forgetClosedList(user);
       // Away from this page first, because it needs an account.
       await navigate("/");
       await refresh();
@@ -56,7 +60,7 @@ function DeleteForm({ hasTwoStep, onCancel }: { hasTwoStep: boolean; onCancel: (
         autoFocus
         error={errors["password"]}
       />
-      {hasTwoStep && (
+      {user.hasTwoStep && (
         <CodeField label="Code from the app" inputMode="text" maxLength={14} autoFocus={false} error={errors["code"]} />
       )}
       {message && <Notice kind="error">{message}</Notice>}

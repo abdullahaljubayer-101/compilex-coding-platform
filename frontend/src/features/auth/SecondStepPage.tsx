@@ -9,16 +9,16 @@ import { TextButton } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { useForm } from "@/lib/use-form";
-import { useNextPath, useWithNext } from "@/lib/use-next-path";
+import { startPage, useNextPath, useWithNext } from "@/lib/use-next-path";
 import { useFinishSignIn } from "./use-finish-sign-in";
 
 export default function SecondStepPage() {
-  const { me } = useMe();
+  const { me, user } = useMe();
   const next = useNextPath();
   const withNext = useWithNext();
 
   if (me?.state === "signed_out") return <Navigate to={withNext("/sign-in")} replace />;
-  if (me?.state === "signed_in") return <Navigate to={next} replace />;
+  if (user) return <Navigate to={startPage(next, user.role)} replace />;
   return (
     <Page title="Second step">
       <Panel className="mx-auto max-w-md">

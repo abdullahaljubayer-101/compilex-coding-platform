@@ -12,6 +12,8 @@ import { TextButton, TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/components/ui/panel";
+import { learnerThings } from "@/features/start/things";
+import { ThingsToTry } from "@/features/start/ThingsToTry";
 import { withNext } from "@/lib/next-path";
 import { scrollSmoothly } from "@/lib/scroll";
 import { ProblemCard } from "./ProblemCard";
@@ -19,6 +21,7 @@ import { Progress } from "./Progress";
 import { WeeklyChallenge } from "./WeeklyChallenge";
 
 export default function PracticePage() {
+  const { user } = useMe();
   const { data, error, refetch } = useProblems();
   return (
     <Page title="Practice">
@@ -30,6 +33,11 @@ export default function PracticePage() {
         {!data && error && <LoadFailed error={error} onRetry={() => void refetch()} />}
         {data && (
           <>
+            {user?.role === "learner" && (
+              <div className="mb-6">
+                <ThingsToTry user={user} things={learnerThings(user)} />
+              </div>
+            )}
             <div className="mb-12 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <WeeklyChallenge challenge={data.weekly} />
               <Progress progress={data.progress} total={data.problems.length} />

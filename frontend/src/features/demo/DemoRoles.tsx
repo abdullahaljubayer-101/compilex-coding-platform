@@ -4,6 +4,7 @@ import { messageOf } from "@/api/client";
 import { useEnterDemo } from "@/api/me";
 import { Notice } from "@/components/Notice";
 import { roleInfo } from "@/lib/roles";
+import { startPage } from "@/lib/use-next-path";
 
 /** One button for each role. A single click opens the demo and goes on to the page that was wanted. */
 export function DemoRoles({ next }: { next: string }) {
@@ -17,7 +18,7 @@ export function DemoRoles({ next }: { next: string }) {
           <button
             key={role}
             type="button"
-            onClick={() => enterDemo.mutate({ role, goTo: next })}
+            onClick={() => enterDemo.mutate({ role, goTo: startPage(next, role) })}
             disabled={enterDemo.isPending}
             className="group flex w-full items-center gap-4 rounded-lg border border-compilex-gray-dark bg-compilex-dark p-4 text-left transition-colors hover:border-compilex-red-light focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-60"
           >

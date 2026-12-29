@@ -4,7 +4,7 @@ import { Notice } from "@/components/Notice";
 import { Page } from "@/components/Page";
 import { TextLink } from "@/components/TextLink";
 import { Panel } from "@/components/ui/panel";
-import { useNextPath, useWithNext } from "@/lib/use-next-path";
+import { startPage, useNextPath, useWithNext } from "@/lib/use-next-path";
 import { DemoRoles } from "./DemoRoles";
 
 export default function DemoPage() {
@@ -12,7 +12,7 @@ export default function DemoPage() {
   const next = useNextPath();
   const withNext = useWithNext();
 
-  if (user?.isDemo) return <Navigate to={next} replace />;
+  if (user?.isDemo) return <Navigate to={startPage(next, user.role)} replace />;
   return (
     <Page title="Try the demo">
       <Panel className="mx-auto max-w-lg">

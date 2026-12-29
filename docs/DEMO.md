@@ -34,7 +34,7 @@ The demo users are not logins. Our backend creates the session itself, so the sh
 4. **Employer:** open the CV and move the application to "Interview".
 5. **Learner:** see the new status.
 
-The demo bar shows the current role and switches it in one click.
+The demo bar shows the current role and switches it in one click. The list "Things to try" on the first page of each role has these five steps too, and each one switches to the right role and page.
 
 ## What is limited, with the sentence on the page
 
@@ -82,7 +82,7 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 |---|---|---|---|---|
 | Enter the demo from hero, header, sign-in, sign-up | - | `/`, `/sign-in`, `/sign-up` | 3 | yes |
 | Demo bar: switch role, leave, create an account | all | everywhere | 3 | yes |
-| Things to try list | all | first page of each role | 10 | |
+| Things to try list, with the story through all roles | all | `/practice`, `/employer`, `/admin` | 10 | yes |
 | Sign-up, email code, forgot and reset password (shown, explained) | - | `/sign-up`, `/sign-in`, `/forgot` | 3 | yes |
 | Change password, two-step, other devices, delete account (shown, explained) | all | `/settings` | 3 | yes |
 | Edit profile | all | `/settings` | 3 | yes |

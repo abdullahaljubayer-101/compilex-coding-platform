@@ -1,6 +1,9 @@
 import type { Role } from "@compilex/shared";
 import { Building2, GraduationCap, ShieldCheck, type LucideIcon } from "lucide-react";
 
+/** The first page of each role. */
+export const homeOf: Record<Role, string> = { learner: "/practice", employer: "/employer", admin: "/admin" };
+
 export const roleInfo: Record<Role, { label: string; Icon: LucideIcon; about: string }> = {
   learner: { label: "Learner", Icon: GraduationCap, about: "Solve problems, take lessons and find a job." },
   employer: { label: "Employer", Icon: Building2, about: "Present a company and post jobs." },

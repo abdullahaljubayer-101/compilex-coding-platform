@@ -7,7 +7,7 @@ import { expect, test } from "../test.ts";
 test("the demo admin searches people and never meets a real one, not even in a count", async ({ page, browser }, { project }) => {
   await enterDemo(page, "Admin");
   await page.getByRole("button", { name: "Account of Demo Admin" }).click();
-  await page.getByRole("link", { name: "People" }).click();
+  await page.getByRole("link", { name: "People", exact: true }).click();
   await expect(page).toHaveURL("/admin/users");
   const count = page.getByRole("status");
   // 40 sample people, the three demo accounts of this visit and 8 people to manage.

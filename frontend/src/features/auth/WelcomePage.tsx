@@ -8,7 +8,7 @@ import { Loading, Page } from "@/components/Page";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { useForm } from "@/lib/use-form";
-import { useNextPath, useWithNext } from "@/lib/use-next-path";
+import { startPage, useNextPath, useWithNext } from "@/lib/use-next-path";
 import { RoleField } from "./RoleField";
 
 /** For people who already had a login from another app and are here for the first time. */
@@ -18,7 +18,7 @@ export default function WelcomePage() {
   const withNext = useWithNext();
 
   if (me && !user) return <Navigate to={withNext("/sign-in")} replace />;
-  if (user && !user.needsWelcome) return <Navigate to={next} replace />;
+  if (user && !user.needsWelcome) return <Navigate to={startPage(next, user.role)} replace />;
   return (
     <Page title="Welcome">
       <Panel className="mx-auto max-w-md">
@@ -40,8 +40,8 @@ function WelcomeForm() {
     schema: welcomeSchema,
     async submit(values) {
       await api.send("POST", "/me/welcome", values);
-      await refresh();
-      await navigate(next, { replace: true });
+      const { user } = await refresh();
+      await navigate(user ? startPage(next, user.role) : next, { replace: true });
     },
   });
   return (

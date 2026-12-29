@@ -60,11 +60,15 @@ export function useEnterDemo() {
   });
 }
 
-/** Goes on in another role of the same demo visit. */
+/** Goes on in another role of the same demo visit, on this page or on another one. */
 export function useSwitchRole() {
   const refresh = useIdentityChange();
+  const navigate = useNavigate();
   return useMutation({
-    mutationFn: (role: Role) => api.send("POST", "/demo/switch", { role }),
-    onSettled: refresh,
+    mutationFn: ({ role }: { role: Role; goTo?: string }) => api.send("POST", "/demo/switch", { role }),
+    onSettled: async (_data, error, { goTo }) => {
+      await refresh();
+      if (goTo && !error) await navigate(goTo);
+    },
   });
 }

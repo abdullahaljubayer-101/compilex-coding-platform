@@ -219,7 +219,7 @@ function ForEmployers({ isDemo }: { isDemo: boolean }) {
         As an employer you can read every problem, so you know what learners practice. Points and solved problems belong to learners.
       </p>
       {isDemo && (
-        <Button aria-disabled={switchRole.isPending} onClick={() => !switchRole.isPending && switchRole.mutate("learner")}>
+        <Button aria-disabled={switchRole.isPending} onClick={() => !switchRole.isPending && switchRole.mutate({ role: "learner" })}>
           Go on as a learner
         </Button>
       )}

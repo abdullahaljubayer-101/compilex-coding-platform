@@ -56,7 +56,7 @@ test("the whole story: a job is posted, approved, applied for and answered", asy
   const ownPage = page.url();
 
   await be(page, "Admin");
-  await expect(page.getByText("This page is only for employers.")).toBeVisible();
+  await expect(page).toHaveURL("/admin");
   await fromMenu(page, "Admin", "Approvals");
   await expect(page.getByText("2 companies")).toBeVisible();
   await takeScreenshot(page, `screenshots/approvals-${project.name}.png`);

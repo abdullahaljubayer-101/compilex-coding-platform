@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { Link } from "react-router";
 import { useEmployer } from "@/api/jobs";
 import { RolePage } from "@/app/RolePage";
+import type { SignedInUser } from "@/app/SignedInPage";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Notice } from "@/components/Notice";
 import { Loading } from "@/components/Page";
@@ -11,6 +12,8 @@ import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { CompanyBadge, JobBadge, PlainText } from "@/features/jobs/labels";
+import { employerThings } from "@/features/start/things";
+import { ThingsToTry } from "@/features/start/ThingsToTry";
 import { formatDate } from "@/lib/dates";
 import { useInPlace } from "@/lib/use-in-place";
 import { count } from "@/lib/utils";
@@ -18,19 +21,21 @@ import { CompanyForm } from "./CompanyForm";
 
 const EmployerPage = () => (
   <RolePage title="Your jobs" role="employer" about="Your company, its jobs and the people who have applied.">
-    {(user) => <Companies isDemo={user.isDemo} />}
+    {(user) => <Companies user={user} />}
   </RolePage>
 );
 
 export default EmployerPage;
 
-function Companies({ isDemo }: { isDemo: boolean }) {
+function Companies({ user }: { user: SignedInUser }) {
+  const { isDemo } = user;
   const { data, error, refetch } = useEmployer();
   if (error) return <LoadFailed error={error} onRetry={() => void refetch()} />;
   if (!data) return <Loading what="your jobs" />;
   const hasOwn = data.companies.some(({ isSample }) => !isSample);
   return (
     <div className="space-y-8">
+      <ThingsToTry user={user} things={employerThings(data.companies, isDemo)} />
       {/* In the demo, the company that is there already comes first, so posting a job is one click away. */}
       {!hasOwn && !isDemo && <NewCompany />}
       {data.companies.map((company) => (
@@ -46,7 +51,7 @@ function NewCompany() {
   return (
     <Panel aria-labelledby="new-company" className="space-y-5">
       <div className="space-y-2">
-        <h2 id="new-company" className="text-xl font-semibold">
+        <h2 id="new-company" className="scroll-mt-24 text-xl font-semibold">
           Present your own company
         </h2>
         <p className="text-sm text-muted-foreground">An admin reads it before others see it. After that, you can post jobs for it.</p>

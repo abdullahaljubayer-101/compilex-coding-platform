@@ -2,7 +2,7 @@ import { roles, type Role } from "@compilex/shared";
 import { messageOf } from "@/api/client";
 import { useMe, useSignOut, useSwitchRole } from "@/api/me";
 import { TextButton } from "@/components/TextLink";
-import { roleInfo } from "@/lib/roles";
+import { homeOf, roleInfo } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
 /** Always at the bottom of the screen while the demo is on. */
@@ -38,7 +38,7 @@ function OpenBar({ role }: { role: Role }) {
                 type="button"
                 aria-pressed={candidate === role}
                 disabled={isBusy}
-                onClick={() => candidate !== role && switchRole.mutate(candidate)}
+                onClick={() => candidate !== role && switchRole.mutate({ role: candidate, goTo: homeOf[candidate] })}
                 className={cn(
                   "rounded-md px-3 py-1.5 font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
                   candidate === role ? "bg-compilex-red-dark text-white" : "text-gray-300 hover:text-white",

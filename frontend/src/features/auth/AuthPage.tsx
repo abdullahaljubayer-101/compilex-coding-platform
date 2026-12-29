@@ -7,7 +7,7 @@ import { Panel } from "@/components/ui/panel";
 import { DemoRoles } from "@/features/demo/DemoRoles";
 import { EmailPreview, type EmailKind } from "@/features/demo/EmailPreview";
 import { LookOnly } from "@/features/demo/LookOnly";
-import { useNextPath } from "@/lib/use-next-path";
+import { startPage, useNextPath } from "@/lib/use-next-path";
 
 interface AuthPageProps {
   title: string;
@@ -24,7 +24,7 @@ export function AuthPage({ title, intro, demoEmail, footer, children }: AuthPage
   const { me, user } = useMe();
 
   if (me?.state === "second_step") return <Navigate to={`/second-step?next=${encodeURIComponent(next)}`} replace />;
-  if (user && !user.isDemo) return <Navigate to={next} replace />;
+  if (user && !user.isDemo) return <Navigate to={startPage(next, user.role)} replace />;
 
   return (
     <Page title={title}>
