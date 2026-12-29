@@ -48,8 +48,9 @@ test("a real admin sees real and made-up numbers apart, and the free limits", as
         limits: {
           parts: [{ part: "live", ...part }, { part: "demo", ...part }],
           openVisits: { used: 17, max: 300 },
+          aiCompanies: [{ name: "Vercel", questionsToday: { used: 50, max: 50 } }],
           models: [
-            { name: "google/gemini-3.5-flash-lite", rest: { until: new Date(Date.now() + 3 * 60 * 60_000).toISOString(), reason: "used_up", detail: "It answered with 429" } },
+            { name: "vercel/openai/gpt-oss-120b", rest: { until: new Date(Date.now() + 3 * 60 * 60_000).toISOString(), reason: "used_up", detail: "Our own limit of 50 questions a day is reached" } },
             { name: "groq/openai/gpt-oss-120b", rest: null },
           ],
         },
@@ -60,7 +61,8 @@ test("a real admin sees real and made-up numbers apart, and the free limits", as
   const people = page.getByRole("main").getByRole("listitem").filter({ hasText: "learners" });
   await expect(people).toContainText("12 learners");
   await expect(page.getByRole("heading", { name: "Free limits" })).toBeVisible();
-  await expect(page.getByText("google/gemini-3.5-flash-lite: rests, back in 3 hours")).toBeVisible();
+  await expect(page.getByText("vercel/openai/gpt-oss-120b: rests, back in 3 hours")).toBeVisible();
+  await expect(page.getByText("50 of 50")).toBeVisible();
   await takeScreenshot(page, `screenshots/numbers-real-${project.name}.png`);
   await page.getByRole("button", { name: "Made up" }).press("Enter");
   await expect(people).toContainText("345 learners");
