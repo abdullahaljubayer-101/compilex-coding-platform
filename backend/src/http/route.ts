@@ -14,6 +14,8 @@ export interface Caller {
   current: CurrentSession | null;
   ip: string;
   deviceLabel: string;
+  /** Two capital letters, like "BD". Null when nobody knows it. */
+  country: string | null;
 }
 
 export interface RouteContext<Body, Query> {

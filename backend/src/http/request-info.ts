@@ -11,6 +11,12 @@ export function clientAddress(request: Request, trustsHeader: boolean): string {
   return isIPv6(address) ? networkOf(address) : address;
 }
 
+/** Vercel writes this header itself too. Without it, the country is unknown. */
+export function countryOf(request: Request, trustsHeader: boolean): string | null {
+  const header = trustsHeader ? request.headers["x-vercel-ip-country"] : undefined;
+  return typeof header === "string" && /^[A-Z]{2}$/.test(header) ? header : null;
+}
+
 /** One home or phone gets a whole /64 network of IPv6 addresses, so its first half stands for one visitor. */
 function networkOf(address: string): string {
   if (address.startsWith("::ffff:") && address.includes(".")) return address.slice("::ffff:".length);

@@ -12,7 +12,7 @@ import { isSame } from "../services/secrets.ts";
 import type { SessionService } from "../services/sessions.ts";
 import { eventLines } from "./middleware/errors.ts";
 import { requireOwnSite } from "./own-site.ts";
-import { clientAddress, deviceLabel } from "./request-info.ts";
+import { clientAddress, countryOf, deviceLabel } from "./request-info.ts";
 import { cronJob, Download, type Caller, type Route } from "./route.ts";
 import type { createCookieJar } from "./session-cookie.ts";
 
@@ -22,7 +22,7 @@ export interface RouterOptions {
   visitCookie: ReturnType<typeof createCookieJar>;
   /** Without it, the routes for the scheduler stay closed. */
   cronSecret: string | undefined;
-  /** Whether the header with the address of the visitor can be believed. */
+  /** Whether the headers with the address and the country of the visitor can be believed. */
   trustsAddressHeader: boolean;
 }
 
@@ -70,7 +70,11 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
   return router;
 
   async function identify(request: Request, token: string | null): Promise<Caller> {
-    const visitor = { ip: clientAddress(request, trustsAddressHeader), deviceLabel: deviceLabel(request) };
+    const visitor = {
+      ip: clientAddress(request, trustsAddressHeader),
+      deviceLabel: deviceLabel(request),
+      country: countryOf(request, trustsAddressHeader),
+    };
     const current = token ? await sessions.read(token) : null;
     if (!current) return { ...visitor, kind: "signed_out", scope: scopeOf(null), current: null };
 

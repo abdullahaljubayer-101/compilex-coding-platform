@@ -2,6 +2,7 @@ import type { Services } from "../../services/index.ts";
 import type { Route } from "../route.ts";
 import { accountRoutes } from "./account.ts";
 import { applicationRoutes } from "./applications.ts";
+import { assistantRoutes } from "./assistant.ts";
 import { codeRoutes } from "./code.ts";
 import { cvRoutes } from "./cvs.ts";
 import { demoRoutes } from "./demo.ts";
@@ -37,6 +38,7 @@ export function createRoutes(services: Services): Route[] {
     ...cvRoutes(services),
     ...applicationRoutes(services),
     ...reviewRoutes(services),
+    ...assistantRoutes(services),
     ...nightlyRoutes(services),
   ];
 }

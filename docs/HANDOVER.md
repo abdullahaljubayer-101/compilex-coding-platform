@@ -50,6 +50,7 @@ They read `backend/.env`.
 | `npm run migrate --workspace backend` | Creates or updates the tables in the schema `compilex` |
 | `npm run seed --workspace backend` | Adds the sample people, what they have solved, the sample jobs, and what employers and admins practice with, or brings them up to date. It can run again at any time. Run it after `migrate` when a phase added tables |
 | `npm run make-admin --workspace backend -- name@example.com` | Makes an existing CompileX account an admin. Two-step sign-in is needed before the admin pages open |
+| `npm run ask-ai --workspace backend` | Asks every free AI model that has a key one short question, and shows which of them work. It needs no database |
 
 The commands of the judge are in the next section.
 
@@ -65,6 +66,8 @@ It uses the free plans of up to four companies, and asks the next one when one o
 | Cloudflare | dash.cloudflare.com, sign up for the Free plan, Workers AI, Use REST API: it shows the account ID and makes a token with the rights "Workers AI - Read" and "Workers AI - Edit" | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`, always both |
 | Google Gemini | aistudio.google.com, sign in with a Google account, Get API key, in a new project | `GEMINI_API_KEY` |
 | OpenRouter | openrouter.ai, sign up, Keys. In the privacy settings, turn off that free models may train on the text | `OPENROUTER_API_KEY` |
+
+Test the keys with `npm run ask-ai --workspace backend`: put them into `backend/.env`, run it, and each model must say "works". The tests of this repo never talk to a real company, they use a made-up one.
 
 **So that it can never cost money:** never add a payment card, credits or a billing account to these four accounts, and never move up to a paid plan. If a sign-up asks for a card, stop and leave this company out.
 

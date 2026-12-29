@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { attachDatabasePool, waitUntil } from "@vercel/functions";
+import { createFreeModels } from "./adapters/ai/free-models.ts";
 import { createEmailFolder } from "./adapters/local/email-folder.ts";
+import { createStandInAi } from "./adapters/local/stand-in-ai.ts";
 import { createMemoryAuthProvider } from "./adapters/memory/auth-provider.ts";
 import { createMemoryDatabase } from "./adapters/memory/database.ts";
 import { createMemoryFileStorage } from "./adapters/memory/file-storage.ts";
@@ -14,8 +16,10 @@ import { createSupabaseAuthProvider } from "./adapters/supabase/auth-provider.ts
 import { createSupabaseFileStorage } from "./adapters/supabase/file-storage.ts";
 import type { Environment } from "./config/environment.ts";
 import { describeError, type Logger } from "./http/logger.ts";
+import type { AiProvider } from "./ports/ai-provider.ts";
 import type { AuthProvider } from "./ports/auth-provider.ts";
 import type { RunInBackground } from "./ports/background.ts";
+import type { Clock } from "./ports/clock.ts";
 import type { CodeRunner } from "./ports/code-runner.ts";
 import type { Database } from "./ports/database.ts";
 import type { EmailSender } from "./ports/email-sender.ts";
@@ -28,6 +32,7 @@ import { createServices, type Services } from "./services/index.ts";
  */
 export function createContainer(environment: Environment, logger: Logger): Services {
   const runInBackground = createBackgroundRunner(environment, logger);
+  const clock = () => new Date();
   const services = createServices(
     {
       database: chooseDatabase(environment, logger),
@@ -35,7 +40,8 @@ export function createContainer(environment: Environment, logger: Logger): Servi
       emailSender: chooseEmailSender(environment),
       codeRunner: chooseCodeRunner(environment),
       fileStorage: chooseFileStorage(environment),
-      clock: () => new Date(),
+      aiProviders: chooseAiProviders(environment, clock),
+      clock,
       runInBackground,
     },
     {
@@ -90,10 +96,17 @@ function chooseEmailSender({ GMAIL_USER, GMAIL_APP_PASSWORD, EMAIL_FOLDER }: Env
   });
 }
 
+const isLive = ({ NODE_ENV, VERCEL }: Environment) => NODE_ENV === "production" || VERCEL !== undefined;
+
+/** Without a key, the live site says that it has no assistant. A test answer must never look like a real one there. */
+function chooseAiProviders(environment: Environment, clock: Clock): AiProvider[] {
+  const models = createFreeModels(environment, clock);
+  return models.length > 0 || isLive(environment) ? models : [createStandInAi()];
+}
+
 /** Code of visitors never runs in this process. Without a machine for it, the site says that it cannot run code. */
 function chooseCodeRunner(environment: Environment): CodeRunner {
-  const isLive = environment.NODE_ENV === "production" || environment.VERCEL !== undefined;
-  if (!isLive) return createDockerCodeRunner(environment);
+  if (!isLive(environment)) return createDockerCodeRunner(environment);
   if (!environment.JUDGE_SNAPSHOT_ID) return createUnavailableCodeRunner();
   return createSandboxCodeRunner({ snapshotId: environment.JUDGE_SNAPSHOT_ID });
 }

@@ -121,10 +121,19 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 
 | Route | Who | What |
 |---|---|---|
-| `GET /assistant/status` | S | what is left today, and when it comes back |
-| `POST /assistant/consent` | S | |
-| `GET /assistant/chats`, `GET`, `DELETE /assistant/chats/:id` | S own | |
-| `POST /assistant/messages` | S | chat, explain an error, review, convert |
+| `GET /assistant/status` | S | whether it works right now, why not and when it works again, whether the notice was read, and how many questions are left today |
+| `POST /assistant/consent` | S | the person has read the notice of this version and is 18 or older. Without it, `agreement_needed` |
+| `POST /assistant/messages` | S | `task` is `chat`, `explain` (an error), `review`, `convert` (to another language) or `hint` (for a problem). With `chatId`, it goes on in that chat. The answer holds both messages, as simple Markdown that must never be used as HTML |
+| `GET /assistant/chats`, `GET`, `DELETE /assistant/chats/:id` | S own | nobody else can read them, also no admin |
+
+How one question goes:
+
+1. The text is checked: 8,000 characters at most for all parts together. A chat about a problem gives hints only, whatever somebody asks for in it.
+2. It is counted for the person (or the demo visit), for the IP address and for everyone, in one transaction. `policies/ai-budgets.ts` has the numbers. At most 6 questions a minute.
+3. The companies are asked one after the other. One that rests, or that is not allowed in the country of the visitor, is skipped. `ai_provider_state` remembers who rests.
+4. When none of them answers, nothing is kept and the question does not count for the person. The error is `assistant_used_up`, or `assistant_unavailable` when the reason is something else. `Retry-After` says when it makes sense to try again.
+
+A company gets our instructions, the text of the exercise, at most the last 6 messages and the question. `toAiQuestion` in `services/assistant/questions.ts` is the only place that puts this together. It gets the name of the person only to take it out of the text.
 
 ## Admin
 

@@ -17,6 +17,7 @@ import type { Scope } from "../../src/ports/scope.ts";
 import { createServices } from "../../src/services/index.ts";
 import { aUser, demoScope, realScope } from "./people.ts";
 import { startApp } from "./start-app.ts";
+import { createTestAi } from "./test-ai.ts";
 import { createTestCodeRunner } from "./test-code-runner.ts";
 
 export type Site = Awaited<ReturnType<typeof startSite>>;
@@ -30,6 +31,8 @@ interface SiteOptions {
   /** Logins that another app has made in the shared list. */
   logins?: MemoryLogin[];
   extraRoutes?: Route[];
+  /** The names of the AI companies. None means that nobody has set up a key. */
+  aiCompanies?: string[];
   healthTimeoutMs?: number;
   waitForMachineMs?: number;
 }
@@ -42,10 +45,11 @@ export async function startSite(options: SiteOptions = {}) {
   const clock = () => now;
   const emailSender = createMemoryEmailSender();
   const judge = createTestCodeRunner();
+  const ai = createTestAi(options.aiCompanies);
   const background: Promise<unknown>[] = [];
   const services = createServices(
     {
-      ...{ database, auth, emailSender, clock, fileStorage, codeRunner: judge.codeRunner },
+      ...{ database, auth, emailSender, clock, fileStorage, codeRunner: judge.codeRunner, aiProviders: ai.providers },
       runInBackground: (_name, work) => void background.push(work()),
     },
     {
@@ -92,6 +96,7 @@ export async function startSite(options: SiteOptions = {}) {
     /** Waits until everything is done that nobody waits for. */
     settle: () => Promise.all(background),
     judge,
+    ai,
     mailbox,
     /** The code of the newest email, as a person would read it. */
     async readCode(address: string) {

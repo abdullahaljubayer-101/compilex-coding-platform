@@ -1,3 +1,4 @@
+import type { AiProvider } from "../ports/ai-provider.ts";
 import type { AuthProvider } from "../ports/auth-provider.ts";
 import type { RunInBackground } from "../ports/background.ts";
 import type { Clock } from "../ports/clock.ts";
@@ -14,6 +15,9 @@ import { createResetService, type ResetService } from "./account/reset.ts";
 import { createSignInService, type SignInService } from "./account/sign-in.ts";
 import { createSignUpService, type SignUpService } from "./account/sign-up.ts";
 import { createTwoStepService, type TwoStepService } from "./account/two-step.ts";
+import { createAllowance } from "./assistant/allowance.ts";
+import { createAssistantService, type AssistantService } from "./assistant/assistant.ts";
+import { createSwitchboard } from "./assistant/switchboard.ts";
 import { createDemoService, type DemoService } from "./demo/demo.ts";
 import { createCodeRunService, type CodeRunService } from "./judge/code-runs.ts";
 import { createQuota } from "./judge/quota.ts";
@@ -51,6 +55,8 @@ export interface Adapters {
   emailSender: EmailSender;
   codeRunner: CodeRunner;
   fileStorage: FileStorage;
+  /** In the order in which they are asked. Without any, there is no assistant. */
+  aiProviders: AiProvider[];
   clock: Clock;
   runInBackground: RunInBackground;
 }
@@ -90,6 +96,7 @@ export interface Services {
   cvs: CvService;
   applications: ApplicationService;
   reviews: ReviewService;
+  assistant: AssistantService;
   nightly: NightlyJob;
 }
 
@@ -161,6 +168,11 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     cvs,
     applications: createApplicationService({ database, limiter, clock }),
     reviews: createReviewService(database, clock),
+    assistant: createAssistantService({
+      ...{ database, limiter, catalog, clock },
+      switchboard: createSwitchboard(adapters.aiProviders, repositories.aiRests, clock),
+      allowance: createAllowance(database, secrets, clock),
+    }),
     nightly: createNightlyJob({ database, sampleWorld, practiceCopies, cvs, clock }),
   };
 }

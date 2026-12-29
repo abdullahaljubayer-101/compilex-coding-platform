@@ -1,6 +1,6 @@
 import type { Request } from "express";
 import { describe, expect, it } from "vitest";
-import { clientAddress, deviceLabel } from "../../src/http/request-info.ts";
+import { clientAddress, countryOf, deviceLabel } from "../../src/http/request-info.ts";
 
 const requestWith = (headers: Record<string, string>, remoteAddress = "10.0.0.1") =>
   ({ headers, socket: { remoteAddress } }) as unknown as Request;
@@ -21,6 +21,15 @@ describe("the address of a visitor", () => {
     ["::ffff:203.0.113.7", "203.0.113.7"],
   ])("counts a whole home network as one: %s", (address, expected) => {
     expect(clientAddress(requestWith({ "x-real-ip": address }), true)).toBe(expected);
+  });
+});
+
+describe("the country of a visitor", () => {
+  it("is only known when Vercel says it", () => {
+    expect(countryOf(requestWith({ "x-vercel-ip-country": "BD" }), true)).toBe("BD");
+    expect(countryOf(requestWith({ "x-vercel-ip-country": "BD" }), false)).toBeNull();
+    expect(countryOf(requestWith({ "x-vercel-ip-country": "bd, US" }), true)).toBeNull();
+    expect(countryOf(requestWith({}), true)).toBeNull();
   });
 });
 
