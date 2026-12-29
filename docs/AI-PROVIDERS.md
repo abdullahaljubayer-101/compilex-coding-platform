@@ -58,7 +58,7 @@ The limits of Groq count for each model, so its second model is a real reserve.
 
 - A fixed list of free models in code. A test fails if a model outside the list is used.
 - No paid fallback and no automatic top-up. The handover notes tell the person who deploys never to add a card or credits to these accounts.
-- Answers of 600 tokens at most. Input of 8,000 characters at most.
+- Answers of 1,200 tokens at most, together with what the model thinks before it answers. Input of 8,000 characters at most.
 - Limits in the database:
 
 | Who | Messages a day |

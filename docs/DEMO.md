@@ -44,7 +44,7 @@ The demo bar shows the current role and switches it in one click.
 | Password, email codes, two-step sign-in | The real screens, with "Demo accounts have no password, so this cannot be saved here." |
 | Delete account | "Use Leave demo. Your demo data is removed tonight." |
 | Runs used up | "This demo visit has used up its free computing time. Please try again in 5 hours." The same for the network and for the whole demo |
-| AI used up | "The demo's free AI messages for today are used up. They start again at 06:00." |
+| AI used up | "This demo visit has used up its questions for today. Please try again in 5 hours." For the network: "Your network has used up its questions for today." For the whole demo: "The free AI credit of the demo is used up for now." All three say when to try again |
 
 ## Safety
 
