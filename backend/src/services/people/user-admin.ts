@@ -1,14 +1,13 @@
 import { randomUUID } from "node:crypto";
 import type { AuditAction, UserChange, UserList, UserListQuery } from "@compilex/shared";
 import { AppError } from "../../app-error.ts";
-import { limits } from "../../policies/limits.ts";
 import { isDemoUser } from "../../policies/permissions.ts";
 import { scopeOf, scopeToChange } from "../../policies/scope.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Database } from "../../ports/database.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { isId } from "../jobs/ids.ts";
-import type { Limiter } from "../limiter.ts";
+import { countLoggedChange, type Limiter } from "../limiter.ts";
 
 const pageSize = 20;
 
@@ -46,7 +45,7 @@ export function createUserAdminService({ database, limiter, clock, addPractice }
     },
 
     async change(admin, id, change) {
-      await limiter.take(limits.savesPerUser, admin.id);
+      await countLoggedChange(limiter, admin.id);
       const found = isId(id) ? await users.find(scopeOf(admin), id) : null;
       if (!found) throw new AppError("not_found", "This person does not exist any more.");
       const reason = whyFixed(admin, found);

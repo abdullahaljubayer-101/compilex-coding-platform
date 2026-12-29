@@ -11,7 +11,7 @@ import type { CvFile } from "../../ports/cv-file-repository.ts";
 import type { Database } from "../../ports/database.ts";
 import type { FileStorage } from "../../ports/file-storage.ts";
 import type { User } from "../../ports/user-repository.ts";
-import type { Limiter } from "../limiter.ts";
+import { countLoggedChange, type Limiter } from "../limiter.ts";
 import type { Secrets } from "../secrets.ts";
 import { isId } from "./ids.ts";
 import { turnedDown } from "./managed.ts";
@@ -192,6 +192,7 @@ export function createCvService({ database, fileStorage, limiter, secrets, clock
     linkToSent: (user, applicationId) => link("sent", user, applicationId),
 
     async linkForAdmin(user, applicationId) {
+      await countLoggedChange(limiter, user.id);
       const made = await link("admin", user, applicationId);
       await audit.add(scopeOf(user), {
         ...{ id: randomUUID(), actorId: user.id, action: "cv.opened", targetId: applicationId, detail: null, createdAt: clock() },

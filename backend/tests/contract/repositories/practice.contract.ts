@@ -186,6 +186,17 @@ export function describePractice(database: () => Database) {
         expect((await drafts.list(nadia.id, "two-sum")).map(({ language }) => language)).toEqual(["c"]);
       });
 
+      it("know how large all drafts of a person are together, without the one that is saved next", async () => {
+        const { drafts } = repositories;
+        expect(await drafts.sizeOfOthers(nadia.id, "two-sum", "c")).toBe(0);
+        await drafts.save(nadia.id, "two-sum", { language: "c", code: "12345", updatedAt: day(1) });
+        await drafts.save(nadia.id, "two-sum", { language: "python", code: "é", updatedAt: day(1) });
+        await drafts.save(nadia.id, "three-sum", { language: "c", code: "123", updatedAt: day(1) });
+        await drafts.save(omar.id, "two-sum", { language: "c", code: "1234567", updatedAt: day(1) });
+        expect(await drafts.sizeOfOthers(nadia.id, "two-sum", "c")).toBe(5);
+        expect(await drafts.sizeOfOthers(nadia.id, "three-sum", "java")).toBe(10);
+      });
+
       it("mark something once, for the owner only", async () => {
         const { bookmarks } = repositories;
         await bookmarks.add(nadia.id, "problem", "two-sum", day(1));

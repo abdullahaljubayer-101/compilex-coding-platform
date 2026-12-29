@@ -36,6 +36,8 @@ export const limits = {
   questionsPerUser: { name: "questions:user", max: 6, seconds: minutes(1) },
   /** The editor saves a draft about every two seconds while somebody types. */
   savesPerUser: { name: "saves:user", max: 60, seconds: minutes(1) },
+  /** Each of these leaves a line that stays, in the audit log or in the history of an application. */
+  loggedChangesPerUser: { name: "logged-changes:user", max: 300, seconds: day },
   /** The file with all jobs is larger than a page, and nobody needs it often. */
   exportsPerIp: { name: "exports:ip", max: 20, seconds: minutes(10) },
   applicationsPerUser: { name: "applications:user", max: 20, seconds: day },
@@ -56,6 +58,9 @@ export const demoLimits = {
   /** The nightly job also removes visits that nobody used for this time. */
   quietHours: 2,
 };
+
+/** In bytes, for all drafts of one person together. Hundreds of real drafts fit, but nobody can store files as drafts. */
+export const draftLimits = { perUser: 400_000, perDemoUser: 60_000 };
 
 export const cvLimits = {
   /** How many own files somebody can keep. */

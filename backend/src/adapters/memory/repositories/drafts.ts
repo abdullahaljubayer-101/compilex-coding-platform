@@ -11,6 +11,13 @@ export function createMemoryDraftRepository(run: RunStep): DraftRepository {
           .map(({ language, code, updatedAt }) => ({ language, code, updatedAt })),
       ),
 
+    sizeOfOthers: (ownerId, slug, wanted) =>
+      run(({ drafts }) =>
+        [...drafts.values()]
+          .filter(({ userId, problemSlug, language }) => userId === ownerId && (problemSlug !== slug || language !== wanted))
+          .reduce((size, { code }) => size + Buffer.byteLength(code), 0),
+      ),
+
     save: (userId, problemSlug, draft) =>
       run((store) => {
         requireUser(store, userId);

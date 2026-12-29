@@ -11,7 +11,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { demoDraft, demoSubmissions } from "../../content/demo-history.ts";
 import { problems } from "../../content/problems/index.ts";
-import { limits } from "../../src/policies/limits.ts";
+import { draftLimits, limits } from "../../src/policies/limits.ts";
 import { describeSamplePeople } from "../../src/services/people/samples.ts";
 import { languageOf, lastEvent, listOf, prepared, rightCode, solution, startPracticeSite, submit } from "../helpers/solving.ts";
 import type { Browser } from "../helpers/start-site.ts";
@@ -329,6 +329,26 @@ describe("drafts and bookmarks", () => {
     expect((await phone.delete("/problems/two-sum/drafts/java")).status).toBe(204);
     expect(await read()).toEqual([["python", "two\n"]]);
     expect((await phone.get("/problems/three-sum/drafts")).body).toEqual({ drafts: [] });
+  });
+
+  it("have a size for all together, also when all come at once", async () => {
+    const { site, signedIn } = await startPracticeSite();
+    await site.services.sampleWorld.save();
+    const visitor = site.openBrowser();
+    await visitor.post("/demo/enter", { role: "learner" });
+    const places = (await listOf(visitor)).problems.flatMap(({ slug }) => ["python", "java"].map((language) => `/problems/${slug}/drafts/${language}`));
+    const code = "x".repeat(16 * 1024);
+
+    for (const [browser, most] of [[visitor, draftLimits.perDemoUser], [await signedIn(), draftLimits.perUser]] as const) {
+      const answers = await Promise.all(places.map((place) => browser.send("PUT", place, { code })));
+      const saved = places.filter((_, index) => answers[index]!.status === 204);
+      expect(answers.some(({ status }) => status === 413)).toBe(true);
+      expect(saved.length * code.length).toBeLessThanOrEqual(most);
+      expect(saved.length * code.length).toBeGreaterThan(most - 2 * code.length);
+      // What is there already can always be changed.
+      site.passTime(1);
+      expect((await browser.send("PUT", saved[0]!, { code: "shorter" })).status).toBe(204);
+    }
   });
 
   it("mark a problem and unmark it again, as often as somebody clicks", async () => {

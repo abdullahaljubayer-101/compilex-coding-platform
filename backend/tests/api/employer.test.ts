@@ -278,6 +278,10 @@ describe("the demo", () => {
     expect(await managed(visitor, id)).toMatchObject({ status: "pending", isSample: true });
     expect((await other.get(`/me/jobs/${id}`)).status).toBe(404);
     expect((await jobsOf(visitor)).total).toBe(27);
+    const more = Array.from({ length: 12 }, () => visitor.post("/me/jobs", { ...aPost(), companyId: company!.id }));
+    const answers = await Promise.all(more);
+    expect(answers.filter(({ status }) => status === 200)).toHaveLength(6);
+    expect(answers.find(({ status }) => status !== 200)!.body.error.message).toContain("10 jobs");
     // An own company works there too, and waits like a real one.
     expect((await visitor.post("/me/companies", aCompanyInput)).status).toBe(200);
     expect((await companiesOf(visitor)).map(({ status }) => status)).toEqual(["pending", "approved"]);

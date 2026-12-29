@@ -1,5 +1,6 @@
 import { companyReviewsSchema, jobReviewSchema, jobReviewsSchema, type CompanyStatus } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
+import { limits } from "../../src/policies/limits.ts";
 import { aPdf, anApplication, anEvent } from "../helpers/jobs.ts";
 import { aPost, applicationsOf, companiesOf, jobOf, jobsOf, sampleJob, startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
 import { onlyReal, realScope } from "../helpers/people.ts";
@@ -50,6 +51,19 @@ describe("the approvals", () => {
     expect((await companiesOf(employer))[0]!.jobs[0]).toMatchObject({ status: "rejected", note: "Please say what the job is about." });
     await employer.patch(`/me/jobs/${jobId}`, aPost({ title: "Better Title" }));
     expect((await companiesOf(employer))[0]!.jobs[0]).toMatchObject({ status: "pending", note: null });
+  });
+
+  it("stop after 300 a day, because each one leaves a line in the audit log for ever", async () => {
+    const { admin, site, signedIn, addJob } = await start();
+    const { company } = await addJob((await signedIn({ role: "employer" })).user);
+    const decide = () => admin.post(`/admin/companies/${company.id}/decision`, yes("2020-01-01T00:00:00.000Z"));
+    for (let count = 0; count < limits.loggedChangesPerUser.max; count++) {
+      if (count % limits.savesPerUser.max === 0) site.passTime(1);
+      expect((await decide()).status).toBe(400);
+    }
+    site.passTime(1);
+    expect((await decide()).status).toBe(429);
+    expect((await admin.post(`/admin/applications/${crypto.randomUUID()}/cv-link`)).status).toBe(429);
   });
 
   it("refuse a decision about a text that has changed meanwhile, a no without a reason, and drafts", async () => {

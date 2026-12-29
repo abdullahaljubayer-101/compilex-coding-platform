@@ -43,7 +43,7 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 | Table | Main columns | Notes |
 |---|---|---|
 | `users` | id, workspace_id, auth_subject, email, role, status, is_sample, username, display_name, bio, links, is_public, welcomed_at, created_at | One table for account and profile, because they are always read together. `auth_subject` is the login's id at the auth provider, empty for demo and sample people. Unique (auth_subject) and (workspace_id, username). The end `-sample` is reserved |
-| `sessions` | token_hash, user_id, state, created_at, last_used_at, expires_at, device_label | `state` is `pending_second_step` or `active`. Only the hash of the token is kept |
+| `sessions` | token_hash, user_id, state, created_at, last_used_at, expires_at, device_label | `state` is `pending_second_step` or `active`. Only the hash of the token is kept. The newest 20 of a person stay, and the newest 5 that wait for the second step |
 | `email_challenges` | id, purpose, code_hash, details_encrypted, tries, created_at, expires_at, used_at | sign-up, sign-in and password reset. A row is also written for an unknown address, so nobody can tell the difference |
 | `two_factor` | user_id, secret_encrypted, enabled_at, last_used_step | the last step stops a code from being used twice |
 | `recovery_codes` | user_id, code_hash, used_at | |
@@ -55,7 +55,7 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 | Table | Main columns | Notes |
 |---|---|---|
 | `submissions` | id, workspace_id, user_id, problem_slug, problem_version, language, code, code_hash, verdict, passed, total, result, created_at | unique (user_id, problem_slug, code_hash): the same code again updates its row, and an accepted one never changes. `result` is what the page shows, so it holds nothing of a hidden test |
-| `drafts` | user_id, problem_slug, language, code, updated_at | key (user_id, problem_slug, language) |
+| `drafts` | user_id, problem_slug, language, code, updated_at | key (user_id, problem_slug, language). All of a person together have at most 400 KB, in the demo 60 KB |
 | `bookmarks` | user_id, target_type, target_id, created_at | key (user_id, target_type, target_id). `target_type` is `problem`, `course` or `tutorial` |
 | `weekly_challenges` | week_start, problem_slug, bonus_xp | written once per week, so adding problems later does not change a week |
 

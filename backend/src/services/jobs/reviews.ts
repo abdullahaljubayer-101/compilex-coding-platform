@@ -6,6 +6,7 @@ import type { Clock } from "../../ports/clock.ts";
 import type { Database, Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
+import { countLoggedChange, type Limiter } from "../limiter.ts";
 import { isMadeUp } from "./board.ts";
 import { isId } from "./ids.ts";
 import { describeManagedJob, pageOfApplications, shownStatus } from "./managed.ts";
@@ -32,7 +33,13 @@ const jobStatuses: Record<CompanyStatus, JobStatus[]> = {
 /** A closed job needs no decision, and a draft was not sent. */
 const decidable: readonly JobStatus[] = ["pending", "published", "rejected"];
 
-export function createReviewService(database: Database, clock: Clock): ReviewService {
+interface Parts {
+  database: Database;
+  limiter: Limiter;
+  clock: Clock;
+}
+
+export function createReviewService({ database, limiter, clock }: Parts): ReviewService {
   const { companies, jobs, applications, users } = database.repositories;
   const pageOf = ({ page }: ReviewQuery) => ({ limit: pageSize, offset: (page - 1) * pageSize });
 
@@ -92,6 +99,7 @@ export function createReviewService(database: Database, clock: Clock): ReviewSer
     },
 
     async decideCompany(admin, id, { isApproved, note, seen }) {
+      await countLoggedChange(limiter, admin.id);
       const company = isId(id) ? await companies.find(scopeOf(admin), id) : null;
       if (!company) throw new AppError("not_found", "This company does not exist.");
       const scope = changeable(admin, company);
@@ -107,6 +115,7 @@ export function createReviewService(database: Database, clock: Clock): ReviewSer
     },
 
     async decideJob(admin, id, { isApproved, note, seen }) {
+      await countLoggedChange(limiter, admin.id);
       const job = await findJob(admin, id);
       const scope = changeable(admin, job);
       if (!decidable.includes(job.status)) throw new AppError("invalid_input", "This job is closed, so there is nothing to decide.");

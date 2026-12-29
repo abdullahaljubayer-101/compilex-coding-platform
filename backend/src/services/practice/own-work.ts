@@ -1,9 +1,10 @@
 import { storableTextSchema, type draftListSchema, type Solution } from "@compilex/shared";
 import type { z } from "zod";
 import { AppError, fieldError } from "../../app-error.ts";
-import { limits } from "../../policies/limits.ts";
+import { draftLimits, limits } from "../../policies/limits.ts";
+import { isDemoUser } from "../../policies/permissions.ts";
 import type { Clock } from "../../ports/clock.ts";
-import type { Repositories } from "../../ports/database.ts";
+import type { Database } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import type { ContentViews } from "../content/views.ts";
@@ -20,12 +21,13 @@ export interface OwnWorkService {
 
 interface Parts {
   content: ContentViews;
-  repositories: Pick<Repositories, "drafts" | "bookmarks">;
+  database: Database;
   limiter: Limiter;
   clock: Clock;
 }
 
-export function createOwnWorkService({ content, repositories: { drafts, bookmarks }, limiter, clock }: Parts): OwnWorkService {
+export function createOwnWorkService({ content, database, limiter, clock }: Parts): OwnWorkService {
+  const { drafts, bookmarks } = database.repositories;
   const countSave = (user: User) => limiter.take(limits.savesPerUser, user.id);
 
   return {
@@ -41,7 +43,15 @@ export function createOwnWorkService({ content, repositories: { drafts, bookmark
         throw fieldError("language", "This problem does not offer this language.");
       }
       await countSave(user);
-      await drafts.save(user.id, slug, { language, code, updatedAt: clock() });
+      const most = isDemoUser(user) ? draftLimits.perDemoUser : draftLimits.perUser;
+      await database.transaction(async (repositories) => {
+        // Many requests at the same moment wait for each other, so none can slip past the limit.
+        await repositories.users.lock(user.id);
+        if ((await repositories.drafts.sizeOfOthers(user.id, slug, language)) + Buffer.byteLength(code) > most) {
+          throw new AppError("too_large", "Your drafts for all problems together are too large to be saved. This one stays in this tab.");
+        }
+        await repositories.drafts.save(user.id, slug, { language, code, updatedAt: clock() });
+      });
     },
 
     async removeDraft(user, slug, language) {

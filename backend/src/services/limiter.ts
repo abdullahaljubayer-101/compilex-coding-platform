@@ -1,5 +1,5 @@
 import { AppError } from "../app-error.ts";
-import type { Limit } from "../policies/limits.ts";
+import { limits, type Limit } from "../policies/limits.ts";
 import type { RateLimitRepository } from "../ports/rate-limit-repository.ts";
 import type { Clock } from "../ports/clock.ts";
 import type { Secrets } from "./secrets.ts";
@@ -7,6 +7,12 @@ import type { Secrets } from "./secrets.ts";
 export interface Limiter {
   /** Counts one use and throws when there were too many. `who` is stored only as a hash. */
   take(limit: Limit, who: string): Promise<void>;
+}
+
+/** For changes that leave a line for ever, so nobody can fill the free database with them. */
+export async function countLoggedChange(limiter: Limiter, userId: string): Promise<void> {
+  await limiter.take(limits.savesPerUser, userId);
+  await limiter.take(limits.loggedChangesPerUser, userId);
 }
 
 /** The counters are in the database, because the instances of the API share no memory. */

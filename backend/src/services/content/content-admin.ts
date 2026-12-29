@@ -15,7 +15,6 @@ import {
   type ContentVisibility,
 } from "@compilex/shared";
 import { AppError } from "../../app-error.ts";
-import { limits } from "../../policies/limits.ts";
 import { isDemoUser } from "../../policies/permissions.ts";
 import { scopeOf } from "../../policies/scope.ts";
 import type { Clock } from "../../ports/clock.ts";
@@ -24,7 +23,7 @@ import type { Database } from "../../ports/database.ts";
 import type { WorkspaceId } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { library } from "../learning/library.ts";
-import type { Limiter } from "../limiter.ts";
+import { countLoggedChange, type Limiter } from "../limiter.ts";
 import type { Catalog } from "../practice/catalog.ts";
 import type { WeeklyChallenges } from "../practice/weekly.ts";
 import { mapCourse, mapLesson, mapProblem, mapTutorial, type FieldAbout, type OnText } from "./fields.ts";
@@ -60,6 +59,7 @@ interface Source {
 
 /** Enough to try everything, and nobody fills the database with it. */
 const maxEditsPerVisit = 20;
+const maxTextPerVisit = 60_000;
 const maxTextOfOne = 40_000;
 
 export function createContentAdminService({ catalog, weekly, database, limiter, clock }: Parts): ContentAdminService {
@@ -110,17 +110,25 @@ export function createContentAdminService({ catalog, weekly, database, limiter, 
 
   /** Every change of an admin goes this way, so it is always in the audit log. */
   async function change(admin: User, source: Source, seen: string | null, decide: (state: State) => Change): Promise<ContentItem> {
-    await limiter.take(limits.savesPerUser, admin.id);
+    await countLoggedChange(limiter, admin.id);
     const workspaceId = ownWorkspace(admin);
 
     await database.transaction(async (repositories) => {
+      // Many requests of one visit wait for each other, so none can slip past the limits.
+      if (isDemoUser(admin)) await repositories.users.lock(admin.id);
       const edits = await repositories.contentEdits.list(editsThatCount(scopeOf(admin)));
       const state = stateOf(source, edits, workspaceId);
       const { action, detail, texts, isHidden } = decide(state);
       const { before } = state;
       if ((before?.updatedAt.getTime() ?? null) !== (seen === null ? null : new Date(seen).getTime())) throw changedMeanwhile();
-      if (!before && isDemoUser(admin) && edits.filter((edit) => edit.workspaceId === workspaceId).length >= maxEditsPerVisit) {
-        throw new AppError("demo_limited", `A demo visit can change ${maxEditsPerVisit} pages. Bring one of them back to the original first.`);
+      if (isDemoUser(admin)) {
+        const others = edits.filter((edit) => edit.workspaceId === workspaceId && edit !== before);
+        if (!before && others.length >= maxEditsPerVisit) {
+          throw new AppError("demo_limited", `A demo visit can change ${maxEditsPerVisit} pages. Bring one of them back to the original first.`);
+        }
+        if (Object.keys(texts).length > 0 && sizeOf([...others.map((edit) => edit.texts), texts]) > maxTextPerVisit) {
+          throw new AppError("demo_limited", `A demo visit can save ${maxTextPerVisit.toLocaleString("en")} characters. Bring a page back to the original first.`);
+        }
       }
 
       const key = { workspaceId, type: source.type, slug: source.slug };
@@ -222,6 +230,10 @@ const toEntry = ({ source: { type, slug, course }, before, fields, isHidden }: S
   isOutdated: fields.some(({ outdated }) => outdated !== null),
   updatedAt: before?.updatedAt.toISOString() ?? null,
 });
+
+/** The old text is kept next to the new one, so both count. */
+const sizeOf = (edits: ContentEdit["texts"][]) =>
+  edits.flatMap((texts) => Object.values(texts)).reduce((size, { was, now }) => size + was.length + now.length, 0);
 
 const ownWorkspace = (admin: User): WorkspaceId => (isDemoUser(admin) ? admin.workspaceId : everyonesContent);
 

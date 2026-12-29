@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { maxOpenDays, type AnswerStatus, type CompanyInput, type Employer, type EmployerJob, type JobInput, type ManagedJob } from "@compilex/shared";
 import { AppError, fieldError } from "../../app-error.ts";
 import { limits } from "../../policies/limits.ts";
+import { isDemoUser } from "../../policies/permissions.ts";
 import { scopeOf, scopeToChange } from "../../policies/scope.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Company } from "../../ports/company-repository.ts";
@@ -10,7 +11,7 @@ import type { JobChanges, JobWithCompany } from "../../ports/job-repository.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { dayOf, daysLater } from "../days.ts";
-import type { Limiter } from "../limiter.ts";
+import { countLoggedChange, type Limiter } from "../limiter.ts";
 import { endOfDay, lastDayOf } from "./dates.ts";
 import { isId } from "./ids.ts";
 import { describeManagedJob, isPractice, noApplications, pageOfApplications, shownStatus, turnedDown } from "./managed.ts";
@@ -37,7 +38,7 @@ interface Dependencies {
 }
 
 /** Far more than anybody needs, so the database cannot be filled up. */
-const maxJobs = 50;
+const maxJobsOf = (user: User) => (isDemoUser(user) ? 10 : 50);
 
 export function createEmployerService({ database, limiter, clock }: Dependencies): EmployerService {
   const { companies, jobs, applications } = database.repositories;
@@ -123,6 +124,7 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
       const { status, publishedAt } = sendTo(company, input.isDraft, null, now);
       await inOrder(user, async ({ jobs }) => {
         const scope = changeable(user, company);
+        const maxJobs = maxJobsOf(user);
         if ((await jobs.ofCompanies(scope, [companyId])).length >= maxJobs) {
           throw new AppError("invalid_input", `A company can have ${maxJobs} jobs. Please change one that is closed.`);
         }
@@ -165,7 +167,7 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
     },
 
     async answer(user, applicationId, status) {
-      await limiter.take(limits.savesPerUser, user.id);
+      await countLoggedChange(limiter, user.id);
       const application = isId(applicationId) ? await applications.find(scopeOf(user), applicationId) : null;
       if (!application?.jobId) throw noSuchApplication();
       const job = await ownJob(user, application.jobId).catch(() => {

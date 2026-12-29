@@ -52,7 +52,7 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `GET /problems/:slug/submissions` | S own | the last 20, without the code |
 | `GET /submissions/:id` | S own | with the code and the result. `not_found` for the answer of somebody else, also for admins |
 | `GET /problems/:slug/drafts` | S own | the newest first |
-| `PUT`, `DELETE /problems/:slug/drafts/:language` | S own | at most 16 KB, and 60 changes a minute together with bookmarks |
+| `PUT`, `DELETE /problems/:slug/drafts/:language` | S own | at most 16 KB, and 60 changes a minute together with bookmarks. All drafts of a person together have at most 400 KB, in the demo 60 KB |
 | `PUT`, `DELETE /bookmarks/problem/:slug` | S own | doing it twice changes nothing |
 | `POST /compiler/run` | S | any program with its input. Events, see below |
 | `GET /compiler/runs-left` | S own | how many runs are left today |
@@ -102,7 +102,7 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `GET /jobs/:id` | P | an open job with its company. `not_found` for all others |
 | `GET /me/jobs` | E own | the own companies with their jobs and the number of applications. The company to practice with comes last |
 | `POST /me/companies`, `PATCH /me/companies/:id` | E own | one company for each account. It waits for an admin, also after a change, and its jobs are not on the board meanwhile |
-| `POST /me/jobs`, `PATCH /me/jobs/:id` | E own | at most 50 jobs. A draft waits for nobody. Everything else waits for an admin, only another last day (180 days ahead at most) does not |
+| `POST /me/jobs`, `PATCH /me/jobs/:id` | E own | at most 50 jobs, in the demo 10. A draft waits for nobody. Everything else waits for an admin, only another last day (180 days ahead at most) does not |
 | `GET /me/jobs/:id?page=` | E own | the job with its applications, 10 on a page: name, note and CV, never an email address. After an admin has said no to the job or its company, `hiddenBecause` says which, and there are no applications until the next yes |
 | `POST /me/jobs/:id/close` | E own | |
 | `PATCH /applications/:id/status` | E own job | `in_review`, `interview`, `offer` or `rejected`. Not after the applicant has taken it back, and not after a no to the job or its company |

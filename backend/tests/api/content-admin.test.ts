@@ -1,4 +1,4 @@
-import { contentItemSchema, contentListSchema, lessonSchema, noticeVersion, problemSchema, tutorialSchema, type ContentItem } from "@compilex/shared";
+import { contentItemSchema, contentLimits, contentListSchema, lessonSchema, noticeVersion, problemSchema, tutorialSchema, type ContentItem } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { courses } from "../../content/courses/index.ts";
 import { problems } from "../../content/problems/index.ts";
@@ -274,6 +274,17 @@ describe("a demo admin who changes a text", () => {
     const { status, body } = await change(admin, `problem/${problems[20]!.slug}`, { title: "Changed" });
     expect([status, body.error.code]).toEqual([403, "demo_limited"]);
     expect((await change(admin, `problem/${problems[0]!.slug}`, { title: "Once more" })).status).toBe(200);
+  });
+
+  it("can save a certain number of characters, also when all pages are saved at once", async () => {
+    const { enterAs } = await start();
+    const admin = await enterAs("admin");
+    const statement = "x".repeat(contentLimits.text);
+    const answers = await Promise.all(problems.slice(0, 20).map(({ slug }) => change(admin, `problem/${slug}`, { statement })));
+    const refused = answers.filter(({ status }) => status !== 200);
+    expect(refused.length).toBeGreaterThanOrEqual(20 - Math.floor(60_000 / statement.length));
+    expect(refused.length).toBeLessThan(20 - Math.floor(60_000 / statement.length) + 3);
+    expect(refused[0]!.body.error.message).toContain("60,000 characters");
   });
 });
 
