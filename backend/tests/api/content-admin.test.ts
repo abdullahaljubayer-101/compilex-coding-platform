@@ -1,4 +1,4 @@
-import { contentItemSchema, contentListSchema, lessonSchema, problemSchema, tutorialSchema, type ContentItem } from "@compilex/shared";
+import { contentItemSchema, contentListSchema, lessonSchema, noticeVersion, problemSchema, tutorialSchema, type ContentItem } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { courses } from "../../content/courses/index.ts";
 import { problems } from "../../content/problems/index.ts";
@@ -237,7 +237,7 @@ describe("a demo admin who changes a text", () => {
     await change(admin, `problem/${one}`, { given: "Checked by a real admin" });
     const visitor = await enterAs("admin");
     await change(visitor, `problem/${one}`, { statement: "Written by a visitor", title: "Mine" });
-    await visitor.post("/assistant/consent", { version: 1, isAdult: true });
+    await visitor.post("/assistant/consent", { version: noticeVersion, isAdult: true });
     const { status, body } = await visitor.post("/assistant/messages", { task: "hint", problem: one, language: "python", code: "" });
     expect([status, body.chat.title]).toEqual([200, "Mine"]);
     const { instructions } = site.ai.asked.at(-1)!.question;

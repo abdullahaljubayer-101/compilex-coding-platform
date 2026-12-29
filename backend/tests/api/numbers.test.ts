@@ -1,4 +1,4 @@
-import { numbersSchema } from "@compilex/shared";
+import { noticeVersion, numbersSchema } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { runBudgets } from "../../src/policies/run-budgets.ts";
 import { dayOf } from "../../src/services/days.ts";
@@ -57,7 +57,7 @@ describe("the numbers for a real admin", () => {
     const { usage } = site.database.repositories;
     await usage.add(["runs:live:everyone"], dayOf(site.now()), { runs: 3, cpuMs: 12_400 });
     site.ai.breakDown("First", "used_up");
-    await person.post("/assistant/consent", { version: 1, isAdult: true });
+    await person.post("/assistant/consent", { version: noticeVersion, isAdult: true });
     const { limits } = await read(admin);
     expect(limits).toMatchObject({
       parts: [

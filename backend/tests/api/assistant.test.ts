@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { exampleChats } from "@compilex/shared";
+import { exampleChats, noticeVersion } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { problems } from "../../content/problems/index.ts";
 import type { NewUser } from "../../src/ports/user-repository.ts";
 import { startSite, type Browser, type Site } from "../helpers/start-site.ts";
 
-const agreement = { version: 1, isAdult: true };
+const agreement = { version: noticeVersion, isAdult: true };
 const chat = (text = "What is a loop?") => ({ task: "chat", text });
 
 async function personOf(site: Site, changes: Partial<NewUser> = {}, ip?: string) {
@@ -73,7 +73,7 @@ describe("the assistant", () => {
     expect((await statusOf(browser)).hasAgreed).toBe(false);
     const refused = await browser.post("/assistant/messages", chat());
     expect([refused.status, refused.body.error.code]).toEqual([403, "agreement_needed"]);
-    for (const wrong of [{ version: 1 }, { version: 1, isAdult: false }, { version: 2, isAdult: true }]) {
+    for (const wrong of [{ version: noticeVersion }, { version: noticeVersion, isAdult: false }, { version: noticeVersion - 1, isAdult: true }]) {
       expect((await browser.post("/assistant/consent", wrong)).status).toBe(400);
     }
     expect(site.ai.asked).toEqual([]);
