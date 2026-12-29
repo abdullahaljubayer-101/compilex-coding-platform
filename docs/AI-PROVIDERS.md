@@ -75,6 +75,6 @@ For each message the service goes through the list. It skips a provider that has
 ## Safety
 
 - Before the first message, a notice says which companies may receive the text and that Google may use it to improve its products.
-- We send only the message, the code, the problem text and the last few messages. Never a name, an email or a CV. Email addresses and phone numbers inside the text are replaced first.
+- We send only the message, the code, the problem text and the last few messages. Never a name, an email or a CV. Email addresses, phone numbers and the own name inside the text are replaced first. `services/assistant/redact.ts` has the exact rules, and the notice says the same.
 - Answers are shown as safe Markdown without HTML, images or automatic links. The assistant has no tools and sees no other person's data.
 - On a problem page it is told to give hints only. The correct solution and the hidden tests are never in its text, so it cannot leak them. It can still work out a solution by itself, and no instruction prevents that fully.

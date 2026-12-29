@@ -28,11 +28,16 @@ export function Agreement({ isDemo, Heading = "h2" }: { isDemo: boolean; Heading
           Your text goes to an AI company: {companies}. We take the first one that has a free answer right now.
         </li>
         <li>
+          Before that, we take out email addresses, phone numbers in common forms (like +880 1712 345678, 01712345678 or 555-123-4567) and your
+          name from your profile: the whole name, and each part of it with 3 letters or more. A part that is also a common word, like "Will",
+          goes only when it has a capital letter. In blocks of code, only the whole name goes.
+        </li>
+        <li>
           <strong>Google can use it to improve its products, and people there may read it.</strong>
         </li>
         <li>
-          We take out email addresses, phone numbers and your own name, and never send your profile, a CV or an application. Please write nothing
-          private or secret, also not about others.
+          We never send your profile, a CV or an application. We cannot find the names of other people, so please write nothing private or
+          secret, also not about others.
         </li>
         <li>An AI makes mistakes. Check an answer before you use it.</li>
         <li>

@@ -4,6 +4,7 @@ import type { Problem } from "../../../content/problems/problem.ts";
 import { maxEarlierMessages } from "../../policies/ai-budgets.ts";
 import type { AiQuestion } from "../../ports/ai-provider.ts";
 import type { ChatMessage } from "../../ports/chat-repository.ts";
+import { errorHeading } from "./error-heading.ts";
 import { redact } from "./redact.ts";
 
 export type CheckedQuestion = z.output<typeof questionSchema>;
@@ -15,7 +16,7 @@ export function writeQuestion(question: CheckedQuestion): string {
     case "chat":
       return question.text;
     case "explain":
-      return parts(question.text || "What does this error mean?", codeBlock(question.code, question.language), "The error:", codeBlock(question.error));
+      return parts(question.text || "What does this error mean?", codeBlock(question.code, question.language), errorHeading, codeBlock(question.error));
     case "review":
       return parts(question.text || "Please review my code.", codeBlock(question.code, question.language));
     case "convert":

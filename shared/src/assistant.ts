@@ -8,7 +8,7 @@ export const assistantTaskSchema = z.enum(assistantTasks);
 export type AssistantTask = z.infer<typeof assistantTaskSchema>;
 
 /** Goes up when the notice changes in a way that people have to agree to again. */
-export const noticeVersion = 1;
+export const noticeVersion = 2;
 
 /** Every company that can get a question. The notice names all of them, also those without a key right now. */
 export const assistantCompanies = ["Google", "Groq", "OpenRouter", "Cloudflare"] as const;
