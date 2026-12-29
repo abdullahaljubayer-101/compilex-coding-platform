@@ -24,13 +24,13 @@ export const learningRoutes = ({ learning, quizzes }: Pick<Services, "learning" 
     method: "get",
     path: "/courses/:slug/lessons/:lesson",
     allow: "learning.read",
-    handle: (request) => learning.lesson(readerOf(request.caller), slugOf(request), lessonOf(request)),
+    handle: (request) => learning.lesson(request.caller.scope, readerOf(request.caller), slugOf(request), lessonOf(request)),
   }),
   route({
     method: "get",
     path: "/tutorials/:slug",
     allow: "learning.read",
-    handle: (request) => learning.tutorial(readerOf(request.caller), slugOf(request)),
+    handle: (request) => learning.tutorial(request.caller.scope, readerOf(request.caller), slugOf(request)),
   }),
   route({
     method: "post",
@@ -59,13 +59,13 @@ export const learningRoutes = ({ learning, quizzes }: Pick<Services, "learning" 
       method: "put",
       path: `/bookmarks/${type}/:slug`,
       allow: "learning.keep",
-      handle: (request) => learning.setSaved(userOf(request), type, slugOf(request), true),
+      handle: (request) => learning.setSaved(request.caller.scope, userOf(request), type, slugOf(request), true),
     }),
     route({
       method: "delete",
       path: `/bookmarks/${type}/:slug`,
       allow: "learning.keep",
-      handle: (request) => learning.setSaved(userOf(request), type, slugOf(request), false),
+      handle: (request) => learning.setSaved(request.caller.scope, userOf(request), type, slugOf(request), false),
     }),
   ]),
 ];

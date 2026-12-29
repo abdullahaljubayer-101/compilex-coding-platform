@@ -69,6 +69,12 @@ export function createMemoryUserRepository(run: RunStep): UserRepository {
         return true;
       }),
 
+    addCopies: (scope, users) =>
+      run((store) => {
+        const workspaceId = workspaceToWrite(scope);
+        for (const user of users) store.users.set(user.id, structuredClone({ ...user, workspaceId }));
+      }),
+
     saveSamples: (users) =>
       run((store) => {
         for (const user of users) store.users.set(user.id, structuredClone({ ...user, workspaceId: sampleWorkspace }));

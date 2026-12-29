@@ -19,7 +19,7 @@ import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { dayOf } from "../days.ts";
 import type { Limiter } from "../limiter.ts";
-import type { Catalog } from "../practice/catalog.ts";
+import type { ContentView, ContentViews } from "../content/views.ts";
 import { library } from "./library.ts";
 
 /** The learning pages, and what somebody starts or saves on them. Everything can be read by everyone. */
@@ -27,16 +27,16 @@ export interface LearningService {
   overview(scope: Scope, reader: User | null): Promise<Learning>;
   course(scope: Scope, reader: User | null, slug: string): Promise<CourseDetails>;
   /** With the questions, but without the right answers. */
-  lesson(reader: User | null, course: string, lesson: string): Promise<LessonDetails>;
-  tutorial(reader: User | null, slug: string): Promise<TutorialDetails>;
+  lesson(scope: Scope, reader: User | null, course: string, lesson: string): Promise<LessonDetails>;
+  tutorial(scope: Scope, reader: User | null, slug: string): Promise<TutorialDetails>;
   setEnrolled(scope: Scope, user: User, type: EnrollmentType, slug: string, isEnrolled: boolean): Promise<void>;
-  setSaved(user: User, type: SavedType, slug: string, isSaved: boolean): Promise<void>;
+  setSaved(scope: Scope, user: User, type: SavedType, slug: string, isSaved: boolean): Promise<void>;
 }
 
 export type SavedType = "course" | "tutorial";
 
 interface Parts {
-  catalog: Catalog;
+  content: ContentViews;
   repositories: Pick<Repositories, "learning" | "bookmarks">;
   limiter: Limiter;
   clock: Clock;
@@ -51,7 +51,7 @@ interface Progress {
 
 const learnersShown = 5;
 
-export function createLearningService({ catalog, repositories: { learning, bookmarks }, limiter, clock }: Parts): LearningService {
+export function createLearningService({ content, repositories: { learning, bookmarks }, limiter, clock }: Parts): LearningService {
   async function progressOf(reader: User | null): Promise<Progress> {
     if (!reader) return { enrollments: [], passed: [], saved: { course: [], tutorial: [] } };
     const [enrollments, passed, course, tutorial] = await Promise.all([
@@ -63,27 +63,28 @@ export function createLearningService({ catalog, repositories: { learning, bookm
     return { enrollments, passed, saved: { course, tutorial } };
   }
 
-  const problemsOf = ({ practice = [] }: Lesson | Tutorial) =>
-    practice.map((problem) => {
-      const { slug, title, difficulty } = catalog.find(problem);
-      return { slug, title, difficulty };
+  /** An admin can hide a problem that a lesson names. */
+  const problemsOf = ({ problems }: ContentView, { practice = [] }: Lesson | Tutorial) =>
+    practice.flatMap((name) => {
+      const problem = problems.find(({ slug }) => slug === name);
+      return problem ? [{ slug: name, title: problem.title, difficulty: problem.difficulty }] : [];
     });
 
   return {
     async overview(scope, reader) {
-      const [progress, learners] = await Promise.all([progressOf(reader), learning.countLearners(scope, reader?.id ?? null)]);
+      const [view, progress, learners] = await Promise.all([content.of(scope), progressOf(reader), learning.countLearners(scope, reader?.id ?? null)]);
       return {
         paths: library.paths.map((path) => ({ ...path, isEnrolled: isEnrolled(progress, "path", path.slug) })),
-        courses: library.courses.map((course) => summarize(course, progress, learners)),
-        tutorials: library.tutorials.map((tutorial) => summarizeTutorial(tutorial, progress.saved.tutorial)),
-        next: startedCourses(progress)
+        courses: view.courses.map((course) => summarize(course, progress, learners)),
+        tutorials: view.tutorials.map((tutorial) => summarizeTutorial(tutorial, progress.saved.tutorial)),
+        next: startedCourses(view, progress)
           .map((course) => nextIn(course, progress))
           .find((next) => next !== null) ?? null,
       };
     },
 
     async course(scope, reader, slug) {
-      const course = library.findCourse(slug);
+      const course = (await content.of(scope)).findCourse(slug);
       const readerId = reader?.id ?? null;
       const [progress, learners, lastLearners] = await Promise.all([
         progressOf(reader),
@@ -104,9 +105,10 @@ export function createLearningService({ catalog, repositories: { learning, bookm
       };
     },
 
-    async lesson(reader, courseSlug, lessonSlug) {
-      const course = library.findCourse(courseSlug);
-      const lesson = library.findLesson(course, lessonSlug);
+    async lesson(scope, reader, courseSlug, lessonSlug) {
+      const view = await content.of(scope);
+      const course = view.findCourse(courseSlug);
+      const lesson = view.findLesson(course, lessonSlug);
       const index = course.lessons.indexOf(lesson);
       const [previous, following] = [course.lessons[index - 1], course.lessons[index + 1]];
       return {
@@ -121,7 +123,7 @@ export function createLearningService({ catalog, repositories: { learning, bookm
           code: code ? { language: code.language, text: code.text } : null,
           options: options.map(({ text }) => text),
         })),
-        practice: problemsOf(lesson),
+        practice: problemsOf(view, lesson),
         watch: lesson.watch ?? [],
         passed: passedState(reader, reader ? await learning.passed(reader.id) : [], course, lesson),
         previous: previous ? nameOf(previous) : null,
@@ -129,14 +131,15 @@ export function createLearningService({ catalog, repositories: { learning, bookm
       };
     },
 
-    async tutorial(reader, slug) {
-      const tutorial = library.findTutorial(slug);
+    async tutorial(scope, reader, slug) {
+      const view = await content.of(scope);
+      const tutorial = view.findTutorial(slug);
       const { result, writtenIn, versions, needs, sections } = tutorial;
       return {
         ...summarizeTutorial(tutorial, reader ? await bookmarks.list(reader.id, "tutorial") : []),
         ...{ result, writtenIn, versions, needs },
         sections: sections.map(({ title, content }) => ({ title, content: content.map(toPublic) })),
-        practice: problemsOf(tutorial),
+        practice: problemsOf(view, tutorial),
       };
     },
 
@@ -150,9 +153,9 @@ export function createLearningService({ catalog, repositories: { learning, bookm
       else await learning.leave(user.id, type, slug);
     },
 
-    async setSaved(user, type, slug, isSaved) {
+    async setSaved(scope, user, type, slug, isSaved) {
       if (type === "course") library.findCourse(slug);
-      else library.findTutorial(slug);
+      else (await content.of(scope)).findTutorial(slug);
       await limiter.take(limits.savesPerUser, user.id);
       if (isSaved) await bookmarks.add(user.id, type, slug, clock());
       else await bookmarks.remove(user.id, type, slug);
@@ -199,7 +202,7 @@ const summarizeTutorial = (tutorial: Tutorial, saved: string[]): TutorialSummary
 };
 
 /** The courses that somebody has started, the last active one first, and then those of the started paths in their order. */
-function startedCourses({ enrollments, passed }: Progress): Course[] {
+function startedCourses({ courses }: ContentView, { enrollments, passed }: Progress): Course[] {
   const activeAt = ({ slug, createdAt }: Enrollment) =>
     Math.max(createdAt.getTime(), ...passed.filter(({ course }) => course === slug).map(({ passedAt }) => passedAt.getTime()));
   const own = enrollments
@@ -209,7 +212,7 @@ function startedCourses({ enrollments, passed }: Progress): Course[] {
   const fromPaths = enrollments
     .filter(({ type }) => type === "path")
     .flatMap(({ slug }) => library.paths.find((path) => path.slug === slug)?.courses ?? []);
-  return [...new Set([...own, ...fromPaths])].flatMap((slug) => library.courses.find((course) => course.slug === slug) ?? []);
+  return [...new Set([...own, ...fromPaths])].flatMap((slug) => courses.find((course) => course.slug === slug) ?? []);
 }
 
 function nextIn(course: Course, { passed }: Progress): NextLesson | null {

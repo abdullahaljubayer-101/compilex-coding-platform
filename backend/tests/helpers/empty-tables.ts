@@ -3,6 +3,7 @@ import type { Tables } from "../../src/adapters/postgres/schema.ts";
 
 const tableNames = Object.keys({
   audit_log: true,
+  content_edits: true,
   ai_messages: true,
   ai_chats: true,
   ai_consents: true,

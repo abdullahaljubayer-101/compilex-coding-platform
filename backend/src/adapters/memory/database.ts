@@ -1,6 +1,7 @@
 import type { Database, Repositories } from "../../ports/database.ts";
 import { createMemoryActivityRepository } from "./repositories/activity.ts";
 import { createMemoryAiRestRepository } from "./repositories/ai-rests.ts";
+import { createMemoryContentEditRepository } from "./repositories/content-edits.ts";
 import { createMemoryApplicationRepository } from "./repositories/applications.ts";
 import { createMemoryAuditRepository } from "./repositories/audit.ts";
 import { createMemoryBadgeRepository } from "./repositories/badges.ts";
@@ -82,6 +83,7 @@ function createRepositories(run: RunStep): Repositories {
     audit: createMemoryAuditRepository(run),
     chats: createMemoryChatRepository(run),
     aiRests: createMemoryAiRestRepository(run),
+    contentEdits: createMemoryContentEditRepository(run),
     weeklyChallenges: createMemoryWeeklyChallengeRepository(run),
   };
 }

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { startSite, type Browser } from "../helpers/start-site.ts";
 
@@ -90,7 +91,12 @@ describe("the demo", () => {
 
   it("has room for 300 visits, and makes room when old ones were left", async () => {
     const { site, enter } = await start();
-    for (let count = 0; count < 300; count++) expect((await enter()).status).toBe(204);
+    // Empty ones, because the database of the tests copies everything for each change.
+    for (let count = 0; count < 295; count += 1) {
+      const visit = { id: randomUUID(), visitorHash: `visitor ${count}`, createdAt: site.now(), lastSeenAt: site.now() };
+      await site.database.repositories.demoVisits.create(visit);
+    }
+    for (let count = 295; count < 300; count += 1) expect((await enter()).status).toBe(204);
     expect((await enter()).body.error.code).toBe("demo_full");
     site.passTime(3 * 60);
     expect((await enter()).status).toBe(204);

@@ -59,7 +59,7 @@ Each session gets one **scope**: the workspaces it may read, and the one it writ
 | `bookmarks` | user_id, target_type, target_id, created_at | key (user_id, target_type, target_id). `target_type` is `problem`, `course` or `tutorial` |
 | `weekly_challenges` | week_start, problem_slug, bonus_xp | written once per week, so adding problems later does not change a week |
 
-The problems themselves are files in `backend/content/problems`, with their texts, starter code, examples, solution and the way to make the hidden tests from the secret. `problem_slug` points to them, so a slug never changes. What an admin edits on the site comes with the admin pages, as changes on top of the files.
+The problems themselves are files in `backend/content/problems`, with their texts, starter code, examples, solution and the way to make the hidden tests from the secret. `problem_slug` points to them, so a slug never changes. What an admin changes on the site lies on top of them, in `content_edits`.
 
 - A problem counts as solved when an accepted submission exists. No mark is stored, so none can be wrong.
 - Everything above belongs to its user and disappears with the account or the demo visit.
@@ -110,6 +110,7 @@ Saved courses and tutorials are `bookmarks` with the type `course` or `tutorial`
 | `files` | id, workspace_id, owner_id, storage_key, original_name, size, sha256, created_at | uploaded CVs. The key is random and holds no name. Without an owner, a row only says which file the storage still has to remove |
 | `applications` | id, workspace_id, job_id, applicant_id, job_title, company_name, is_sample_job, is_automatic, uses_sample_cv, cv_file_id, note, status, created_at, updated_at | unique (job_id, applicant_id). Title and company are copied, so the history stays right when the job changes or goes away |
 | `application_events` | id, application_id, status, created_at | the history that the applicant follows |
+| `content_edits` | workspace_id, type, slug, texts, is_hidden, edited_by, updated_at | key (workspace_id, type, slug). What admins have changed in a problem, course, lesson or tutorial. `everyone` is the workspace for real admins, and a demo visit has its own. `texts` holds for each field what it `was` in the file and what it is `now`. When the file gets another text, the edit no longer counts, and the admin sees both |
 | `audit_log` | id, workspace_id, actor_id, action, target_id, detail, created_at | what admins decide and change, and which CVs they open. `detail` says it exactly, like "learner to employer" |
 
 A job is open for others when it is published, its last day is not over, its company is approved, and its owner is still an employer and not suspended. This is worked out when somebody looks, so no job has to run on time. The last day ends at midnight in Dhaka.

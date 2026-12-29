@@ -2,6 +2,7 @@ import type { Kysely } from "kysely";
 import type { Database, Repositories } from "../../ports/database.ts";
 import { createActivityRepository } from "./repositories/activity.ts";
 import { createAiRestRepository } from "./repositories/ai-rests.ts";
+import { createContentEditRepository } from "./repositories/content-edits.ts";
 import { createApplicationRepository } from "./repositories/applications.ts";
 import { createAuditRepository } from "./repositories/audit.ts";
 import { createBadgeRepository } from "./repositories/badges.ts";
@@ -68,6 +69,7 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     audit: createAuditRepository(db),
     chats: createChatRepository(db),
     aiRests: createAiRestRepository(db),
+    contentEdits: createContentEditRepository(db),
     weeklyChallenges: createWeeklyChallengeRepository(db),
   };
 }

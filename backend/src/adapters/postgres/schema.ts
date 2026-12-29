@@ -1,10 +1,11 @@
-import type { Answer, ApplicationStatus, AssistantTask, Badge, CompanyStatus, JobLevel, JobStatus, JobType, ProfileLinks, Role, Verdict } from "@compilex/shared";
+import type { Answer, ApplicationStatus, AssistantTask, Badge, CompanyStatus, ContentType, JobLevel, JobStatus, JobType, ProfileLinks, Role, Verdict } from "@compilex/shared";
 import type { ColumnType } from "kysely";
 import type { AiFailure } from "../../ports/ai-provider.ts";
 import type { AuditAction } from "../../ports/audit-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { ChallengePurpose } from "../../ports/challenge-repository.ts";
 import type { ChatMessage } from "../../ports/chat-repository.ts";
+import type { ContentEdit } from "../../ports/content-edit-repository.ts";
 import type { EnrollmentType } from "../../ports/learning-repository.ts";
 import type { Session } from "../../ports/session-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
@@ -46,6 +47,7 @@ export interface Tables {
   ai_chats: ChatTable;
   ai_messages: ChatMessageTable;
   ai_provider_state: AiRestTable;
+  content_edits: ContentEditTable;
 }
 
 /** Read as an object, written as text. */
@@ -299,6 +301,16 @@ interface ApplicationEventTable {
   application_id: string;
   status: ApplicationStatus;
   created_at: Date;
+}
+
+interface ContentEditTable {
+  workspace_id: string;
+  type: ContentType;
+  slug: string;
+  texts: Json<ContentEdit["texts"]>;
+  is_hidden: boolean;
+  edited_by: string | null;
+  updated_at: Date;
 }
 
 interface AuditTable {

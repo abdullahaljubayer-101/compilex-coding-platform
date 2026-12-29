@@ -107,7 +107,7 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Read applications, open a CV, change the status | employer | `/employer/jobs/:id` | 8 | yes |
 | Approve companies and jobs | admin | `/admin/approvals` | 8 | yes |
 | Assistant: chat, explain, review, convert, problem hints | all | `/assistant`, problem page, "explain this error" on `/compiler` | 9 | yes |
-| Manage problems, lessons, tutorials | admin | `/admin/content` | 9 | |
+| Change and hide problems, courses, tutorials | admin | `/admin/content` | 9 | yes |
 | Find people, filter by role | admin | `/admin/users` | 3 | yes |
 | Change a role, suspend somebody | admin | `/admin/users` | 9 | yes |
 | Numbers, audit log | admin | `/admin` | 9 | |

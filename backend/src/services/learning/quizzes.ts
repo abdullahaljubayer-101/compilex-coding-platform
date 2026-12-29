@@ -7,6 +7,7 @@ import type { Clock } from "../../ports/clock.ts";
 import type { Database } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
+import type { ContentViews } from "../content/views.ts";
 import type { Limiter } from "../limiter.ts";
 import { noReward, type Rewards } from "../ranking/rewards.ts";
 import { library } from "./library.ts";
@@ -17,17 +18,18 @@ export interface QuizService {
 }
 
 interface Parts {
+  content: ContentViews;
   rewards: Rewards;
   database: Database;
   limiter: Limiter;
   clock: Clock;
 }
 
-export function createQuizService({ rewards, database, limiter, clock }: Parts): QuizService {
+export function createQuizService({ content, rewards, database, limiter, clock }: Parts): QuizService {
   return {
     async attempt(scope, user, courseSlug, lessonSlug, input) {
-      const course = library.findCourse(courseSlug);
-      const { quiz } = library.findLesson(course, lessonSlug);
+      const view = await content.of(scope);
+      const { quiz } = view.findLesson(view.findCourse(courseSlug), lessonSlug);
       const answers = check(quiz, input.answers);
       await limiter.take(limits.savesPerUser, user.id);
 

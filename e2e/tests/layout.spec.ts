@@ -13,6 +13,8 @@ const signedIn = [
   { name: "people", path: "/admin/users", heading: "People", role: "Admin" },
   { name: "approvals", path: "/admin/approvals", heading: "Approvals", role: "Admin" },
   { name: "approvals-jobs", path: "/admin/approvals?kind=jobs&status=approved", heading: "Approvals", role: "Admin" },
+  { name: "content", path: "/admin/content", heading: "Content", role: "Admin" },
+  { name: "edit-content", path: "/admin/content/problem/two-sum", heading: "Change a page", role: "Admin" },
   { name: "employer", path: "/employer", heading: "Your jobs", role: "Employer" },
   { name: "new-job", path: "/employer/jobs/new", heading: "Post a job", role: "Employer" },
   { name: "applications", path: "/applications", heading: "Your applications", role: "Learner" },

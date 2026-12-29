@@ -20,22 +20,24 @@ import type { AnswerJudge } from "../judge/answers.ts";
 import type { Runner } from "../judge/quota.ts";
 import { isSameCode, noReward, type Rewards } from "../ranking/rewards.ts";
 import type { Secrets } from "../secrets.ts";
+import type { ContentViews } from "../content/views.ts";
 import type { Catalog } from "./catalog.ts";
 import type { WeeklyChallenges } from "./weekly.ts";
 
 /** Running and handing in answers to problems, and looking at the own ones again. */
 export interface SolutionService {
   /** Only the examples. Nothing is kept. */
-  run(runner: Runner, slug: string, solution: Solution): AsyncIterable<JobEvent<JudgeResult>>;
+  run(scope: Scope, runner: Runner, slug: string, solution: Solution): AsyncIterable<JobEvent<JudgeResult>>;
   /** All tests. The answer is kept, and a right one can bring points and badges. */
   submit(scope: Scope, runner: Runner, slug: string, solution: Solution): AsyncIterable<JobEvent<SubmissionResult>>;
-  list(user: User, slug: string): Promise<z.infer<typeof submissionListSchema>>;
+  list(scope: Scope, user: User, slug: string): Promise<z.infer<typeof submissionListSchema>>;
   /** The answer of somebody else does not exist for the reader. */
   read(user: User, id: string): Promise<z.infer<typeof submissionSchema>>;
 }
 
 interface Parts {
-  catalog: Catalog;
+  catalog: Pick<Catalog, "prepare">;
+  content: ContentViews;
   weekly: WeeklyChallenges;
   answers: AnswerJudge;
   rewards: Rewards;
@@ -46,15 +48,23 @@ interface Parts {
 
 const shownAtOnce = 20;
 
-export function createSolutionService({ catalog, weekly, answers, rewards, database, secrets, clock }: Parts): SolutionService {
+export function createSolutionService({ catalog, content, weekly, answers, rewards, database, secrets, clock }: Parts): SolutionService {
   const { submissions } = database.repositories;
 
+  /** With its tests. A hidden problem takes no answers. */
+  async function findProblem(scope: Scope, slug: string) {
+    (await content.of(scope)).findProblem(slug);
+    return catalog.prepare(slug);
+  }
+
   return {
-    run: (runner, slug, answer) =>
-      answers.judge({ runner, problem: catalog.prepare(slug), answer, mode: "examples" }, (result) => result),
+    async *run(scope, runner, slug, answer) {
+      const problem = await findProblem(scope, slug);
+      yield* answers.judge({ runner, problem, answer, mode: "examples" }, (result) => result);
+    },
 
     async *submit(scope, runner, slug, answer) {
-      const problem = catalog.prepare(slug);
+      const problem = await findProblem(scope, slug);
       const { user } = runner;
       // Whoever hands in before the end of the week is in time, however long the judge needs.
       const createdAt = clock();
@@ -88,8 +98,8 @@ export function createSolutionService({ catalog, weekly, answers, rewards, datab
       );
     },
 
-    async list(user, slug) {
-      catalog.find(slug);
+    async list(scope, user, slug) {
+      (await content.of(scope)).findProblem(slug);
       const found = await submissions.list(user.id, slug, shownAtOnce);
       return { submissions: found.map((submission) => summarize(user, submission)) };
     },

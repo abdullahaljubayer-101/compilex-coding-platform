@@ -117,6 +117,11 @@ export function createUserRepository(db: Kysely<Tables>): UserRepository {
       return true;
     },
 
+    async addCopies(scope, users) {
+      const workspaceId = workspaceToWrite(scope);
+      await db.insertInto("users").values(users.map((user) => toRow(user, workspaceId))).execute();
+    },
+
     async saveSamples(users) {
       if (users.length === 0) return;
       await db

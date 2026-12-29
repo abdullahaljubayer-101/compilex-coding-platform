@@ -11,13 +11,14 @@ import {
 } from "@compilex/shared";
 import { AppError } from "../../app-error.ts";
 import { limits } from "../../policies/limits.ts";
+import { scopeOf } from "../../policies/scope.ts";
 import type { Payer } from "../../policies/run-budgets.ts";
 import type { Chat, ChatMessage } from "../../ports/chat-repository.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Database } from "../../ports/database.ts";
 import type { User } from "../../ports/user-repository.ts";
+import type { ContentView, ContentViews } from "../content/views.ts";
 import type { Limiter } from "../limiter.ts";
-import type { Catalog } from "../practice/catalog.ts";
 import { poolOf, type Allowance, type Asker, type UsedUp } from "./allowance.ts";
 import { titleOf, toAiQuestion, writeQuestion, type CheckedQuestion } from "./questions.ts";
 import type { NotFound, Resting, Switchboard } from "./switchboard.ts";
@@ -41,18 +42,17 @@ interface Dependencies {
   switchboard: Switchboard;
   allowance: Allowance;
   limiter: Limiter;
-  catalog: Catalog;
+  content: ContentViews;
   clock: Clock;
 }
 
 const isOff = "The assistant is not available here right now. Everything else on this site works as usual.";
 
-export function createAssistantService({ database, switchboard, allowance, limiter, catalog, clock }: Dependencies): AssistantService {
+export function createAssistantService({ database, switchboard, allowance, limiter, content, clock }: Dependencies): AssistantService {
   const { chats } = database.repositories;
-  const problemOf = (slug: string) => catalog.all.find((problem) => problem.slug === slug) ?? null;
 
-  function summarize({ id, title, problemSlug, updatedAt }: Chat): ChatSummary {
-    const problem = problemSlug ? problemOf(problemSlug) : null;
+  function summarize({ problems }: ContentView, { id, title, problemSlug, updatedAt }: Chat): ChatSummary {
+    const problem = problems.find(({ slug }) => slug === problemSlug) ?? null;
     return { id, title, updatedAt: updatedAt.toISOString(), problem: problem && { slug: problem.slug, title: problem.title } };
   }
 
@@ -98,7 +98,8 @@ export function createAssistantService({ database, switchboard, allowance, limit
       const earlier = old ? await chats.messages(old.id) : [];
       if (earlier.length >= maxMessagesPerChat) throw new AppError("invalid_input", "This chat is long enough. Please start a new one.");
       const slug = old ? old.problemSlug : question.task === "hint" ? question.problem : null;
-      const problem = slug ? catalog.find(slug) : null;
+      const view = await content.of(scopeOf(user));
+      const problem = slug ? view.findProblem(slug) : null;
 
       await limiter.take(limits.questionsPerUser, user.id);
       const usedUp = await allowance.take(visitor);
@@ -131,14 +132,17 @@ export function createAssistantService({ database, switchboard, allowance, limit
         }
         await chats.addMessages(chat.id, both, now);
       });
-      return { chat: summarize({ ...chat, updatedAt: now }), messages: both.map(show) };
+      return { chat: summarize(view, { ...chat, updatedAt: now }), messages: both.map(show) };
     },
 
-    chats: async (user) => ({ chats: (await chats.list(user.id)).map(summarize) }),
+    async chats(user) {
+      const [view, found] = await Promise.all([content.of(scopeOf(user)), chats.list(user.id)]);
+      return { chats: found.map((chat) => summarize(view, chat)) };
+    },
 
     async chat(user, id) {
       const chat = await findChat(user, id);
-      return { ...summarize(chat), messages: (await chats.messages(chat.id)).map(show) };
+      return { ...summarize(await content.of(scopeOf(user)), chat), messages: (await chats.messages(chat.id)).map(show) };
     },
 
     async removeChat(user, id) {

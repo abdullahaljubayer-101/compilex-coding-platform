@@ -49,6 +49,7 @@ Phase 9, the assistant and the admin pages. All choices up to 111 in `DECISIONS.
 - **CVs:** in a private bucket, checked by their content, open only for the owner, that employer and an admin, with a link that ends after a minute. Files of deleted CVs, accounts and demo visits leave the storage, also when it did not answer the first time
 - **Approvals:** admins read companies and jobs before others see them, and every decision and every opened CV is written down
 - **Managing people:** admins change roles and suspend, which works at once in open sessions too. One admin is always left, and every change is written down
+- **Managing content:** admins change the texts of problems, courses, lessons and tutorials on the site, and hide problems and tutorials. The files keep the original, and a demo admin changes only the own copy
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done

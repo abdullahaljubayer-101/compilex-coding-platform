@@ -37,6 +37,8 @@ const ManagedJobPage = lazy(() => import("@/features/employer/ManagedJobPage"));
 const NewJobPage = lazy(() => import("@/features/employer/JobFormPages").then(({ NewJobPage }) => ({ default: NewJobPage })));
 const EditJobPage = lazy(() => import("@/features/employer/JobFormPages").then(({ EditJobPage }) => ({ default: EditJobPage })));
 const ApprovalsPage = lazy(() => import("@/features/approvals/ApprovalsPage"));
+const ContentPage = lazy(() => import("@/features/content/ContentPage"));
+const EditContentPage = lazy(() => import("@/features/content/EditContentPage"));
 const JobReviewPage = lazy(() => import("@/features/approvals/JobReviewPage"));
 
 const queryClient = new QueryClient({
@@ -84,6 +86,8 @@ const App = () => (
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/people/:username" element={<ProfilePage />} />
         <Route path="/admin/users" element={<AdminUsersPage />} />
+        <Route path="/admin/content" element={<LazyPage title="Content"><ContentPage /></LazyPage>} />
+        <Route path="/admin/content/:type/:slug" element={<LazyPage title="Change a page"><EditContentPage /></LazyPage>} />
         <Route path="/admin/approvals" element={<LazyPage title="Approvals"><ApprovalsPage /></LazyPage>} />
         <Route path="/admin/jobs/:id" element={<LazyPage title="Look at a job"><JobReviewPage /></LazyPage>} />
         <Route path="/demo" element={<DemoPage />} />

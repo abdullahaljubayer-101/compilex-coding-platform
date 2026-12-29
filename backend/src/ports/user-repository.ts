@@ -58,6 +58,9 @@ export interface UserRepository {
   /** Also removes everything that belongs to this user, like sessions and the practice copy. Call it in a transaction. */
   remove(scope: Scope, id: string): Promise<boolean>;
 
+  /** The made-up people of a private copy, all in one step. They are new, so nobody has their names there yet. */
+  addCopies(scope: Scope, users: NewUser[]): Promise<void>;
+
   /** Creates the sample people or brings them up to date. Running it again changes nothing. */
   saveSamples(users: NewUser[]): Promise<void>;
 }

@@ -122,11 +122,11 @@ export function describeUsers(database: () => Database) {
 
     it("take the people of their practice copy along when they leave", async () => {
       const [admin, other] = [aUser({ role: "admin" }), aUser({ role: "admin" })];
-      for (const { id } of [admin, other]) await users.create({ reads: [id], writes: id }, aUser({ username: "tariq-aziz-sample" }));
+      for (const { id } of [admin, other]) await users.addCopies({ reads: [id], writes: id }, [aUser({ username: "tariq-aziz-sample" }), aUser()]);
       for (const user of [admin, other]) await users.create(realScope, user);
       await users.remove(realScope, admin.id);
       expect((await users.list({ reads: [admin.id], writes: admin.id }, everyone)).total).toBe(0);
-      expect((await users.list({ reads: [other.id], writes: other.id }, everyone)).total).toBe(1);
+      expect((await users.list({ reads: [other.id], writes: other.id }, everyone)).total).toBe(2);
     });
 
     it("bring sample people up to date without doubles", async () => {

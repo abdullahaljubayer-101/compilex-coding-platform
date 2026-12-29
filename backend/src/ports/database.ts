@@ -7,6 +7,7 @@ import type { BookmarkRepository } from "./bookmark-repository.ts";
 import type { ChallengeRepository } from "./challenge-repository.ts";
 import type { ChatRepository } from "./chat-repository.ts";
 import type { CompanyRepository } from "./company-repository.ts";
+import type { ContentEditRepository } from "./content-edit-repository.ts";
 import type { CvFileRepository } from "./cv-file-repository.ts";
 import type { DemoVisitRepository } from "./demo-visit-repository.ts";
 import type { DraftRepository } from "./draft-repository.ts";
@@ -54,6 +55,7 @@ export interface Repositories {
   audit: AuditRepository;
   chats: ChatRepository;
   aiRests: AiRestRepository;
+  contentEdits: ContentEditRepository;
   weeklyChallenges: WeeklyChallengeRepository;
 }
 

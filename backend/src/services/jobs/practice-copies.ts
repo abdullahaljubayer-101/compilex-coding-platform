@@ -45,7 +45,7 @@ export function createPracticeCopies(database: Database, clock: Clock): Practice
     await database.transaction(async ({ users }) => {
       await users.lock(user.id);
       if (await users.find(scope, firstToManage(user.id))) return;
-      for (const person of describePeopleToManage(user.id, clock())) await users.create(scope, person);
+      await users.addCopies(scope, describePeopleToManage(user.id, clock()));
     });
   }
 

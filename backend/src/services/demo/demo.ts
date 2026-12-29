@@ -68,7 +68,7 @@ export function createDemoService(dependencies: Dependencies): DemoService {
       await repositories.demoVisits.create(visit);
       const scope = visitScope(visit.id);
       for (const role of roles) await repositories.users.create(scope, aDemoUser(visit, role));
-      for (const person of describePeopleToManage(visit.id, now)) await repositories.users.create(scope, person);
+      await repositories.users.addCopies(scope, describePeopleToManage(visit.id, now));
       const learner = aDemoUser(visit, "learner");
       await addHistory(repositories, scope, learner);
       await addDemoJobs(repositories, scope, { learner, employer: aDemoUser(visit, "employer") });

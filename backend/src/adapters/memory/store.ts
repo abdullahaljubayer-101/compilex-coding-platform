@@ -5,6 +5,7 @@ import type { EarnedBadge } from "../../ports/badge-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { Challenge } from "../../ports/challenge-repository.ts";
 import type { Chat, ChatMessage } from "../../ports/chat-repository.ts";
+import type { ContentEdit } from "../../ports/content-edit-repository.ts";
 import type { Company } from "../../ports/company-repository.ts";
 import type { CvFile } from "../../ports/cv-file-repository.ts";
 import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
@@ -59,6 +60,7 @@ export interface Store {
   chats: Map<string, Chat>;
   chatMessages: Map<string, ChatMessage & { chatId: string }>;
   aiRests: Map<string, AiRest>;
+  contentEdits: Map<string, ContentEdit>;
 }
 
 export function emptyStore(): Store {
@@ -94,6 +96,7 @@ export function emptyStore(): Store {
     chats: new Map(),
     chatMessages: new Map(),
     aiRests: new Map(),
+    contentEdits: new Map(),
   };
 }
 
@@ -128,6 +131,7 @@ export function removeUser(store: Store, id: string): void {
   removeApplications(store, ({ applicantId }) => applicantId === id);
   for (const file of store.cvFiles.values()) if (file.ownerId === id) file.ownerId = null;
   for (const entry of store.audit.values()) if (entry.actorId === id) entry.actorId = null;
+  for (const edit of store.contentEdits.values()) if (edit.editedBy === id) edit.editedBy = null;
 }
 
 /** Everything in a private workspace except its people. */
@@ -135,6 +139,7 @@ export function removeWorkspace(store: Store, id: string): void {
   removeApplications(store, ({ workspaceId }) => workspaceId === id);
   removeCompanies(store, ({ workspaceId }) => workspaceId === id);
   removeWhere(store.audit, ({ workspaceId }) => workspaceId === id);
+  removeWhere(store.contentEdits, ({ workspaceId }) => workspaceId === id);
 }
 
 /** With their jobs. Applications stay with the people who have sent them. */

@@ -9,6 +9,10 @@ export const auditActions = [
   "user.role",
   "user.suspended",
   "user.activated",
+  "content.edited",
+  "content.reset",
+  "content.hidden",
+  "content.shown",
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
 
@@ -18,7 +22,7 @@ export interface AuditEntry {
   /** Null after the account was deleted. */
   actorId: string | null;
   action: AuditAction;
-  /** The company, the job, the application or the person. */
+  /** The company, the job, the application or the person. For content its type and name, like "problem/two-sum". */
   targetId: string;
   /** What exactly has changed, like "learner to employer". */
   detail: string | null;

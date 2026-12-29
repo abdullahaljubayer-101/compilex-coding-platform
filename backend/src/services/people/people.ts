@@ -10,9 +10,8 @@ import type { Clock } from "../../ports/clock.ts";
 import type { Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
+import type { ContentViews } from "../content/views.ts";
 import { dayOf } from "../days.ts";
-import { library } from "../learning/library.ts";
-import type { Catalog } from "../practice/catalog.ts";
 import type { RankingService } from "../ranking/ranking.ts";
 
 const solvedShown = 5;
@@ -27,7 +26,7 @@ export interface PeopleService {
 }
 
 interface Parts {
-  catalog: Pick<Catalog, "all">;
+  content: ContentViews;
   ranking: RankingService;
   repositories: Repositories;
   clock: Clock;
@@ -35,7 +34,7 @@ interface Parts {
   addPractice: (user: User) => void;
 }
 
-export function createPeopleService({ catalog, ranking, repositories, clock, addPractice }: Parts): PeopleService {
+export function createPeopleService({ content, ranking, repositories, clock, addPractice }: Parts): PeopleService {
   const { users, submissions, learning, badges, follows } = repositories;
 
   async function find(scope: Scope, reader: User | null, username: string): Promise<User> {
@@ -55,12 +54,13 @@ export function createPeopleService({ catalog, ranking, repositories, clock, add
     for (const { problemSlug, createdAt } of await submissions.accepted(person.id)) {
       if (!solved.has(problemSlug)) solved.set(problemSlug, createdAt);
     }
-    const problems = catalog.all.flatMap(({ slug, title }) => {
+    const view = await content.of(scope);
+    const problems = view.problems.flatMap(({ slug, title }) => {
       const solvedAt = solved.get(slug);
       return solvedAt ? [{ slug, title, solvedAt: solvedAt.toISOString() }] : [];
     });
     const [passed, enrollments] = await Promise.all([learning.passed(person.id), learning.enrollments(person.id)]);
-    const courses = library.courses.flatMap(({ slug, title, lessons }) => {
+    const courses = view.courses.flatMap(({ slug, title, lessons }) => {
       const count = lessons.filter((lesson) => passed.some((entry) => entry.course === slug && entry.lesson === lesson.slug)).length;
       const isStarted = count > 0 || enrollments.some((entry) => entry.type === "course" && entry.slug === slug);
       return isStarted ? [{ slug, title, lessons: lessons.length, passed: count }] : [];
@@ -68,7 +68,7 @@ export function createPeopleService({ catalog, ranking, repositories, clock, add
     return {
       standing,
       solved: problems.length,
-      problems: catalog.all.length,
+      problems: view.problems.length,
       lastSolved: problems.toSorted((a, b) => (a.solvedAt < b.solvedAt ? 1 : -1)).slice(0, solvedShown),
       courses,
       badges: (await badges.list(person.id)).map(({ badge, earnedAt }) => ({ badge, earnedOn: dayOf(earnedAt) })),

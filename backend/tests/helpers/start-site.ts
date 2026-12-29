@@ -157,6 +157,7 @@ function createBrowser(call: (path: string, init?: RequestInit) => Promise<Respo
     get: (path: string, headers?: Record<string, string>) => send("GET", path, undefined, headers),
     post: (path: string, body: unknown = {}, headers?: Record<string, string>) => send("POST", path, body, headers),
     patch: (path: string, body: unknown) => send("PATCH", path, body),
+    put: (path: string, body: unknown) => send("PUT", path, body),
     delete: (path: string, body: unknown = {}) => send("DELETE", path, body),
     send,
     upload: (content: Uint8Array, name = "my-cv.pdf", type = "application/pdf") =>

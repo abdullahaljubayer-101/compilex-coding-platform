@@ -17,6 +17,7 @@ export class ApiError extends Error {
 export const api = {
   get: <T>(path: string, schema: z.ZodType<T>) => request("GET", path, undefined, schema),
   post: <T>(path: string, body: object, schema: z.ZodType<T>) => request("POST", path, body, schema),
+  put: <T>(path: string, body: object, schema: z.ZodType<T>) => request("PUT", path, body, schema),
   /** Sends a file as it is, without a form around it. */
   upload: async <T>(path: string, file: File, schema: z.ZodType<T>): Promise<T> => {
     const headers = { "Content-Type": file.type || "application/octet-stream", "X-File-Name": encodeURIComponent(file.name) };

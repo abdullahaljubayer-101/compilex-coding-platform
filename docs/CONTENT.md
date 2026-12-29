@@ -77,6 +77,15 @@ Bubble, merge and quick sort, binary search, BFS and DFS, on `/visualizer`. Each
 
 Own input: 2 to 12 whole numbers from 1 to 99, or up to 10 points with 20 connections, like "A-B, B-C". Anything else gets a message that says what to change, and the picture stays as it was.
 
+## Changes by an admin
+
+The files are the original, and an admin can change the texts on the site under `/admin/content`. A change lies on top of the file and is there for everyone at once.
+
+- Only texts can change. Code, examples, tests, what a program prints and which answer is right stay in the files, because the tests of this repo prove them.
+- Problems and tutorials can be hidden. Courses and lessons cannot, because progress and points need complete courses. The challenge of the week cannot be hidden during its week.
+- When a file gets a new text, an older change of this text no longer counts. The admin sees both texts and decides.
+- New problems, lessons and tutorials come as files, because they need a solution and tests that run them.
+
 ## Badges
 
 First Solve, 7 Day Streak, 30 Day Streak, Five Languages, All Categories, Weekly Winner (solved a weekly challenge), Course Finisher, 1,000 XP.

@@ -5,6 +5,7 @@ import type { Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { languagesOf } from "../judge/judge.ts";
+import type { ContentViews } from "../content/views.ts";
 import { recommend, relatedTo, type Catalog } from "./catalog.ts";
 import type { RankingService } from "../ranking/ranking.ts";
 import type { WeeklyChallenges } from "./weekly.ts";
@@ -16,7 +17,8 @@ export interface PracticeService {
 }
 
 interface Parts {
-  catalog: Catalog;
+  catalog: Pick<Catalog, "prepare">;
+  content: ContentViews;
   weekly: WeeklyChallenges;
   ranking: RankingService;
   repositories: Repositories;
@@ -25,7 +27,7 @@ interface Parts {
 
 const solversShown = 5;
 
-export function createPracticeService({ catalog, weekly, ranking, repositories, clock }: Parts): PracticeService {
+export function createPracticeService({ catalog, content, weekly, ranking, repositories, clock }: Parts): PracticeService {
   const { submissions, bookmarks, xp } = repositories;
 
   async function summarize(scope: Scope, reader: User | null): Promise<(problem: Problem) => ProblemSummary> {
@@ -49,10 +51,10 @@ export function createPracticeService({ catalog, weekly, ranking, repositories, 
 
   return {
     async list(scope, reader) {
-      const toSummary = await summarize(scope, reader);
-      const problems = catalog.all.map(toSummary);
+      const [view, toSummary] = await Promise.all([content.of(scope), summarize(scope, reader)]);
+      const problems = view.problems.map(toSummary);
       const { problemSlug, bonusXp, startsAt, endsAt } = await weekly.at(clock());
-      const { slug, title, summary, difficulty } = catalog.find(problemSlug);
+      const { slug, title, summary, difficulty } = view.findAnyProblem(problemSlug);
       return {
         problems,
         recommended: recommend(problems),
@@ -71,7 +73,8 @@ export function createPracticeService({ catalog, weekly, ranking, repositories, 
     },
 
     async read(scope, reader, slug) {
-      const problem = catalog.find(slug);
+      const view = await content.of(scope);
+      const problem = view.findProblem(slug);
       const { statement, given, wanted, limits, hints, starters, examples } = problem;
       const toSummary = await summarize(scope, reader);
       const [solvers, challenge] = await Promise.all([
@@ -85,7 +88,7 @@ export function createPracticeService({ catalog, weekly, ranking, repositories, 
         functionName: problem.kind.type === "function" ? problem.kind.name : null,
         examples: examples.map(({ tables = null, ...example }) => ({ ...example, tables })),
         hiddenTests: catalog.prepare(slug).tests.filter(({ isHidden }) => isHidden).length,
-        related: relatedTo(problem, catalog.all)
+        related: relatedTo(problem, view.problems)
           .map(toSummary)
           .map(({ slug, title, category, difficulty, state }) => ({ slug, title, category, difficulty, state })),
         lastSolvers: solvers.map(({ solvedAt, ...person }) => ({ ...person, solvedAt: solvedAt.toISOString() })),

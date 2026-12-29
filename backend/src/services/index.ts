@@ -18,6 +18,8 @@ import { createTwoStepService, type TwoStepService } from "./account/two-step.ts
 import { createAllowance } from "./assistant/allowance.ts";
 import { createAssistantService, type AssistantService } from "./assistant/assistant.ts";
 import { createSwitchboard } from "./assistant/switchboard.ts";
+import { createContentAdminService, type ContentAdminService } from "./content/content-admin.ts";
+import { createContentViews } from "./content/views.ts";
 import { createDemoService, type DemoService } from "./demo/demo.ts";
 import { createCodeRunService, type CodeRunService } from "./judge/code-runs.ts";
 import { createQuota } from "./judge/quota.ts";
@@ -97,6 +99,7 @@ export interface Services {
   cvs: CvService;
   applications: ApplicationService;
   reviews: ReviewService;
+  contentAdmin: ContentAdminService;
   userAdmin: UserAdminService;
   assistant: AssistantService;
   nightly: NightlyJob;
@@ -140,10 +143,11 @@ export function createServices(adapters: Adapters, settings: Settings): Services
 
   const answers = createAnswerJudge({ codeRuns, savedResults: repositories.savedResults, secrets, clock });
   const catalog = createCatalog(settings.testSeed);
+  const content = createContentViews(catalog, repositories.contentEdits);
   const weekly = createWeeklyChallenges(catalog, repositories);
   const rewards = createRewards(catalog);
   const ranking = createRankingService(repositories, clock);
-  const people = createPeopleService({ catalog, ranking, repositories, clock, addPractice });
+  const people = createPeopleService({ content, ranking, repositories, clock, addPractice });
   const sampleWorld = createSampleWorld(database, catalog, weekly, clock);
 
   return {
@@ -160,19 +164,20 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     demo: createDemoService({ database, sessions, limiter, secrets, clock, addHistory: createDemoHistory(catalog, rewards) }),
     codeRuns,
     ranking,
-    practice: createPracticeService({ catalog, weekly, ranking, repositories, clock }),
-    solutions: createSolutionService({ catalog, weekly, answers, rewards, database, secrets, clock }),
-    ownWork: createOwnWorkService({ catalog, repositories, limiter, clock }),
-    learning: createLearningService({ catalog, repositories, limiter, clock }),
-    quizzes: createQuizService({ rewards, database, limiter, clock }),
+    practice: createPracticeService({ catalog, content, weekly, ranking, repositories, clock }),
+    solutions: createSolutionService({ catalog, content, weekly, answers, rewards, database, secrets, clock }),
+    ownWork: createOwnWorkService({ content, repositories, limiter, clock }),
+    learning: createLearningService({ content, repositories, limiter, clock }),
+    quizzes: createQuizService({ content, rewards, database, limiter, clock }),
     jobBoard: createJobBoard({ repositories, limiter, clock, siteUrl: settings.siteUrl }),
     employer: createEmployerService({ database, limiter, clock }),
     cvs,
     applications: createApplicationService({ database, limiter, clock }),
     reviews: createReviewService(database, clock),
+    contentAdmin: createContentAdminService({ catalog, weekly, database, limiter, clock }),
     userAdmin: createUserAdminService({ database, clock, addPractice }),
     assistant: createAssistantService({
-      ...{ database, limiter, catalog, clock },
+      ...{ database, limiter, content, clock },
       switchboard: createSwitchboard(adapters.aiProviders, repositories.aiRests, clock),
       allowance: createAllowance(database, secrets, clock),
     }),
