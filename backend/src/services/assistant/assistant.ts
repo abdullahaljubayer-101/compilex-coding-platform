@@ -100,6 +100,8 @@ export function createAssistantService({ database, switchboard, allowance, limit
       const slug = old ? old.problemSlug : question.task === "hint" ? question.problem : null;
       const view = await content.of(scopeOf(user));
       const problem = slug ? view.findProblem(slug) : null;
+      // What a demo admin has written into the own copy stays here, because nobody has checked it.
+      const checkedProblem = slug ? (await content.of(scopeOf(null))).findAnyProblem(slug) : null;
 
       await limiter.take(limits.questionsPerUser, user.id);
       const usedUp = await allowance.take(visitor);
@@ -110,7 +112,7 @@ export function createAssistantService({ database, switchboard, allowance, limit
 
       const text = writeQuestion(question);
       const askedAt = clock();
-      const result = await switchboard.ask(toAiQuestion(question.task, problem, earlier, text, user.displayName), country);
+      const result = await switchboard.ask(toAiQuestion(question.task, checkedProblem, earlier, text, user.displayName), country);
       if (!("answer" in result)) {
         await allowance.giveBack(visitor, result.wasAsked);
         throw explain(result);

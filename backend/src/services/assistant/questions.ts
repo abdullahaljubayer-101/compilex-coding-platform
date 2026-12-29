@@ -76,7 +76,11 @@ export function toAiQuestion(task: AssistantTask, problem: Problem | null, earli
   return { instructions, messages };
 }
 
+/** Enough for every exercise of the site. An admin can write longer ones, and they would use up the free limits. */
+const maxExerciseLength = 4_000;
+
 /** Only what everyone reads on the page of the problem. The solution and the hidden tests stay out. */
 function describe({ title, statement, given, wanted, limits }: Problem): string {
-  return [`The exercise is "${title}".`, ...statement, "Input:", ...given, "Output:", ...wanted, "Limits:", ...limits].join("\n");
+  const text = [`The exercise is "${title}".`, ...statement, "Input:", ...given, "Output:", ...wanted, "Limits:", ...limits].join("\n");
+  return text.slice(0, maxExerciseLength).toWellFormed();
 }

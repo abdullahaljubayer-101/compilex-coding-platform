@@ -182,7 +182,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     contentAdmin,
     auditLog: createAuditLogService(repositories, contentAdmin),
     numbers: createNumbersService({ repositories, aiProviders: adapters.aiProviders, clock }),
-    userAdmin: createUserAdminService({ database, clock, addPractice }),
+    userAdmin: createUserAdminService({ database, limiter, clock, addPractice }),
     assistant: createAssistantService({
       ...{ database, limiter, content, clock },
       switchboard: createSwitchboard(adapters.aiProviders, repositories.aiRests, clock),

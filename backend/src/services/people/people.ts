@@ -99,8 +99,10 @@ export function createPeopleService({ content, ranking, repositories, clock, add
 
     async welcome(scope, user, input) {
       if (user.welcomedAt) throw new AppError("invalid_input", "Your account is set up already.");
-      await users.update(scope, user.id, { ...input, welcomedAt: clock() });
-      addPractice({ ...user, role: input.role });
+      // Somebody can be made an admin before the first visit, and must not lose that with the choice here.
+      const role = user.role === "admin" ? user.role : input.role;
+      await users.update(scope, user.id, { ...input, role, welcomedAt: clock() });
+      addPractice({ ...user, role });
     },
   };
 }

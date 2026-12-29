@@ -69,6 +69,14 @@ describe("the own profile", () => {
     expect((await browser.get("/me")).body.user).toMatchObject({ role: "employer", needsWelcome: false });
     expect((await browser.post("/me/welcome", { displayName: "Nadia", role: "learner" })).status).toBe(400);
   });
+
+  it("does not take the role of an admin away", async () => {
+    const site = await startSite();
+    const browser = site.openBrowser();
+    await site.enterAs(browser, await site.addUser({ welcomedAt: null, role: "admin" }));
+    expect((await browser.post("/me/welcome", { displayName: "Nadia", role: "learner" })).status).toBe(204);
+    expect((await browser.get("/me")).body.user).toMatchObject({ role: "admin", displayName: "Nadia", needsWelcome: false });
+  });
 });
 
 describe("the sample people", () => {

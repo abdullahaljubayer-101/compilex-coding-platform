@@ -231,6 +231,20 @@ describe("a demo admin who changes a text", () => {
     expect(await audit()).toEqual([]);
   });
 
+  it("does not send the own text to an AI company, only what everyone reads", async () => {
+    const { site, addAdmin, enterAs, one } = await start();
+    const admin = await addAdmin();
+    await change(admin, `problem/${one}`, { given: "Checked by a real admin" });
+    const visitor = await enterAs("admin");
+    await change(visitor, `problem/${one}`, { statement: "Written by a visitor", title: "Mine" });
+    await visitor.post("/assistant/consent", { version: 1, isAdult: true });
+    const { status, body } = await visitor.post("/assistant/messages", { task: "hint", problem: one, language: "python", code: "" });
+    expect([status, body.chat.title]).toEqual([200, "Mine"]);
+    const { instructions } = site.ai.asked.at(-1)!.question;
+    expect(instructions).toContain("Checked by a real admin");
+    expect(instructions).not.toMatch(/visitor|Mine/);
+  });
+
   it("starts from what the real admins have changed, and can come back to that", async () => {
     const { addAdmin, enterAs, one, two } = await start();
     const admin = await addAdmin();
