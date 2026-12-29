@@ -33,7 +33,7 @@ function PasswordForm({ email }: { email: string }) {
         name="newPassword"
         label="New password"
         autoComplete="new-password"
-        hint={`${newPasswordRule} If you use the same login in another app of our team, its password changes too.`}
+        hint={`${newPasswordRule} If you use the same login in another app by the same developer, its password changes too.`}
         error={errors["newPassword"]}
       />
       {message && <Notice kind="error">{message}</Notice>}

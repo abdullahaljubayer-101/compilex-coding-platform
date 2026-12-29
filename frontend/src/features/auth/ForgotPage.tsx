@@ -74,7 +74,7 @@ function NewPasswordForm({ email, challengeId, onStartAgain }: NewPasswordFormPr
         name="password"
         label="New password"
         autoComplete="new-password"
-        hint={`${newPasswordRule} You will be signed out everywhere else. If you use the same login in another app of our team, its password changes too.`}
+        hint={`${newPasswordRule} You will be signed out everywhere else. If you use the same login in another app by the same developer, its password changes too.`}
         error={errors["password"]}
       />
       <Button type="submit" className="h-11 w-full" disabled={isBusy}>

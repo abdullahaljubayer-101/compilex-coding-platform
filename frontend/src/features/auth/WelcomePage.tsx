@@ -25,7 +25,7 @@ export default function WelcomePage() {
       <Panel className="mx-auto max-w-md">
         <h1 className="text-2xl font-bold">Welcome to CompileX</h1>
         <p className="mt-2 mb-6 text-muted-foreground">
-          Your login from another app of our team works here too. Tell us who you are, and you are ready.
+          Your login from another app by the same developer works here too. Tell us who you are, and you are ready.
         </p>
         {user ? <WelcomeForm /> : <Loading what="your account" />}
       </Panel>

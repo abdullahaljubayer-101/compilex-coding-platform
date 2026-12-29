@@ -44,7 +44,7 @@ export const emails = {
   passwordChanged: (): EmailContent => ({
     subject: "Your CompileX password was changed",
     title: "Your password was changed",
-    lines: ["You were signed out everywhere else. If you use the same login in another app of our team, its password changed too."],
+    lines: ["You were signed out everywhere else. If you use the same login in another app by the same developer, its password changed too."],
     note: wasItYou,
   }),
 
@@ -65,7 +65,7 @@ export const emails = {
   accountDeleted: (): EmailContent => ({
     subject: "Your CompileX account was deleted",
     title: "Your account was deleted",
-    lines: ["Everything that belonged to it on CompileX is gone. Your login itself stays, because other apps of our team may use it."],
+    lines: ["Everything that belonged to it on CompileX is gone. Your login itself stays, because other apps by the same developer may use it."],
     note: "If this was not you, please change the password of your login.",
   }),
 };
