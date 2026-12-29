@@ -55,6 +55,8 @@ export const permissions = {
   "cv.link": ["learner", "employer", "demo_learner", "demo_employer"],
   /** Uses such a link, which works for one person only. */
   "cv.read": signedIn,
+  /** Questions to the AI companies, and the own chats. */
+  "assistant.use": signedIn,
   "demo.enter": everyone,
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],

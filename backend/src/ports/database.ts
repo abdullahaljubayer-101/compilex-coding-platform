@@ -1,9 +1,11 @@
 import type { ActivityRepository } from "./activity-repository.ts";
+import type { AiRestRepository } from "./ai-rest-repository.ts";
 import type { ApplicationRepository } from "./application-repository.ts";
 import type { AuditRepository } from "./audit-repository.ts";
 import type { BadgeRepository } from "./badge-repository.ts";
 import type { BookmarkRepository } from "./bookmark-repository.ts";
 import type { ChallengeRepository } from "./challenge-repository.ts";
+import type { ChatRepository } from "./chat-repository.ts";
 import type { CompanyRepository } from "./company-repository.ts";
 import type { CvFileRepository } from "./cv-file-repository.ts";
 import type { DemoVisitRepository } from "./demo-visit-repository.ts";
@@ -50,6 +52,8 @@ export interface Repositories {
   applications: ApplicationRepository;
   cvFiles: CvFileRepository;
   audit: AuditRepository;
+  chats: ChatRepository;
+  aiRests: AiRestRepository;
   weeklyChallenges: WeeklyChallengeRepository;
 }
 

@@ -17,6 +17,9 @@ const statusByCode: Record<ErrorCode, number> = {
   judge_busy: 503,
   judge_used_up: 503,
   judge_unavailable: 503,
+  assistant_used_up: 503,
+  assistant_unavailable: 503,
+  agreement_needed: 403,
   internal_error: 500,
 };
 

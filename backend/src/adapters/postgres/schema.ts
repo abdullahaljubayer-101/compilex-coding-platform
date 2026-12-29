@@ -1,8 +1,10 @@
-import type { Answer, ApplicationStatus, Badge, CompanyStatus, JobLevel, JobStatus, JobType, ProfileLinks, Role, Verdict } from "@compilex/shared";
+import type { Answer, ApplicationStatus, AssistantTask, Badge, CompanyStatus, JobLevel, JobStatus, JobType, ProfileLinks, Role, Verdict } from "@compilex/shared";
 import type { ColumnType } from "kysely";
+import type { AiFailure } from "../../ports/ai-provider.ts";
 import type { AuditAction } from "../../ports/audit-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { ChallengePurpose } from "../../ports/challenge-repository.ts";
+import type { ChatMessage } from "../../ports/chat-repository.ts";
 import type { EnrollmentType } from "../../ports/learning-repository.ts";
 import type { Session } from "../../ports/session-repository.ts";
 import type { User } from "../../ports/user-repository.ts";
@@ -40,6 +42,10 @@ export interface Tables {
   applications: ApplicationTable;
   application_events: ApplicationEventTable;
   audit_log: AuditTable;
+  ai_consents: ConsentTable;
+  ai_chats: ChatTable;
+  ai_messages: ChatMessageTable;
+  ai_provider_state: AiRestTable;
 }
 
 /** Read as an object, written as text. */
@@ -302,4 +308,38 @@ interface AuditTable {
   action: AuditAction;
   target_id: string;
   created_at: Date;
+}
+
+interface ConsentTable {
+  user_id: string;
+  notice_version: number;
+  accepted_at: Date;
+}
+
+export interface ChatTable {
+  id: string;
+  user_id: string;
+  title: string;
+  problem_slug: string | null;
+  created_at: Date;
+  updated_at: Date;
+}
+
+interface ChatMessageTable {
+  id: string;
+  chat_id: string;
+  place: number;
+  role: ChatMessage["role"];
+  task: AssistantTask;
+  text: string;
+  company: string | null;
+  is_cut: boolean;
+  created_at: Date;
+}
+
+interface AiRestTable {
+  provider: string;
+  blocked_until: Date;
+  reason: AiFailure;
+  detail: string;
 }

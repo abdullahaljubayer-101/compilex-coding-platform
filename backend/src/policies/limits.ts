@@ -32,6 +32,8 @@ export const limits = {
   passwordChecksPerUser: { name: "password-checks:user", max: 10, seconds: minutes(15) },
   /** Saved results cost nothing, but they must not come without an end. The free computing time has its own limits. */
   runsPerUser: { name: "runs:user", max: 30, seconds: minutes(1) },
+  /** The day has its own limits, in `ai-budgets.ts`. */
+  questionsPerUser: { name: "questions:user", max: 6, seconds: minutes(1) },
   /** The editor saves a draft about every two seconds while somebody types. */
   savesPerUser: { name: "saves:user", max: 60, seconds: minutes(1) },
   /** The file with all jobs is larger than a page, and nobody needs it often. */

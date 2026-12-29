@@ -130,11 +130,12 @@ A job is open for others when it is published, its last day is not over, its com
 
 | Table | Main columns | Notes |
 |---|---|---|
-| `ai_consents` | user_id, notice_version, accepted_at | |
-| `ai_chats`, `ai_messages` | chat: id, workspace_id, user_id, problem_id, title; message: chat_id, role, text, provider, created_at | the owner can delete them |
-| `ai_provider_state` | provider, blocked_until, reason | shared by all API instances |
+| `ai_consents` | user_id, notice_version, accepted_at | who has agreed to which version of the notice about the AI companies |
+| `ai_chats` | id, user_id, title, problem_slug, created_at, updated_at | at most 30 for each person, a new one takes the place of the oldest. Only the owner reads them, no admin does. The owner can delete them |
+| `ai_messages` | id, chat_id, place, role, task, text, company, is_cut, created_at | unique (chat_id, place). Question and answer are saved together, so there is no question without an answer |
+| `ai_provider_state` | provider, blocked_until, reason, detail | which AI model rests, and until when. Shared by all API instances |
 | `rate_limits` | bucket, window_start, hits, expires_at | key (bucket, window_start), raised in one statement |
-| `usage_counters` | bucket, day, runs, cpu_ms | key (bucket, day). Code runs for each person or demo visit, each IP address and everyone. The assistant will use it too |
+| `usage_counters` | bucket, day, runs, cpu_ms | key (bucket, day). Code runs for each person or demo visit, each IP address and everyone, and in the same way the questions to the assistant (`runs` counts them) |
 | `open_runs` | id, buckets, day, ends_by | jobs that use a machine right now |
 | `saved_results` | key, result, created_at | results of the judge. The key is a hash of the code and the tests. Deleted after 30 days |
 | `demo_visits` | id, visitor_hash, created_at, last_seen_at | the id is also the workspace of the visit |

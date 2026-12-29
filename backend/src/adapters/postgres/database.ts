@@ -1,11 +1,13 @@
 import type { Kysely } from "kysely";
 import type { Database, Repositories } from "../../ports/database.ts";
 import { createActivityRepository } from "./repositories/activity.ts";
+import { createAiRestRepository } from "./repositories/ai-rests.ts";
 import { createApplicationRepository } from "./repositories/applications.ts";
 import { createAuditRepository } from "./repositories/audit.ts";
 import { createBadgeRepository } from "./repositories/badges.ts";
 import { createBookmarkRepository } from "./repositories/bookmarks.ts";
 import { createChallengeRepository } from "./repositories/challenges.ts";
+import { createChatRepository } from "./repositories/chats.ts";
 import { createCompanyRepository } from "./repositories/companies.ts";
 import { createCvFileRepository } from "./repositories/cv-files.ts";
 import { createDemoVisitRepository } from "./repositories/demo-visits.ts";
@@ -64,6 +66,8 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     applications: createApplicationRepository(db),
     cvFiles: createCvFileRepository(db),
     audit: createAuditRepository(db),
+    chats: createChatRepository(db),
+    aiRests: createAiRestRepository(db),
     weeklyChallenges: createWeeklyChallengeRepository(db),
   };
 }

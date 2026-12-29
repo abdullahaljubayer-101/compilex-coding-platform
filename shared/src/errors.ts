@@ -21,6 +21,12 @@ export const errorCodes = [
   "judge_used_up",
   /** Code cannot run here at the moment. */
   "judge_unavailable",
+  /** The assistant has no free answers left for now. */
+  "assistant_used_up",
+  /** No AI company answers, or none is set up. */
+  "assistant_unavailable",
+  /** The person has to read the notice about the assistant first. */
+  "agreement_needed",
   "internal_error",
 ] as const;
 

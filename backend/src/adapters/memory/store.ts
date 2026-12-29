@@ -1,8 +1,10 @@
+import type { AiRest } from "../../ports/ai-rest-repository.ts";
 import type { Application, ApplicationEvent } from "../../ports/application-repository.ts";
 import type { AuditEntry } from "../../ports/audit-repository.ts";
 import type { EarnedBadge } from "../../ports/badge-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { Challenge } from "../../ports/challenge-repository.ts";
+import type { Chat, ChatMessage } from "../../ports/chat-repository.ts";
 import type { Company } from "../../ports/company-repository.ts";
 import type { CvFile } from "../../ports/cv-file-repository.ts";
 import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
@@ -53,6 +55,10 @@ export interface Store {
   /** Without an owner, a file only waits to be removed from the storage. */
   cvFiles: Map<string, Omit<CvFile, "ownerId"> & { ownerId: string | null }>;
   audit: Map<string, AuditEntry & { workspaceId: string }>;
+  aiConsents: Map<string, { userId: string; version: number; at: Date }>;
+  chats: Map<string, Chat>;
+  chatMessages: Map<string, ChatMessage & { chatId: string }>;
+  aiRests: Map<string, AiRest>;
 }
 
 export function emptyStore(): Store {
@@ -84,6 +90,10 @@ export function emptyStore(): Store {
     applicationEvents: new Map(),
     cvFiles: new Map(),
     audit: new Map(),
+    aiConsents: new Map(),
+    chats: new Map(),
+    chatMessages: new Map(),
+    aiRests: new Map(),
   };
 }
 
@@ -106,6 +116,8 @@ export function removeWhere<T>(map: Map<string, T>, matches: (value: T) => boole
 export function removeUser(store: Store, id: string): void {
   store.users.delete(id);
   store.twoFactor.delete(id);
+  store.aiConsents.delete(id);
+  removeChats(store, ({ userId }) => userId === id);
   removeWhere(store.sessions, (session) => session.userId === id);
   const { recoveryCodes, submissions, drafts, bookmarks, xp, activityDays, badges, enrollments, passedLessons } = store;
   for (const own of [recoveryCodes, submissions, drafts, bookmarks, xp, activityDays, badges, enrollments, passedLessons]) {
@@ -137,6 +149,13 @@ function removeCompanies(store: Store, matches: (company: Company) => boolean): 
 export function removeApplications(store: Store, matches: (application: Application) => boolean): void {
   removeWhere(store.applications, matches);
   removeWhere(store.applicationEvents, ({ applicationId }) => !store.applications.has(applicationId));
+}
+
+/** With their messages. Returns how many chats there were. */
+export function removeChats(store: Store, matches: (chat: Chat) => boolean): number {
+  const count = removeWhere(store.chats, matches);
+  removeWhere(store.chatMessages, ({ chatId }) => !store.chats.has(chatId));
+  return count;
 }
 
 export const isSample = (store: Store, userId: string) => store.users.get(userId)?.workspaceId === sampleWorkspace;
