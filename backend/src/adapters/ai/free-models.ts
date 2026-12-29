@@ -65,21 +65,19 @@ export function createFreeModels(keys: AiKeys, clock: Clock, send: typeof fetch 
     });
   }
   if (OPENROUTER_API_KEY) {
-    for (const model of ["z-ai/glm-5.3:free", "prime-intellect/intellect-4:free"]) {
-      models.push({
-        company: "OpenRouter",
-        url: "https://openrouter.ai/api/v1/chat/completions",
-        key: OPENROUTER_API_KEY,
-        model,
-        options: {
-          max_tokens: maxAnswerTokens,
-          reasoning: { effort: "low", exclude: true },
-          // Only companies that do not collect the text, and nothing that costs money, also if the model changes.
-          provider: { data_collection: "deny", max_price: { prompt: 0, completion: 0 } },
-        },
-        sharesDay: true,
-      });
-    }
+    models.push({
+      company: "OpenRouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      key: OPENROUTER_API_KEY,
+      model: "z-ai/glm-5.3:free",
+      options: {
+        max_tokens: maxAnswerTokens,
+        reasoning: { effort: "low", exclude: true },
+        // Only companies that do not collect the text, and nothing that costs money, also if the model changes.
+        provider: { data_collection: "deny", max_price: { prompt: 0, completion: 0 } },
+      },
+      sharesDay: true,
+    });
   }
   if (GEMINI_API_KEY) {
     // The last one, because Google may use the text of the free service, and people there may read it.

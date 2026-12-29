@@ -9,12 +9,12 @@ Checked again on 29 December 2026 on the pages of each company. Most of them wer
 | Order | Company | Free part | Card | When it is used up | Confirmed? |
 |---|---|---|---|---|---|
 | 1 | Vercel AI Gateway | $5 of credit a month, only for models of the free tier | Yes, a payment method has to be added | Error 402. Topping up by itself is off by default | Yes |
-| 2 | Groq | 100 requests and 200,000 tokens a day for each model | No. Adding one means the paid plan | Error 429 | **No**, see below |
+| 2 | Groq | 100 requests and 200,000 tokens a day for each model | No. Adding one means the paid plan | Error 429 | Yes, on the limits page of my account |
 | 3 | Cloudflare Workers AI | 10,000 "neurons" a day | No | "further operations will fail with an error" | Yes |
 | 4 | OpenRouter, models with `:free` | 50 requests a day and 20 a minute, for all free models together | No | Error 429 | Yes, in a copy from 5 November |
 | 5 | Google Gemini | Limits only in AI Studio | No | Error 429 | No numbers on the page |
 
-**Why this order.** Vercel comes first: its limits are confirmed, its model is the best of the list, the companies behind it do not train with the text, and credit that nobody uses is lost at the end of the month. Groq has the same two models, so the answers stay alike, but nobody could confirm its numbers for the free plan. Cloudflare has the largest confirmed free part, with a smaller model. OpenRouter comes after it, because free models can disappear any day and failed requests may count. Google is last, because it may use the text and people there may read it.
+**Why this order.** Vercel comes first: its limits are confirmed, its model is the best of the list, the companies behind it do not train with the text, and credit that nobody uses is lost at the end of the month. Groq has the same two models, so the answers stay alike, and it answered fastest in my test. Cloudflare has the largest confirmed free part, with a smaller model. OpenRouter comes after it, because free models can disappear any day and failed requests may count. Google is last, because it may use the text and people there may read it.
 
 **Not allowed by the rule or not free any more:** Mistral ("no API usage" in the free mode), SambaNova (needs a payment method and bought credits), Cerebras ($5 once, for 30 days). I looked for another company that follows the rule and allows a public website, and found none.
 
@@ -31,6 +31,8 @@ Checked again on 29 December 2026 on the pages of each company. Most of them wer
 
 So it is enough without Groq and Google, when Vercel, Cloudflare and OpenRouter have a key. Texts in Bangla need more tokens for each letter, so Cloudflare gives fewer answers to them. Without Cloudflare, only 100 are sure.
 
+My own site runs without a key for Vercel for now. Groq answers first there, with 100 questions a day for each of its two models, and Cloudflare and Google take over.
+
 ## The models
 
 This list is also in `backend/src/adapters/ai/free-models.ts`, and nothing else can be used. A test compares each request with it.
@@ -43,8 +45,7 @@ This list is also in `backend/src/adapters/ai/free-models.ts`, and nothing else 
 | 4 | Groq | `openai/gpt-oss-20b` | the same |
 | 5 | Cloudflare | `@cf/google/gemma-4-26b-a4b-it` | `chat_template_kwargs: { enable_thinking: false }` |
 | 6 | OpenRouter | `z-ai/glm-5.3:free` | `reasoning: { effort: "low", exclude: true }`. It cannot be switched off, and "max" would be the default |
-| 7 | OpenRouter | `prime-intellect/intellect-4:free` | the same. It knows low, high and max |
-| 8 | Google | `gemini-3.5-flash-lite` | `reasoning_effort: "low"` |
+| 7 | Google | `gemini-3.5-flash-lite` | `reasoning_effort: "low"` |
 
 What a model thinks counts for the 1,200 tokens of an answer. Without these settings, an answer could be empty or stop in the middle. `npm run ask-ai --workspace backend` says when that happens.
 
@@ -68,7 +69,7 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 
 **Groq.** [Limits](https://console.groq.com/docs/rate-limits), [billing](https://console.groq.com/docs/billing-faqs), [terms](https://console.groq.com/docs/legal/services-agreement).
 
-- **The free limits are not confirmed.** The table says 10 requests a minute, 100 a day, 8,000 tokens a minute and 200,000 a day for both models. Its heading names both plans, but the sentence above it says "the limits shown below are the base limits for the Developer plan". The exact numbers of an account are on its own limits page. The site does not count on them: when Groq says 429, the next company answers.
+- The limits page of my free account says 10 requests a minute, 100 a day, 8,000 tokens a minute and 200,000 a day for each of the two models (30 December 2026). When Groq says 429, the next company answers.
 - A card means the Developer plan, which takes money automatically. Never add one.
 - Groq may not train on the text.
 - **Not fully clear:** the terms say that the service is "not for consumer use", but also that it may be offered to the users of your own app. If the sign-up asks for a card, leave Groq out. The assistant works without it.
@@ -82,7 +83,9 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 **OpenRouter.** [Prices](https://openrouter.ai/pricing), [limits](https://openrouter.ai/docs/api-reference/limits) and [thinking](https://openrouter.ai/docs/use-cases/reasoning-tokens) (copies from 5 November 2026), [choice of companies](https://openrouter.ai/docs/guides/routing/provider-selection), [terms](https://openrouter.ai/terms).
 
 - Each request asks only for companies that do not collect the text (`data_collection: "deny"`) and for a highest price of 0.
-- **Not fully clear:** one part of the terms says that credits must be bought before the first request, while the price page has a free plan without payment. Do not buy credits. If it does not work without them, leave OpenRouter out.
+- It takes requests without a card and without credits. Never buy any.
+- I turned off training with the text in the privacy settings of the account. `prime-intellect/intellect-4:free` cannot be used with that, so I took it out.
+- **It is only a small reserve.** One company runs the free GLM for everybody. On 30 December 2026 it was busy and answered 429 four times out of four.
 
 **Google Gemini.** [Prices](https://ai.google.dev/gemini-api/docs/pricing), [limits](https://ai.google.dev/gemini-api/docs/rate-limits), [billing](https://ai.google.dev/gemini-api/docs/billing), [terms](https://ai.google.dev/gemini-api/terms), [countries](https://ai.google.dev/gemini-api/docs/available-regions).
 

@@ -133,7 +133,7 @@ What I decided while building CompileX, and why. Only what is true today is here
 | Decision | Why |
 |---|---|
 | A company is allowed only if its requests stop when the free part is used up | The assistant can never cost money |
-| Five companies, in this order: Vercel AI Gateway, Groq, Cloudflare, OpenRouter, Google Gemini. A company without a key is skipped | Vercel has the best model with confirmed limits, and its credit is lost when nobody uses it. Groq has the same models, but its free limits are not confirmed. Cloudflare has the largest confirmed free part. The free models of OpenRouter can disappear any day. Google may read the text, so it is last |
+| Five companies, in this order: Vercel AI Gateway, Groq, Cloudflare, OpenRouter, Google Gemini. A company without a key is skipped | Vercel has the best model with confirmed limits, and its credit is lost when nobody uses it. Groq has the same models and answered fastest in my test. Cloudflare has the largest confirmed free part. The free models of OpenRouter can disappear any day. Google may read the text, so it is last |
 | Through Vercel, only two models can be asked, and only at Baseten and Amazon Bedrock | Both companies allow a website for others and do not train with the text |
 | At most 50 questions a day go to Vercel | The $5 are for a whole month, and even the longest questions cost less than that in 31 days |
 | Google is asked only for visitors from countries where its free plan may be used. Visitors from the EU, Switzerland and the United Kingdom, and those from an unknown country, get the other companies | The terms of Google ask for the paid plan there |
