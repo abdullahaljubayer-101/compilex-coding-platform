@@ -1,4 +1,4 @@
-import { demoRoleSchema, type EmailPreviews } from "@compilex/shared";
+import { demoRoleSchema, emailPreviewsSchema, type EmailPreviews } from "@compilex/shared";
 import { emails } from "../../services/emails/contents.ts";
 import type { Services } from "../../services/index.ts";
 import { route, sessionOf } from "../route.ts";
@@ -10,6 +10,7 @@ export const demoRoutes = ({ demo }: Pick<Services, "demo">) => [
   route({
     method: "post",
     path: "/demo/enter",
+    about: "Opens the demo in one of three roles, with a private copy of the sample data",
     allow: "demo.enter",
     body: demoRoleSchema,
     async handle({ body, caller, visitCookie, startSession }) {
@@ -22,6 +23,7 @@ export const demoRoutes = ({ demo }: Pick<Services, "demo">) => [
   route({
     method: "post",
     path: "/demo/switch",
+    about: "Changes the role inside the same demo visit",
     allow: "demo.use",
     body: demoRoleSchema,
     async handle({ body, caller, startSession }) {
@@ -31,12 +33,15 @@ export const demoRoutes = ({ demo }: Pick<Services, "demo">) => [
   route({
     method: "post",
     path: "/demo/leave",
+    about: "Leaves the demo",
     allow: "demo.use",
     handle: ({ endSession }) => endSession(),
   }),
   route({
     method: "get",
     path: "/demo/emails",
+    about: "The emails that a real account would get, with a made-up code",
+    answer: emailPreviewsSchema,
     allow: "demo.use",
     handle: (): Promise<EmailPreviews> =>
       Promise.resolve({

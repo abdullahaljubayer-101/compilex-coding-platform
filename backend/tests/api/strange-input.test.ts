@@ -1,5 +1,7 @@
-import { errorBodySchema } from "@compilex/shared";
+import { isDeepStrictEqual } from "node:util";
+import { errorBodySchema, jobEventSchema } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
+import type { Route } from "../../src/http/route.ts";
 import { startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
 import { aPdf } from "../helpers/jobs.ts";
 import { testServerUrl, useDatabases } from "../helpers/real-postgres.ts";
@@ -25,9 +27,16 @@ const strangeQueries = ["%00", "", "-1", "0", "1e9", "99999999999999999999", "a%
 
 type Answer = Awaited<ReturnType<Browser["get"]>>;
 
-/** Every answer is either fine or a clear "no", in the one error format and without a word about the inside. */
-function problemWith({ status, body }: Answer): string | null {
-  if (status < 400) return null;
+/** Every answer is what the reference promises or a clear "no", in the one error format and without a word about the inside. */
+function problemWith({ status, body }: Answer, { answer: promised, events, sends }: Route): string | null {
+  if (status < 400) {
+    if (sends) return null;
+    if (!promised && !events) return status === 204 && body === null ? null : `${status} with something that is not in the reference`;
+    const { error, data } = promised ? promised.safeParse(body) : jobEventSchema(events!).array().safeParse(body);
+    if (error) return `${status} that does not fit the reference: ${error.issues.map(({ path }) => path.join(".")).join()}`;
+    // The schema drops what it does not know, so something private in an answer by mistake shows up here.
+    return isDeepStrictEqual(data, body) ? null : `${status} with more than the reference promises`;
+  }
   const answer = errorBodySchema.safeParse(body).data;
   if (!answer) return `${status} in another format`;
   if (/node_modules|\.ts:|syntax|postgres|relation|column|SELECT|kysely/i.test(JSON.stringify(body))) return `${status} with details of the inside`;
@@ -69,10 +78,11 @@ describe.each(["memory", "Postgres"])("strange input, with the data in %s", (kin
 
     let count = 0;
     const problems: string[] = [];
-    const send = async (caller: Browser, method: string, path: string, body?: unknown) => {
+    const send = async (route: Route, caller: Browser, path: string, body?: unknown) => {
+      const method = route.method.toUpperCase();
       // Nobody should run into a limit here, because a limit answers before the code behind it does.
       if ((count += 1) % 20 === 0) site.passTime(1);
-      const problem = problemWith(await caller.send(method, path, body));
+      const problem = problemWith(await caller.send(method, path, body), route);
       if (problem) problems.push(`${method} ${path.slice(0, 120)} ${JSON.stringify(body)?.slice(0, 160) ?? ""}: ${problem}`);
     };
     /** Whoever may do it, and one who may not. */
@@ -95,16 +105,16 @@ describe.each(["memory", "Postgres"])("strange input, with the data in %s", (kin
       const body = base && "companyId" in base ? { ...base, companyId: company.id } : base;
       for (const caller of await chosen(method, address, body)) {
         for (const name of route.path.match(/:\w+/g) ?? []) {
-          for (const strange of strangeNames) await send(caller, method, addressOf(route.path.replace(name, strange)), body);
+          for (const strange of strangeNames) await send(route, caller, addressOf(route.path.replace(name, strange)), body);
         }
         if (route.query) {
-          for (const name of queries) for (const strange of strangeQueries) await send(caller, method, `${address}?${name}=${strange}`);
-          await send(caller, method, `${address}?search=a&search=b&page[]=1&__proto__[x]=1`);
+          for (const name of queries) for (const strange of strangeQueries) await send(route, caller, `${address}?${name}=${strange}`);
+          await send(route, caller, `${address}?search=a&search=b&page[]=1&__proto__[x]=1`);
         }
         if (!body) continue;
         for (const strange of strangeValues) {
-          await send(caller, method, address, strange);
-          for (const key of Object.keys(body)) await send(caller, method, address, { ...body, [key]: strange });
+          await send(route, caller, address, strange);
+          for (const key of Object.keys(body)) await send(route, caller, address, { ...body, [key]: strange });
         }
       }
     }

@@ -17,13 +17,14 @@ import { nightlyRoutes } from "./nightly.ts";
 import { peopleRoutes } from "./people.ts";
 import { practiceRoutes } from "./practice.ts";
 import { rankingRoutes } from "./ranking.ts";
+import { referenceRoutes } from "./reference.ts";
 import { reviewRoutes } from "./reviews.ts";
 import { signInRoutes } from "./sign-in.ts";
 import { twoStepRoutes } from "./two-step.ts";
 
 /** Every route of the API. */
 export function createRoutes(services: Services): Route[] {
-  return [
+  const routes: Route[] = [
     ...healthRoutes(services.health),
     ...signInRoutes(services),
     ...twoStepRoutes(services),
@@ -45,4 +46,7 @@ export function createRoutes(services: Services): Route[] {
     ...assistantRoutes(services),
     ...nightlyRoutes(services),
   ];
+  // The reference describes itself too.
+  routes.push(...referenceRoutes(routes));
+  return routes;
 }

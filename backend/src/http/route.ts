@@ -32,6 +32,16 @@ export interface RouteContext<Body, Query> {
   readonly visitCookie: CookieJar;
 }
 
+/** Something that the browser shows. Only for texts of our own. */
+export class Page {
+  readonly type: "text/html" | "text/css";
+  readonly content: string;
+
+  constructor(type: Page["type"], content: string) {
+    [this.type, this.content] = [type, content];
+  }
+}
+
 /** A file that the browser saves. It is never opened as a page of this site, whatever is in it. */
 export class Download {
   readonly name: string;
@@ -49,13 +59,19 @@ export interface Route {
   method: "get" | "post" | "put" | "patch" | "delete";
   /** Below /api. */
   path: string;
+  /** One sentence for the reference at /api/docs. */
+  about: string;
   /** Checked before anything else. Without it, a route cannot be written. */
   allow: Action | typeof cronJob;
   body?: z.ZodType;
   query?: z.ZodType;
   /** The body is one file of this type. It is read only after the caller was checked. */
   upload?: { type: string; maxBytes: number };
-  /** The result is the answer as JSON. Without a result, the answer is empty. A `Download` is a file. Events are sent one by one, as lines. */
+  /** What comes back, for the reference: JSON, the result at the end of the events, or a file of this type. */
+  answer?: z.ZodType;
+  events?: z.ZodType;
+  sends?: string;
+  /** The result is the answer as JSON. Without a result, the answer is empty. A `Download` or a `Page` is a file. Events are sent one by one, as lines. */
   handle(context: RouteContext<unknown, unknown>): Answer;
 }
 

@@ -1,9 +1,11 @@
 import {
+  codeSentSchema,
   confirmCodeSchema,
   confirmSignUpSchema,
   passwordSignInSchema,
   requestCodeSchema,
   resetPasswordSchema,
+  signInResultSchema,
   signUpSchema,
   type SignInResult,
 } from "@compilex/shared";
@@ -16,6 +18,8 @@ export const signInRoutes = ({ signIn, signUp, reset }: Pick<Services, "signIn" 
   route({
     method: "post",
     path: "/auth/sign-up",
+    about: "Sends a code to a new email address. The answer is the same for a known one",
+    answer: codeSentSchema,
     allow: "account.sign_in",
     body: signUpSchema,
     handle: ({ body, caller }) => signUp.start(body, caller),
@@ -23,6 +27,8 @@ export const signInRoutes = ({ signIn, signUp, reset }: Pick<Services, "signIn" 
   route({
     method: "post",
     path: "/auth/sign-up/confirm",
+    about: "Checks the code, and creates the account with a password",
+    answer: signInResultSchema,
     allow: "account.sign_in",
     body: confirmSignUpSchema,
     async handle({ body, caller, startSession }): Promise<SignInResult> {
@@ -33,6 +39,8 @@ export const signInRoutes = ({ signIn, signUp, reset }: Pick<Services, "signIn" 
   route({
     method: "post",
     path: "/auth/sign-in",
+    about: "Signs in with an email address and a password",
+    answer: signInResultSchema,
     allow: "account.sign_in",
     body: passwordSignInSchema,
     handle: async ({ body, caller, startSession }) => openDoor(await signIn.withPassword(body, caller), startSession),
@@ -40,6 +48,8 @@ export const signInRoutes = ({ signIn, signUp, reset }: Pick<Services, "signIn" 
   route({
     method: "post",
     path: "/auth/code",
+    about: "Sends a code for signing in without a password",
+    answer: codeSentSchema,
     allow: "account.sign_in",
     body: requestCodeSchema,
     handle: ({ body, caller }) => signIn.sendCode(body, caller),
@@ -47,6 +57,8 @@ export const signInRoutes = ({ signIn, signUp, reset }: Pick<Services, "signIn" 
   route({
     method: "post",
     path: "/auth/code/confirm",
+    about: "Signs in with the code from the email",
+    answer: signInResultSchema,
     allow: "account.sign_in",
     body: confirmCodeSchema,
     handle: async ({ body, caller, startSession }) => openDoor(await signIn.withCode(body, caller), startSession),
@@ -54,6 +66,8 @@ export const signInRoutes = ({ signIn, signUp, reset }: Pick<Services, "signIn" 
   route({
     method: "post",
     path: "/auth/forgot",
+    about: "Sends a code for a new password",
+    answer: codeSentSchema,
     allow: "account.sign_in",
     body: requestCodeSchema,
     handle: ({ body, caller }) => reset.sendCode(body, caller),
@@ -61,6 +75,8 @@ export const signInRoutes = ({ signIn, signUp, reset }: Pick<Services, "signIn" 
   route({
     method: "post",
     path: "/auth/reset",
+    about: "Saves a new password with the code from the email",
+    answer: signInResultSchema,
     allow: "account.sign_in",
     body: resetPasswordSchema,
     handle: async ({ body, caller, startSession }) => openDoor(await reset.confirm(body, caller), startSession),

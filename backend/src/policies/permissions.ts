@@ -26,6 +26,7 @@ const signedIn = [...real, ...demo] as const;
  */
 export const permissions = {
   "health.check": everyone,
+  "reference.read": everyone,
   "account.look": everyone,
   "account.sign_in": everyone,
   "account.second_step": ["half_signed_in"],

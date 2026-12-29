@@ -13,7 +13,8 @@ export default function AboutPage() {
         </p>
         <p>
           CompileX is a free portfolio project. It costs nothing, it has no ads, and its code is open:{" "}
-          <OutsideLink to={repository}>read it on GitHub</OutsideLink>.
+          <OutsideLink to={repository}>read it on GitHub</OutsideLink>. The pages use an API of their own, and{" "}
+          <OutsideLink to="/api/docs">its reference</OutsideLink> lists everything that it can do.
         </p>
       </Section>
       <Section title="Who made it">

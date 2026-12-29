@@ -1,6 +1,8 @@
 # API routes and permissions
 
-Base path `/api`. JSON in and out, checked with Zod on both sides. Lists use `?cursor=&limit=` with a maximum of 50. `GET` never changes anything of a person. The first look at the problems in a new week writes down the challenge of that week, which is the same for everyone.
+The site shows the same list with every field at `/api/docs`. A test compares this file and that page with the routes that really run.
+
+Base path `/api`. JSON in and out, checked with Zod on both sides. Long lists come in pages with `?page=`. `GET` never changes anything of a person. The first look at the problems in a new week writes down the challenge of that week, which is the same for everyone.
 
 What a caller can see depends on the scope of the session (`DATABASE.md`): signed-out visitors see the sample world, demo visitors see the sample world and their own copy, real accounts see the sample world and other real accounts.
 
@@ -11,7 +13,8 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | Route | Who | What |
 |---|---|---|
 | `GET /health` | P | a small real database query |
-| `GET /docs`, `GET /openapi.json` | P | API reference |
+| `GET /docs`, `GET /openapi.json` | P | this list with what goes in and what comes back, as a page and for tools. Made from the routes that run |
+| `GET /docs/style.css` | P | the style of that page |
 | `GET /cron/nightly` | C | fresh sample dates, demo reset, clean-up of old sessions and files |
 
 ## Sign-in and account
@@ -27,10 +30,11 @@ Who may call: **P** public, **S** signed in, **L** learner, **E** employer, **A*
 | `POST /auth/sign-out`, `POST /auth/sign-out-others` | S | |
 | `GET /me` | P | who is signed in, or nobody |
 | `PATCH /me/profile` | S own | |
+| `POST /me/welcome` | S own | name and role, after the first sign-in with a login that another app has made |
 | `POST /me/delete` | S own | asks for the password, and for a code when two-step is on. Not `DELETE`, because its body can get lost on the way |
 | `GET /me/sessions` | S own | |
 | `POST /me/password` | S own | asks for the current password |
-| `GET /me/two-factor`, `POST /me/two-factor/start`, `/confirm`, `/disable` | S own | start asks for the password, disable for the password and a code |
+| `GET /me/two-factor`, `POST /me/two-factor/start`, `/me/two-factor/confirm`, `/me/two-factor/disable` | S own | start asks for the password, disable for the password and a code |
 
 ## Demo
 
@@ -76,7 +80,7 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 
 | Route | Who | What |
 |---|---|---|
-| `GET /leaderboard?board=all`, `month` or `improvers`, `&page=` | P | 20 people on a page, and always the own place. `month` counts the points since the first day of the month, `improvers` those since Monday, with the places won on the board of all time |
+| `GET /leaderboard?board=&page=` | P | the board is `all`, `month` or `improvers`. 20 people on a page, and always the own place. `month` counts the points since the first day of the month, `improvers` those since Monday, with the places won on the board of all time |
 | `GET /leaderboard/friends?page=` | L, A | the people you follow and you, with all points, also those without any |
 | `GET /people/:username` | P | public profile. For learners also points, place, streak, badges, the last solved problems, started courses, and how many people follow them |
 | `PUT`, `DELETE /people/:username/follow` | L, A | only learners can be followed, and nobody can follow themselves. Doing it twice changes nothing |
@@ -146,7 +150,7 @@ All need **A**, and real admins need two-step sign-in on.
 | `GET /admin/content` | all problems, courses, lessons and tutorials, with what is changed or hidden |
 | `GET /admin/content/:type/:slug` | the texts that can be changed. A lesson has its course in the name: `introduction-to-python.lists` |
 | `PUT /admin/content/:type/:slug` | all texts of it, for everyone at once, or for a demo admin only in the own visit. With an older `seen`, nothing happens |
-| `POST /admin/content/:type/:slug/visibility`, `.../reset` | hides or shows a problem or a tutorial, and brings the original back. The challenge of this week cannot be hidden. Every change of the content is in the audit log |
+| `POST /admin/content/:type/:slug/visibility`, `/admin/content/:type/:slug/reset` | hides or shows a problem or a tutorial, and brings the original back. The challenge of this week cannot be hidden. Every change of the content is in the audit log |
 | `GET /admin/numbers` | people, answers for each day, lessons, jobs. For a real admin real and made-up ones apart, and what is used of the free limits: code runs, questions to the assistant, demo visits, and which AI model rests. For a demo admin `real` and `limits` are null, and `sample` counts the sample world and the own visit |
 | `GET /admin/audit` | `?world=real&topic=all&page=`, 20 on a page. What admins have changed, and which CVs they have opened, with the names as they are now. `sample` has the sample world and the own practice. A demo admin always gets the sample world and the own visit. No route changes or deletes an entry |
 | `GET /admin/companies`, `GET /admin/jobs` | `?status=pending&page=`, 10 on a page, whoever waits longest comes first. Drafts are not shown |

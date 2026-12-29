@@ -13,7 +13,7 @@ import type { SessionService } from "../services/sessions.ts";
 import { eventLines } from "./middleware/errors.ts";
 import { requireOwnSite } from "./own-site.ts";
 import { clientAddress, countryOf, deviceLabel } from "./request-info.ts";
-import { cronJob, Download, type Caller, type Route } from "./route.ts";
+import { cronJob, Download, Page, type Caller, type Route } from "./route.ts";
 import type { createCookieJar } from "./session-cookie.ts";
 
 export interface RouterOptions {
@@ -63,6 +63,7 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
       if (Symbol.asyncIterator in answer) return sendEvents(response, answer);
       const result = await answer;
       if (result instanceof Download) sendFile(response, result);
+      else if (result instanceof Page) response.type(result.type).send(result.content);
       else if (result) response.json(result);
       else response.status(204).end();
     });

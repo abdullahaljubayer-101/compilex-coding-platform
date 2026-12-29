@@ -34,7 +34,7 @@ backend/
     server.ts            starts the app
     container.ts         the ONE file that picks an adapter for each interface
     config/              reads and checks environment variables
-    http/                routes, middleware, error format, OpenAPI
+    http/                routes, middleware, error format, the reference at /api/docs
     policies/            permissions.ts, the one readable permission table
     services/            business rules, one folder per feature
     ports/               the interfaces (no outside package is imported here)
@@ -141,7 +141,7 @@ Our backend owns the session. Supabase Auth only proves who a person is.
 - Signing out, or signing out other devices, deletes rows in our `sessions` table. It works at once.
 - Every request reads the session, so a suspended user is stopped at once.
 
-Why not use the Supabase session directly: the login is shared with other apps. Supabase's "sign out other sessions" and its authenticator check both end the person's other sessions, which would sign them out of Campus Crave. (`mfa.verify`: "Upon verifying a factor, all other sessions are logged out", from the types of `@supabase/auth-js` 2.121.0.) For the same reason two-step sign-in is our own: a standard TOTP secret, encrypted in the `compilex` schema, with one-time recovery codes.
+Why not use the Supabase session directly: the login is shared with other apps. Supabase's "sign out other sessions" and its authenticator check both end the person's other sessions, which would sign them out of the other apps. (`mfa.verify`: "Upon verifying a factor, all other sessions are logged out", from the types of `@supabase/auth-js` 2.121.0.) For the same reason two-step sign-in is our own: a standard TOTP secret, encrypted in the `compilex` schema, with one-time recovery codes.
 
 ### Codes
 

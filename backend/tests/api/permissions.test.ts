@@ -23,6 +23,7 @@ const probeRoutes = Object.keys(permissions).map((action) =>
   route({
     method: "post",
     path: `/probe/${action}`,
+    about: "Only for this test",
     allow: action as Action,
     handle: () => Promise.resolve({ ok: true }),
   }),

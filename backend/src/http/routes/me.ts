@@ -1,4 +1,4 @@
-import type { Me } from "@compilex/shared";
+import { meSchema, type Me } from "@compilex/shared";
 import { isDemoUser } from "../../policies/permissions.ts";
 import { route, type Caller } from "../route.ts";
 
@@ -6,12 +6,15 @@ export const meRoutes = () => [
   route({
     method: "get",
     path: "/me",
+    about: "Who is signed in, or nobody",
+    answer: meSchema,
     allow: "account.look",
     handle: ({ caller }) => Promise.resolve(describeCaller(caller)),
   }),
   route({
     method: "post",
     path: "/auth/sign-out",
+    about: "Ends this session",
     allow: "account.sign_out",
     handle: ({ endSession }) => endSession(),
   }),
