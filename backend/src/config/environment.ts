@@ -49,6 +49,13 @@ const environmentSchema = z
     JUDGE_SNAPSHOT_ID: z.string().optional(),
     /** The hidden tests are made from it. */
     JUDGE_TEST_SEED: z.string().min(32).optional(),
+    /** Free AI companies for the assistant. Each one is optional. Without any, the live site says that it has no assistant. */
+    GEMINI_API_KEY: z.string().optional(),
+    GROQ_API_KEY: z.string().optional(),
+    OPENROUTER_API_KEY: z.string().optional(),
+    /** It is a part of an address, so nothing else may be in it. */
+    CLOUDFLARE_ACCOUNT_ID: z.string().regex(/^[0-9a-f]{32}$/).optional(),
+    CLOUDFLARE_AI_TOKEN: z.string().optional(),
     /** Where emails are saved as files when no mail account is set. */
     EMAIL_FOLDER: z.string().default(".emails"),
   })
@@ -61,6 +68,9 @@ const environmentSchema = z
     if (values.JUDGE_SNAPSHOT_ID && !values.JUDGE_TEST_SEED) {
       context.addIssue({ code: "custom", path: ["JUDGE_TEST_SEED"], message: "Needed together with JUDGE_SNAPSHOT_ID" });
     }
+    const cloudflare = ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_AI_TOKEN"] as const;
+    const missing = cloudflare.filter((name) => !values[name]);
+    if (missing.length === 1) context.addIssue({ code: "custom", path: missing, message: "Both are needed together" });
     requireCertificate(values.DATABASE_URL, values.DATABASE_CA_CERT, context);
   });
 

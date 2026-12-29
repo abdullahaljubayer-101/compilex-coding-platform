@@ -48,6 +48,13 @@ describe("environment", () => {
       expect(() => readEnvironment({ ...complete, ...judge, JUDGE_TEST_SEED: "" })).toThrow("JUDGE_TEST_SEED");
     });
 
+    it("starts without the assistant, and takes the two parts of Cloudflare only together", () => {
+      const cloudflare = { CLOUDFLARE_ACCOUNT_ID: "a1".repeat(16), CLOUDFLARE_AI_TOKEN: "token" };
+      expect(readEnvironment({ ...complete, ...cloudflare, GROQ_API_KEY: "key" })).toMatchObject({ ...cloudflare, GROQ_API_KEY: "key" });
+      expect(() => readEnvironment({ ...complete, ...cloudflare, CLOUDFLARE_AI_TOKEN: "" })).toThrow("CLOUDFLARE_AI_TOKEN");
+      expect(() => readEnvironment({ ...complete, ...cloudflare, CLOUDFLARE_ACCOUNT_ID: "../other" })).toThrow("CLOUDFLARE_ACCOUNT_ID");
+    });
+
     it("refuses keys that are too short", () => {
       expect(() => readEnvironment({ ...complete, SESSION_SECRET: "short" })).toThrow("SESSION_SECRET");
       expect(() => readEnvironment({ ...complete, ENCRYPTION_KEY: "c2hvcnQ=" })).toThrow("ENCRYPTION_KEY");

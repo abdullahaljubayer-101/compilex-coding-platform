@@ -1,0 +1,165 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { mayUseGemini } from "../../src/adapters/ai/countries.ts";
+import { createFreeModels, type AiKeys } from "../../src/adapters/ai/free-models.ts";
+import { createOpenAiProvider } from "../../src/adapters/ai/openai-compatible.ts";
+import type { AiProviderFailed } from "../../src/ports/ai-provider.ts";
+
+/** Written down a second time on purpose. A model may be added only after somebody has checked that it is free. */
+const freeModels: Record<string, string[]> = {
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions": ["gemini-3.5-flash-lite"],
+  "https://api.groq.com/openai/v1/chat/completions": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+  "https://openrouter.ai/api/v1/chat/completions": ["z-ai/glm-5.3:free", "prime-intellect/intellect-4:free"],
+  [`https://api.cloudflare.com/client/v4/accounts/${"a".repeat(32)}/ai/v1/chat/completions`]: ["@cf/google/gemma-4-26b-a4b-it"],
+};
+const allKeys = {
+  GEMINI_API_KEY: "key-of-google",
+  GROQ_API_KEY: "key-of-groq",
+  OPENROUTER_API_KEY: "key-of-openrouter",
+  CLOUDFLARE_ACCOUNT_ID: "a".repeat(32),
+  CLOUDFLARE_AI_TOKEN: "key-of-cloudflare",
+} satisfies AiKeys;
+
+const now = new Date("2027-01-10T12:00:00.000Z");
+const question = { instructions: "Be short.", messages: [{ role: "user" as const, text: "What is a loop?" }] };
+const saying = (content: string, finish_reason = "stop") => ({ choices: [{ message: { role: "assistant", content }, finish_reason }] });
+
+interface Sent {
+  url: string;
+  headers: Record<string, string>;
+  body: Record<string, unknown>;
+}
+
+/** Plays the companies and remembers what they were asked. */
+function playCompanies(answer: () => Response = () => Response.json(saying("Hello"))) {
+  const sent: Sent[] = [];
+  const send: typeof fetch = (url, init) => {
+    sent.push({ url: String(url), headers: init!.headers as Record<string, string>, body: JSON.parse(init!.body as string) });
+    expect(init!.redirect).toBe("error");
+    return Promise.resolve(answer());
+  };
+  return { sent, models: (keys: AiKeys = allKeys) => createFreeModels(keys, () => now, send) };
+}
+
+const failureOf = async (status: number, body: object | string, headers: Record<string, string> = {}, index = 1) => {
+  const text = typeof body === "string" ? body : JSON.stringify(body);
+  const { models } = playCompanies(() => new Response(text, { status, headers }));
+  return models()[index]!.ask(question).then(
+    () => expect.unreachable(),
+    (error: AiProviderFailed) => error,
+  );
+};
+const minutesFromNow = ({ restUntil }: AiProviderFailed) => restUntil && (restUntil.getTime() - now.getTime()) / 60_000;
+
+describe("the free models", () => {
+  it("are the only ones that are ever asked", async () => {
+    const { sent, models } = playCompanies();
+    for (const model of models()) await model.ask(question);
+    const asked = Object.entries(Object.groupBy(sent, ({ url }) => url)).map(([url, all]) => [url, all!.map(({ body }) => body["model"])]);
+    expect(Object.fromEntries(asked)).toEqual(freeModels);
+    expect(models().map(({ company }) => company)).toEqual(["Google", "Groq", "Groq", "OpenRouter", "OpenRouter", "Cloudflare"]);
+  });
+
+  it("get only the question and a longest length, and the key goes only to its own company", async () => {
+    const { sent, models } = playCompanies();
+    for (const model of models()) await model.ask(question);
+    for (const { url, headers, body } of sent) {
+      expect(body["messages"]).toEqual([{ role: "system", content: "Be short." }, { role: "user", content: "What is a loop?" }]);
+      expect(body["max_tokens"] ?? body["max_completion_tokens"]).toBe(1_200);
+      const company = ["google", "groq", "openrouter", "cloudflare"].find((name) => url.includes(name));
+      expect(headers).toEqual({ "Content-Type": "application/json", Authorization: `Bearer key-of-${company}` });
+    }
+    const ofOpenRouter = sent.filter(({ url }) => url.includes("openrouter"));
+    for (const { body } of ofOpenRouter) {
+      expect(body["provider"]).toEqual({ data_collection: "deny", max_price: { prompt: 0, completion: 0 } });
+    }
+  });
+
+  it("leave out every company without a key", () => {
+    const { models } = playCompanies();
+    expect(models({})).toEqual([]);
+    expect(models({ GROQ_API_KEY: "x" }).map(({ company }) => company)).toEqual(["Groq", "Groq"]);
+    expect(models({ CLOUDFLARE_AI_TOKEN: "x" })).toEqual([]);
+  });
+
+  it("ask Google only for visitors from countries where the free service is allowed", () => {
+    const [google, ...others] = playCompanies().models();
+    for (const country of ["BD", "US", "IN", "JP"]) expect(google!.mayServe(country)).toBe(true);
+    for (const country of [null, "", "XX", "DE", "FR", "NO", "IS", "LI", "CH", "GB", "RE", "GF", "CN", "RU"]) {
+      expect(google!.mayServe(country), String(country)).toBe(false);
+    }
+    for (const other of others) expect(other.mayServe(null)).toBe(true);
+    const europe = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH GB".split(" ");
+    expect(europe.filter(mayUseGemini)).toEqual([]);
+  });
+});
+
+describe("an answer", () => {
+  const read = (content: string, finish?: string) => playCompanies(() => Response.json(saying(content, finish))).models()[0]!.ask(question);
+
+  it("comes without the thoughts of the model and without characters that nobody can see", async () => {
+    expect(await read("<think>Hm, a loop.</think>\n\nA loop\r\nrepeats \u202Ecode\0.\n")).toEqual({ text: "A loop\nrepeats code.", isCut: false });
+    expect(await read("Half a sen", "length")).toEqual({ text: "Half a sen", isCut: true });
+  });
+
+  it("that is empty or cannot be read is a failure", async () => {
+    await expect(read(" ")).rejects.toMatchObject({ reason: "refused" });
+    await expect(read("<think>I am still thinking", "length")).rejects.toMatchObject({ reason: "refused" });
+    expect(await failureOf(200, "<html>")).toMatchObject({ reason: "down" });
+    expect(await failureOf(200, { choices: [] })).toMatchObject({ reason: "down" });
+  });
+});
+
+describe("a failure", () => {
+  it("says how long the company needs", async () => {
+    expect(minutesFromNow(await failureOf(429, "", { "retry-after": "120" }))).toBe(2);
+    expect(minutesFromNow(await failureOf(429, "", { "retry-after": "Sun, 10 Jan 2027 12:30:00 GMT" }))).toBe(30);
+    expect(minutesFromNow(await failureOf(429, "slow down"))).toBe(1);
+    expect(minutesFromNow(await failureOf(429, "", { "retry-after": "9999999" }))).toBe(24 * 60);
+  });
+
+  it("lasts until the next day of the company when the free part of the day is used up", async () => {
+    expect(minutesFromNow(await failureOf(429, { error: { message: "Rate limit exceeded: free-models-per-day" } }, {}, 3))).toBe(12 * 60);
+    expect(minutesFromNow(await failureOf(429, "you have used up your daily free allocation of 10,000 neurons", {}, 5))).toBe(12 * 60);
+    // Noon in London is four in the morning in California, where the day of Google starts.
+    expect(minutesFromNow(await failureOf(429, "GenerateRequestsPerDayPerProjectPerModel-FreeTier", {}, 0))).toBe(20 * 60);
+    expect(minutesFromNow(await failureOf(402, "no credit", {}, 3))).toBe(12 * 60);
+  });
+
+  it("tells a problem with the settings from a problem with the question or the company", async () => {
+    for (const status of [401, 403, 404]) expect(await failureOf(status, "")).toMatchObject({ reason: "misconfigured" });
+    expect(await failureOf(400, "API key not valid. Please pass a valid API key.")).toMatchObject({ reason: "misconfigured" });
+    for (const status of [400, 413, 422]) expect(await failureOf(status, "")).toMatchObject({ reason: "refused" });
+    expect(await failureOf(403, "Your input was flagged by moderation")).toMatchObject({ reason: "refused" });
+    for (const status of [408, 498, 500, 502, 503]) expect(await failureOf(status, "")).toMatchObject({ reason: "down" });
+  });
+
+  it("is also found inside of an answer that looks fine", async () => {
+    expect(await failureOf(200, { error: { code: 429, message: "free-models-per-day" } }, {}, 3)).toMatchObject({ reason: "used_up" });
+    expect(await failureOf(200, { error: { code: "server_error", message: "Oops" } })).toMatchObject({ reason: "down" });
+  });
+
+  it("never repeats the question, the key or what the company wrote", async () => {
+    const failure = await failureOf(400, "What is a loop? key-of-groq org_123");
+    expect(failure.message).toBe("It answered with the error 400");
+    expect(failure.cause).toBeUndefined();
+  });
+
+  it("comes in time from a company that never answers, and the key does not follow to another address", async () => {
+    let visits = 0;
+    const server = createServer((request, response) => {
+      visits += 1;
+      if (request.url === "/moved") response.writeHead(307, { Location: "/other" }).end();
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    onTestFinished(() => void server.close().closeAllConnections());
+    const { port } = server.address() as AddressInfo;
+    const at = (path: string) =>
+      createOpenAiProvider({ company: "Test", url: `http://127.0.0.1:${port}${path}`, key: "k", model: "m", options: {} }, () => now, fetch, 200);
+
+    await expect(at("/quiet").ask(question)).rejects.toMatchObject({ reason: "slow" });
+    await expect(at("/moved").ask(question)).rejects.toMatchObject({ reason: "down" });
+    expect(visits).toBe(2);
+  });
+});

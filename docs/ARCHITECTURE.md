@@ -83,10 +83,11 @@ interface CodeRunner {
   run(job: RunJob): Promise<RunReport>;   // one job = one machine = all its tests. Throws RunnerUnavailable
 }
 
-interface AiProvider {
-  readonly name: string;
-  isConfigured(): boolean;
-  complete(request: AiRequest, signal: AbortSignal): Promise<AiReply>;  // throws a typed AiUnavailable
+interface AiProvider {              // one free model of one company
+  readonly id: string;
+  readonly company: string;
+  mayServe(country): boolean;       // some free plans are not allowed everywhere
+  ask({ instructions, messages }): Promise<{ text; isCut }>;   // throws AiProviderFailed. No place for who asks
 }
 
 interface Database {
@@ -103,7 +104,7 @@ interface Clock { now(): Date; }
 
 Repository methods take a `Scope` first: `{ reads: WorkspaceId[], writes: WorkspaceId | null }`. It is made from the session in one place and decides which rows exist for the caller. `DATABASE.md` has the table.
 
-All of them except `AiProvider` exist in `backend/src/ports/`. That one follows with the assistant, because its exact shape depends on what the real services return.
+All of them are in `backend/src/ports/`. All AI companies understand the same kind of request, so there is one adapter for them (`adapters/ai/openai-compatible.ts`) and one list with the free models (`free-models.ts`). Switching between them is a business rule and belongs to the service.
 
 Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. The login contract also runs against the real login server of Supabase, in a container with made-up people. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions, there with one and with five connections and as a role that owns only the `compilex` schema.
 

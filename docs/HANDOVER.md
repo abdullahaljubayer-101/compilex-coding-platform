@@ -26,6 +26,7 @@ All of them belong to the backend. "Where" says where to get the value. Never wr
 | `CRON_SECRET` | Lets only Vercel start the nightly job | any random text with 16 characters or more | yes |
 | `JUDGE_SNAPSHOT_ID` | The prepared machine that runs code of visitors. Without it, the site works, but says that running code is not available | the command `judge:snapshot`, see "The judge" below | no |
 | `JUDGE_TEST_SEED` | The hidden tests are made from it. Needed together with `JUDGE_SNAPSHOT_ID`. Keep it the same, so results stay comparable | `openssl rand -hex 32` | yes |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` | Free AI companies for the assistant. Each company is optional. Without any, the site works, but says that the assistant is not available | see "The assistant" below | yes, except the account ID |
 
 `DATABASE_MAX_CONNECTIONS` is optional and 1 by default, which is right for Vercel. `PORT` and `EMAIL_FOLDER` are only for a computer. In production the API does not start when something is missing, and names what it misses.
 
@@ -53,6 +54,19 @@ They read `backend/.env`.
 The commands of the judge are in the next section.
 
 The demo needs no reset command. Every visitor has a private copy, and the nightly job removes old ones.
+
+## The assistant
+
+It uses the free plans of up to four companies, and asks the next one when one of them is used up, slow or down. `AI-PROVIDERS.md` has the limits, the terms and the links. One key is enough to start, and more keys mean more free answers a day. Suggested order:
+
+| Company | Where to get the key | Variables |
+|---|---|---|
+| Groq | console.groq.com, sign up, API Keys, Create API Key | `GROQ_API_KEY` |
+| Cloudflare | dash.cloudflare.com, sign up for the Free plan, Workers AI, Use REST API: it shows the account ID and makes a token with the rights "Workers AI - Read" and "Workers AI - Edit" | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`, always both |
+| Google Gemini | aistudio.google.com, sign in with a Google account, Get API key, in a new project | `GEMINI_API_KEY` |
+| OpenRouter | openrouter.ai, sign up, Keys. In the privacy settings, turn off that free models may train on the text | `OPENROUTER_API_KEY` |
+
+**So that it can never cost money:** never add a payment card, credits or a billing account to these four accounts, and never move up to a paid plan. If a sign-up asks for a card, stop and leave this company out.
 
 ## The judge
 
