@@ -12,7 +12,7 @@ export const fixes: Fix[] = [
   { id: "from-50", condition: "total >= 50", delivery: (total) => (total >= 50 ? 0 : 4) },
 ];
 
-export const cases = [
+const cases = [
   { total: 20, expected: 4 },
   { total: 49.5, expected: 4 },
   { total: 50, expected: 0 },

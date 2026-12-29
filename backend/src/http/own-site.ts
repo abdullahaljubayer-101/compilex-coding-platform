@@ -2,7 +2,7 @@ import type { Request } from "express";
 import { AppError } from "../app-error.ts";
 
 /** A form on another site cannot send this header, and a script there may not without our permission. */
-export const ownSiteHeader = "x-compilex";
+const ownSiteHeader = "x-compilex";
 
 /**
  * Stops another site from changing something in the name of a signed-in person.

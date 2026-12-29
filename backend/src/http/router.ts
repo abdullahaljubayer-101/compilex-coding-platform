@@ -91,7 +91,7 @@ export function createRouter(routes: Route[], options: RouterOptions): Router {
 }
 
 /** The name comes in a header of its own, because it can hold letters that a header normally cannot. */
-export const fileNameHeader = "x-file-name";
+const fileNameHeader = "x-file-name";
 
 async function readUpload(request: Request, response: Response, upload: Route["upload"]) {
   if (!upload) return { name: "", content: new Uint8Array() };

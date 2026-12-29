@@ -24,7 +24,7 @@ export function parseNumbers(text: string): Parsed<number[]> {
   return { value: words.map(Number) };
 }
 
-export const isInOrder = (values: number[]) => values.every((value, index) => index === 0 || values[index - 1]! <= value);
+const isInOrder = (values: number[]) => values.every((value, index) => index === 0 || values[index - 1]! <= value);
 export const inOrder = (values: number[]) => values.toSorted((a, b) => a - b);
 
 export function parseSortedNumbers(text: string): Parsed<number[]> {

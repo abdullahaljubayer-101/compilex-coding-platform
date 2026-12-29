@@ -10,14 +10,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-compilex-red-dark text-white hover:bg-compilex-red-darker",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
           "border border-compilex-gray-light bg-transparent text-white hover:bg-compilex-gray-dark",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "text-gray-300 hover:bg-compilex-gray-dark hover:text-white",
-        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",
@@ -53,4 +48,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 )
 Button.displayName = "Button"
 
-export { Button, buttonVariants }
+export { Button }

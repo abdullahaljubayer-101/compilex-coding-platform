@@ -88,7 +88,6 @@ export const publicProfileSchema = z.object({
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 
 export const userStatusSchema = z.enum(["active", "suspended"]);
-export type UserStatus = z.infer<typeof userStatusSchema>;
 
 export const userListQuerySchema = z.object({
   search: storableTextSchema.trim().max(100).default(""),

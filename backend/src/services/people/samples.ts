@@ -49,7 +49,7 @@ export function recentMoment({ username, createdAt }: NewUser, what: string, now
   return new Date(start + chance(username, what, "recent") * (now.getTime() - start));
 }
 
-export const sampleUsername = (name: string) => `${name.toLowerCase().replaceAll(/[^a-z]+/g, "-")}${sampleEnding}`;
+const sampleUsername = (name: string) => `${name.toLowerCase().replaceAll(/[^a-z]+/g, "-")}${sampleEnding}`;
 
 /** A number from 0 to 1 that is always the same for the same words. */
 export const chance = (...words: string[]) => createHash("sha256").update(words.join(" ")).digest().readUInt32BE() / 2 ** 32;

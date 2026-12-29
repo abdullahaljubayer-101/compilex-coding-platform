@@ -270,7 +270,6 @@ const applicationSchema = z.object({
 export type Application = z.infer<typeof applicationSchema>;
 
 export const applicationListSchema = z.object({ applications: z.array(applicationSchema) });
-export type ApplicationList = z.infer<typeof applicationListSchema>;
 
 /** The address of a file for one person. It works for a minute. */
 export const cvLinkSchema = z.object({ path: z.string() });
