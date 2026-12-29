@@ -9,6 +9,8 @@ import { expect, test } from "../test.ts";
 
 const editor = (page: Page) => page.getByRole("textbox", { name: /^Code in/ });
 const result = (page: Page) => page.getByRole("region", { name: "Result", exact: true });
+/** The answer goes through a real judge, which is slow when other tests use it too. */
+const judged = { timeout: 20_000 };
 const past = (page: Page) => page.getByRole("region", { name: "Your past answers" });
 const submit = (page: Page) => page.getByRole("button", { name: "Submit" }).click();
 const rightAnswer = (slug: string, language = "javascript") => answersFor[slug]!.right.find((answer) => answer.language === language)!.code;
@@ -38,18 +40,18 @@ test("a visitor without an account writes an answer, enters the demo and solves 
   await expect(past(page)).toContainText("Every answer that you submit is kept here");
 
   await submit(page);
-  await expect(result(page).getByText("Wrong answer")).toBeVisible();
+  await expect(result(page).getByText("Wrong answer")).toBeVisible(judged);
   await expect(result(page).getByRole("group", { name: /^Input of test/ })).toContainText("parseQuery(");
   await expect(past(page).getByRole("button", { name: /Wrong answer/ })).toBeVisible();
   await expect(page.getByText("Started", { exact: true })).toBeVisible();
 
   await write(page, rightAnswer("parse-a-query-string"));
   await page.getByRole("button", { name: "Run the examples" }).click();
-  await expect(result(page).getByText("The examples are right")).toBeVisible();
+  await expect(result(page).getByText("The examples are right")).toBeVisible(judged);
   await submit(page);
-  await expect(result(page).getByText("Accepted")).toBeVisible();
+  await expect(result(page).getByText("Accepted")).toBeVisible(judged);
   // 100 in the week in which this problem is the challenge.
-  await expect(result(page).getByText(/^\+(50|100) XP$/)).toBeVisible();
+  await expect(result(page).getByText(/^\+(50|100) XP$/)).toBeVisible(judged);
   await expect(result(page).getByRole("group")).toHaveCount(0);
   await expect(page.getByText("Solved", { exact: true }).first()).toBeVisible();
   await expect(past(page).getByRole("listitem")).toHaveCount(2);
@@ -58,8 +60,8 @@ test("a visitor without an account writes an answer, enters the demo and solves 
   // The same answer again uses no machine and no run.
   const left = await page.getByText(/runs left today/).textContent();
   await submit(page);
-  await expect(result(page).getByText("Solved again")).toBeVisible();
-  await expect(result(page).getByText("This is the saved result")).toBeVisible();
+  await expect(result(page).getByText("Solved again")).toBeVisible(judged);
+  await expect(result(page).getByText("This is the saved result")).toBeVisible(judged);
   await expect(page.getByText(/runs left today/)).toHaveText(left!);
   await expect(past(page).getByRole("listitem")).toHaveCount(2);
   await past(page).getByRole("button", { name: /Accepted/ }).click();
@@ -119,12 +121,12 @@ test("a query is solved with tables on the page, and the mistake is easy to find
   await expect(page.getByRole("table").first()).toBeVisible();
   await expect(page.getByLabel("Language").getByRole("option")).toHaveText(["SQL"]);
   await submit(page);
-  await expect(result(page).getByText("Wrong answer")).toBeVisible();
+  await expect(result(page).getByText("Wrong answer")).toBeVisible(judged);
   await expect(result(page).getByRole("table")).toHaveCount(2);
   await takeScreenshot(page, `screenshots/problem-query-${project.name}.png`);
   await write(page, rightAnswer("sql-optimization", "sql"));
   await submit(page);
-  await expect(result(page).getByText("Accepted")).toBeVisible();
+  await expect(result(page).getByText("Accepted")).toBeVisible(judged);
 });
 
 test("a problem of functions shows long examples in a readable way", async ({ page }, { project }) => {
@@ -142,13 +144,13 @@ test("the same code as before does not count for the streak, and the page says w
   const before = demoSubmissions.find(({ slug }) => slug === "format-a-relative-time")!.code;
   await write(page, `${before.replaceAll("  ", "    ")}\n`);
   await submit(page);
-  await expect(result(page).getByText("Solved again")).toBeVisible();
-  await expect(result(page).getByText("Today does not count for your streak yet")).toBeVisible();
+  await expect(result(page).getByText("Solved again")).toBeVisible(judged);
+  await expect(result(page).getByText("Today does not count for your streak yet")).toBeVisible(judged);
   await takeScreenshot(page, `screenshots/problem-same-code-${project.name}.png`);
 
   await write(page, `const minute = 60;\n${before.replace("distance < 60)", "distance < minute)")}`);
   await submit(page);
-  await expect(result(page).getByText("Solved again")).toBeVisible();
+  await expect(result(page).getByText("Solved again")).toBeVisible(judged);
   await expect(result(page).getByText("Today does not count for your streak yet")).toHaveCount(0);
   await page.goto("/practice");
   await expect(page.getByRole("region", { name: "Your progress" })).toContainText("You have practiced today");
@@ -263,7 +265,7 @@ test("two visitors at the same time see nothing of each other", async ({ page, b
   await page.getByLabel("Language").selectOption("JavaScript");
   await write(page, rightAnswer("three-sum"));
   await submit(page);
-  await expect(result(page).getByText("Accepted")).toBeVisible();
+  await expect(result(page).getByText("Accepted")).toBeVisible(judged);
   await expect(page.getByText("Your code is saved.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Demo Learner" })).toBeVisible();
 
@@ -302,9 +304,9 @@ for (const [slug, title] of [["two-sum", "Two Sum"], ["employees-by-department",
     await page.keyboard.press("Tab");
     await editor(page).focus();
     await page.keyboard.press("ControlOrMeta+Enter");
-    await expect(result(page).getByText(/Wrong answer|The examples are right/)).toBeVisible();
+    await expect(result(page).getByText(/Wrong answer|The examples are right/)).toBeVisible(judged);
     await submit(page);
-    await expect(result(page).getByText("Wrong answer")).toBeVisible();
+    await expect(result(page).getByText("Wrong answer")).toBeVisible(judged);
     await past(page).getByRole("button").first().click();
     await expect(past(page).getByRole("group", { name: "Your code" })).toBeVisible();
     await page.getByRole("button", { name: /^Show a hint/ }).click();

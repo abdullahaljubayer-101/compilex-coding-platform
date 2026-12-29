@@ -11,6 +11,10 @@ function readAll(folder: string): { file: string; text: string }[] {
     .map((file) => ({ file, text: readFileSync(file, "utf8") }));
 }
 
+/** The privacy page has to name the company, as a word in a sentence. Code and addresses write it in small letters. */
+const withoutName = ({ file, text }: { file: string; text: string }) =>
+  /PrivacyPage[^/]*$/.test(file) ? text.replaceAll(/\bSupabase\b/g, "") : text;
+
 test("the frontend does not know Supabase, neither its code nor what the browser gets", () => {
   const files = [
     ...readAll("src"),
@@ -19,5 +23,5 @@ test("the frontend does not know Supabase, neither its code nor what the browser
   ];
 
   expect(files.length).toBeGreaterThan(10);
-  expect(files.filter(({ text }) => /supabase/i.test(text)).map(({ file }) => file)).toEqual([]);
+  expect(files.filter((file) => /supabase/i.test(withoutName(file))).map(({ file }) => file)).toEqual([]);
 });
