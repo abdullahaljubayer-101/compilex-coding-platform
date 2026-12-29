@@ -110,5 +110,6 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Change and hide problems, courses, tutorials | admin | `/admin/content` | 9 | yes |
 | Find people, filter by role | admin | `/admin/users` | 3 | yes |
 | Change a role, suspend somebody | admin | `/admin/users` | 9 | yes |
-| Numbers, audit log | admin | `/admin` | 9 | |
+| Read the audit log | admin | `/admin/audit` | 9 | yes |
+| Numbers | admin | `/admin` | 9 | |
 | About, contact, privacy, terms, 404 | all | footer | 10 | |

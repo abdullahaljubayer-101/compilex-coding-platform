@@ -2,7 +2,7 @@ import { managedJobSchema, type TurnedDown } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { aPdf, anApplication, anEvent } from "../helpers/jobs.ts";
 import { aPost, applicationsOf, companiesOf, jobsOf, startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
-import { realScope } from "../helpers/people.ts";
+import { onlyReal, realScope } from "../helpers/people.ts";
 
 const secrets = ["Nadia Secret", "nadia-secret", "Only for the employer", "sample-cv", "secret-cv.pdf"];
 
@@ -73,7 +73,7 @@ async function expectOthersKeepTheirs({ learner, admin, application, repositorie
   expect((await learner.get(ownLink)).body).toEqual(aPdf("my life"));
   const { path } = (await admin.post(`/admin/applications/${application.id}/cv-link`)).body;
   expect((await admin.get(path)).body).toEqual(aPdf("my life"));
-  expect((await repositories.audit.list(realScope, 1))[0]).toMatchObject({ action: "cv.opened", targetId: application.id });
+  expect((await repositories.audit.list(onlyReal, { limit: 1, offset: 0 })).entries[0]).toMatchObject({ action: "cv.opened", targetId: application.id });
 }
 
 describe("after an admin has said no", () => {

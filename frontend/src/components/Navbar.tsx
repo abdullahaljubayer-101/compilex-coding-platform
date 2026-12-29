@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, Code, FilePen, FileText, LogOut, Menu, Settings, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Building2, Code, FilePen, FileText, LogOut, Menu, ScrollText, Settings, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
 import type { Me, Role } from "@compilex/shared";
 import { useMe, useSignOut } from "@/api/me";
@@ -26,6 +26,7 @@ const linksOf: Record<Role, { to: string; label: string; Icon: LucideIcon }[]> =
     { to: "/admin/approvals", label: "Approvals", Icon: BadgeCheck },
     { to: "/admin/users", label: "People", Icon: Users },
     { to: "/admin/content", label: "Content", Icon: FilePen },
+    { to: "/admin/audit", label: "Audit log", Icon: ScrollText },
   ],
 };
 

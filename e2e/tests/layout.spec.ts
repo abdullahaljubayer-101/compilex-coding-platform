@@ -15,6 +15,7 @@ const signedIn = [
   { name: "approvals-jobs", path: "/admin/approvals?kind=jobs&status=approved", heading: "Approvals", role: "Admin" },
   { name: "content", path: "/admin/content", heading: "Content", role: "Admin" },
   { name: "edit-content", path: "/admin/content/problem/two-sum", heading: "Change a page", role: "Admin" },
+  { name: "audit-log", path: "/admin/audit", heading: "Audit log", role: "Admin" },
   { name: "employer", path: "/employer", heading: "Your jobs", role: "Employer" },
   { name: "new-job", path: "/employer/jobs/new", heading: "Post a job", role: "Employer" },
   { name: "applications", path: "/applications", heading: "Your applications", role: "Learner" },

@@ -5,7 +5,7 @@ import { problems } from "../../content/problems/index.ts";
 import { tutorials } from "../../content/tutorials/index.ts";
 import { everyonesContent } from "../../src/ports/content-edit-repository.ts";
 import { turnOnTwoStep } from "../helpers/job-site.ts";
-import { realScope } from "../helpers/people.ts";
+import { onlyReal } from "../helpers/people.ts";
 import { lastEvent, listOf, solution, startPracticeSite, submit } from "../helpers/solving.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
@@ -25,7 +25,7 @@ async function start() {
   };
   const weekly = (await listOf(site.openBrowser())).weekly.slug;
   const [one, two] = problems.map(({ slug }) => slug).filter((slug) => slug !== weekly);
-  return { site, signedIn, demo, addAdmin, enterAs, weekly, one: one!, two: two!, audit: () => site.database.repositories.audit.list(realScope, 50) };
+  return { site, signedIn, demo, addAdmin, enterAs, weekly, one: one!, two: two!, audit: async () => (await site.database.repositories.audit.list(onlyReal, { limit: 50, offset: 0 })).entries };
 }
 
 const read = async (admin: Browser, path: string) => contentItemSchema.parse((await admin.get(`/admin/content/${path}`)).body);

@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { CompanyReviews, CompanyStatus, Decision, JobReview, JobReviews, JobStatus, ReviewQuery } from "@compilex/shared";
+import type { AuditAction, CompanyReviews, CompanyStatus, Decision, JobReview, JobReviews, JobStatus, ReviewQuery } from "@compilex/shared";
 import { AppError } from "../../app-error.ts";
 import { scopeOf, scopeToChange } from "../../policies/scope.ts";
-import type { AuditAction } from "../../ports/audit-repository.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Database, Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";

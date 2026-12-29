@@ -147,11 +147,12 @@ All need **A**, and real admins need two-step sign-in on.
 | `GET /admin/content/:type/:slug` | the texts that can be changed. A lesson has its course in the name: `introduction-to-python.lists` |
 | `PUT /admin/content/:type/:slug` | all texts of it, for everyone at once, or for a demo admin only in the own visit. With an older `seen`, nothing happens |
 | `POST /admin/content/:type/:slug/visibility`, `.../reset` | hides or shows a problem or a tutorial, and brings the original back. The challenge of this week cannot be hidden. Every change of the content is in the audit log |
+| `GET /admin/audit` | `?world=real&topic=all&page=`, 20 on a page. What admins have changed, and which CVs they have opened, with the names as they are now. `sample` has the sample world and the own practice. A demo admin always gets the sample world and the own visit. No route changes or deletes an entry |
 | `GET /admin/companies`, `GET /admin/jobs` | `?status=pending&page=`, 10 on a page, whoever waits longest comes first. Drafts are not shown |
 | `GET /admin/jobs/:id?page=` | the whole job with its applications, 10 on a page |
 | `POST /admin/companies/:id/decision`, `POST /admin/jobs/:id/decision` | yes, or no with a reason. Only for the text that was read: with an older `seen`, nothing happens. A job needs an approved company. Every decision is in the audit log. Nobody decides about the sample world |
 
-Planned: `GET /admin/numbers` and `GET /admin/audit`.
+Planned: `GET /admin/numbers`.
 
 ## Permission table
 

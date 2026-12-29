@@ -4,6 +4,7 @@ import {
   contentTypeSchema,
   lineSchema,
   textSchema,
+  type AuditAction,
   type ContentEntry,
   type ContentField,
   type ContentItem,
@@ -17,7 +18,6 @@ import { AppError } from "../../app-error.ts";
 import { limits } from "../../policies/limits.ts";
 import { isDemoUser } from "../../policies/permissions.ts";
 import { scopeOf } from "../../policies/scope.ts";
-import type { AuditAction } from "../../ports/audit-repository.ts";
 import type { Clock } from "../../ports/clock.ts";
 import { everyonesContent, type ContentEdit } from "../../ports/content-edit-repository.ts";
 import type { Database } from "../../ports/database.ts";

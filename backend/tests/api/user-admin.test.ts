@@ -4,7 +4,7 @@ import { peopleToManage } from "../../content/sample-people.ts";
 import type { Scope } from "../../src/ports/scope.ts";
 import type { User } from "../../src/ports/user-repository.ts";
 import { startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
-import { realScope } from "../helpers/people.ts";
+import { onlyReal, realScope } from "../helpers/people.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
 const peopleOf = async (admin: Browser, query = "") => userListSchema.parse((await admin.get(`/admin/users?${query}`)).body);
@@ -22,7 +22,7 @@ async function start() {
     await turnOnTwoStep(site.site, admin.user);
     return admin;
   };
-  return { ...site, addAdmin, log: (scope: Scope = realScope) => site.repositories.audit.list(scope, 50) };
+  return { ...site, addAdmin, log: async (scope: Scope = onlyReal) => (await site.repositories.audit.list(scope, { limit: 50, offset: 0 })).entries };
 }
 
 describe("an admin who changes a role", () => {

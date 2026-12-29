@@ -1,5 +1,6 @@
 import type { Clock } from "../ports/clock.ts";
 import type { Database } from "../ports/database.ts";
+import { describeSampleAudit } from "./admin/sample-audit.ts";
 import { describeSampleJobs } from "./jobs/sample-jobs.ts";
 import { describeSampleLearning } from "./learning/sample-learning.ts";
 import { describeSamplePeople } from "./people/samples.ts";
@@ -39,6 +40,7 @@ export function createSampleWorld(database: Database, catalog: Catalog, weekly: 
         await repositories.companies.saveSamples(jobs.companies);
         await repositories.jobs.saveSamples(jobs.jobs);
         await repositories.applications.replaceSamples(jobs.applications, jobs.events);
+        await repositories.audit.replaceSamples(describeSampleAudit(people, jobs, now));
       });
     },
   };

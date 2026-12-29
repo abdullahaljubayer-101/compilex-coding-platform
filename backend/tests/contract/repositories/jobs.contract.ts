@@ -448,7 +448,7 @@ export function describeJobs(database: () => Database) {
         expect(await companies.find(practice, waiting.id)).toBeNull();
         expect(await jobs.find(practice, practiceJob.id)).toBeNull();
         expect(await applications.ofApplicant(maya.id)).toEqual([]);
-        expect(await audit.list(practice, 10)).toEqual([]);
+        expect((await audit.list(practice, { limit: 10, offset: 0 })).entries).toEqual([]);
       });
 
       it("an old demo visit takes everything along, also what belongs to sample people", async () => {
@@ -472,7 +472,7 @@ export function describeJobs(database: () => Database) {
           const [pending, approved] = await Promise.all(
             (["pending", "approved"] as const).map((status) => companies.list(scope, { status, limit: 10, offset: 0 })),
           );
-          return [pending!.total, approved!.total, (await jobs.search(scope, everything)).total, (await audit.list(scope, 10)).length];
+          return [pending!.total, approved!.total, (await jobs.search(scope, everything)).total, ((await audit.list(scope, { limit: 10, offset: 0 })).entries).length];
         };
         expect(await left(visits[0])).toEqual([0, 0, 0, 0]);
         expect(await left(visits[1])).toEqual([1, 1, 1, 1]);
@@ -489,12 +489,49 @@ export function describeJobs(database: () => Database) {
         ...{ detail: on === 2 ? null : "learner to employer", createdAt: day(on) },
       }));
       for (const entry of entries) await audit.add(realScope, entry);
-      expect(await audit.list(realScope, 10)).toEqual(entries.toReversed());
-      expect(await audit.list(realScope, 1)).toEqual([entries[1]]);
-      for (const scope of [signedOutScope, demoScope(randomUUID())]) expect(await audit.list(scope, 10)).toEqual([]);
+      expect((await audit.list(realScope, { limit: 10, offset: 0 })).entries).toMatchObject(entries.toReversed());
+      expect(await audit.list(realScope, { limit: 1, offset: 1 })).toMatchObject({ entries: [entries[0]], total: 2 });
+      expect(await audit.list(realScope, { actions: ["user.role"], limit: 10, offset: 0 })).toEqual({ entries: [], total: 0 });
+      for (const scope of [signedOutScope, demoScope(randomUUID())]) expect((await audit.list(scope, { limit: 10, offset: 0 })).entries).toEqual([]);
       await expect(audit.add(signedOutScope, entries[0]!)).rejects.toThrow();
       await users.remove(realScope, admin.id);
-      expect((await audit.list(realScope, 10)).map(({ actorId }) => actorId)).toEqual([null, null]);
+      expect((await audit.list(realScope, { limit: 10, offset: 0 })).entries).toMatchObject([{ actorId: null, actor: null }, { actorId: null, actor: null }]);
+    });
+
+    it("the log of the admins has the names of what it is about, as long as it is there", async () => {
+      const { audit, users } = repositories;
+      const admin = await person(realScope, "admin-one", { role: "admin", displayName: "Ada Admin" });
+      const { owner, company } = await employer(realScope, "nadia", { name: "Rain Department" });
+      const job = await post(realScope, company.id, { title: "Map Developer" });
+      const application = await apply(realScope, (await person(realScope, "omar", { displayName: "Omar Faruk" })).id, job.id);
+      const about = [
+        ["user.role", owner.id, owner.displayName],
+        ["company.approved", company.id, "Rain Department"],
+        ["job.approved", job.id, "Map Developer at Rain Department"],
+        ["cv.opened", application.id, `Omar Faruk, ${application.jobTitle}`],
+        ["content.edited", "problem/two-sum", null],
+      ] as const;
+      for (const [index, [action, targetId]] of about.entries()) {
+        await audit.add(realScope, { id: randomUUID(), actorId: admin.id, action, targetId, detail: null, createdAt: day(index + 1) });
+      }
+      const named = async () => (await audit.list(realScope, { limit: 10, offset: 0 })).entries.map(({ target }) => target).toReversed();
+      expect(await named()).toEqual(about.map(([, , name]) => name));
+      expect((await audit.list(realScope, { limit: 1, offset: 0 })).entries[0]!.actor).toEqual({ displayName: "Ada Admin", isSample: false });
+      await users.remove(realScope, owner.id);
+      expect((await named()).slice(0, 3)).toEqual([null, null, null]);
+    });
+
+    it("the log of the sample world is written again, and the real one stays", async () => {
+      const { audit } = repositories;
+      const entry = (on: number) => ({ id: randomUUID(), actorId: null, action: "content.hidden" as const, targetId: "tutorial/x", detail: null, createdAt: day(on) });
+      await audit.add(realScope, entry(1));
+      await audit.replaceSamples([entry(2), entry(3)]);
+      const latest = entry(4);
+      await audit.replaceSamples([latest]);
+      expect((await audit.list(signedOutScope, { limit: 10, offset: 0 })).entries).toMatchObject([latest]);
+      expect((await audit.list(realScope, { limit: 10, offset: 0 })).total).toBe(2);
+      await audit.replaceSamples([]);
+      expect((await audit.list(realScope, { limit: 10, offset: 0 })).total).toBe(1);
     });
   });
 }

@@ -9,5 +9,6 @@ export * from "./practice.ts";
 export * from "./learning.ts";
 export * from "./jobs.ts";
 export * from "./content.ts";
+export * from "./admin.ts";
 export * from "./assistant.ts";
 export * from "./example-chats.ts";

@@ -15,6 +15,7 @@ import { createResetService, type ResetService } from "./account/reset.ts";
 import { createSignInService, type SignInService } from "./account/sign-in.ts";
 import { createSignUpService, type SignUpService } from "./account/sign-up.ts";
 import { createTwoStepService, type TwoStepService } from "./account/two-step.ts";
+import { createAuditLogService, type AuditLogService } from "./admin/audit-log.ts";
 import { createAllowance } from "./assistant/allowance.ts";
 import { createAssistantService, type AssistantService } from "./assistant/assistant.ts";
 import { createSwitchboard } from "./assistant/switchboard.ts";
@@ -100,6 +101,7 @@ export interface Services {
   applications: ApplicationService;
   reviews: ReviewService;
   contentAdmin: ContentAdminService;
+  auditLog: AuditLogService;
   userAdmin: UserAdminService;
   assistant: AssistantService;
   nightly: NightlyJob;
@@ -148,6 +150,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
   const rewards = createRewards(catalog);
   const ranking = createRankingService(repositories, clock);
   const people = createPeopleService({ content, ranking, repositories, clock, addPractice });
+  const contentAdmin = createContentAdminService({ catalog, weekly, database, limiter, clock });
   const sampleWorld = createSampleWorld(database, catalog, weekly, clock);
 
   return {
@@ -174,7 +177,8 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     cvs,
     applications: createApplicationService({ database, limiter, clock }),
     reviews: createReviewService(database, clock),
-    contentAdmin: createContentAdminService({ catalog, weekly, database, limiter, clock }),
+    contentAdmin,
+    auditLog: createAuditLogService(repositories, contentAdmin),
     userAdmin: createUserAdminService({ database, clock, addPractice }),
     assistant: createAssistantService({
       ...{ database, limiter, content, clock },

@@ -1,7 +1,6 @@
-import type { Answer, ApplicationStatus, AssistantTask, Badge, CompanyStatus, ContentType, JobLevel, JobStatus, JobType, ProfileLinks, Role, Verdict } from "@compilex/shared";
+import type { Answer, ApplicationStatus, AssistantTask, AuditAction, Badge, CompanyStatus, ContentType, JobLevel, JobStatus, JobType, ProfileLinks, Role, Verdict } from "@compilex/shared";
 import type { ColumnType } from "kysely";
 import type { AiFailure } from "../../ports/ai-provider.ts";
-import type { AuditAction } from "../../ports/audit-repository.ts";
 import type { BookmarkType } from "../../ports/bookmark-repository.ts";
 import type { ChallengePurpose } from "../../ports/challenge-repository.ts";
 import type { ChatMessage } from "../../ports/chat-repository.ts";
@@ -313,7 +312,7 @@ interface ContentEditTable {
   updated_at: Date;
 }
 
-interface AuditTable {
+export interface AuditTable {
   id: string;
   workspace_id: string;
   actor_id: string | null;

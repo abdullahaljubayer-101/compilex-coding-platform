@@ -7,6 +7,8 @@ import type { NewUser } from "../../src/ports/user-repository.ts";
 /** The scopes as they are written into the rules, so a mistake in `policies/scope.ts` cannot hide in the tests. */
 export const signedOutScope: Scope = { reads: [sampleWorkspace], writes: null };
 export const realScope: Scope = { reads: [sampleWorkspace, liveWorkspace], writes: liveWorkspace };
+/** For looking at real rows alone. */
+export const onlyReal: Scope = { reads: [liveWorkspace], writes: null };
 export const demoScope = (visitId: string): Scope => ({ reads: [sampleWorkspace, visitId], writes: visitId });
 
 export function aUser(changes: Partial<NewUser> = {}): NewUser {

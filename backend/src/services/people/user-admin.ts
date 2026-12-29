@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { UserChange, UserList, UserListQuery } from "@compilex/shared";
+import type { AuditAction, UserChange, UserList, UserListQuery } from "@compilex/shared";
 import { AppError } from "../../app-error.ts";
 import { isDemoUser } from "../../policies/permissions.ts";
 import { scopeOf, scopeToChange } from "../../policies/scope.ts";
-import type { AuditAction } from "../../ports/audit-repository.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Database } from "../../ports/database.ts";
 import type { User } from "../../ports/user-repository.ts";

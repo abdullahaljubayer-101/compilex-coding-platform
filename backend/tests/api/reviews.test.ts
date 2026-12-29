@@ -1,9 +1,8 @@
 import { companyReviewsSchema, jobReviewSchema, jobReviewsSchema, type CompanyStatus } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
-import { scopeOf } from "../../src/policies/scope.ts";
 import { aPdf, anApplication, anEvent } from "../helpers/jobs.ts";
 import { aPost, applicationsOf, companiesOf, jobOf, jobsOf, sampleJob, startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
-import { realScope } from "../helpers/people.ts";
+import { onlyReal, realScope } from "../helpers/people.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
 const companiesIn = async (admin: Browser, status: CompanyStatus) =>
@@ -40,7 +39,7 @@ describe("the approvals", () => {
     expect((await jobsOf(learner)).total).toBe(24);
     expect((await admin.post(`/admin/jobs/${jobId}/decision`, yes(review.updatedAt))).status).toBe(204);
     expect(await jobOf(learner, jobId)).toMatchObject({ title: "Rain Map Developer", isSample: false });
-    expect((await repositories.audit.list(scopeOf(admin.user), 10)).map(({ action, targetId }) => [action, targetId])).toEqual(
+    expect((await repositories.audit.list(onlyReal, { limit: 10, offset: 0 })).entries.map(({ action, targetId }) => [action, targetId])).toEqual(
       expect.arrayContaining([["company.approved", companyId], ["job.approved", jobId]]),
     );
 
@@ -208,7 +207,7 @@ describe("the demo", () => {
     // The other way round, nothing of the demo reaches a real person.
     const real = JSON.stringify([(await admin.get("/admin/jobs?status=approved")).body, (await learner.get("/jobs")).body]);
     expect(real).not.toContain("Demo");
-    expect(await repositories.audit.list(scopeOf(admin.user), 10)).toEqual([]);
+    expect((await repositories.audit.list(onlyReal, { limit: 10, offset: 0 })).entries).toEqual([]);
   });
 
   it("shows an admin all applications of a sample job, but a withdrawn one without its note and CV", async () => {

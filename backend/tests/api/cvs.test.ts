@@ -3,11 +3,10 @@ import { describe, expect, it } from "vitest";
 import { createMemoryFileStorage } from "../../src/adapters/memory/file-storage.ts";
 import { cvLimits } from "../../src/policies/limits.ts";
 import type { FileStorage } from "../../src/ports/file-storage.ts";
-import { scopeOf } from "../../src/policies/scope.ts";
 import { sampleCv } from "../../src/services/jobs/sample-cv.ts";
 import { aFile, anApplication, anEvent, aPdf } from "../helpers/jobs.ts";
 import { sampleJob, startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
-import { realScope } from "../helpers/people.ts";
+import { onlyReal, realScope } from "../helpers/people.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
 const cvsOf = async (browser: Browser) => cvListSchema.parse((await browser.get("/me/cvs")).body);
@@ -177,7 +176,7 @@ describe("the CV of an application", () => {
     expect((await admin.post(path)).body.error.code).toBe("two_step_needed");
     await turnOnTwoStep(site, admin.user);
     expect((await admin.get(await link(admin, path))).body).toEqual(aPdf("my life"));
-    expect(await repositories.audit.list(scopeOf(admin.user), 10)).toMatchObject([{ actorId: admin.user.id, action: "cv.opened", targetId: application.id }]);
+    expect((await repositories.audit.list(onlyReal, { limit: 10, offset: 0 })).entries).toMatchObject([{ actorId: admin.user.id, action: "cv.opened", targetId: application.id }]);
     expect((await admin.post("/admin/applications/x/cv-link")).status).toBe(404);
     // Whoever is no admin any more has no use for an old link.
     const old = await link(admin, path);
