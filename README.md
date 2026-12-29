@@ -13,11 +13,9 @@ It started as a **university team project**, where we designed and built the fro
 
 🎬 **You can try every feature in the demo, without an account.** One click, and you are in.
 
-<!-- LIVE LINK: add it here when the site is online -->
+### 🌐 [Open CompileX](https://compilex-app.vercel.app)
 
-> 🚧 The site is not online yet. I will add the link here as soon as it is. Until then, you can run it on your computer with two commands.
-
-<!-- SCREENSHOT: the home page -->
+![The home page of CompileX with a small bug to find](docs/images/home.webp)
 
 ## 🎭 One demo, three roles
 
@@ -31,7 +29,7 @@ The roles belong to one story: post a job as the employer, approve it as the adm
 
 People, companies and jobs with the label "Sample" are made up, so that no page is empty.
 
-<!-- SCREENSHOT: a problem with the editor and the result -->
+![A solved problem with the task, the code and the result of the 17 tests](docs/images/problem.webp)
 
 ## ✨ What is inside
 
@@ -45,7 +43,7 @@ People, companies and jobs with the label "Sample" are made up, so that no page 
 - 🔐 **Accounts** with email codes, two-step sign-in and a list of your devices
 - 📱 It works on a phone and with the keyboard
 
-<!-- SCREENSHOT: the leaderboard on a phone -->
+<img src="docs/images/leaderboard-phone.webp" alt="The leaderboard on a phone" width="300">
 
 ## 🛠️ Tech stack
 

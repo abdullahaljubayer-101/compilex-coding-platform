@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, full-stack]
+    branches: [main]
   pull_request:
 
 permissions:
@@ -87,35 +87,6 @@ jobs:
           name: playwright-report-${{ matrix.screen }}
           path: e2e/playwright-report
           retention-days: 7
-
-  screenshots:
-    name: Save the screenshots to their own branch
-    needs: browser
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/full-stack' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # The only job that may write. It runs no code of this repo, and a push with this token starts no other workflow.
-    permissions:
-      contents: write
-    concurrency: screenshots
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: screenshots-*
-          merge-multiple: true
-          path: pictures
-      - name: Replace the one commit of the branch
-        working-directory: pictures
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          printf '# Screenshots\n\nEvery page with sample data, made by CI from commit %s.\nThis branch is replaced each time and is never merged.\n' "$GITHUB_SHA" > README.md
-          git init --quiet --initial-branch screenshots
-          git config user.name "Abdullah Al Jubayer"
-          git config user.email "imjubayer08@gmail.com"
-          git add README.md '*.png'
-          git commit --quiet --message "Save the screenshots of every page"
-          git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/screenshots
 
   visual:
     name: What this push changed on screen
