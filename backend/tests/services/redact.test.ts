@@ -1,3 +1,4 @@
+import { maxQuestionLength } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { writeQuestion } from "../../src/services/assistant/questions.ts";
 import { redact } from "../../src/services/assistant/redact.ts";
@@ -65,6 +66,7 @@ describe("the own name in normal text", () => {
     ]);
     all("王小明", [["我叫王小明。", "我叫[name]。"]]);
     all("王伟", [["我叫王伟", "我叫[name]"]]);
+    all("İbrahim", [["İbrahim, Ibrahim, ibrahim", "[name], [name], [name]"]]);
     all("Анна Петрова", [["Меня зовут анна", "Меня зовут [name]"]]);
   });
 
@@ -72,6 +74,14 @@ describe("the own name in normal text", () => {
     all("(.*)+", [["What does (.*)+ do?", "What does (.*)+ do?"]]);
     all("C++", [["I like C++", "I like [name]++"]]);
   });
+});
+
+it("takes out email addresses, also several in a row", () => {
+  all("Nadia", [
+    ["Write to a.b+c@mail.example.com, or x@y.org.", "Write to [email address], or [email address]."],
+    ["a@b.com1@c.org @media x@1.2 a@b", "[email address][email address] @media x@1.2 a@b"],
+    ["রহিম@উদাহরণ.বাংলা", "[email address]"],
+  ]);
 });
 
 describe("the own name in code", () => {
@@ -101,10 +111,37 @@ describe("the own name in code", () => {
   });
 });
 
-it("stays quick with a long name and a long text", () => {
-  const name = Array.from({ length: 20 }, (_, index) => `ab${"a".repeat(index % 4)}`).join(" ");
-  const startedAt = performance.now();
-  redact("ab aba abaa ".repeat(700), name);
-  redact("```\n".repeat(2_000), name);
-  expect(performance.now() - startedAt).toBeLessThan(500);
+describe("the time it takes", () => {
+  const fill = (part: string, length = maxQuestionLength) => part.repeat(Math.ceil(length / part.length)).slice(0, length - 1);
+  // Most of these took from seconds to years when one pattern looked for the name.
+  const names = [
+    ...["Jo Jojo", "A Aa", "An Ana Nan", owner, "a1b ba1"],
+    ...["a ".repeat(30).trim(), "a aa aaa aaaa aaaaa aaaaaa aaaaaaa aaaaaaaa aaaaaaaaaa", "ana nan anan nana an na a n ananan nanana anananan nananan"],
+  ];
+  const texts = ["jo", "a", "an", "ana", "al", "ba1", "a-", "a ", "a   ", "a@1.", "`", "+1 ", "```\n"].flatMap((part) => [`${fill(part)}x`, `x${fill(part)}`]);
+
+  it.each(names)("stays short for a hard text and the name %s", (name) => {
+    expect(name.length).toBeLessThanOrEqual(60);
+    for (const text of texts) {
+      const startedAt = performance.now();
+      redact(text, name);
+      redact(`\`\`\`\n${text.slice(4)}`, name);
+      expect(performance.now() - startedAt, `${text.slice(0, 8)}...`).toBeLessThan(500);
+    }
+  });
+
+  it("grows only with the length of the text", () => {
+    const timeFor = (length: number) => {
+      const text = `${fill("jo", length)}x`;
+      const times = Array.from({ length: 5 }, () => {
+        const startedAt = performance.now();
+        redact(text, "Jo Jojo");
+        return performance.now() - startedAt;
+      });
+      return Math.min(...times);
+    };
+    timeFor(8_000);
+    // Ten times the text takes about ten times as long. With going back it would be a hundred times or more.
+    expect(timeFor(80_000)).toBeLessThan(40 * Math.max(timeFor(8_000), 0.5));
+  });
 });

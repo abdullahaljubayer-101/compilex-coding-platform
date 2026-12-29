@@ -1,5 +1,5 @@
-import { commonWords } from "./common-words.ts";
 import { errorHeading } from "./error-heading.ts";
+import { isClear, replaceChains, small, withoutAccents } from "./name-chains.ts";
 
 /**
  * Takes out what could tell who somebody is, before a text goes to an AI company: email addresses, phone numbers and
@@ -19,38 +19,47 @@ export function redact(text: string, ownName: string): string {
  * numbers.
  */
 const withoutAddresses = (text: string) =>
-  text
-    .replaceAll(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu, "[email address]")
+  withoutEmails(text)
     .replaceAll(/(?<![\w+])\+\d(?:[ ().-]{0,2}\d){7,14}(?!\d)/g, "[phone number]")
     .replaceAll(/(?<!\d)(?:88)?01[3-9]\d{2}[ -]?\d{6}(?!\d)/g, "[phone number]")
     .replaceAll(/(?<![\d-])(?:\(\d{3}\) ?|\d{3}[-.])\d{3}[-.]\d{4}(?![\d-])/g, "[phone number]");
+
+/** Starts at each "@" and looks back from there. Starting at each letter would be very slow in a long text without "@". */
+function withoutEmails(text: string): string {
+  let safe = "";
+  let end = 0;
+  for (const { 0: domain, 1: before = "", index } of text.matchAll(/(?<=([\p{L}\p{M}\p{N}._%+-]+)@)[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.\p{L}[\p{L}\p{M}]+/gu)) {
+    const at = index - 1;
+    const start = Math.max(end, at - before.length);
+    if (start === at) continue;
+    safe += `${text.slice(end, start)}[email address]`;
+    end = index + domain.length;
+  }
+  return safe + text.slice(end);
+}
 
 interface Name {
   /** As in the profile, like ["Abdullah", "Al", "Jubayer"]. */
   parts: string[];
   /** The same in small letters, also without accents, because many people write "Jose" for "José". */
-  known: Set<string>;
+  known: string[];
 }
 
 function readName(ownName: string): Name {
   const parts = ownName.normalize("NFC").match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
-  return { parts, known: new Set(parts.flatMap((part) => [part, withoutAccents(part)]).map((part) => part.toLowerCase())) };
+  const known = parts.flatMap((part) => [part, part.toLowerCase(), withoutAccents(part)]).map(small);
+  return { parts, known: [...new Set(known)] };
 }
 
-const withoutAccents = (word: string) => word.normalize("NFD").replaceAll(/(?<=\p{Script=Latin})\p{M}+/gu, "").normalize("NFC");
 const lettersIn = (word: string) => word.match(/[\p{L}\p{M}]/gu)?.length ?? 0;
-const escape = (word: string) => word.replaceAll(/[^\p{L}\p{M}\p{N}]/gu, "\\$&");
-const either = (words: Iterable<string>) => [...words].toSorted((a, b) => b.length - a.length).map(escape).join("|");
 
 /** These scripts have no spaces between words, so a name can stand anywhere in a line. */
 const unspaced = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
-/** In Bangla, endings like "of" and "to" are written together with the name. */
-const ending = "(?:\u09af\u09bc\u09c7\u09b0|\u09c7\u09b0|\u09a6\u09c7\u09b0|\u09b0|\u0995\u09c7|\u09b0\u09c7|\u09b0\u09be|\u0993|\u0987)?";
 
 /** In code, only the full name goes, because a part of it can be the name of a variable. */
 function withoutFullName(code: string, { parts }: Name): string {
   if (parts.length === 0) return code;
-  const variants = new Set([parts, parts.map(withoutAccents)].map((words) => words.map(escape).join("[\\s._'-]*")));
+  const variants = new Set([parts, parts.map(withoutAccents)].map((words) => words.join("[\\s._'-]*")));
   const isLoose = parts.some((part) => unspaced.test(part));
   const pattern = `(?:${[...variants].join("|")})`;
   const whole = new RegExp(isLoose ? pattern : `(?<![\\p{L}\\p{M}\\p{N}_])${pattern}(?![\\p{L}\\p{M}\\p{N}_])`, "giu");
@@ -65,26 +74,19 @@ function withoutName(text: string, { parts, known }: Name): string {
   const isOneWord = parts.length === 1;
   let safe = text;
   for (const part of parts) {
-    if (unspaced.test(part) && (isOneWord || lettersIn(part) >= 3)) safe = safe.replaceAll(new RegExp(escape(part), "giu"), "[name]");
+    if (unspaced.test(part) && (isOneWord || lettersIn(part) >= 3)) safe = safe.replaceAll(new RegExp(part, "giu"), "[name]");
   }
 
-  const part = either(known);
-  const chain = new RegExp(`(?<![\\p{L}\\p{M}])(?:${part})(?:(?:\\s{1,3}|[._'-]?)(?:${part}))*(?=${ending}(?![\\p{L}\\p{M}]))`, "giu");
-  const single = new RegExp(part, "giu");
-  return safe.replaceAll(chain, (found) => {
-    const words = [...found.matchAll(single)];
-    const isWhole = !isOneWord && parts.every((part) => words.some(([word]) => withoutAccents(word).toLowerCase() === withoutAccents(part).toLowerCase()));
-    if (isWhole) return "[name]";
-    const goes = words.filter(([word]) => (isOneWord || lettersIn(word) >= 3) && isClear(word));
-    if (goes.length === 0) return found;
+  const partsOfName = new Set(parts.map((part) => small(withoutAccents(part))));
+  return replaceChains(safe, known, (words, chain) => {
+    const found = new Set(words.map(({ word }) => small(withoutAccents(word))));
+    if (!isOneWord && [...partsOfName].every((part) => found.has(part))) return "[name]";
+    const goes = words.filter(({ word }) => (isOneWord || lettersIn(word) >= 3) && isClear(word));
+    if (goes.length === 0) return chain;
     // Short parts in between go too, like the "Al" of "Jubayer Al Abdullah".
-    const [first, last] = [goes[0]!, goes.at(-1)!];
-    return `${found.slice(0, first.index)}[name]${found.slice(last.index + last[0].length)}`;
+    return `${chain.slice(0, goes[0]!.start)}[name]${chain.slice(goes.at(-1)!.end)}`;
   });
 }
-
-/** Whether the word can only be the name here. "Max" is, and "max" can be a function. */
-const isClear = (word: string) => !commonWords.has(word.toLowerCase()) || /^\p{Lu}/u.test(word);
 
 interface Piece {
   isCode: boolean;
@@ -101,7 +103,7 @@ function splitAtCode(text: string): Piece[] {
   let isError = false;
   let before = "";
   for (const line of text.split(/(?<=\n)/)) {
-    const marks: string | undefined = /^ {0,3}(`{3,}(?!.*`)|~{3,})/.exec(line)?.[1];
+    const marks: string | undefined = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/.exec(line)?.[1];
     if (fence === null && marks) {
       fence = marks;
       isError = before === errorHeading;
