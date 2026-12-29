@@ -16,7 +16,9 @@ export function SignedInPage({ title, children }: { title: string; children: (us
   const { me, user, error, retry } = useMe();
   const location = useLocation();
 
-  if (me?.state === "signed_out") return <Navigate to={withNext("/sign-in", location)} replace />;
+  // Whoever leaves the demo or deletes the account is on the way to another page. The address changes a moment before the page does.
+  const isLeaving = window.location.pathname !== location.pathname;
+  if (me?.state === "signed_out" && !isLeaving) return <Navigate to={withNext("/sign-in", location)} replace />;
   if (me?.state === "second_step") return <Navigate to={withNext("/second-step", location)} replace />;
   if (user?.needsWelcome) return <Navigate to={withNext("/welcome", location)} replace />;
   return (

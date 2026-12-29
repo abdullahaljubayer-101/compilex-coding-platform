@@ -200,3 +200,15 @@ test("the demo shows the settings and says what it cannot save", async ({ page }
   await page.getByRole("complementary", { name: "Demo" }).getByRole("button", { name: "Leave the demo" }).click();
   await expect(page).toHaveURL("/");
 });
+
+test("leaving the demo from a page that needs an account ends on the home page, also on a slow computer", async ({ page }) => {
+  await enterDemo(page, "Learner");
+  await page.goto("/settings");
+  const leave = page.getByRole("complementary", { name: "Demo" }).getByRole("button", { name: "Leave the demo" });
+  await expect(leave).toBeVisible();
+  const browser = await page.context().newCDPSession(page);
+  await browser.send("Emulation.setCPUThrottlingRate", { rate: 20 });
+  await leave.click();
+  await expect(page.getByRole("heading", { name: "Find the bug" })).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL("/");
+});
