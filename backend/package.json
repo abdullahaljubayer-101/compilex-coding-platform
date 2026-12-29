@@ -1,0 +1,54 @@
+{
+  "name": "@compilex/backend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/server.ts",
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
+    "seed": "node --env-file-if-exists=.env scripts/seed.ts",
+    "make-admin": "node --env-file-if-exists=.env scripts/make-admin.ts",
+    "ask-ai": "node --env-file-if-exists=.env scripts/ask-ai.ts",
+    "judge:image": "node scripts/judge-image.ts",
+    "judge:speed": "node tests/judge/speed.ts",
+    "judge:snapshot": "node --env-file=../.env.local scripts/judge-snapshot.ts",
+    "auth-server": "docker compose --file tests/auth-server/compose.yaml up --detach --wait",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:sandbox": "vitest run --config vitest.sandbox.config.ts",
+    "test:sandbox:times": "node tests/live/times.ts"
+  },
+  "dependencies": {
+    "@compilex/shared": "0.0.0",
+    "@supabase/supabase-js": "2.121.0",
+    "@vercel/functions": "4.0.8",
+    "@vercel/sandbox": "5.4.1",
+    "express": "5.3.0",
+    "kysely": "0.29.10",
+    "nodemailer": "10.6.11",
+    "otpauth": "9.6.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/express": "5.0.6",
+    "@types/jsdom": "30.0.0",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.3.0",
+    "mailparser": "3.15.15",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "smtp-server": "3.23.4",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, types, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      TEST_AUTH_URL: http://localhost:9999
+      TEST_STORAGE_URL: http://localhost:9998
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run auth-server --workspace backend
+      # The tests of the judge measure time, so they have a computer of their own.
+      - run: npm run test --workspace backend -- --exclude "tests/judge/**"
+      - run: npm run test --workspace frontend
+      - run: npm run build
+
+  judge:
+    name: The judge, all problems and the code in the lessons
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run judge:image --workspace backend
+      - run: npm run test --workspace backend -- tests/judge
+
+  browser:
+    name: Pages in a real browser, ${{ matrix.screen }}
+    runs-on: ubuntu-latest
+    # Downloading the browser takes 30 seconds on most days, and 5 minutes on some.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: [phone, desktop]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The tests run real code on the compiler page.
+      - run: npm run judge:image --workspace backend
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e --workspace e2e -- --project ${{ matrix.screen }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots-${{ matrix.screen }}
+          path: e2e/screenshots
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.screen }}
+          path: e2e/playwright-report
+          retention-days: 7
+
+  visual:
+    name: What this push changed on screen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BEFORE }}
+          path: before
+      - id: before
+        name: Look for a version that can be compared
+        # The first versions had another folder layout.
+        run: test -f before/frontend/package.json && echo "found=true" >> "$GITHUB_OUTPUT" || echo "Nothing to compare"
+      - uses: actions/setup-node@v7
+        if: steps.before.outputs.found
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Build and start the version before this push
+        if: steps.before.outputs.found
+        working-directory: before
+        run: |
+          npm ci
+          npm run build --workspace frontend
+          npm run preview --workspace frontend -- --port 4174 --strictPort &
+      - name: Build and start this version
+        if: steps.before.outputs.found
+        run: |
+          npm ci
+          npm run build --workspace frontend
+          npm run preview --workspace frontend -- --port 4173 --strictPort &
+      - run: npx playwright install --with-deps chromium
+        if: steps.before.outputs.found
+      - run: npm run compare --workspace e2e -- http://localhost:4174 http://localhost:4173
+        if: steps.before.outputs.found
+      - uses: actions/upload-artifact@v7
+        if: steps.before.outputs.found
+        with:
+          name: comparison
+          path: e2e/comparison
+          retention-days: 14

@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": ["node"],
+    "erasableSyntaxOnly": true
+  },
+  "include": ["src", "content", "scripts", "tests", "vitest.config.ts", "vitest.sandbox.config.ts"]
+}

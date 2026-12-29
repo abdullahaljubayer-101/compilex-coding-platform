@@ -1,0 +1,81 @@
+import {
+  applicationAnswerSchema,
+  applicationPageSchema,
+  companyInputSchema,
+  createdSchema,
+  employerSchema,
+  jobInputSchema,
+  managedJobSchema,
+  postJobSchema,
+} from "@compilex/shared";
+import type { Services } from "../../services/index.ts";
+import { route, sessionOf } from "../route.ts";
+
+export const employerRoutes = ({ employer }: Pick<Services, "employer">) => [
+  route({
+    method: "get",
+    path: "/me/jobs",
+    about: "The own companies with their jobs",
+    answer: employerSchema,
+    allow: "jobs.post",
+    handle: ({ caller }) => employer.overview(sessionOf(caller).user),
+  }),
+  route({
+    method: "post",
+    path: "/me/companies",
+    about: "Adds a company. It waits for an admin",
+    answer: createdSchema,
+    allow: "jobs.post",
+    body: companyInputSchema,
+    handle: ({ body, caller }) => employer.addCompany(sessionOf(caller).user, body),
+  }),
+  route({
+    method: "patch",
+    path: "/me/companies/:id",
+    about: "Changes the own company. It waits for an admin again",
+    allow: "jobs.post",
+    body: companyInputSchema,
+    handle: ({ params, body, caller }) => employer.saveCompany(sessionOf(caller).user, params["id"] ?? "", body),
+  }),
+  route({
+    method: "post",
+    path: "/me/jobs",
+    about: "Posts a job, or keeps it as a draft",
+    answer: createdSchema,
+    allow: "jobs.post",
+    body: postJobSchema,
+    handle: ({ body: { companyId, ...job }, caller }) => employer.addJob(sessionOf(caller).user, companyId, job),
+  }),
+  route({
+    method: "get",
+    path: "/me/jobs/:id",
+    about: "An own job with its applications, 10 on a page",
+    answer: managedJobSchema,
+    allow: "jobs.post",
+    query: applicationPageSchema,
+    handle: ({ params, query, caller }) => employer.readJob(sessionOf(caller).user, params["id"] ?? "", query.page),
+  }),
+  route({
+    method: "patch",
+    path: "/me/jobs/:id",
+    about: "Changes an own job",
+    allow: "jobs.post",
+    body: jobInputSchema,
+    handle: ({ params, body, caller }) => employer.saveJob(sessionOf(caller).user, params["id"] ?? "", body),
+  }),
+  route({
+    method: "post",
+    path: "/me/jobs/:id/close",
+    about: "Closes an own job",
+    allow: "jobs.post",
+    handle: ({ params, caller }) => employer.closeJob(sessionOf(caller).user, params["id"] ?? ""),
+  }),
+  route({
+    method: "patch",
+    path: "/applications/:id/status",
+    about: "The answer of the employer to an application",
+    allow: "jobs.post",
+    body: applicationAnswerSchema,
+    handle: ({ params, body, caller }) => employer.answer(sessionOf(caller).user, params["id"] ?? "", body.status),
+  }),
+];

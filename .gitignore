@@ -139,3 +139,22 @@ dist
 todo.txt
 # macOS
 .DS_Store
+
+# Vercel
+.vercel
+
+# Playwright
+e2e/results
+e2e/screenshots
+e2e/playwright-report
+e2e/comparison
+
+# What the tests in the real sandbox have measured
+backend/sandbox-report.txt
+
+# Emails that were saved instead of sent
+backend/.emails
+e2e/emails
+
+# Python
+__pycache__/
