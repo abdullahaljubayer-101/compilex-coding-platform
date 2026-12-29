@@ -1,4 +1,4 @@
-import { lessonQuizXp, xpFor } from "@compilex/shared";
+import { exampleChats, exampleCompany, lessonQuizXp, xpFor } from "@compilex/shared";
 import { demoBookmarks, demoDraft, demoFollows, demoLearning, demoSubmissions } from "../../../content/demo-history.ts";
 import type { Repositories } from "../../ports/database.ts";
 import { sampleWorkspace, type Scope } from "../../ports/scope.ts";
@@ -13,10 +13,10 @@ export type DemoHistory = (repositories: Repositories, scope: Scope, learner: Ne
 const hour = 60 * 60_000;
 const sampleScope: Scope = { reads: [sampleWorkspace], writes: null };
 
-/** Gives the learner of a new demo visit some solved problems and lessons, a draft, bookmarks and people to follow. Call it in a transaction. */
+/** Gives the learner of a new demo visit some solved problems and lessons, a draft, bookmarks, chats and people to follow. Call it in a transaction. */
 export function createDemoHistory(catalog: Catalog, { giveBadges }: Pick<Rewards, "giveBadges">): DemoHistory {
   return async (repositories, scope, learner) => {
-    const { users, submissions, learning, xp, activity, follows, drafts, bookmarks } = repositories;
+    const { users, submissions, learning, xp, activity, follows, drafts, bookmarks, chats } = repositories;
     const before = (hours: number) => new Date(learner.createdAt.getTime() - hours * hour);
     const momentAt = (daysAgo: number, time: string) => momentOf(daysLater(dayOf(learner.createdAt), -daysAgo), time);
     const mine = { userId: learner.id };
@@ -62,5 +62,15 @@ export function createDemoHistory(catalog: Catalog, { giveBadges }: Pick<Rewards
       if (person) await follows.add(learner.id, person.id, before(3));
     }
     for (const marked of demoBookmarks) await bookmarks.add(learner.id, "problem", marked, before(3));
+    for (const [index, { title, problem, task, question, answer }] of exampleChats.entries()) {
+      const id = sampleId(`${learner.id} chat ${index}`);
+      const at = before(20 * (index + 1));
+      const message = (role: "user" | "assistant", text: string, company: string | null) => ({
+        ...{ id: sampleId(`${id} ${role}`), role, task, text, company },
+        ...{ isCut: false, createdAt: at },
+      });
+      await chats.create({ id, userId: learner.id, title, problemSlug: problem, createdAt: at, updatedAt: at });
+      await chats.addMessages(id, [message("user", question, null), message("assistant", answer, exampleCompany)], at);
+    }
   };
 }

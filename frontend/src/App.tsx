@@ -28,6 +28,7 @@ const LessonPage = lazy(() => import("@/features/learn/LessonPage"));
 const TutorialPage = lazy(() => import("@/features/learn/TutorialPage"));
 const VisualizerPage = lazy(() => import("@/features/visualizer/VisualizerPage"));
 
+const AssistantPage = lazy(() => import("@/features/assistant/AssistantPage"));
 const JobsPage = lazy(() => import("@/features/jobs/JobsPage"));
 const JobPage = lazy(() => import("@/features/jobs/JobPage"));
 const ApplicationsPage = lazy(() => import("@/features/jobs/ApplicationsPage"));
@@ -73,6 +74,7 @@ const App = () => (
         <Route path="/learn/course/:slug/:lesson" element={<LazyPage title="Lesson"><LessonPage /></LazyPage>} />
         <Route path="/learn/tutorial/:slug" element={<LazyPage title="Tutorial"><TutorialPage /></LazyPage>} />
         <Route path="/visualizer" element={<LazyPage title="Visualizer"><VisualizerPage /></LazyPage>} />
+        <Route path="/assistant" element={<LazyPage title="Assistant"><AssistantPage /></LazyPage>} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/sign-up" element={<SignUpPage />} />

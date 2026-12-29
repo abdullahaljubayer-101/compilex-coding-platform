@@ -15,6 +15,7 @@ const pages = [
   { to: "/leaderboard", label: "Leaderboard" },
   { to: "/learn", label: "Learn" },
   { to: "/jobs", label: "Jobs" },
+  { to: "/assistant", label: "Assistant" },
 ];
 
 /** What only this role has. */

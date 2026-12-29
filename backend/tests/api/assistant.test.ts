@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { exampleChats } from "@compilex/shared";
 import { describe, expect, it } from "vitest";
 import { problems } from "../../content/problems/index.ts";
 import type { NewUser } from "../../src/ports/user-repository.ts";
@@ -88,6 +89,11 @@ describe("the assistant", () => {
     await visitor.post("/assistant/consent", agreement);
     const { status, body } = await visitor.post("/assistant/messages", chat());
     expect(status).toBe(200);
+    // Two examples are there from the beginning, and say that no AI has written them.
+    const saved = (await visitor.get("/assistant/chats")).body.chats as { id: string; title: string }[];
+    expect(saved.map(({ title }) => title)).toEqual(["What is a loop?", ...exampleChats.map(({ title }) => title)]);
+    const example = await visitor.get(`/assistant/chats/${saved[1]!.id}`);
+    expect(example.body.messages).toMatchObject([{ company: null }, { company: "example" }]);
     const other = site.openBrowser();
     await other.post("/demo/enter", { role: "learner" });
     expect((await other.get(`/assistant/chats/${body.chat.id}`)).status).toBe(404);

@@ -65,7 +65,6 @@ They stay until their page is rebuilt.
 
 | Problem | Where |
 |---|---|
-| Sentences that promise features which are not there yet | `/` (the assistant) |
 
 ## Not checked yet
 

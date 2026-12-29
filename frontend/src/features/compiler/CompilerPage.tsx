@@ -95,7 +95,7 @@ function Program({ language, onLanguage }: { language: Language; onLanguage: (la
           </RunButton>
         </RunActions>
         <RunBox state={state} idle="The output appears here after you press Run.">
-          {(result) => <RunReport result={result} language={language} />}
+          {(result) => <RunReport result={result} language={language} code={code} />}
         </RunBox>
       </Panel>
     </div>

@@ -1,10 +1,15 @@
 import { languageNames, type Language, type RunResult } from "@compilex/shared";
 import { CircleCheck } from "lucide-react";
+import type { Given } from "@/features/assistant/QuestionForm";
 import { explainLimit, problems } from "@/features/code/problems";
+import { TextLink } from "@/components/TextLink";
 import { Headline, Printed, UsedUp } from "@/features/code/RunBox";
 
+/** The message of a compiler can be very long. The beginning says what is wrong. */
+const longestError = 2_000;
+
 /** How a program on the compiler page ended. */
-export function RunReport({ result, language }: { result: RunResult; language: Language }) {
+export function RunReport({ result, language, code }: { result: RunResult; language: Language; code: string }) {
   const { outcome, output, errors, compileMessage, cpuMs, memoryMb } = result;
   return (
     <>
@@ -18,6 +23,13 @@ export function RunReport({ result, language }: { result: RunResult; language: L
       {errors && <Printed title="Error messages" text={errors} />}
       {outcome === "finished" && !output && !errors && (
         <p className="text-sm text-muted-foreground">Your program printed nothing.</p>
+      )}
+      {(compileMessage || errors) && (
+        <p className="text-sm">
+          <TextLink to="/assistant?task=explain" state={{ language, code, error: (compileMessage || errors).slice(0, longestError) } satisfies Given}>
+            Let the assistant explain this error
+          </TextLink>
+        </p>
       )}
       {outcome !== "compile_error" && <UsedUp cpuMs={cpuMs} memoryMb={memoryMb} />}
     </>

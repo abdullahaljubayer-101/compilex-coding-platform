@@ -1,0 +1,65 @@
+import { agreementSchema, assistantCompanies, noticeVersion } from "@compilex/shared";
+import { useId } from "react";
+import { useAgree } from "@/api/assistant";
+import { Notes } from "@/components/Field";
+import { Notice } from "@/components/Notice";
+import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
+import { useForm } from "@/lib/use-form";
+
+const companies = new Intl.ListFormat("en", { type: "disjunction" }).format(assistantCompanies);
+
+/** Everyone reads this before the first question, because the text leaves our site. */
+export function Agreement({ isDemo, Heading = "h2" }: { isDemo: boolean; Heading?: "h2" | "h3" }) {
+  const agree = useAgree();
+  const id = useId();
+  const { form, errors, message, isBusy } = useForm({
+    schema: agreementSchema,
+    read: (data) => ({ version: noticeVersion, isAdult: data.get("isAdult") === "on" }),
+    submit: agree,
+  });
+  return (
+    <Panel aria-labelledby={`${id}-title`} className="space-y-5 sm:p-6">
+      <Heading id={`${id}-title`} className="text-xl font-semibold">
+        Before your first question
+      </Heading>
+      <ul className="list-disc space-y-2 pl-5 leading-7 marker:text-compilex-red-light">
+        <li>
+          Your text goes to an AI company: {companies}. We take the first one that has a free answer right now.
+        </li>
+        <li>
+          <strong>Google can use it to improve its products, and people there may read it.</strong>
+        </li>
+        <li>
+          We take out email addresses, phone numbers and your own name, and never send your profile, a CV or an application. Please write nothing
+          private or secret, also not about others.
+        </li>
+        <li>An AI makes mistakes. Check an answer before you use it.</li>
+        <li>
+          {isDemo
+            ? "Your chats are kept until this demo visit ends. Only you can read them, and you can delete them."
+            : "Your chats are kept in your account. Only you can read them, and you can delete them."}
+        </li>
+      </ul>
+      <form {...form} className="space-y-5">
+        <div className="space-y-2">
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="isAdult"
+              aria-invalid={errors["isAdult"] ? true : undefined}
+              aria-describedby={errors["isAdult"] && `${id}-error`}
+              className="mt-0.5 size-5 shrink-0 accent-compilex-red-dark"
+            />
+            <span>I have read this, and I am 18 or older</span>
+          </label>
+          <Notes id={id} error={errors["isAdult"]} />
+        </div>
+        {message && <Notice kind="error">{message}</Notice>}
+        <Button type="submit" disabled={isBusy}>
+          Agree and go on
+        </Button>
+      </form>
+    </Panel>
+  );
+}

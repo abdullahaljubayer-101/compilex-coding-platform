@@ -11,6 +11,7 @@ const groups = [
       { to: "/visualizer", label: "Visualizer" },
       { to: "/leaderboard", label: "Leaderboard" },
       { to: "/jobs", label: "Jobs" },
+      { to: "/assistant", label: "Assistant" },
     ],
   },
   {

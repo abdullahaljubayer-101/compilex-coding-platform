@@ -40,7 +40,7 @@ The full-stack version will bring the features the landing page promises:
 - [x] **Ranks and badges** on a real leaderboard
 - [x] **Algorithm visualizer**, courses and tutorials
 - [x] **Jobs portal** with applications, CVs and approvals
-- [ ] Built-in **AI assistant**
+- [x] Built-in **AI assistant** that explains errors, reviews code and gives hints
 
 ## 🛠️ Tech stack
 

@@ -55,6 +55,7 @@ interface CodeBlockProps {
   code: string;
   language: ExampleLanguage;
   label: string;
+  /** The name of the file, or any other name when `language` has none. It also brings a button to copy the code. */
   file?: string;
 }
 

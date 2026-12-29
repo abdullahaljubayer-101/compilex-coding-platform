@@ -9,7 +9,7 @@ import {
   type SubmissionResult,
 } from "@compilex/shared";
 import { CalendarClock, RotateCcw, Trophy } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { ApiError, messageOf } from "@/api/client";
 import { useMe, useSwitchRole } from "@/api/me";
@@ -19,6 +19,7 @@ import { Loading } from "@/components/Page";
 import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import { HintPanel } from "@/features/assistant/HintPanel";
 import { CodeEditor, type CodeEditorHandle, type CodeLanguage } from "@/features/code/CodeEditor";
 import { JudgeReport } from "@/features/code/JudgeReport";
 import { LanguageField } from "@/features/code/LanguageField";
@@ -47,17 +48,19 @@ export function Solve({ problem }: { problem: ProblemDetails }) {
       </Panel>
     );
   }
-  return <Editor problem={problem} drafts={drafts.data?.drafts ?? []} isSignedIn={user !== null} />;
+  return <Editor problem={problem} drafts={drafts.data?.drafts ?? []} isSignedIn={user !== null} isDemo={user?.isDemo ?? false} />;
 }
 
 interface EditorProps {
   problem: ProblemDetails;
   drafts: { language: CodeLanguage; code: string }[];
   isSignedIn: boolean;
+  isDemo: boolean;
 }
 
-function Editor({ problem, drafts, isSignedIn }: EditorProps) {
+function Editor({ problem, drafts, isSignedIn, isDemo }: EditorProps) {
   const { slug, languages } = problem;
+  const [chatId, setChatId] = useState<string | null>(null);
   const [language, setLanguage] = useState<CodeLanguage>(() => {
     const wanted = [readDraft(`problem:${slug}:language`), drafts[0]?.language, "python"];
     return wanted.map((name) => languages.find((offered) => offered === name)).find(Boolean) ?? languages[0]!;
@@ -78,6 +81,7 @@ function Editor({ problem, drafts, isSignedIn }: EditorProps) {
         onLanguage={choose}
         saved={drafts.find((draft) => draft.language === language)?.code}
         isSignedIn={isSignedIn}
+        below={(code) => isSignedIn && <HintPanel {...{ problem, language, code, isDemo, chatId }} onChat={setChatId} />}
       />
       {isSignedIn && <PastSubmissions problem={problem} />}
     </>
@@ -90,12 +94,14 @@ interface WorkspaceProps {
   onLanguage: (language: CodeLanguage) => void;
   saved: string | undefined;
   isSignedIn: boolean;
+  /** What comes after the result and needs the code. */
+  below: (code: string) => ReactNode;
 }
 
 /** Run gives only what the judge says, Submit also what it brought. */
 const resultSchema = z.union([submissionResultSchema, judgeResultSchema]);
 
-function Workspace({ problem, language, onLanguage, saved, isSignedIn }: WorkspaceProps) {
+function Workspace({ problem, language, onLanguage, saved, isSignedIn, below }: WorkspaceProps) {
   const { slug, starters, languages } = problem;
   const starter = starters[language] ?? "";
   const draft = useDraft({ slug, language, starter, saved, isSignedIn });
@@ -148,6 +154,7 @@ function Workspace({ problem, language, onLanguage, saved, isSignedIn }: Workspa
           </>
         )}
       </RunBox>
+      {below(draft.code)}
     </Panel>
   );
 }

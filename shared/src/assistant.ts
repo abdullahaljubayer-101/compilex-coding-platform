@@ -74,7 +74,7 @@ export const assistantStatusSchema = z.object({
   state: z.enum(["ready", "waiting", "off"]),
   /** Why it does not work right now, and when it works again. */
   message: z.string().nullable(),
-  backAt: z.coerce.date().nullable(),
+  backAt: z.iso.datetime().nullable(),
   hasAgreed: z.boolean(),
   /** Messages of this person or this demo visit. */
   leftToday: z.number().int(),
@@ -87,7 +87,7 @@ export const chatSchema = z.object({
   title: z.string(),
   /** Set when the chat is about a problem. */
   problem: z.object({ slug: z.string(), title: z.string() }).nullable(),
-  updatedAt: z.coerce.date(),
+  updatedAt: z.iso.datetime(),
 });
 export type ChatSummary = z.infer<typeof chatSchema>;
 
@@ -100,7 +100,7 @@ export const chatMessageSchema = z.object({
   company: z.string().nullable(),
   /** The answer was too long and stops in the middle. */
   isCut: z.boolean(),
-  createdAt: z.coerce.date(),
+  createdAt: z.iso.datetime(),
 });
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 

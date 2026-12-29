@@ -23,6 +23,7 @@ export const pages = [
   { name: "leaderboard", path: "/leaderboard", heading: "Leaderboard" },
   { name: "jobs", path: "/jobs", heading: "Jobs" },
   { name: "job", path: `/jobs/${sampleJobId("Mango Comet Games", "Game Developer Intern")}`, heading: "Game Developer Intern" },
+  { name: "assistant", path: "/assistant", heading: "Assistant" },
   { name: "not-found", path: "/no-such-page", heading: "404: this page does not exist" },
   { name: "sign-in", path: "/sign-in", heading: "Sign in" },
   { name: "sign-up", path: "/sign-up", heading: "Create an account" },

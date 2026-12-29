@@ -53,7 +53,7 @@ export function createAssistantService({ database, switchboard, allowance, limit
 
   function summarize({ id, title, problemSlug, updatedAt }: Chat): ChatSummary {
     const problem = problemSlug ? problemOf(problemSlug) : null;
-    return { id, title, updatedAt, problem: problem && { slug: problem.slug, title: problem.title } };
+    return { id, title, updatedAt: updatedAt.toISOString(), problem: problem && { slug: problem.slug, title: problem.title } };
   }
 
   async function findChat(user: User, id: string): Promise<Chat> {
@@ -82,8 +82,8 @@ export function createAssistantService({ database, switchboard, allowance, limit
       ]);
       const base = { hasAgreed: agreed === noticeVersion, leftToday: left, perDay };
       if (line === "off") return { ...base, state: "off", message: isOff, backAt: null };
-      if (usedUp) return { ...base, state: "waiting", message: whyNot(visitor, usedUp), backAt: usedUp.backAt };
-      if (line !== "ready") return { ...base, state: "waiting", message: describeRest(line, clock()), backAt: line.backAt };
+      if (usedUp) return { ...base, state: "waiting", message: whyNot(visitor, usedUp), backAt: usedUp.backAt.toISOString() };
+      if (line !== "ready") return { ...base, state: "waiting", message: describeRest(line, clock()), backAt: line.backAt.toISOString() };
       return { ...base, state: "ready", message: null, backAt: null };
     },
 
@@ -148,7 +148,7 @@ export function createAssistantService({ database, switchboard, allowance, limit
   };
 }
 
-const show = ({ id, role, text, company, isCut, createdAt }: ChatMessage): ShownMessage => ({ id, role, text, company, isCut, createdAt });
+const show = ({ id, role, text, company, isCut, createdAt }: ChatMessage): ShownMessage => ({ id, role, text, company, isCut, createdAt: createdAt.toISOString() });
 
 const isUuid = (id: string) => /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
 
