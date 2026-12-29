@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/components/ui/panel";
 import { formatDay } from "@/lib/dates";
+import { usePage } from "@/lib/use-page";
 import { roleInfo } from "@/lib/roles";
 
 const AdminUsersPage = () => (
@@ -37,7 +38,7 @@ function People() {
   const [params, setParams] = useSearchParams();
   const search = params.get("search") ?? "";
   const role = roleSchema.safeParse(params.get("role")).data ?? "";
-  const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
+  const { page } = usePage();
 
   // Back and forward fill the form again. After a search it stays as it is, so nothing typed meanwhile gets lost.
   const formKey = useNavigationType() === NavigationType.Pop ? `${search} ${role}` : "typed";

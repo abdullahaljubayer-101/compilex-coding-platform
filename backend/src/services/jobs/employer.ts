@@ -13,7 +13,7 @@ import { dayOf, daysLater } from "../days.ts";
 import type { Limiter } from "../limiter.ts";
 import { endOfDay, lastDayOf } from "./dates.ts";
 import { isId } from "./ids.ts";
-import { describeManagedJob, isPractice, shownStatus, turnedDown } from "./managed.ts";
+import { describeManagedJob, isPractice, noApplications, pageOfApplications, shownStatus, turnedDown } from "./managed.ts";
 
 /** What employers do with their own companies, jobs and applications. Everything else does not exist for them. */
 export interface EmployerService {
@@ -22,7 +22,8 @@ export interface EmployerService {
   /** A company that was approved waits for the admin again, and until then nobody finds its jobs. */
   saveCompany(user: User, id: string, input: CompanyInput): Promise<void>;
   addJob(user: User, companyId: string, input: JobInput): Promise<{ id: string }>;
-  readJob(user: User, id: string): Promise<ManagedJob>;
+  /** With one page of its applications. */
+  readJob(user: User, id: string, page: number): Promise<ManagedJob>;
   /** Everything but another last day has to be approved again. */
   saveJob(user: User, id: string, input: JobInput): Promise<void>;
   closeJob(user: User, id: string): Promise<void>;
@@ -134,9 +135,10 @@ export function createEmployerService({ database, limiter, clock }: Dependencies
       return { id };
     },
 
-    async readJob(user, id) {
+    async readJob(user, id, page) {
       const job = await ownJob(user, id);
-      return describeManagedJob(job, turnedDown(job) ? [] : await applications.ofJob(scopeOf(user), id), clock());
+      const received = turnedDown(job) ? noApplications : await applications.ofJob(scopeOf(user), id, pageOfApplications(page));
+      return describeManagedJob(job, received, clock());
     },
 
     async saveJob(user, id, input) {

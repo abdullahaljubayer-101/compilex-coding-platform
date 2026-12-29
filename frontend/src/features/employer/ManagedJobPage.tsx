@@ -13,6 +13,7 @@ import { Tabs } from "@/components/Tabs";
 import { TextLink } from "@/components/TextLink";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import { usePage } from "@/lib/use-page";
 import { JobText } from "@/features/jobs/JobText";
 import { JobBadge, PlainText } from "@/features/jobs/labels";
 import { NothingHere } from "@/features/jobs/NothingHere";
@@ -28,7 +29,8 @@ export default ManagedJobPage;
 
 function Job() {
   const { id = "" } = useParams();
-  const { data, error, refetch } = useManagedJob(id);
+  const { page } = usePage();
+  const { data, error, refetch } = useManagedJob(id, page);
   if (error instanceof ApiError && error.code === "not_found") {
     return <NothingHere title="This job is not there" text="The address may have a mistake in it." to="/employer" label="Go to your jobs" />;
   }
@@ -46,7 +48,7 @@ const explain = (status: JobStatus, isCompanyApproved: boolean): string | null =
 };
 
 function Details({ job }: { job: ManagedJob }) {
-  const { id, title, status, reviewNote, company, isSample, applications, hiddenBecause } = job;
+  const { id, title, status, reviewNote, company, isSample, hiddenBecause } = job;
   const close = useCloseJob(id);
   const explanation = explain(status, company.status === "approved");
   return (
@@ -93,7 +95,7 @@ function Details({ job }: { job: ManagedJob }) {
       {hiddenBecause ? (
         <HiddenApplications because={hiddenBecause} />
       ) : (
-        <ReceivedApplications applications={applications} cvPath={(id) => `/applications/${id}/cv-link`}>
+        <ReceivedApplications job={job} cvPath={(id) => `/applications/${id}/cv-link`}>
           {(application) => application.status !== "withdrawn" && <Answer application={application} />}
         </ReceivedApplications>
       )}

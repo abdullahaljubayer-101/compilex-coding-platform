@@ -181,6 +181,9 @@ export const receivedApplicationSchema = z.object({
 });
 export type ReceivedApplication = z.infer<typeof receivedApplicationSchema>;
 
+/** Which page of the applications. */
+export const applicationPageSchema = z.object({ page: z.coerce.number().int().min(1).max(10_000).default(1) });
+
 /** One job with everything that its employer, or an admin, can see. */
 export const managedJobSchema = z.object({
   id: z.string(),
@@ -201,7 +204,10 @@ export const managedJobSchema = z.object({
   updatedAt: z.iso.datetime(),
   /** With a value, the employer gets no applications. An admin still does. */
   hiddenBecause: turnedDownSchema,
+  /** One page of them, the newest first. */
   applications: z.array(receivedApplicationSchema),
+  applicationCount: z.number().int(),
+  pageSize: z.number().int(),
 });
 export type ManagedJob = z.infer<typeof managedJobSchema>;
 

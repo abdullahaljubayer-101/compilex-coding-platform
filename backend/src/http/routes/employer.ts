@@ -1,4 +1,4 @@
-import { applicationAnswerSchema, companyInputSchema, jobInputSchema, postJobSchema } from "@compilex/shared";
+import { applicationAnswerSchema, applicationPageSchema, companyInputSchema, jobInputSchema, postJobSchema } from "@compilex/shared";
 import type { Services } from "../../services/index.ts";
 import { route, sessionOf } from "../route.ts";
 
@@ -34,7 +34,8 @@ export const employerRoutes = ({ employer }: Pick<Services, "employer">) => [
     method: "get",
     path: "/me/jobs/:id",
     allow: "jobs.post",
-    handle: ({ params, caller }) => employer.readJob(sessionOf(caller).user, params["id"] ?? ""),
+    query: applicationPageSchema,
+    handle: ({ params, query, caller }) => employer.readJob(sessionOf(caller).user, params["id"] ?? "", query.page),
   }),
   route({
     method: "patch",

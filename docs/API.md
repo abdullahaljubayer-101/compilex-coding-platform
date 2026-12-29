@@ -103,7 +103,7 @@ If the visitor leaves while waiting, the job never starts and counts for nothing
 | `GET /me/jobs` | E own | the own companies with their jobs and the number of applications. The company to practice with comes last |
 | `POST /me/companies`, `PATCH /me/companies/:id` | E own | one company for each account. It waits for an admin, also after a change, and its jobs are not on the board meanwhile |
 | `POST /me/jobs`, `PATCH /me/jobs/:id` | E own | at most 50 jobs. A draft waits for nobody. Everything else waits for an admin, only another last day (180 days ahead at most) does not |
-| `GET /me/jobs/:id` | E own | the job with its applications: name, note and CV, never an email address. After an admin has said no to the job or its company, `hiddenBecause` says which, and there are no applications until the next yes |
+| `GET /me/jobs/:id?page=` | E own | the job with its applications, 10 on a page: name, note and CV, never an email address. After an admin has said no to the job or its company, `hiddenBecause` says which, and there are no applications until the next yes |
 | `POST /me/jobs/:id/close` | E own | |
 | `PATCH /applications/:id/status` | E own job | `in_review`, `interview`, `offer` or `rejected`. Not after the applicant has taken it back, and not after a no to the job or its company |
 | `GET /me/cvs` | L own | the own files and the ready sample CV, with the number of applications that use each |
@@ -143,7 +143,7 @@ All need **A**, and real admins need two-step sign-in on.
 |---|---|
 | `GET /admin/users` | everyone in the scope, with email addresses |
 | `GET /admin/companies`, `GET /admin/jobs` | `?status=pending&page=`, 10 on a page, whoever waits longest comes first. Drafts are not shown |
-| `GET /admin/jobs/:id` | the whole job with its applications |
+| `GET /admin/jobs/:id?page=` | the whole job with its applications, 10 on a page |
 | `POST /admin/companies/:id/decision`, `POST /admin/jobs/:id/decision` | yes, or no with a reason. Only for the text that was read: with an older `seen`, nothing happens. A job needs an approved company. Every decision is in the audit log. Nobody decides about the sample world |
 
 Planned: `GET /admin/numbers`, `PATCH /admin/users/:id` (role or status), `GET`, `POST`, `PATCH /admin/problems`, `POST /admin/problems/:id/check` (runs the correct solution), `GET`, `POST`, `PATCH /admin/courses`, `/admin/lessons`, `/admin/tutorials`, `GET /admin/audit`.

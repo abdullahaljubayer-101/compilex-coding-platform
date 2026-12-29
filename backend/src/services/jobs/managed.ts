@@ -22,8 +22,17 @@ export function turnedDown({ turnedDownAt, company }: Pick<JobWithCompany, "turn
 export const shownStatus = (job: Pick<Job, "status" | "closesAt">, now: Date): JobStatus =>
   job.status === "published" && isOver(job, now) ? "closed" : job.status;
 
+const pageSize = 10;
+export const pageOfApplications = (page: number) => ({ limit: pageSize, offset: (page - 1) * pageSize });
+
+interface Received {
+  applications: ApplicationWithPerson[];
+  total: number;
+}
+export const noApplications: Received = { applications: [], total: 0 };
+
 /** A job with everything that only its employer and an admin may see. */
-export function describeManagedJob(job: JobWithCompany, applications: ApplicationWithPerson[], now: Date): ManagedJob {
+export function describeManagedJob(job: JobWithCompany, { applications, total }: Received, now: Date): ManagedJob {
   const { id, title, location, isRemote, type, level, salary, skills, description, closesAt, reviewNote, updatedAt, company } = job;
   return {
     ...{ id, title, location, isRemote, type, level, salary, skills, description, reviewNote },
@@ -38,6 +47,8 @@ export function describeManagedJob(job: JobWithCompany, applications: Applicatio
     updatedAt: updatedAt.toISOString(),
     hiddenBecause: turnedDown(job),
     applications: applications.map((application) => describeReceived(application, now)),
+    applicationCount: total,
+    pageSize,
   };
 }
 

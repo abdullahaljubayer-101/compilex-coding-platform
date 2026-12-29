@@ -29,6 +29,14 @@ const useRead = <T>(path: string, schema: z.ZodType<T>) => useQuery({ queryKey: 
 const useList = <T>(path: string, schema: z.ZodType<T>) =>
   useQuery({ queryKey: [key, path], queryFn: () => api.get(path, schema), placeholderData: keepPreviousData });
 
+/** A job with one page of its applications. The page before stays on the screen meanwhile, but never the one of another job. */
+const useJobPage = <T extends { id: string }>(path: string, id: string, page: number, schema: z.ZodType<T>) =>
+  useQuery({
+    queryKey: [key, path, id, page],
+    queryFn: () => api.get(`${path}/${encodeURIComponent(id)}?page=${page}`, schema),
+    placeholderData: (before) => (before?.id === id ? before : undefined),
+  });
+
 /** One step changes several lists, for example the status of a job and the board. So all of them are read again. */
 function useChange<Input, Result>(change: (input: Input) => Promise<Result>) {
   const queryClient = useQueryClient();
@@ -60,7 +68,7 @@ export const useOpenCv = (path: string) =>
 // Employers
 
 export const useEmployer = () => useRead("/me/jobs", employerSchema);
-export const useManagedJob = (id: string) => useRead(`/me/jobs/${encodeURIComponent(id)}`, managedJobSchema);
+export const useManagedJob = (id: string, page = 1) => useJobPage("/me/jobs", id, page, managedJobSchema);
 export const useSaveCompany = (id: string | null) =>
   useChange((input: CompanyInput) => (id ? api.send("PATCH", `/me/companies/${id}`, input) : api.send("POST", "/me/companies", input)));
 export const useAddJob = (companyId: string) =>
@@ -74,6 +82,6 @@ export const useAnswer = (applicationId: string) =>
 
 export const useCompanyReviews = (query: string) => useList(`/admin/companies?${query}`, companyReviewsSchema);
 export const useJobReviews = (query: string) => useList(`/admin/jobs?${query}`, jobReviewsSchema);
-export const useJobReview = (id: string) => useRead(`/admin/jobs/${encodeURIComponent(id)}`, jobReviewSchema);
+export const useJobReview = (id: string, page: number) => useJobPage("/admin/jobs", id, page, jobReviewSchema);
 export const useDecide = (kind: "companies" | "jobs", id: string) =>
   useChange((decision: Decision) => api.send("POST", `/admin/${kind}/${id}/decision`, decision));

@@ -11,6 +11,7 @@ import { TextLink } from "@/components/TextLink";
 import { Panel } from "@/components/ui/panel";
 import { JobBadge, PlainText } from "@/features/jobs/labels";
 import { formatAgo } from "@/lib/dates";
+import { usePage } from "@/lib/use-page";
 import { count } from "@/lib/utils";
 import { DecisionForm } from "./DecisionForm";
 
@@ -46,7 +47,7 @@ function Approvals() {
   const [params, setParams] = useSearchParams();
   const kind: Kind = params.get("kind") === "jobs" ? "jobs" : "companies";
   const status = companyStatusSchema.safeParse(params.get("status")).data ?? "pending";
-  const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
+  const { page } = usePage();
   const addressOf = (page: number) => `?${new URLSearchParams({ kind, status, page: String(page) })}`;
   const List = kind === "jobs" ? Jobs : Companies;
   return (

@@ -18,6 +18,9 @@ export function describeJobs(database: () => Database) {
     beforeEach(() => {
       repositories = database().repositories;
     });
+    /** The newest applications for a job. */
+    const receivedFor = async (scope: Scope, jobId: string) =>
+      (await repositories.applications.ofJob(scope, jobId, { limit: 50, offset: 0 })).applications;
 
     async function person(scope: Scope, username: string, changes: Partial<NewUser> = {}) {
       const user = aUser({ username, ...changes });
@@ -225,6 +228,22 @@ export function describeJobs(database: () => Database) {
     });
 
     describe("applications", () => {
+      it("come in pages, the newest first, with the number on all pages", async () => {
+        const { applications } = repositories;
+        const { company } = await employer(realScope, "nadia");
+        const job = await post(realScope, company.id);
+        for (let index = 1; index <= 5; index += 1) {
+          await apply(realScope, (await person(realScope, `person-${index}`)).id, job.id, { createdAt: day(index) });
+        }
+        const page = async (offset: number) => {
+          const { applications: found, total } = await applications.ofJob(realScope, job.id, { limit: 2, offset });
+          return [found.map(({ applicant }) => applicant.username), total];
+        };
+        expect(await page(0)).toEqual([["person-5", "person-4"], 5]);
+        expect(await page(4)).toEqual([["person-1"], 5]);
+        expect(await page(6)).toEqual([[], 5]);
+      });
+
       it("are kept once for each person and job, also when many arrive at the same moment", async () => {
         const { applications } = repositories;
         const { company } = await employer(realScope, "nadia");
@@ -265,14 +284,14 @@ export function describeJobs(database: () => Database) {
         await users.update(realScope, suspended.id, { status: "suspended" });
 
         const seen = async (scope: Scope) => {
-          const found = await applications.ofJob(scope, job.id);
+          const found = await receivedFor(scope, job.id);
           expect((await applications.count(scope, [job.id])).get(job.id)?.total).toBe(found.length);
           return found.map(({ applicant }) => applicant.username);
         };
         expect(await seen(realScope)).toEqual(["real", "maya-sample"]);
         expect(await seen(visit)).toEqual(["visitor", "maya-sample"]);
         expect(await seen(signedOutScope)).toEqual(["maya-sample"]);
-        expect((await applications.ofJob(realScope, job.id))[0]).toEqual({
+        expect((await receivedFor(realScope, job.id))[0]).toEqual({
           ...real,
           workspaceId: liveWorkspace,
           applicant: { displayName: "Some Person", username: "real", isPublic: false, isSample: false },
@@ -298,7 +317,7 @@ export function describeJobs(database: () => Database) {
         expect(await applications.find(realScope, id)).toMatchObject({ status: "withdrawn", updatedAt: day(5) });
         expect((await applications.events([id])).map(({ status }) => status)).toEqual(["received", "in_review", "withdrawn"]);
         expect(await applications.count(realScope, [job.id])).toEqual(new Map());
-        expect(await applications.ofJob(realScope, job.id)).toHaveLength(1);
+        expect(await receivedFor(realScope, job.id)).toHaveLength(1);
       });
     });
 
@@ -342,7 +361,7 @@ export function describeJobs(database: () => Database) {
       await jobs.addCopy(visit, { companies: [], jobs: [], applications: [], events: [] });
       expect(await titles(visit)).toEqual(["First", "Second"]);
       expect((await jobs.find(visit, second.id))?.skills).toEqual(["Go"]);
-      expect(await applications.ofJob(visit, first.id)).toHaveLength(1);
+      expect(await receivedFor(visit, first.id)).toHaveLength(1);
       expect(await applications.events([application.id])).toHaveLength(1);
       expect(await titles(realScope)).toEqual([]);
       await expect(jobs.addCopy(signedOutScope, copy)).rejects.toThrow();
@@ -401,7 +420,7 @@ export function describeJobs(database: () => Database) {
         await apply(realScope, lena.id, job.id);
 
         expect(await users.remove(realScope, omar.id)).toBe(true);
-        expect((await applications.ofJob(realScope, job.id)).map(({ applicant }) => applicant.username)).toEqual(["lena"]);
+        expect((await receivedFor(realScope, job.id)).map(({ applicant }) => applicant.username)).toEqual(["lena"]);
         expect(await applications.events([id])).toEqual([]);
         expect(await cvFiles.find(file.id)).toBeNull();
         expect(await cvFiles.listLetGo(10)).toEqual([{ id: file.id, storageKey: file.storageKey }]);

@@ -45,8 +45,8 @@ export interface ApplicationRepository {
   ofApplicantFor(applicantId: string, jobIds: string[]): Promise<Application[]>;
 
   find(scope: Scope, id: string): Promise<Application | null>;
-  /** The newest first. Nobody who is suspended is in it. */
-  ofJob(scope: Scope, jobId: string): Promise<ApplicationWithPerson[]>;
+  /** The newest first, and how many there are on all pages. Nobody who is suspended is in it. */
+  ofJob(scope: Scope, jobId: string, page: { limit: number; offset: number }): Promise<{ applications: ApplicationWithPerson[]; total: number }>;
   /** The same people as in `ofJob`, without those who took the application back. */
   count(scope: Scope, jobIds: string[]): Promise<Map<string, { total: number; received: number }>>;
 

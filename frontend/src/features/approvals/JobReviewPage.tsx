@@ -10,6 +10,7 @@ import { Loading } from "@/components/Page";
 import { SampleBadge } from "@/components/PersonBadges";
 import { TextLink } from "@/components/TextLink";
 import { Panel } from "@/components/ui/panel";
+import { usePage } from "@/lib/use-page";
 import { JobText } from "@/features/jobs/JobText";
 import { CompanyBadge, JobBadge, PlainText } from "@/features/jobs/labels";
 import { NothingHere } from "@/features/jobs/NothingHere";
@@ -26,7 +27,8 @@ export default JobReviewPage;
 
 function Review() {
   const { id = "" } = useParams();
-  const { data, error, refetch } = useJobReview(id);
+  const { page } = usePage();
+  const { data, error, refetch } = useJobReview(id, page);
   if (error instanceof ApiError && error.code === "not_found") {
     return <NothingHere title="This job is not there" text="The employer may have taken it back." to="/admin/approvals?kind=jobs" label="Go to the approvals" />;
   }
@@ -36,7 +38,7 @@ function Review() {
 }
 
 function Details({ job }: { job: JobReview }) {
-  const { id, title, status, company, owner, isSample, reviewNote, canDecide, updatedAt, applications, hiddenBecause } = job;
+  const { id, title, status, company, owner, isSample, reviewNote, canDecide, updatedAt, applicationCount, hiddenBecause } = job;
   const isCompanyApproved = company.status === "approved";
   return (
     <div className="space-y-10">
@@ -83,13 +85,13 @@ function Details({ job }: { job: JobReview }) {
         {!isCompanyApproved && <TextLink to="/admin/approvals">Decide about the company</TextLink>}
       </Panel>
       <div className="space-y-4">
-        {applications.length > 0 && (
+        {applicationCount > 0 && (
           <p className="text-sm text-muted-foreground">
             Open a CV only when you have to check something. Each time is written down.
             {hiddenBecause && ` The employer cannot see these applications until the ${hiddenBecause} is approved again.`}
           </p>
         )}
-        <ReceivedApplications applications={applications} cvPath={(id) => `/admin/applications/${id}/cv-link`} />
+        <ReceivedApplications job={job} cvPath={(id) => `/admin/applications/${id}/cv-link`} />
       </div>
     </div>
   );

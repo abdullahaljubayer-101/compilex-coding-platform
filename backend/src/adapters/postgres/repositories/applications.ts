@@ -65,17 +65,22 @@ export function createApplicationRepository(db: Kysely<Tables>): ApplicationRepo
       return row ? toApplication(row) : null;
     },
 
-    async ofJob(scope, jobId) {
-      const rows = await received(scope, [jobId])
+    async ofJob(scope, jobId, { limit, offset }) {
+      const all = received(scope, [jobId]);
+      const rows = await all
         .selectAll("applications")
         .select(["users.display_name", "users.username", "users.is_public", "users.is_sample"])
         .orderBy("applications.created_at", "desc")
         .orderBy("applications.id")
+        .limit(limit)
+        .offset(offset)
         .execute();
-      return rows.map((row) => ({
+      const { total } = await all.select(({ fn }) => fn.countAll<string>().as("total")).executeTakeFirstOrThrow();
+      const found = rows.map((row) => ({
         ...toApplication(row),
         applicant: { displayName: row.display_name, username: row.username, isPublic: row.is_public, isSample: row.is_sample },
       }));
+      return { applications: found, total: Number(total) };
     },
 
     async count(scope, jobIds) {

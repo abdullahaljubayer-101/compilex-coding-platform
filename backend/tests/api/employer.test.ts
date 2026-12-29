@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { managedJobSchema, type CompanyInput } from "@compilex/shared";
 import { anApplication, anEvent } from "../helpers/jobs.ts";
-import { aPost, companiesOf, jobsOf, startJobSite } from "../helpers/job-site.ts";
+import { aPost, companiesOf, jobsOf, startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
 import { realScope } from "../helpers/people.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
@@ -193,6 +193,31 @@ describe("the applications that an employer gets", () => {
     expect((await companiesOf(employer))[0]!.jobs[0]).toMatchObject({ applications: 2, newApplications: 1 });
     for (const status of ["received", "withdrawn", "hired"]) {
       expect((await employer.patch(`/applications/${applications[0]!.id}/status`, { status })).status).toBe(400);
+    }
+  });
+});
+
+describe("many applications", () => {
+  it("come 10 on a page, for the employer and for an admin", async () => {
+    const { site, signedIn, addJob, repositories } = await startJobSite();
+    const employer = await signedIn({ role: "employer" });
+    const { job } = await addJob(employer.user);
+    for (let index = 1; index <= 23; index += 1) {
+      const applicant = await site.addUser({ displayName: `Person ${index}` });
+      const application = anApplication(applicant.id, job.id, { createdAt: new Date(site.now().getTime() + index * 1000) });
+      await repositories.applications.create(realScope, application, anEvent(application.id));
+    }
+    const admin = await signedIn({ role: "admin" });
+    await turnOnTwoStep(site, admin.user);
+    for (const [browser, path] of [[employer, "/me/jobs"], [admin, "/admin/jobs"]] as const) {
+      const names: string[] = [];
+      for (const [page, count] of [["", 10], ["?page=2", 10], ["?page=3", 3], ["?page=4", 0]] as const) {
+        const { applications, applicationCount, pageSize } = managedJobSchema.parse((await browser.get(`${path}/${job.id}${page}`)).body);
+        expect([applications.length, applicationCount, pageSize]).toEqual([count, 23, 10]);
+        names.push(...applications.map(({ applicant }) => applicant.name));
+      }
+      expect(names).toEqual(Array.from({ length: 23 }, (_, index) => `Person ${23 - index}`));
+      expect((await browser.get(`${path}/${job.id}?page=0`)).status).toBe(400);
     }
   });
 });

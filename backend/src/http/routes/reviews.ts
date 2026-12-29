@@ -1,4 +1,4 @@
-import { decisionSchema, reviewQuerySchema } from "@compilex/shared";
+import { applicationPageSchema, decisionSchema, reviewQuerySchema } from "@compilex/shared";
 import type { Services } from "../../services/index.ts";
 import { route, sessionOf } from "../route.ts";
 
@@ -28,7 +28,8 @@ export const reviewRoutes = ({ reviews }: Pick<Services, "reviews">) => [
     method: "get",
     path: "/admin/jobs/:id",
     allow: "admin.jobs.read",
-    handle: ({ params, caller }) => reviews.job(sessionOf(caller).user, params["id"] ?? ""),
+    query: applicationPageSchema,
+    handle: ({ params, query, caller }) => reviews.job(sessionOf(caller).user, params["id"] ?? "", query.page),
   }),
   route({
     method: "post",

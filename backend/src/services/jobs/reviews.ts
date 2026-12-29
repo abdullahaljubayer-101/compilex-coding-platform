@@ -9,14 +9,15 @@ import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { isMadeUp } from "./board.ts";
 import { isId } from "./ids.ts";
-import { describeManagedJob, shownStatus } from "./managed.ts";
+import { describeManagedJob, pageOfApplications, shownStatus } from "./managed.ts";
 
 /** What admins see and decide. Drafts are nobody's business but the employer's. */
 export interface ReviewService {
   /** Whoever waits longest comes first. */
   companies(admin: User, query: ReviewQuery): Promise<CompanyReviews>;
   jobs(admin: User, query: ReviewQuery): Promise<JobReviews>;
-  job(admin: User, id: string): Promise<JobReview>;
+  /** With one page of its applications. */
+  job(admin: User, id: string, page: number): Promise<JobReview>;
   /** Also later, when an admin has a second thought. */
   decideCompany(admin: User, id: string, decision: Decision): Promise<void>;
   decideJob(admin: User, id: string, decision: Decision): Promise<void>;
@@ -80,10 +81,10 @@ export function createReviewService(database: Database, clock: Clock): ReviewSer
       };
     },
 
-    async job(admin, id) {
+    async job(admin, id, page) {
       const job = await findJob(admin, id);
       const scope = scopeOf(admin);
-      const [received, owner] = await Promise.all([applications.ofJob(scope, id), users.find(scope, job.company.ownerId)]);
+      const [received, owner] = await Promise.all([applications.ofJob(scope, id, pageOfApplications(page)), users.find(scope, job.company.ownerId)]);
       return {
         ...describeManagedJob(job, received, clock()),
         canDecide: canDecide(admin, job),

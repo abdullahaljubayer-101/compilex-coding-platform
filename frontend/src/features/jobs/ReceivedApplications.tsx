@@ -1,34 +1,46 @@
-import type { ReceivedApplication } from "@compilex/shared";
-import type { ReactNode } from "react";
+import type { ManagedJob, ReceivedApplication } from "@compilex/shared";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Pages } from "@/components/Pages";
 import { Initials, SampleBadge } from "@/components/PersonBadges";
 import { TextLink } from "@/components/TextLink";
 import { Panel } from "@/components/ui/panel";
 import { formatAgo } from "@/lib/dates";
+import { scrollSmoothly } from "@/lib/scroll";
+import { usePage } from "@/lib/use-page";
 import { count } from "@/lib/utils";
 import { CvButton } from "./CvButton";
 import { ApplicationBadge, PlainText } from "./labels";
 
 interface ReceivedApplicationsProps {
-  applications: ReceivedApplication[];
+  job: Pick<ManagedJob, "applications" | "applicationCount" | "pageSize">;
   /** Where the API gives out the link for the CV of an application. */
   cvPath: (id: string) => string;
   /** What stands below an application, for example the buttons to answer. */
   children?: (application: ReceivedApplication) => ReactNode;
 }
 
-export function ReceivedApplications({ applications, cvPath, children }: ReceivedApplicationsProps) {
+/** One page of the applications for a job. The page stands in the address. */
+export function ReceivedApplications({ job: { applications, applicationCount, pageSize }, cvPath, children }: ReceivedApplicationsProps) {
+  const { page, addressOf } = usePage();
+  const section = useRef<HTMLElement>(null);
+  const shownPage = useRef(page);
+  useEffect(() => {
+    // The links are below a long list, and the next page begins above it.
+    if (shownPage.current !== page) scrollSmoothly(section.current);
+    shownPage.current = page;
+  }, [page]);
   return (
-    <section aria-labelledby="applications" className="space-y-4">
+    <section ref={section} aria-labelledby="applications" className="scroll-mt-24 space-y-4">
       <h2 id="applications" className="text-2xl font-semibold">
         Applications
       </h2>
       {applications.length === 0 ? (
-        <Panel className="text-center text-muted-foreground">Nobody has applied yet.</Panel>
+        <Panel className="text-center text-muted-foreground">{applicationCount === 0 ? "Nobody has applied yet." : "There is nothing on this page."}</Panel>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            {count(applications.length, "application")}
-            {applications.length > 1 && ", the newest first"}
+            {count(applicationCount, "application")}
+            {applicationCount > 1 && ", the newest first"}
           </p>
           <ul className="space-y-4">
             {applications.map((application) => (
@@ -41,6 +53,7 @@ export function ReceivedApplications({ applications, cvPath, children }: Receive
           </ul>
         </>
       )}
+      <Pages page={page} count={Math.ceil(applicationCount / pageSize)} addressOf={addressOf} />
     </section>
   );
 }

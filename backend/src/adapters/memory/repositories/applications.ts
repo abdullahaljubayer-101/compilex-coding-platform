@@ -34,13 +34,15 @@ export function createMemoryApplicationRepository(run: RunStep): ApplicationRepo
         return application && scope.reads.includes(application.workspaceId) ? copy(application) : null;
       }),
 
-    ofJob: (scope, jobId) =>
-      run((store) =>
-        sortNewest(received(store, scope, [jobId])).map((application) => {
+    ofJob: (scope, jobId, { limit, offset }) =>
+      run((store) => {
+        const all = sortNewest(received(store, scope, [jobId]));
+        const applications = all.slice(offset, offset + limit).map((application) => {
           const { displayName, username, isPublic, isSample } = store.users.get(application.applicantId)!;
           return { ...copy(application), applicant: { displayName, username, isPublic, isSample } };
-        }),
-      ),
+        });
+        return { applications, total: all.length };
+      }),
 
     count: (scope, jobIds) =>
       run((store) => {
