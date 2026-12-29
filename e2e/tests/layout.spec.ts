@@ -10,6 +10,7 @@ const finished = pages.filter(({ name }) => name !== "home");
 const signedIn = [
   { name: "settings", path: "/settings", heading: "Settings", role: "Admin" },
   { name: "profile", path: "/people/demo-admin", heading: "Demo Admin", role: "Admin" },
+  { name: "numbers", path: "/admin", heading: "Numbers", role: "Admin" },
   { name: "people", path: "/admin/users", heading: "People", role: "Admin" },
   { name: "approvals", path: "/admin/approvals", heading: "Approvals", role: "Admin" },
   { name: "approvals-jobs", path: "/admin/approvals?kind=jobs&status=approved", heading: "Approvals", role: "Admin" },

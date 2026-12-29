@@ -15,6 +15,7 @@ import { createMemoryDraftRepository } from "./repositories/drafts.ts";
 import { createMemoryFollowRepository } from "./repositories/follows.ts";
 import { createMemoryJobRepository } from "./repositories/jobs.ts";
 import { createMemoryLearningRepository } from "./repositories/learning.ts";
+import { createMemoryNumbersRepository } from "./repositories/numbers.ts";
 import { createMemoryOpenRunRepository } from "./repositories/open-runs.ts";
 import { createMemoryRankingRepository } from "./repositories/ranking.ts";
 import { createMemoryRateLimitRepository } from "./repositories/rate-limits.ts";
@@ -84,6 +85,7 @@ function createRepositories(run: RunStep): Repositories {
     chats: createMemoryChatRepository(run),
     aiRests: createMemoryAiRestRepository(run),
     contentEdits: createMemoryContentEditRepository(run),
+    numbers: createMemoryNumbersRepository(run),
     weeklyChallenges: createMemoryWeeklyChallengeRepository(run),
   };
 }

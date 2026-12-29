@@ -7,6 +7,7 @@ import { describeDemoVisits } from "./repositories/demo-visits.contract.ts";
 import { describeJobs } from "./repositories/jobs.contract.ts";
 import { describeLearning } from "./repositories/learning.contract.ts";
 import { describeRanking } from "./repositories/ranking.contract.ts";
+import { describeNumbers } from "./repositories/numbers.contract.ts";
 import { describePractice } from "./repositories/practice.contract.ts";
 import { describeRuns } from "./repositories/runs.contract.ts";
 import { describeSessions } from "./repositories/sessions.contract.ts";
@@ -74,6 +75,7 @@ export function describeDatabase(name: string, open: () => Promise<Database>) {
     describeJobs(() => database);
     describeAssistant(() => database);
     describeContentEdits(() => database);
+    describeNumbers(() => database);
 
     describe("rate limits", () => {
       const window = { bucket: "sign-in:a", windowStart: noon, expiresAt: later };

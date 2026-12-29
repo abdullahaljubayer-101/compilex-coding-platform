@@ -61,6 +61,7 @@ export const permissions = {
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],
   "admin.users.change": ["admin", "demo_admin"],
+  "admin.numbers.read": ["admin", "demo_admin"],
   "admin.audit.read": ["admin", "demo_admin"],
   "admin.content.read": ["admin", "demo_admin"],
   "admin.content.change": ["admin", "demo_admin"],

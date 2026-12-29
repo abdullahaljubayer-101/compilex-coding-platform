@@ -52,3 +52,66 @@ export const auditLogSchema = z.object({
   pageSize: z.number().int(),
 });
 export type AuditLog = z.infer<typeof auditLogSchema>;
+
+/** People, answers and jobs of one world. */
+const worldNumbersSchema = z.object({
+  people: z.object({
+    learners: z.number().int(),
+    employers: z.number().int(),
+    admins: z.number().int(),
+    /** They are counted in their role too. */
+    suspended: z.number().int(),
+    /** In the last seven days. */
+    joinedLately: z.number().int(),
+  }),
+  answers: z.object({
+    total: z.number().int(),
+    accepted: z.number().int(),
+    /** The last 14 days in Dhaka, the oldest first. Days without an answer are there too. */
+    days: z.array(z.object({ day: z.iso.date(), total: z.number().int(), accepted: z.number().int() })),
+  }),
+  lessonsPassed: z.number().int(),
+  jobs: z.object({
+    open: z.number().int(),
+    waiting: z.number().int(),
+    companiesWaiting: z.number().int(),
+    applications: z.number().int(),
+  }),
+});
+export type WorldNumbers = z.infer<typeof worldNumbersSchema>;
+
+const usedSchema = z.object({ used: z.number(), max: z.number() });
+export type Used = z.infer<typeof usedSchema>;
+
+/** What the site uses of its free limits. Real accounts and the demo have parts of their own. */
+const freeLimitsSchema = z.object({
+  parts: z.array(
+    z.object({
+      part: z.enum(["live", "demo"]),
+      runsToday: usedSchema,
+      /** In the last 30 days. */
+      runs: usedSchema,
+      computingSeconds: usedSchema,
+      questionsToday: usedSchema,
+    }),
+  ),
+  openVisits: usedSchema,
+  /** The free AI models that have a key, in the order in which they are asked. */
+  models: z.array(
+    z.object({
+      name: z.string(),
+      /** Null when it can be asked right now. */
+      rest: z.object({ until: z.iso.datetime(), reason: z.enum(["used_up", "slow", "down", "misconfigured", "refused"]), detail: z.string() }).nullable(),
+    }),
+  ),
+});
+export type FreeLimits = z.infer<typeof freeLimitsSchema>;
+
+export const numbersSchema = z.object({
+  /** Null for a demo admin, who never learns anything about real people. */
+  real: worldNumbersSchema.nullable(),
+  /** For a demo admin with the own visit. */
+  sample: worldNumbersSchema,
+  limits: freeLimitsSchema.nullable(),
+});
+export type Numbers = z.infer<typeof numbersSchema>;

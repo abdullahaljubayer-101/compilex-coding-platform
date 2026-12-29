@@ -50,6 +50,7 @@ Phase 9, the assistant and the admin pages. All choices up to 111 in `DECISIONS.
 - **Approvals:** admins read companies and jobs before others see them, and every decision and every opened CV is written down
 - **Managing people:** admins change roles and suspend, which works at once in open sessions too. One admin is always left, and every change is written down
 - **Managing content:** admins change the texts of problems, courses, lessons and tutorials on the site, and hide problems and tutorials. The files keep the original, and a demo admin changes only the own copy
+- **Numbers:** people, answers of the last 14 days, lessons and jobs, real and made-up ones apart, and what is left of every free limit
 - **Audit log:** what admins have changed and which CVs they have opened, with names, real and made-up entries apart
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 

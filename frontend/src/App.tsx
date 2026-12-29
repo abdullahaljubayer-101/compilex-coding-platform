@@ -37,6 +37,7 @@ const ManagedJobPage = lazy(() => import("@/features/employer/ManagedJobPage"));
 const NewJobPage = lazy(() => import("@/features/employer/JobFormPages").then(({ NewJobPage }) => ({ default: NewJobPage })));
 const EditJobPage = lazy(() => import("@/features/employer/JobFormPages").then(({ EditJobPage }) => ({ default: EditJobPage })));
 const ApprovalsPage = lazy(() => import("@/features/approvals/ApprovalsPage"));
+const NumbersPage = lazy(() => import("@/features/admin/NumbersPage"));
 const AuditPage = lazy(() => import("@/features/admin/AuditPage"));
 const ContentPage = lazy(() => import("@/features/content/ContentPage"));
 const EditContentPage = lazy(() => import("@/features/content/EditContentPage"));
@@ -86,6 +87,7 @@ const App = () => (
         <Route path="/welcome" element={<WelcomePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/people/:username" element={<ProfilePage />} />
+        <Route path="/admin" element={<LazyPage title="Numbers"><NumbersPage /></LazyPage>} />
         <Route path="/admin/users" element={<AdminUsersPage />} />
         <Route path="/admin/audit" element={<LazyPage title="Audit log"><AuditPage /></LazyPage>} />
         <Route path="/admin/content" element={<LazyPage title="Content"><ContentPage /></LazyPage>} />

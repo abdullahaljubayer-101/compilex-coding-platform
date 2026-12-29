@@ -16,6 +16,7 @@ import { createSignInService, type SignInService } from "./account/sign-in.ts";
 import { createSignUpService, type SignUpService } from "./account/sign-up.ts";
 import { createTwoStepService, type TwoStepService } from "./account/two-step.ts";
 import { createAuditLogService, type AuditLogService } from "./admin/audit-log.ts";
+import { createNumbersService, type NumbersService } from "./admin/numbers.ts";
 import { createAllowance } from "./assistant/allowance.ts";
 import { createAssistantService, type AssistantService } from "./assistant/assistant.ts";
 import { createSwitchboard } from "./assistant/switchboard.ts";
@@ -102,6 +103,7 @@ export interface Services {
   reviews: ReviewService;
   contentAdmin: ContentAdminService;
   auditLog: AuditLogService;
+  numbers: NumbersService;
   userAdmin: UserAdminService;
   assistant: AssistantService;
   nightly: NightlyJob;
@@ -179,6 +181,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     reviews: createReviewService(database, clock),
     contentAdmin,
     auditLog: createAuditLogService(repositories, contentAdmin),
+    numbers: createNumbersService({ repositories, aiProviders: adapters.aiProviders, clock }),
     userAdmin: createUserAdminService({ database, clock, addPractice }),
     assistant: createAssistantService({
       ...{ database, limiter, content, clock },

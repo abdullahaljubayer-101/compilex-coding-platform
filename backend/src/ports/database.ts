@@ -14,6 +14,7 @@ import type { DraftRepository } from "./draft-repository.ts";
 import type { FollowRepository } from "./follow-repository.ts";
 import type { JobRepository } from "./job-repository.ts";
 import type { LearningRepository } from "./learning-repository.ts";
+import type { NumbersRepository } from "./numbers-repository.ts";
 import type { OpenRunRepository } from "./open-run-repository.ts";
 import type { RankingRepository } from "./ranking-repository.ts";
 import type { RateLimitRepository } from "./rate-limit-repository.ts";
@@ -56,6 +57,7 @@ export interface Repositories {
   chats: ChatRepository;
   aiRests: AiRestRepository;
   contentEdits: ContentEditRepository;
+  numbers: NumbersRepository;
   weeklyChallenges: WeeklyChallengeRepository;
 }
 

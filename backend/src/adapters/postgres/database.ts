@@ -16,6 +16,7 @@ import { createDraftRepository } from "./repositories/drafts.ts";
 import { createFollowRepository } from "./repositories/follows.ts";
 import { createJobRepository } from "./repositories/jobs.ts";
 import { createLearningRepository } from "./repositories/learning.ts";
+import { createNumbersRepository } from "./repositories/numbers.ts";
 import { createOpenRunRepository } from "./repositories/open-runs.ts";
 import { createRankingRepository } from "./repositories/ranking.ts";
 import { createRateLimitRepository } from "./repositories/rate-limits.ts";
@@ -70,6 +71,7 @@ function createRepositories(db: Kysely<Tables>): Repositories {
     chats: createChatRepository(db),
     aiRests: createAiRestRepository(db),
     contentEdits: createContentEditRepository(db),
+    numbers: createNumbersRepository(db),
     weeklyChallenges: createWeeklyChallengeRepository(db),
   };
 }

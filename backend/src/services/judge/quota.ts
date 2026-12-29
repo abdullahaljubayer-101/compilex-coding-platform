@@ -46,6 +46,8 @@ export type JobEnd =
 const longestJobMs = 90_000;
 
 const payers: Payer[] = ["each", "address", "everyone"];
+/** The counter of all runs of real accounts, or of the demo. */
+export const everyonesRuns = (pool: Pool) => `runs:${pool}:everyone`;
 
 export function createQuota(database: Database, secrets: Secrets, clock: Clock): Quota {
   function bucketsOf({ user, ip }: Runner): { pool: Pool; buckets: Record<Payer, string> } {
@@ -57,7 +59,7 @@ export function createQuota(database: Database, secrets: Secrets, clock: Clock):
       buckets: {
         each: `runs:${pool}:each:${secrets.hash("run-person", who)}`,
         address: `runs:${pool}:address:${secrets.hash("run-address", ip)}`,
-        everyone: `runs:${pool}:everyone`,
+        everyone: everyonesRuns(pool),
       },
     };
   }

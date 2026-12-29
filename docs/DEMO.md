@@ -111,5 +111,5 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Find people, filter by role | admin | `/admin/users` | 3 | yes |
 | Change a role, suspend somebody | admin | `/admin/users` | 9 | yes |
 | Read the audit log | admin | `/admin/audit` | 9 | yes |
-| Numbers | admin | `/admin` | 9 | |
+| See the numbers of the site | admin | `/admin` | 9 | yes |
 | About, contact, privacy, terms, 404 | all | footer | 10 | |

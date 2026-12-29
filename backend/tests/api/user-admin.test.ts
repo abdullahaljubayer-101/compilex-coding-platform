@@ -96,7 +96,10 @@ describe("nobody is locked out by mistake", () => {
       one.patch(`/admin/users/${two.user.id}`, { role: "learner" }),
       two.patch(`/admin/users/${one.user.id}`, { status: "suspended" }),
     ]);
-    expect(answers.map(({ status }) => status).toSorted()).toEqual([204, 403]);
+    // The slower one is no admin any more, or is signed out already.
+    const [faster, slower] = answers.map(({ status }) => status).toSorted();
+    expect(faster).toBe(204);
+    expect([401, 403]).toContain(slower);
     expect(await repositories.users.lockAdmins("live")).toHaveLength(1);
   });
 });
