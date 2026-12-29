@@ -210,6 +210,21 @@ Everything here passes with the same login server on a computer (version 2.200.0
 2. Read `/privacy` and `/terms` once from start to end. They say what the code does, in plain words, and no lawyer has read them. Whether they are enough for you depends on where you and your visitors live.
 3. Whoever changes later what the site stores, or adds a company, changes these pages and their date too.
 
+## When somebody wants the login deleted too
+
+"Delete my account" removes everything in CompileX and keeps the login, because other apps use the same list of logins. The privacy page tells people to write to the owner when the login should go too. The site has no button for it. This is done by hand in Supabase, and it cannot be taken back.
+
+Check first:
+
+1. **Is it really this person?** The mail must come from the address of the login. A sender can be faked, so write a new mail to that address, ask for a short yes, and wait for the answer.
+2. **Is the CompileX account gone?** Ask the person to use "Delete my account" in the settings first. Without that, the profile, the code and the CVs stay in the schema `compilex`, and nobody can sign in to delete them.
+3. **What does the other app keep?** The login ends for every app of this Supabase project. Look in each app whether this person has data there, and say in your mail what will be lost. Tables that point to `auth.users` with `on delete cascade` lose their rows, and one that points to it without that stops the deletion with an error.
+4. **Does the login own files?** Supabase refuses to delete a user who owns objects in Storage. CompileX uploads with its secret key, so its files have no owner there. Files of another app must be deleted first, in Storage and not with SQL.
+
+Then open **Authentication, Users** in Supabase, search for the address, compare it once more, open the user and delete it. A person who is signed in to another app at that moment can stay in until the short-lived token there ends. Write a last mail that it is done.
+
+Not tried in the live project yet. The steps follow the page [User Management](https://supabase.com/docs/guides/auth/managing-user-data) of Supabase, read on 29 December 2026.
+
 ## To test on the live site
 
 The owner of the site does these checks after the last phase, when the site is online. The same goes for `seed` on the real Supabase project.

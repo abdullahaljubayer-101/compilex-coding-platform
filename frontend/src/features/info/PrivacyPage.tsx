@@ -92,14 +92,17 @@ export default function PrivacyPage() {
               <>
                 Only when you ask the assistant. One of {aiCompanies} gets your question, the chat before it and, next to a problem, the text of the
                 problem. Your own name, email addresses and phone numbers are taken out first. Google can use the text to improve its products, and people
-                there may read it. Google is asked last, and only for visitors from countries where its free plan may be used. For that, the site looks at the
+                there may read it. Vercel and OpenRouter pass it on to the company that runs the AI model. Google is asked last, and only for visitors from countries where its free plan may be used. For that, the site looks at the
                 country of your connection and does not store it. The <TextLink to="/assistant">assistant</TextLink> shows a notice with all details before
                 the first question.
               </>,
             ],
           ]}
         />
-        <p>These companies have rules of their own about what they keep. Nobody else gets your data.</p>
+        <p>
+          These companies have rules of their own about what they keep, and some of them use other companies for their work, like the ones that run the AI
+          models. I give your data to nobody else.
+        </p>
       </Section>
 
       <Section title="Cookies and the memory of your browser">
@@ -127,7 +130,8 @@ export default function PrivacyPage() {
         <List>
           <li>
             <strong>Your login</strong>, which is your email address and your password. Some of my other demo apps use the same list of logins. If you sign in here
-            again, you start with an empty account.
+            again, you start with an empty account. If you want your login deleted too, write to me at <OwnerEmail />. That ends the login for my other
+            demo apps that use the same list too.
           </li>
           <li>
             <strong>Entries in the log of the admins</strong>, but without your name.
