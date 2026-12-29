@@ -8,6 +8,6 @@ export function suggestUsername(displayName: string): string {
     .replaceAll(/\p{M}/gu, "")
     .replaceAll(/[^a-z0-9]+/g, "-")
     .slice(0, 20)
-    .replaceAll(/^-+|-+$/g, "");
+    .replaceAll(/^-|-$/g, "");
   return `${words || "coder"}-${randomInt(1000, 10_000)}`;
 }

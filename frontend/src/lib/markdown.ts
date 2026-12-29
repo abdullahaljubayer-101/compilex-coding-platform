@@ -6,8 +6,18 @@ export type Block =
 
 export type Part = { kind: "text" | "strong" | "code"; text: string };
 
-const fenceStart = /^( *)(`{3,}|~{3,})\s*([\w+#-]*)[^`]*$/;
-const bullet = /^\s*(?:[-*+]|(\d{1,3})[.)])\s+(.*)$/;
+// A long line without an end must not make these patterns slow, so no two parts of them can take the same signs.
+const fenceStart = /^( *)(`{3,}|~{3,}(?!~))([^`]*)$/;
+const heading = /^ {0,3}#{1,6}\s+(\S.*)$/s;
+const bullet = /^\s*(?:[-*+]|(\d{1,3})[.)])\s+(\S.*|)$/s;
+
+/** "# Title ##" is another way to write "# Title". But "# C#" is a title with a sharp sign. */
+function withoutClosing(title: string): string {
+  const text = title.trimEnd();
+  let end = text.length;
+  while (text[end - 1] === "#") end -= 1;
+  return /\s/.test(text[end - 1] ?? "") ? text.slice(0, end).trimEnd() : text;
+}
 
 /**
  * Reads the simple Markdown of the assistant. The result is only data and never HTML, so whatever an AI writes can
@@ -24,7 +34,8 @@ export function readMarkdown(source: string): Block[] {
 
     const fence = fenceStart.exec(line);
     if (fence) {
-      const [, indent = "", ticks = "", language = ""] = fence;
+      const [, indent = "", ticks = "", rest = ""] = fence;
+      const language = /^\s*([\w+#-]*)/.exec(rest)?.[1] ?? "";
       const isEnd = (line: string) => line.trim().length >= ticks.length && line.trim() === ticks[0]!.repeat(line.trim().length);
       const end = lines.findIndex((line, other) => other > index && isEnd(line));
       // An answer that was cut has no end. Then the rest is code.
@@ -42,10 +53,10 @@ export function readMarkdown(source: string): Block[] {
       continue;
     }
 
-    const heading = /^ {0,3}#{1,6}\s+(.+?)\s*#*$/.exec(line);
+    const title = heading.exec(line);
     const item = bullet.exec(line);
-    if (heading) {
-      blocks.push({ kind: "heading", text: heading[1]!.replaceAll("**", "") });
+    if (title) {
+      blocks.push({ kind: "heading", text: withoutClosing(title[1]!).replaceAll("**", "") });
       isNewParagraph = true;
     } else if (item) {
       const [, number, text = ""] = item;

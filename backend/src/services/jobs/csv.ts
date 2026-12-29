@@ -1,5 +1,5 @@
 /** What a spreadsheet program could take for the start of a formula, also in the wide signs of East Asian keyboards. */
-const formula = /(^|[;\t])(\s*)([=+\-@\uFF1D\uFF0B\uFF0D\uFF20])/g;
+const formula = /(^|[;\t])([^\S\t]*)([=+\-@\uFF1D\uFF0B\uFF0D\uFF20])/g;
 
 /**
  * A table as CSV that is safe to open in a spreadsheet program. People write the texts themselves, and a cell that

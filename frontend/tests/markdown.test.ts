@@ -37,6 +37,11 @@ describe("the text of the assistant", () => {
     expect(readLine(attack)).toEqual([{ kind: "text", text: attack }]);
   });
 
+  it("keeps the sharp sign of a name in a heading", () => {
+    const titles = ["# Lists in C#", "## Lists in C# ##", "# Lists #"].map((line) => readMarkdown(line)[0]);
+    expect(titles).toEqual(["Lists in C#", "Lists in C#", "Lists"].map((text) => ({ kind: "heading", text })));
+  });
+
   it("finds code and important words in a line", () => {
     expect(readLine("Use `sum(x)` for **all of it**, not ``a ` b``.")).toEqual([
       { kind: "text", text: "Use " },
@@ -52,8 +57,10 @@ describe("the text of the assistant", () => {
   });
 
   it("is read fast, also when somebody makes it hard on purpose", () => {
+    const long = " ".repeat(7_900);
+    const hard = [`# x${long}\\`, `# ${long}\u2028x`, `# x${"#".repeat(7_900)}x`, `\`\`\`${long}\``, `~~~${long}\``, `${"~".repeat(7_900)}\``, `*${long}\u2028`];
     const startedAt = performance.now();
-    for (const text of ["`".repeat(8_000), "**a".repeat(2_600), "` ".repeat(4_000), "#".repeat(8_000), "1. ".repeat(2_600)]) {
+    for (const text of ["`".repeat(8_000), "**a".repeat(2_600), "` ".repeat(4_000), "#".repeat(8_000), "1. ".repeat(2_600), ...hard]) {
       for (const block of readMarkdown(text)) if ("text" in block) readLine(block.text);
     }
     expect(performance.now() - startedAt).toBeLessThan(1_000);
