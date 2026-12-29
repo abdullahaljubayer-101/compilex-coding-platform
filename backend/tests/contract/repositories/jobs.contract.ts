@@ -439,7 +439,7 @@ export function describeJobs(database: () => Database) {
         for (const entry of [ownPractice, waiting]) await companies.create(practice, entry);
         const practiceJob = await post(practice, ownPractice.id);
         await apply(practice, maya.id, practiceJob.id);
-        await audit.add(practice, { id: randomUUID(), actorId: owner.id, action: "job.approved", targetId: practiceJob.id, createdAt: day(2) });
+        await audit.add(practice, { id: randomUUID(), actorId: owner.id, action: "job.approved", targetId: practiceJob.id, detail: null, createdAt: day(2) });
 
         expect(await users.remove(realScope, owner.id)).toBe(true);
         expect(await companies.find(realScope, company.id)).toBeNull();
@@ -463,7 +463,7 @@ export function describeJobs(database: () => Database) {
           await companies.create(scope, aCompany(karen.id, { status: "pending" }));
           await apply(scope, maya.id, (await post(scope, company.id)).id);
           await cvFiles.create(scope, aFile(owner.id));
-          await audit.add(scope, { id: randomUUID(), actorId: owner.id, action: "company.approved", targetId: company.id, createdAt: time });
+          await audit.add(scope, { id: randomUUID(), actorId: owner.id, action: "company.approved", targetId: company.id, detail: null, createdAt: time });
         }
         await database().transaction((repositories) => repositories.demoVisits.removeOld({ startedBefore: day(5), quietSince: day(5) }));
 
@@ -485,7 +485,8 @@ export function describeJobs(database: () => Database) {
       const { audit, users } = repositories;
       const admin = await person(realScope, "admin-one", { role: "admin" });
       const entries = [2, 3].map((on) => ({
-        ...{ id: randomUUID(), actorId: admin.id, action: "cv.opened" as const, targetId: randomUUID(), createdAt: day(on) },
+        ...{ id: randomUUID(), actorId: admin.id, action: "cv.opened" as const, targetId: randomUUID() },
+        ...{ detail: on === 2 ? null : "learner to employer", createdAt: day(on) },
       }));
       for (const entry of entries) await audit.add(realScope, entry);
       expect(await audit.list(realScope, 10)).toEqual(entries.toReversed());

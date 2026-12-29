@@ -141,12 +141,13 @@ All need **A**, and real admins need two-step sign-in on.
 
 | Route | What |
 |---|---|
-| `GET /admin/users` | everyone in the scope, with email addresses |
+| `GET /admin/users` | everyone in the scope, with email addresses, `?search=&role=&status=&page=`. `fixedBecause` says why somebody cannot be changed |
+| `PATCH /admin/users/:id` | `role` or `status`, one at a time. Works at once, also in open sessions, and a suspension ends all of them. Nobody changes the own account, so one admin is always left. Not for the sample world and not for the three accounts of a demo visit. Every change is in the audit log |
 | `GET /admin/companies`, `GET /admin/jobs` | `?status=pending&page=`, 10 on a page, whoever waits longest comes first. Drafts are not shown |
 | `GET /admin/jobs/:id?page=` | the whole job with its applications, 10 on a page |
 | `POST /admin/companies/:id/decision`, `POST /admin/jobs/:id/decision` | yes, or no with a reason. Only for the text that was read: with an older `seen`, nothing happens. A job needs an approved company. Every decision is in the audit log. Nobody decides about the sample world |
 
-Planned: `GET /admin/numbers`, `PATCH /admin/users/:id` (role or status), `GET`, `POST`, `PATCH /admin/problems`, `POST /admin/problems/:id/check` (runs the correct solution), `GET`, `POST`, `PATCH /admin/courses`, `/admin/lessons`, `/admin/tutorials`, `GET /admin/audit`.
+Planned: `GET /admin/numbers`, `GET`, `POST`, `PATCH /admin/problems`, `POST /admin/problems/:id/check` (runs the correct solution), `GET`, `POST`, `PATCH /admin/courses`, `/admin/lessons`, `/admin/tutorials`, `GET /admin/audit`.
 
 ## Permission table
 
@@ -171,10 +172,10 @@ Yes = allowed. Own = only their own rows. Copy = works fully, but only inside th
 | Approve companies and jobs | No | No | No | Yes, and the starter copy | No | No | Copy |
 | Manage problems, lessons, tutorials | No | No | No | Yes | No | No | Copy |
 | See users | No | No | No | Real and sample | No | No | Sample only |
-| Suspend, change role | No | No | No | Real, not themselves, and the starter copy | No | No | Copy |
+| Suspend, change role | No | No | No | Real, not themselves, and the eight people of the own copy | No | No | The eight people of the copy |
 | See platform numbers and the audit log | No | No | No | Yes, real and sample numbers apart | No | No | Sample and copy only |
 | Change password, email codes, two-step | No | Own | Own | Own | No, explained | No, explained | No, explained |
-| Delete the account | No | Own | Own | Own | No, "Leave demo" instead | Same | Same |
+| Delete the account | No | Own | Own | Own, but not the only admin | No, "Leave demo" instead | Same | Same |
 
 Public names and XP are the only things that real people see of each other. Emails, phones, CVs and messages of real people are open only to themselves, to the employer they applied to (the CV and the note) and to a real admin.
 

@@ -105,6 +105,23 @@ describe("deleting the account", () => {
     expect(after.createdAt.getTime()).toBeGreaterThan(before.createdAt.getTime());
   });
 
+  it("is not possible for the only admin, because then nobody could open the admin area", async () => {
+    const { site, signIn, stateOf, owner } = await start();
+    await signIn("omar@example.com");
+    const { users } = site.database.repositories;
+    const makeAdmin = async (address: string) => {
+      const { subject } = (await site.auth.checkPassword(address, password))!;
+      await users.update({ reads: ["live"], writes: "live" }, (await users.findBySubject(subject))!.id, { role: "admin" });
+    };
+    await makeAdmin(email);
+    const { status, body } = await owner.post("/me/delete", { password });
+    expect([status, body.error.message]).toEqual([400, "You are the only admin. Please make somebody else an admin first."]);
+    expect(await stateOf(owner)).toBe("signed_in");
+
+    await makeAdmin("omar@example.com");
+    expect((await owner.post("/me/delete", { password })).status).toBe(204);
+  });
+
   it("also asks for a code when two-step sign-in is on", async () => {
     const { site, stateOf, owner } = await start();
     const { secret } = (await owner.post("/me/two-factor/start", { password })).body;

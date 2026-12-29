@@ -48,15 +48,13 @@ Phase 9, the assistant and the admin pages. All choices up to 111 in `DECISIONS.
 - **Applications:** with a note and an own PDF or the ready sample CV, every step with its time, and taking it back. Sample jobs answer by themselves
 - **CVs:** in a private bucket, checked by their content, open only for the owner, that employer and an admin, with a link that ends after a minute. Files of deleted CVs, accounts and demo visits leave the storage, also when it did not answer the first time
 - **Approvals:** admins read companies and jobs before others see them, and every decision and every opened CV is written down
+- **Managing people:** admins change roles and suspend, which works at once in open sessions too. One admin is always left, and every change is written down
 - **Pages:** header with a phone menu and an account menu, footer without dead links
 
 ## Not done
 
 - The home page is still the old one
 - The audit log is written, but its page comes with the other admin pages
-- The list of applications of one job has no pages. All of them are shown at once
-- `AiProvider` has no interface yet
-- The list of people only shows them. Changing a role or suspending someone comes with the other admin pages
 - Nothing ran against the live Supabase project, Gmail or a deployment on Vercel yet. `HANDOVER.md` lists what to test there
 
 ## Known problems of the old pages

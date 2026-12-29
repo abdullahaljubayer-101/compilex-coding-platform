@@ -13,6 +13,21 @@ export interface SamplePerson {
   onlyDone?: { problems: number; quizzes: number };
 }
 
+/**
+ * People whom an admin can manage without touching anybody else: every demo visit and every real admin has copies of
+ * their own. They are only in the list of people, because they have never done anything here.
+ */
+export const peopleToManage: Pick<SamplePerson, "name" | "role" | "bio" | "joinedDaysAgo">[] = [
+  { name: "Tariq Aziz", joinedDaysAgo: 88, bio: "Made up for you to manage. Learns in the train to work." },
+  { name: "Emma Larsen", joinedDaysAgo: 71, bio: "Made up for you to manage. Collects keyboards." },
+  { name: "Jannatul Ferdous", joinedDaysAgo: 60, bio: "Made up for you to manage. Wants to build games." },
+  { name: "Hugo Silva", joinedDaysAgo: 47, bio: "Made up for you to manage. Reads every error message twice." },
+  { name: "Sabbir Rahman", joinedDaysAgo: 33, bio: "Made up for you to manage. Turned from biology to data." },
+  { name: "Yuna Park", joinedDaysAgo: 21, bio: "Made up for you to manage. Draws every algorithm first." },
+  { name: "Clara Bennett", role: "employer", joinedDaysAgo: 40, bio: "Made up for you to manage. Looks for people for a made-up bakery app." },
+  { name: "Milon Sarker", role: "admin", joinedDaysAgo: 90, bio: "Made up for you to manage. An admin who can become a learner again." },
+];
+
 /** Everyone here is made up. The site marks them with "Sample". */
 export const samplePeople: SamplePerson[] = [
   { name: "Tahmid Rahman", joinedDaysAgo: 412, bio: "Final-year student who likes graph problems and strong tea." },

@@ -72,7 +72,7 @@ A cron entry calls `/api/cron/nightly` once a day with `CRON_SECRET`. On the fre
 |---|---|
 | Learner | 0 XP and no invented history. Every page has a first step: an easy problem, a first lesson, sample people to follow, sample jobs to apply to with the sample CV |
 | Employer | a private copy to practice with: one sample company, three jobs, eight applications to answer. Nothing in it waits for an admin |
-| Admin | all sample and real rows, and a private copy with two companies and three jobs to approve |
+| Admin | all sample and real rows, and a private copy with two companies and three jobs to approve and eight people to manage |
 
 ## Checklist
 
@@ -109,5 +109,6 @@ Filled in as each phase adds its features. "Page" is where a demo visitor can us
 | Assistant: chat, explain, review, convert, problem hints | all | `/assistant`, problem page, "explain this error" on `/compiler` | 9 | yes |
 | Manage problems, lessons, tutorials | admin | `/admin/content` | 9 | |
 | Find people, filter by role | admin | `/admin/users` | 3 | yes |
-| Manage users, numbers, audit log | admin | `/admin` | 9 | |
+| Change a role, suspend somebody | admin | `/admin/users` | 9 | yes |
+| Numbers, audit log | admin | `/admin` | 9 | |
 | About, contact, privacy, terms, 404 | all | footer | 10 | |

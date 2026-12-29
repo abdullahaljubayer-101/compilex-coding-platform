@@ -171,7 +171,8 @@ Sources: [generateLink](https://supabase.com/docs/reference/javascript/auth-admi
 - CSRF: `SameSite=Lax`, plus an `Origin` check, plus a custom header that a plain form cannot send.
 - With two-step on, a session is `pending` until the second step. A pending session opens only the second-step route.
 - Real admins cannot open the admin area until two-step is on.
-- The first admin is made by a script that the person who deploys runs.
+- The first admin is made by a script that the person who deploys runs. Admins make others on the site.
+- Nobody changes the own role or status, and two admins who change each other wait in line (`lockAdmins`). So one admin is always left.
 
 ## Emails
 

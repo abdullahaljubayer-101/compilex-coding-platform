@@ -65,7 +65,7 @@ describe("migrations", () => {
   it("remembers what an admin turned down before, also when the employer has changed it since then", async () => {
     await createMigrator(db).migrateTo("0009-jobs");
     const owner = aUser({ role: "employer" });
-    const { users, audit, companies } = createPostgresDatabase(db).repositories;
+    const { users, companies } = createPostgresDatabase(db).repositories;
     await users.create(realScope, owner);
     const stories = { never: [], approved: ["company.rejected", "company.approved"], rejected: ["company.approved", "company.rejected"] } as const;
     const ids: Record<string, string> = {};
@@ -75,7 +75,8 @@ describe("migrations", () => {
       await sql`insert into compilex.companies (id, workspace_id, owner_id, name, about, status, is_sample, created_at, updated_at)
         values (${id}, 'live', ${owner.id}, ${name}, '', ${status}, false, ${createdAt}, ${createdAt})`.execute(db);
       for (const [index, action] of decisions.entries()) {
-        await audit.add(realScope, { id: randomUUID(), actorId: null, action, targetId: id, createdAt: new Date(Date.UTC(2027, 0, 5 + index)) });
+        await sql`insert into compilex.audit_log (id, workspace_id, actor_id, action, target_id, created_at)
+          values (${randomUUID()}, 'live', null, ${action}, ${id}, ${new Date(Date.UTC(2027, 0, 5 + index))})`.execute(db);
       }
     }
     await migrateToLatest(db);

@@ -66,7 +66,7 @@ describe.skipIf(!testServerUrl || !authServerUrl)("an account, with one connecti
 
     const demo = site.openBrowser();
     expect((await demo.post("/demo/enter", { role: "admin" })).status).toBe(204);
-    expect((await demo.get("/admin/users")).body.total).toBe(43);
+    expect((await demo.get("/admin/users")).body.total).toBe(51);
     expect((await demo.get("/admin/users?search=nadia")).body.total).toBe(0);
     expect((await demo.get("/admin/users?search=nadia%00")).status).toBe(400);
 

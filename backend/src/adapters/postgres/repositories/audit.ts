@@ -5,10 +5,10 @@ import type { Tables } from "../schema.ts";
 
 export function createAuditRepository(db: Kysely<Tables>): AuditRepository {
   return {
-    async add(scope, { id, actorId, action, targetId, createdAt }) {
+    async add(scope, { id, actorId, action, targetId, detail, createdAt }) {
       await db
         .insertInto("audit_log")
-        .values({ id, workspace_id: workspaceToWrite(scope), actor_id: actorId, action, target_id: targetId, created_at: createdAt })
+        .values({ id, workspace_id: workspaceToWrite(scope), actor_id: actorId, action, target_id: targetId, detail, created_at: createdAt })
         .execute();
     },
 
@@ -21,7 +21,7 @@ export function createAuditRepository(db: Kysely<Tables>): AuditRepository {
         .orderBy("id")
         .limit(limit)
         .execute();
-      return rows.map(({ id, actor_id, action, target_id, created_at }) => ({ id, actorId: actor_id, action, targetId: target_id, createdAt: created_at }));
+      return rows.map(({ id, actor_id, action, target_id, detail, created_at }) => ({ id, actorId: actor_id, action, targetId: target_id, detail, createdAt: created_at }));
     },
   };
 }

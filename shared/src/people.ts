@@ -87,9 +87,13 @@ export const publicProfileSchema = z.object({
 });
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 
+export const userStatusSchema = z.enum(["active", "suspended"]);
+export type UserStatus = z.infer<typeof userStatusSchema>;
+
 export const userListQuerySchema = z.object({
   search: storableTextSchema.trim().max(100).default(""),
   role: roleSchema.optional(),
+  status: userStatusSchema.optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });
 export type UserListQuery = z.infer<typeof userListQuerySchema>;
@@ -97,12 +101,16 @@ export type UserListQuery = z.infer<typeof userListQuerySchema>;
 export const userListSchema = z.object({
   users: z.array(
     z.object({
+      id: z.string(),
       username: z.string(),
       displayName: z.string(),
       email: z.string(),
       role: roleSchema,
-      status: z.enum(["active", "suspended"]),
+      status: userStatusSchema,
       isSample: z.boolean(),
+      isYou: z.boolean(),
+      /** Null when the reader can change this person. */
+      fixedBecause: z.enum(["you", "sample", "demo_account"]).nullable(),
       joinedAt: z.iso.datetime(),
     }),
   ),
@@ -110,3 +118,7 @@ export const userListSchema = z.object({
   pageSize: z.number(),
 });
 export type UserList = z.infer<typeof userListSchema>;
+
+/** One change at a time, so the question before it can say exactly what happens. */
+export const userChangeSchema = z.union([z.strictObject({ role: roleSchema }), z.strictObject({ status: userStatusSchema })]);
+export type UserChange = z.infer<typeof userChangeSchema>;

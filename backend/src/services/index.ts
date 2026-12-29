@@ -36,6 +36,7 @@ import { createLearningService, type LearningService } from "./learning/learning
 import { createQuizService, type QuizService } from "./learning/quizzes.ts";
 import { createFollowService, type FollowService } from "./people/follows.ts";
 import { createPeopleService, type PeopleService } from "./people/people.ts";
+import { createUserAdminService, type UserAdminService } from "./people/user-admin.ts";
 import { createCatalog } from "./practice/catalog.ts";
 import { createDemoHistory } from "./practice/demo-history.ts";
 import { createOwnWorkService, type OwnWorkService } from "./practice/own-work.ts";
@@ -96,6 +97,7 @@ export interface Services {
   cvs: CvService;
   applications: ApplicationService;
   reviews: ReviewService;
+  userAdmin: UserAdminService;
   assistant: AssistantService;
   nightly: NightlyJob;
 }
@@ -168,6 +170,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     cvs,
     applications: createApplicationService({ database, limiter, clock }),
     reviews: createReviewService(database, clock),
+    userAdmin: createUserAdminService({ database, clock, addPractice }),
     assistant: createAssistantService({
       ...{ database, limiter, catalog, clock },
       switchboard: createSwitchboard(adapters.aiProviders, repositories.aiRests, clock),

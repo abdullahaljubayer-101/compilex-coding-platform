@@ -10,6 +10,7 @@ import * as learning from "./0008-learning.ts";
 import * as jobs from "./0009-jobs.ts";
 import * as turnedDown from "./0010-turned-down.ts";
 import * as assistant from "./0011-assistant.ts";
+import * as auditDetails from "./0012-audit-details.ts";
 
 /** Runs in this order. Add new ones at the end and never change one that has run on the live database. */
 export const migrations: Record<string, Migration> = {
@@ -24,4 +25,5 @@ export const migrations: Record<string, Migration> = {
   "0009-jobs": jobs,
   "0010-turned-down": turnedDown,
   "0011-assistant": assistant,
+  "0012-audit-details": auditDetails,
 };

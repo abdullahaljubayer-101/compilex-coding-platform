@@ -1,4 +1,4 @@
-import { fieldError } from "../../app-error.ts";
+import { AppError, fieldError } from "../../app-error.ts";
 import type { Devices } from "@compilex/shared";
 import { liveScope } from "../../policies/scope.ts";
 import type { AuthProvider } from "../../ports/auth-provider.ts";
@@ -71,7 +71,13 @@ export function createAccountService(dependencies: Dependencies): AccountService
         if (code === undefined) throw fieldError("code", "Enter a code from your authenticator app.");
         await twoStep.requireCode(user, code);
       }
-      await database.transaction((repositories) => repositories.users.remove(liveScope, user.id));
+      await database.transaction(async ({ users }) => {
+        const admins = await users.lockAdmins(user.workspaceId);
+        if (admins.length === 1 && admins[0] === user.id) {
+          throw new AppError("invalid_input", "You are the only admin. Please make somebody else an admin first.");
+        }
+        await users.remove(liveScope, user.id);
+      });
       runInBackground("remove the files of a deleted account", cvs.cleanUp);
       runInBackground("tell about a deleted account", () => mailer.send(user.email, emails.accountDeleted()));
     },

@@ -307,6 +307,7 @@ interface AuditTable {
   actor_id: string | null;
   action: AuditAction;
   target_id: string;
+  detail: string | null;
   created_at: Date;
 }
 

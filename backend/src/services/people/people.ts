@@ -4,8 +4,6 @@ import {
   type ProfileInput,
   type PublicProfile,
   type SignUpRole,
-  type UserList,
-  type UserListQuery,
 } from "@compilex/shared";
 import { AppError, fieldError } from "../../app-error.ts";
 import type { Clock } from "../../ports/clock.ts";
@@ -17,7 +15,6 @@ import { library } from "../learning/library.ts";
 import type { Catalog } from "../practice/catalog.ts";
 import type { RankingService } from "../ranking/ranking.ts";
 
-const pageSize = 20;
 const solvedShown = 5;
 
 export interface PeopleService {
@@ -27,7 +24,6 @@ export interface PeopleService {
   saveProfile(scope: Scope, user: User, input: ProfileInput): Promise<void>;
   /** The name and role of someone who came with a login from another app. It works once. */
   welcome(scope: Scope, user: User, input: { displayName: string; role: SignUpRole }): Promise<void>;
-  list(scope: Scope, query: UserListQuery): Promise<UserList>;
 }
 
 interface Parts {
@@ -105,23 +101,6 @@ export function createPeopleService({ catalog, ranking, repositories, clock, add
       if (user.welcomedAt) throw new AppError("invalid_input", "Your account is set up already.");
       await users.update(scope, user.id, { ...input, welcomedAt: clock() });
       addPractice({ ...user, role: input.role });
-    },
-
-    async list(scope, { search, role, page }) {
-      const found = await users.list(scope, { search, role, limit: pageSize, offset: (page - 1) * pageSize });
-      return {
-        users: found.users.map(({ username, displayName, email, role, status, isSample, createdAt }) => ({
-          username,
-          displayName,
-          email,
-          role,
-          status,
-          isSample,
-          joinedAt: createdAt.toISOString(),
-        })),
-        total: found.total,
-        pageSize,
-      };
     },
   };
 }

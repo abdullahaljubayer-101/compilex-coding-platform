@@ -49,7 +49,7 @@ They read `backend/.env`.
 |---|---|
 | `npm run migrate --workspace backend` | Creates or updates the tables in the schema `compilex` |
 | `npm run seed --workspace backend` | Adds the sample people, what they have solved, the sample jobs, and what employers and admins practice with, or brings them up to date. It can run again at any time. Run it after `migrate` when a phase added tables |
-| `npm run make-admin --workspace backend -- name@example.com` | Makes an existing CompileX account an admin. Two-step sign-in is needed before the admin pages open |
+| `npm run make-admin --workspace backend -- name@example.com` | Makes an existing CompileX account an admin, and ends a suspension of it. You need it for the first admin, and later admins can make others on the site. Two-step sign-in is needed before the admin pages open |
 | `npm run ask-ai --workspace backend` | Asks every free AI model that has a key one short question, and shows which of them work. It needs no database |
 
 The commands of the judge are in the next section.

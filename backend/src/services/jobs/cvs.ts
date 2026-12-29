@@ -194,7 +194,7 @@ export function createCvService({ database, fileStorage, limiter, secrets, clock
     async linkForAdmin(user, applicationId) {
       const made = await link("admin", user, applicationId);
       await audit.add(scopeOf(user), {
-        ...{ id: randomUUID(), actorId: user.id, action: "cv.opened", targetId: applicationId, createdAt: clock() },
+        ...{ id: randomUUID(), actorId: user.id, action: "cv.opened", targetId: applicationId, detail: null, createdAt: clock() },
       });
       return made;
     },

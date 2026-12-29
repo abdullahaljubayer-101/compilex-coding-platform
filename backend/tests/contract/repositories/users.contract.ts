@@ -92,6 +92,43 @@ export function describeUsers(database: () => Database) {
       expect((await users.list(realScope, { limit: 1, offset: 1 })).total).toBe(3);
     });
 
+    it("are found by status", async () => {
+      for (const status of ["active", "suspended", "active"] as const) await users.create(realScope, aUser({ status }));
+      expect((await users.list(realScope, { ...everyone, status: "suspended" })).total).toBe(1);
+      expect((await users.list(realScope, { ...everyone, status: "active" })).total).toBe(2);
+    });
+
+    it("always keep one admin, also when admins take the role from each other at the same moment", async () => {
+      const admins = Array.from({ length: 4 }, () => aUser({ role: "admin" }));
+      const others = [aUser(), aUser({ role: "admin", status: "suspended" })];
+      for (const user of [...admins, ...others]) await users.create(realScope, user);
+      await users.create(demoScope(randomUUID()), aUser({ role: "admin" }));
+      expect(await users.lockAdmins("live")).toEqual(admins.map(({ id }) => id).toSorted());
+
+      const took = await Promise.all(
+        admins.map(({ id }, index) =>
+          database().transaction(async (repositories) => {
+            const known = await repositories.users.lockAdmins("live");
+            if (!known.includes(id)) return false;
+            await repositories.users.update(realScope, admins[(index + 1) % admins.length]!.id, { role: "learner" });
+            return true;
+          }),
+        ),
+      );
+      const left = await users.lockAdmins("live");
+      expect(left.length).toBeGreaterThanOrEqual(1);
+      expect(left).toHaveLength(admins.length - took.filter(Boolean).length);
+    });
+
+    it("take the people of their practice copy along when they leave", async () => {
+      const [admin, other] = [aUser({ role: "admin" }), aUser({ role: "admin" })];
+      for (const { id } of [admin, other]) await users.create({ reads: [id], writes: id }, aUser({ username: "tariq-aziz-sample" }));
+      for (const user of [admin, other]) await users.create(realScope, user);
+      await users.remove(realScope, admin.id);
+      expect((await users.list({ reads: [admin.id], writes: admin.id }, everyone)).total).toBe(0);
+      expect((await users.list({ reads: [other.id], writes: other.id }, everyone)).total).toBe(1);
+    });
+
     it("bring sample people up to date without doubles", async () => {
       const sample = aUser({ username: "maya-sample", isSample: true });
       await users.saveSamples([sample]);

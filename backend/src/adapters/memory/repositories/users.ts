@@ -22,20 +22,33 @@ export function createMemoryUserRepository(run: RunStep): UserRepository {
     findByUsername: (scope, username) =>
       run((store) => copy(visible(store, scope).find((user) => user.username === username))),
 
-    list: (scope, { search = "", role, limit, offset }) =>
+    list: (scope, { search = "", role, status, limit, offset }) =>
       run((store) => {
         const words = search.toLowerCase();
         const matching = visible(store, scope)
-          .filter((user) => !role || user.role === role)
+          .filter((user) => (!role || user.role === role) && (!status || user.status === status))
           .filter(({ displayName, username, email }) =>
             [displayName, username, email].some((text) => text.toLowerCase().includes(words)),
           )
-          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? -1 : 1));
+          .sort(
+            (a, b) =>
+              Number(a.workspaceId === sampleWorkspace) - Number(b.workspaceId === sampleWorkspace) ||
+              b.createdAt.getTime() - a.createdAt.getTime() ||
+              (a.id < b.id ? -1 : 1),
+          );
         return { users: structuredClone(matching.slice(offset, offset + limit)), total: matching.length };
       }),
 
     // Transactions here always wait for each other.
     lock: () => Promise.resolve(),
+
+    lockAdmins: (workspaceId) =>
+      run(({ users }) =>
+        [...users.values()]
+          .filter((user) => user.workspaceId === workspaceId && user.role === "admin" && user.status === "active")
+          .map(({ id }) => id)
+          .sort(),
+      ),
 
     update: (scope, id, changes) =>
       run((store) => {
@@ -51,6 +64,7 @@ export function createMemoryUserRepository(run: RunStep): UserRepository {
       run((store) => {
         if (scope.writes === null || store.users.get(id)?.workspaceId !== scope.writes) return false;
         removeUser(store, id);
+        for (const user of [...store.users.values()]) if (user.workspaceId === id) removeUser(store, user.id);
         removeWorkspace(store, id);
         return true;
       }),

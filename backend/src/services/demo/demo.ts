@@ -8,7 +8,7 @@ import type { DemoVisit } from "../../ports/demo-visit-repository.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { NewUser, User } from "../../ports/user-repository.ts";
 import type { Limiter } from "../limiter.ts";
-import { sampleId } from "../people/samples.ts";
+import { describePeopleToManage, sampleId } from "../people/samples.ts";
 import type { DemoHistory } from "../practice/demo-history.ts";
 import { newToken, type Secrets } from "../secrets.ts";
 import type { OpenSession, SessionService } from "../sessions.ts";
@@ -68,6 +68,7 @@ export function createDemoService(dependencies: Dependencies): DemoService {
       await repositories.demoVisits.create(visit);
       const scope = visitScope(visit.id);
       for (const role of roles) await repositories.users.create(scope, aDemoUser(visit, role));
+      for (const person of describePeopleToManage(visit.id, now)) await repositories.users.create(scope, person);
       const learner = aDemoUser(visit, "learner");
       await addHistory(repositories, scope, learner);
       await addDemoJobs(repositories, scope, { learner, employer: aDemoUser(visit, "employer") });

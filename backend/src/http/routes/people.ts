@@ -1,8 +1,8 @@
-import { profileSchema, userListQuerySchema, welcomeSchema } from "@compilex/shared";
+import { profileSchema, userChangeSchema, userListQuerySchema, welcomeSchema } from "@compilex/shared";
 import type { Services } from "../../services/index.ts";
 import { readerOf, route, sessionOf } from "../route.ts";
 
-export const peopleRoutes = ({ people, follows }: Pick<Services, "people" | "follows">) => [
+export const peopleRoutes = ({ people, follows, userAdmin }: Pick<Services, "people" | "follows" | "userAdmin">) => [
   route({
     method: "get",
     path: "/people/:username",
@@ -40,6 +40,13 @@ export const peopleRoutes = ({ people, follows }: Pick<Services, "people" | "fol
     path: "/admin/users",
     allow: "admin.users.read",
     query: userListQuerySchema,
-    handle: ({ query, caller }) => people.list(caller.scope, query),
+    handle: ({ query, caller }) => userAdmin.list(sessionOf(caller).user, query),
+  }),
+  route({
+    method: "patch",
+    path: "/admin/users/:id",
+    allow: "admin.users.change",
+    body: userChangeSchema,
+    handle: ({ params, body, caller }) => userAdmin.change(sessionOf(caller).user, params["id"] ?? "", body),
   }),
 ];

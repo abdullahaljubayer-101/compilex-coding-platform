@@ -60,6 +60,7 @@ export const permissions = {
   "demo.enter": everyone,
   "demo.use": demo,
   "admin.users.read": ["admin", "demo_admin"],
+  "admin.users.change": ["admin", "demo_admin"],
   "admin.jobs.read": ["admin", "demo_admin"],
   "admin.jobs.decide": ["admin", "demo_admin"],
   /** Every opening is written down. */

@@ -40,9 +40,10 @@ export function createUserRepository(db: Kysely<Tables>): UserRepository {
       return row ? toUser(row) : null;
     },
 
-    async list(scope, { search, role, limit, offset }) {
+    async list(scope, { search, role, status, limit, offset }) {
       let matching = visible(scope);
       if (role) matching = matching.where("role", "=", role);
+      if (status) matching = matching.where("status", "=", status);
       if (search) {
         const pattern = `%${escapeLike(search)}%`;
         matching = matching.where((is) =>
@@ -55,6 +56,7 @@ export function createUserRepository(db: Kysely<Tables>): UserRepository {
       }
       const rows = await matching
         .selectAll()
+        .orderBy((is) => is("workspace_id", "=", sampleWorkspace))
         .orderBy("created_at", "desc")
         .orderBy("id")
         .limit(limit)
@@ -69,6 +71,20 @@ export function createUserRepository(db: Kysely<Tables>): UserRepository {
     async lock(id) {
       // Weaker than "for update", so others can still add rows that belong to this person.
       await db.selectFrom("users").select("id").where("id", "=", id).forNoKeyUpdate().execute();
+    },
+
+    async lockAdmins(workspaceId) {
+      // The order is always the same, so two of these never wait for each other.
+      const rows = await db
+        .selectFrom("users")
+        .select("id")
+        .where("workspace_id", "=", workspaceId)
+        .where("role", "=", "admin")
+        .where("status", "=", "active")
+        .orderBy("id")
+        .forNoKeyUpdate()
+        .execute();
+      return rows.map(({ id }) => id);
     },
 
     async update(scope, id, changes) {
@@ -96,6 +112,7 @@ export function createUserRepository(db: Kysely<Tables>): UserRepository {
         .executeTakeFirst();
       if (numDeletedRows !== 1n) return false;
       // The practice copy of an employer or an admin is a workspace with the id of the person.
+      await db.deleteFrom("users").where("workspace_id", "=", id).execute();
       await removeWorkspaces(db, [id]);
       return true;
     },

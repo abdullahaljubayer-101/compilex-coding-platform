@@ -52,7 +52,7 @@ describe("the demo", () => {
     const readers = [(await enter("admin")).browser, site.openBrowser()];
     for (const reader of readers) expect((await reader.get("/people/changed-name")).status).toBe(404);
     const { body } = await readers[0]!.get("/admin/users");
-    expect(body.total).toBe(43);
+    expect(body.total).toBe(51);
     expect(JSON.stringify(body)).not.toContain("changed-name");
   });
 

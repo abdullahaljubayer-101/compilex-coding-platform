@@ -4,11 +4,15 @@ import type { Clock } from "../../ports/clock.ts";
 import type { Database, Repositories } from "../../ports/database.ts";
 import { liveWorkspace, sampleWorkspace, type Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
+import { describePeopleToManage, firstToManage } from "../people/samples.ts";
 import { describePractice, describeWaiting, firstOfPractice, firstOfWaiting } from "./sample-jobs.ts";
 
 /** Made-up rows that only one real person sees, so an employer or an admin can try everything on the first day. */
 export interface PracticeCopies {
-  /** An employer gets a company with jobs and applications, and an admin gets companies and jobs that wait for approval. */
+  /**
+   * An employer gets a company with jobs and applications. An admin gets companies and jobs that wait for approval, and
+   * people to manage.
+   */
   addFor(user: User): Promise<void>;
   /** For accounts that are older than this feature, and for those whose copy could not be made at the sign-up. */
   addMissing(): Promise<void>;
@@ -23,6 +27,7 @@ export function createPracticeCopies(database: Database, clock: Clock): Practice
     const scope = practiceScope(user);
     const isEmployer = user.role === "employer";
     const first = isEmployer ? firstOfPractice(user.id) : firstOfWaiting(user.id);
+    if (user.role === "admin") await addPeople(user, scope);
     if (await database.repositories.companies.find(scope, first)) return;
 
     await database.transaction(async (repositories) => {
@@ -32,6 +37,15 @@ export function createPracticeCopies(database: Database, clock: Clock): Practice
       const people = await findSamplePeople(repositories);
       const copy = isEmployer ? describePractice(user.id, user, people, clock()) : describeWaiting(user.id, people, clock());
       await repositories.jobs.addCopy(scope, copy);
+    });
+  }
+
+  async function addPeople(user: User, scope: Scope): Promise<void> {
+    if (await database.repositories.users.find(scope, firstToManage(user.id))) return;
+    await database.transaction(async ({ users }) => {
+      await users.lock(user.id);
+      if (await users.find(scope, firstToManage(user.id))) return;
+      for (const person of describePeopleToManage(user.id, clock())) await users.create(scope, person);
     });
   }
 

@@ -1,6 +1,15 @@
 import type { Scope } from "./scope.ts";
 
-export const auditActions = ["company.approved", "company.rejected", "job.approved", "job.rejected", "cv.opened"] as const;
+export const auditActions = [
+  "company.approved",
+  "company.rejected",
+  "job.approved",
+  "job.rejected",
+  "cv.opened",
+  "user.role",
+  "user.suspended",
+  "user.activated",
+] as const;
 export type AuditAction = (typeof auditActions)[number];
 
 /** Something that an admin did with the rows of somebody else. */
@@ -9,8 +18,10 @@ export interface AuditEntry {
   /** Null after the account was deleted. */
   actorId: string | null;
   action: AuditAction;
-  /** The company, the job or the application. */
+  /** The company, the job, the application or the person. */
   targetId: string;
+  /** What exactly has changed, like "learner to employer". */
+  detail: string | null;
   createdAt: Date;
 }
 

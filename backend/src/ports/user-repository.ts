@@ -27,6 +27,7 @@ export interface UserQuery {
   /** Part of a name, a username or an email address. */
   search?: string | undefined;
   role?: Role | undefined;
+  status?: User["status"] | undefined;
   limit: number;
   offset: number;
 }
@@ -39,11 +40,17 @@ export interface UserRepository {
   find(scope: Scope, id: string): Promise<User | null>;
   findByUsername(scope: Scope, username: string): Promise<User | null>;
 
-  /** Newest first. `total` counts everyone who matches, inside the scope only. */
+  /** Newest first, and the sample world after everyone else. `total` counts everyone who matches, inside the scope only. */
   list(scope: Scope, query: UserQuery): Promise<{ users: User[]; total: number }>;
 
   /** Until this transaction ends, others that lock the same person wait. So what one person does happens in order. */
   lock(id: string): Promise<void>;
+
+  /**
+   * The ids of all active admins of this workspace. Until this transaction ends, others who ask for them wait. So two
+   * admins who take each other's role at the same moment do it one after the other.
+   */
+  lockAdmins(workspaceId: WorkspaceId): Promise<string[]>;
 
   /** Changes only rows of the workspace that the scope writes to. */
   update(scope: Scope, id: string, changes: UserChanges): Promise<"saved" | "username_taken" | "not_found">;

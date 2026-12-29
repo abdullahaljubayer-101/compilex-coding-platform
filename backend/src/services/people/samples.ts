@@ -1,17 +1,26 @@
 import { createHash } from "node:crypto";
 import { noLinks, sampleEnding } from "@compilex/shared";
-import { samplePeople } from "../../../content/sample-people.ts";
+import { peopleToManage, samplePeople, type SamplePerson } from "../../../content/sample-people.ts";
 import type { NewUser } from "../../ports/user-repository.ts";
 import { monthOf, startOf, weekOf } from "../days.ts";
 
 const day = 24 * 60 * 60_000;
 
-export function describeSamplePeople(now: Date): NewUser[] {
-  return samplePeople.map(({ name, role = "learner", bio, joinedDaysAgo }) => {
+export const describeSamplePeople = (now: Date): NewUser[] => describe(samplePeople, "", now);
+
+/** One of them is suspended already, so an admin sees how that looks and can take it back. */
+export const describePeopleToManage = (workspaceId: string, now: Date): NewUser[] =>
+  describe(peopleToManage, `${workspaceId} `, now).map((user, index) => (index === 3 ? { ...user, status: "suspended" } : user));
+
+/** The first one of a copy. When this person is there, the others are there too. */
+export const firstToManage = (workspaceId: string) => sampleId(`${workspaceId} person ${sampleUsername(peopleToManage[0]!.name)}`);
+
+function describe(people: Pick<SamplePerson, "name" | "role" | "bio" | "joinedDaysAgo">[], idStart: string, now: Date): NewUser[] {
+  return people.map(({ name, role = "learner", bio, joinedDaysAgo }) => {
     const username = sampleUsername(name);
     const joined = new Date(now.getTime() - joinedDaysAgo * day);
     return {
-      id: sampleId(`person ${username}`),
+      id: sampleId(`${idStart}person ${username}`),
       authSubject: null,
       email: `${username}@example.com`,
       role,

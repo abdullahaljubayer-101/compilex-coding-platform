@@ -47,7 +47,7 @@ export function createReviewService(database: Database, clock: Clock): ReviewSer
   async function decide(admin: User, scope: Scope, action: AuditAction, targetId: string, change: (repositories: Repositories) => Promise<boolean>) {
     const isSaved = await database.transaction(async (repositories) => {
       if (!(await change(repositories))) return false;
-      await repositories.audit.add(scope, { id: randomUUID(), actorId: admin.id, action, targetId, createdAt: clock() });
+      await repositories.audit.add(scope, { id: randomUUID(), actorId: admin.id, action, targetId, detail: null, createdAt: clock() });
       return true;
     });
     if (!isSaved) throw new AppError("invalid_input", "This has changed since you opened it. Please read it once more.");

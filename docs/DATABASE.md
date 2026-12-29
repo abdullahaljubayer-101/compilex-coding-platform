@@ -110,7 +110,7 @@ Saved courses and tutorials are `bookmarks` with the type `course` or `tutorial`
 | `files` | id, workspace_id, owner_id, storage_key, original_name, size, sha256, created_at | uploaded CVs. The key is random and holds no name. Without an owner, a row only says which file the storage still has to remove |
 | `applications` | id, workspace_id, job_id, applicant_id, job_title, company_name, is_sample_job, is_automatic, uses_sample_cv, cv_file_id, note, status, created_at, updated_at | unique (job_id, applicant_id). Title and company are copied, so the history stays right when the job changes or goes away |
 | `application_events` | id, application_id, status, created_at | the history that the applicant follows |
-| `audit_log` | id, workspace_id, actor_id, action, target_id, created_at | what admins decide, and which CVs they open |
+| `audit_log` | id, workspace_id, actor_id, action, target_id, detail, created_at | what admins decide and change, and which CVs they open. `detail` says it exactly, like "learner to employer" |
 
 A job is open for others when it is published, its last day is not over, its company is approved, and its owner is still an employer and not suspended. This is worked out when somebody looks, so no job has to run on time. The last day ends at midnight in Dhaka.
 
@@ -154,4 +154,4 @@ It never changes or deletes what a real account did: no submission, follow, XP, 
 
 ## Deleting an account
 
-One transaction deletes the profile, sessions, drafts, submissions, XP, follows, chats, applications, CV records, companies, jobs and the private copy to practice with. Whoever has applied for one of these jobs keeps the history, with the title and the name of the company. The CV files are removed from storage next. If that step fails, the nightly task tries again. The login itself stays, because other apps may use it.
+One transaction deletes the profile, sessions, drafts, submissions, XP, follows, chats, applications, CV records, companies, jobs and the private copy to practice with. The only admin cannot do it before somebody else is an admin. Whoever has applied for one of these jobs keeps the history, with the title and the name of the company. The CV files are removed from storage next. If that step fails, the nightly task tries again. The login itself stays, because other apps may use it.

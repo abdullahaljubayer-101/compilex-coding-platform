@@ -1,4 +1,4 @@
-import { publicProfileSchema } from "@compilex/shared";
+import { publicProfileSchema, type UserChange } from "@compilex/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./client";
 
@@ -13,5 +13,14 @@ export function useFollow(username: string) {
   return useMutation({
     mutationFn: (follows: boolean) => api.send(follows ? "PUT" : "DELETE", `${pathOf(username)}/follow`),
     onSettled: () => queryClient.invalidateQueries({ predicate: ({ queryKey }) => ["person", "leaderboard"].includes(String(queryKey[0])) }),
+  });
+}
+
+/** A role or a suspension changes nearly every page, so everything is read again. */
+export function useChangePerson(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (change: UserChange) => api.send("PATCH", `/admin/users/${encodeURIComponent(id)}`, change),
+    onSettled: () => queryClient.invalidateQueries(),
   });
 }

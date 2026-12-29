@@ -97,4 +97,4 @@ Each phase adds the sample data of its own features. A feature is not finished w
 | 6 Ranking | XP from very low to high, streaks, badges, follows |
 | 7 Learn | courses, tutorials, started courses and passed lessons of 18 sample people, and two passed lessons, a saved course and a saved tutorial for the learner of each demo visit |
 | 8 Jobs | 8 companies with 24 jobs, 60 applications, the sample CV, a private copy for each employer and admin, and two applications for the learner of each demo visit |
-| 9 AI and admin | example questions and two example chats for the assistant, written by hand and marked as examples |
+| 9 AI and admin | example questions and two example chats for the assistant, written by hand and marked as examples, and eight people to manage for each demo visit and each real admin |
