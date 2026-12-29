@@ -18,6 +18,8 @@ export async function signUp(page: Page, email: string, start = "/sign-up", role
 export const account = (page: Page) => page.getByRole("button", { name: "Account of Nadia Khan" });
 
 export async function signOut(page: Page) {
+  // The header knows the person a moment before the page changes, and a new page closes an open menu.
+  await expect(page).not.toHaveURL(/\/(sign-in|sign-up|welcome)/);
   await account(page).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("banner").getByRole("link", { name: "Try the demo" })).toBeVisible();
@@ -27,5 +29,6 @@ export async function signOut(page: Page) {
 export async function enterDemo(page: Page, role: "Learner" | "Employer" | "Admin") {
   await page.goto("/demo");
   await page.getByRole("button", { name: new RegExp(`^${role}`) }).click();
+  await expect(page).not.toHaveURL(/\/demo/);
   await expect(page.getByRole("button", { name: `Account of Demo ${role}` })).toBeVisible();
 }

@@ -9,8 +9,11 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { name, 
 const box = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const cards = (page: Page) => page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2 }) });
 
-async function be(page: Page, role: "Learner" | "Employer" | "Admin") {
+const firstPages = { Learner: "/practice", Employer: "/employer", Admin: "/admin" };
+
+async function be(page: Page, role: keyof typeof firstPages) {
   await page.getByRole("complementary", { name: "Demo" }).getByRole("button", { name: role }).click();
+  await expect(page).toHaveURL(firstPages[role]);
   await expect(page.getByRole("button", { name: `Account of Demo ${role}` })).toBeVisible();
 }
 
@@ -199,6 +202,8 @@ test("a job and a company are sent back with a reason, corrected and sent again"
   await expect(box(page, "Applications").getByRole("listitem")).toHaveCount(0);
   await takeScreenshot(page, `screenshots/applications-hidden-${project.name}.png`);
   await page.getByRole("link", { name: "Change the job" }).click();
+  await expect(page.getByLabel("Salary")).toBeVisible();
+  await takeScreenshot(page, `screenshots/job-edit-${project.name}.png`);
   await page.getByLabel("Salary").fill("BDT 70,000 a month");
   await page.getByRole("button", { name: "Send for approval" }).click();
   await expect(page.getByText("Waits for approval")).toBeVisible();

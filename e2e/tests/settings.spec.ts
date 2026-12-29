@@ -155,7 +155,7 @@ test("two-step sign-in: turn on, sign in with the app and a recovery code, delet
   });
 });
 
-test("a deleted account is gone, and the same address starts empty", async ({ page }) => {
+test("a deleted account is gone, and the same address starts empty", async ({ page }, { project }) => {
   const email = newAddress("nadia");
   await signUp(page, email, "/sign-up?next=/settings");
   await section(page, "Profile").getByLabel("About you").fill("Remember me");
@@ -174,6 +174,8 @@ test("a deleted account is gone, and the same address starts empty", async ({ pa
   // The login stays for other apps of the team, so the person is welcomed like someone who is here for the first time.
   await signIn(page, email);
   await expect(page).toHaveURL("/welcome?next=%2Fsettings");
+  await expect(page.getByLabel("Name")).toBeVisible();
+  await takeScreenshot(page, `screenshots/welcome-${project.name}.png`);
   await page.getByLabel("Name").fill("Nadia Khan");
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page).toHaveURL("/settings");
