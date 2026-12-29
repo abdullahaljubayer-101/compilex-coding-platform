@@ -33,7 +33,7 @@ export async function startGateway(targets: { auth?: string | undefined; storage
   return { url: `http://localhost:${(server.address() as AddressInfo).port}`, close: () => server.close() };
 }
 
-/** The way the person who deploys makes it: private, small files, only PDF files. */
+/** Like the real one: private, small files, only PDF files. */
 export async function createTestBucket(url: string, allowedMimeTypes = ["application/pdf"]): Promise<string> {
   const bucket = `test-${crypto.randomUUID()}`;
   const { error } = await createClient(url, testServerKey).storage.createBucket(bucket, {

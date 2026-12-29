@@ -23,12 +23,12 @@ package.json             npm workspaces and the scripts that run everything
 shared/                  Zod schemas and types used by both apps, nothing else
 frontend/
   src/
-    app/                 router, providers, layout, error boundary
+    app/                 the list of pages, and who may open them
     api/                 one typed client, one file of query hooks per feature
-    features/            auth, practice, compiler, learn, ranking, people,
-                         visualizer, jobs, assistant, admin, demo, home, info
+    features/            one folder for each part of the site, like practice or jobs
     components/          small shared pieces (ui/ holds only what is used)
-    styles/              design tokens and base styles
+    hooks/, lib/         small helpers
+    index.css            colors, fonts and base styles
 backend/
   src/
     server.ts            starts the app
@@ -41,13 +41,14 @@ backend/
     adapters/
       postgres/          repositories, migrations, Postgres-only SQL
       supabase/          login and file storage
-      gmail/
+      smtp/              emails through Gmail
+      local/             emails as files, and a stand-in for the assistant
       runner/            code sandbox: Docker for a computer, Vercel Sandbox live
-      ai/                one file per provider
+      ai/                the free models and one adapter for all of them
       memory/            in-memory version of every interface
   judge/                 the machine that runs code of visitors: recipe and runner script
   content/               problems, courses and tutorials as readable files
-  scripts/               migrate, seed, judge image, judge snapshot, make admin
+  scripts/               migrate, seed, make admin, judge image, judge snapshot, ask the AI models
   tests/                 contract, service, api, judge, live (only by hand)
 e2e/                     browser tests
 docs/
@@ -175,7 +176,7 @@ Sources: [generateLink](https://supabase.com/docs/reference/javascript/auth-admi
 - CSRF: `SameSite=Lax`, plus an `Origin` check, plus a custom header that a plain form cannot send.
 - With two-step on, a session is `pending` until the second step. A pending session opens only the second-step route.
 - Real admins cannot open the admin area until two-step is on.
-- The first admin is made by a script that the person who deploys runs. Admins make others on the site.
+- The first admin is made on a computer, with `npm run make-admin --workspace backend`. Admins make others on the site.
 - Nobody changes the own role or status, and two admins who change each other wait in line (`lockAdmins`). So one admin is always left.
 
 ## Emails

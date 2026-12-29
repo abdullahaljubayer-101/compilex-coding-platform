@@ -74,7 +74,7 @@ The interface is `AuthProvider`, with four methods: `findLogin`, `createLogin`, 
 1. Write the adapter, for example for our own logins: a table with the email address, a hash of the password (argon2id or bcrypt) and a date for the confirmation.
 2. Keep the rules that the comments in `ports/auth-provider.ts` ask for. The most important one: `createLogin` never changes a login that somebody can already use.
 3. **Move the people.** `users.auth_subject` in our database holds the id of the login. Either the new service takes over the old ids, or this column gets the new ones.
-4. **Move the passwords.** Supabase keeps them as bcrypt hashes in `auth.users`. The owner of the project can read them with SQL. Take only people who have a row in `compilex.users`, because other apps use the same list. If the new service cannot take the hashes over, nobody is locked out: "Forgot password" and signing in with an emailed code both work without the old password, as long as `findLogin` knows the address and says that it is confirmed.
+4. **Move the passwords.** Supabase keeps them as bcrypt hashes in `auth.users`. The SQL editor of the project can read them. Take only people who have a row in `compilex.users`, because other apps use the same list. If the new service cannot take the hashes over, nobody is locked out: "Forgot password" and signing in with an emailed code both work without the old password, as long as `findLogin` knows the address and says that it is confirmed.
 5. Change the texts about the shared login: the privacy page, "Delete my account" and "Change password" in the settings. After the switch, a password here is no longer the password of the other apps.
 
 Nobody is signed out by the switch, because the sessions are in our own database.

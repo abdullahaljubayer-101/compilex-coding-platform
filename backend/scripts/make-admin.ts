@@ -1,7 +1,7 @@
 /**
  * Makes an existing account an admin: npm run make-admin -- name@example.com
  * The first admin can only be made here. An admin can then make others on the website. It also ends a suspension, so
- * the owner of the site can always get back in.
+ * nobody is locked out for good.
  */
 import { emailSchema } from "@compilex/shared";
 import { liveScope } from "../src/policies/scope.ts";

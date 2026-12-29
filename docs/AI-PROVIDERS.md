@@ -1,8 +1,8 @@
 # AI providers
 
-Checked again on 29 December 2026 on the pages of each company. Most of them were read as a stored copy from the same week, and three older ones are marked below. Free limits change often, so look at them again before you make the accounts.
+Checked again on 29 December 2026 on the pages of each company. Most of them were read as a stored copy from the same week, and three older ones are marked below. Free limits change often, so look at them again before making the accounts.
 
-**The rule of the owner:** a company is allowed only if its requests stop when the free part is used up. A card is fine where a free service needs one, but there must never be an automatic charge.
+**My rule:** a company is allowed only if its requests stop when the free part is used up. A card is fine where a free service needs one, but there must never be an automatic charge.
 
 ## Result
 
@@ -16,7 +16,7 @@ Checked again on 29 December 2026 on the pages of each company. Most of them wer
 
 **Why this order.** Vercel comes first: its limits are confirmed, its model is the best of the list, the companies behind it do not train with the text, and credit that nobody uses is lost at the end of the month. Groq has the same two models, so the answers stay alike, but nobody could confirm its numbers for the free plan. Cloudflare has the largest confirmed free part, with a smaller model. OpenRouter comes after it, because free models can disappear any day and failed requests may count. Google is last, because it may use the text and people there may read it.
 
-**Not allowed by the rule or not free any more:** Mistral ("no API usage" in the free mode), SambaNova (needs a payment method and bought credits), Cerebras ($5 once, for 30 days). We looked for another company that follows the rule and allows a public website, and found none that we can suggest.
+**Not allowed by the rule or not free any more:** Mistral ("no API usage" in the free mode), SambaNova (needs a payment method and bought credits), Cerebras ($5 once, for 30 days). I looked for another company that follows the rule and allows a public website, and found none.
 
 ## Are they enough for 200 questions a day?
 
@@ -52,7 +52,7 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 
 **Vercel AI Gateway.** [Pricing](https://vercel.com/docs/ai-gateway/pricing), [errors](https://vercel.com/docs/ai-gateway/faq), [limits](https://vercel.com/docs/ai-gateway/rate-limits), [budgets](https://vercel.com/docs/ai-gateway/observability-and-spend/budgets), [no training](https://vercel.com/docs/ai-gateway/security-and-compliance/disallow-prompt-training), [thinking](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/reasoning), [terms](https://vercel.com/legal/terms). Read as copies from 28 and 29 December 2026.
 
-| What the owner had found | What the pages say |
+| What I had found before | What the pages say |
 |---|---|
 | $5 of free credit every month, after a payment method is added | Yes. Without one: error 403 with `customer_verification_required` |
 | It works only with models of the free tier | Yes. Another model: error 403 that names the free tier |
@@ -64,7 +64,7 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 - Every request names the companies that may run the model. [Baseten](https://www.baseten.co/terms-and-conditions/) (copy from 27 October) allows products for end users and does not train with the text. [Amazon Bedrock](https://aws.amazon.com/bedrock/faqs/) does not train with it and does not give it to others, but may keep it for a short time to find abuse. Parasail is left out, because its terms allow only "your own internal business purposes", and so is DeepInfra, which does not allow to make the service available to third parties.
 - The largest question that this site can send costs less than $0.003: 14,500 tokens at $0.15 for a million, and 1,200 at $0.60. Our own limit is 50 a day, so a month with 31 days stays below $5. An ordinary question costs about a tenth of a cent.
 - The free tier has a lower limit for each model and minute, and the page gives no number. After 429 the next model answers.
-- **Two pages say different things about training.** The page of the gateway: "Vercel does not train on your prompts". The general terms: on the free Hobby plan Vercel may use content for training, unless the owner switches it off in the team settings. It has to be off for this site, and the notice names both.
+- **Two pages say different things about training.** The page of the gateway: "Vercel does not train on your prompts". The general terms: on the free Hobby plan Vercel may use content for training, unless it is switched off in the team settings. It has to be off for this site, and the notice names both.
 
 **Groq.** [Limits](https://console.groq.com/docs/rate-limits), [billing](https://console.groq.com/docs/billing-faqs), [terms](https://console.groq.com/docs/legal/services-agreement).
 
@@ -89,7 +89,7 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 - The page about limits names no numbers any more. It says that they are in AI Studio, and that the count of a day starts again at midnight in California.
 - On the free tier Google uses the text to improve its products, people may read it, and the terms say "Do not submit sensitive, confidential, or personal information".
 - For visitors in the European Economic Area, Switzerland and the United Kingdom, only the paid service is allowed. Some other countries, like China and Russia, are not on Google's list of countries. The API skips Gemini for all of them, and also when the country is unknown. It comes from a header that Vercel writes.
-- The terms forbid apps that are "likely to be accessed by individuals under the age of 18". The owner of the site knows this risk and decided to keep Google. If Google blocks the key, the others go on, and only the admin page shows it.
+- The terms forbid apps that are "likely to be accessed by individuals under the age of 18". I know this risk and decided to keep Google. If Google blocks the key, the others go on, and only the admin page shows it.
 
 **Age.** The terms of Gemini, Groq and OpenRouter ask for an age of 18 or older, and Vercel asks for 16. The first message therefore asks for two things: that the notice was read, and that the person is 18 or older.
 

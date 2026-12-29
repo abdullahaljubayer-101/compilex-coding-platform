@@ -59,7 +59,7 @@ Each row is a test in `backend/tests/judge/attacks.contract.ts`.
 
 ### What these tests prove, and what they do not
 
-They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys (`npm run test:sandbox --workspace backend`). The last time was on 28 December 2026, and everything passed.
+They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and by hand in a real sandbox (`npm run test:sandbox --workspace backend`). The last time was on 28 December 2026, and everything passed.
 
 - The open container has a network and all rights before the runner starts. So this run proves that **the runner itself** closes everything, without help from Docker.
 - Each of 12 protections of the runner was switched off once, and each time a test failed.
@@ -88,7 +88,7 @@ Everything comes from the packages of Ubuntu 26.04: Node.js 22, Python 3.14 (wit
 
 ## The live machine
 
-No image made by Vercel has Java or the C and C++ compilers ([images](https://vercel.com/docs/sandbox/concepts/images)). So a command makes a **snapshot**, once: it starts a sandbox from Vercel's plain Ubuntu 26.04, runs our recipe in it, and saves its files. Every job starts from this snapshot. The person who deploys does this in the folder of the project:
+No image made by Vercel has Java or the C and C++ compilers ([images](https://vercel.com/docs/sandbox/concepts/images)). So a command makes a **snapshot**, once: it starts a sandbox from Vercel's plain Ubuntu 26.04, runs our recipe in it, and saves its files. Every job starts from this snapshot. These commands do it, in the folder of the project:
 
 ```bash
 npx vercel link                                      # connects the folder with the project
@@ -98,7 +98,6 @@ JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
 ```
 
 Only when all tests pass, the id goes into the settings of the live site. It has to be done again whenever a file in `backend/judge` changes, and every few months for the security updates of Ubuntu. When only problems are new, `npm run test:sandbox:times --workspace backend -- two-sum three-sum` tests just these. An old snapshot is deleted with `npm run judge:snapshot --workspace backend -- --delete snap_...`.
-
 
 - **Why not an own image:** Vercel's registry costs $0.10 per GB a month and lists no free amount ([pricing](https://vercel.com/docs/container-registry/limits-and-pricing)). 15 GB of snapshots are free.
 - It never expires. Snapshots normally disappear 30 days after their last use.
@@ -124,7 +123,7 @@ What Vercel answers when a sandbox cannot start decides what the visitor reads:
 
 ### Measured in a real sandbox
 
-Measured by the owner of the site on 27 December 2026, in a real Vercel Sandbox with one processor. Three runs of an empty C program:
+I measured this on 27 December 2026, in a real Vercel Sandbox with one processor. Three runs of an empty C program:
 
 | Run | From start to end | Processor time |
 |---|---|---|

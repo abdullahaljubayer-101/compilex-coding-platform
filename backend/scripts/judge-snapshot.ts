@@ -1,6 +1,6 @@
 /**
  * Makes the snapshot that every sandbox of the live judge starts from, and prints its id.
- * It talks to Vercel, so only the person who deploys can run it. docs/JUDGE.md has the steps.
+ * It talks to Vercel, so it needs a key of the project there. docs/JUDGE.md has the steps.
  *
  *   npm run judge:snapshot --workspace backend
  *   npm run judge:snapshot --workspace backend -- --delete snap_abc

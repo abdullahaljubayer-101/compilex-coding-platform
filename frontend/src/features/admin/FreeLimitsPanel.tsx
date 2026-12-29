@@ -37,7 +37,7 @@ export const FreeLimitsPanel = ({ limits: { parts, openVisits, aiCompanies, mode
         <Usage key={name} label={`Questions to ${name} today, a limit of our own`} used={questionsToday} />
       ))}
       {models.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No company has a key, so the assistant is off. The handover notes say where to get a free one.</p>
+        <p className="text-sm text-muted-foreground">No company has a key, so the assistant is off. The file docs/AI-PROVIDERS.md names the free ones.</p>
       ) : (
         <ol className="space-y-3 text-sm">
           {models.map(({ name, rest }) => (

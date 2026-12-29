@@ -1,6 +1,6 @@
-# Content plan
+# Content
 
-All texts are written for CompileX. Nothing is copied from another site. Titles may still change a little while writing.
+All texts are written for CompileX. Nothing is copied from another site.
 
 ## Problems (30)
 
@@ -16,7 +16,7 @@ All five languages for Algorithms and Data Structures, SQL for Database, JavaScr
 
 "Three Sum" and "Two Sum" are common exercise names. The story, examples and tests are our own.
 
-All 30 are ready, the easy ones first. Each one is a file in `backend/content/problems`, and its proofs are in `backend/tests/judge/problems`.
+Each one is a file in `backend/content/problems`, and its proofs are in `backend/tests/judge/problems`.
 
 ## Courses (6) and lessons (30)
 
@@ -30,8 +30,6 @@ Each course has 5 short lessons with a quiz of 3 questions.
 | Data Structures & Algorithms | Advanced | Back-End, Full-Stack |
 | Advanced React Patterns | Advanced | Front-End, Full-Stack |
 | Machine Learning Basics | Intermediate | none, stands alone |
-
-All six are ready.
 
 Each lesson is a file in `backend/content/courses`. Tests check for every lesson:
 

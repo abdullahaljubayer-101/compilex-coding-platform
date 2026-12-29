@@ -13,7 +13,7 @@ CompileX is a demo project, so the sample world is not only for the demo. Everyo
 | Cost | none | a small number of rows for each visit, about 100 rows with 33 KB, removed at night. All 300 visits together take 10 MB |
 | Extra code | a little | a workspace filter in every query |
 
-**Recommendation: a private copy.** Shared accounts would let any visitor leave text or files for the next recruiter, and one visitor's reset would break another one's tour.
+**So every visitor gets a private copy.** Shared accounts would let any visitor leave text or files for the next recruiter, and one visitor's reset would break another one's tour.
 
 How it works:
 
@@ -76,9 +76,9 @@ A cron entry calls `/api/cron/nightly` once a day with `CRON_SECRET`. On the fre
 | Employer | a private copy to practice with: one sample company, three jobs, eight applications to answer. Nothing in it waits for an admin |
 | Admin | all sample and real rows, and a private copy with two companies and three jobs to approve and eight people to manage |
 
-## Checklist
+## Everything that can be tried
 
-All of it works. "Page" is where a demo visitor can use it. `e2e/tests/tour.spec.ts` walks through each role and through the whole story, on a phone and on a desktop, and only clicks what a visitor sees.
+"Page" is where a demo visitor can use it. `e2e/tests/tour.spec.ts` walks through each role and through the whole story, on a phone and on a desktop, and only clicks what a visitor sees.
 
 | Feature | Role | Page |
 |---|---|---|
