@@ -1,7 +1,7 @@
 import type { Kysely } from "kysely";
 import type { Tables } from "../../src/adapters/postgres/schema.ts";
 
-const tableNames = Object.keys({
+export const allTables = Object.keys({
   audit_log: true,
   content_edits: true,
   ai_messages: true,
@@ -38,5 +38,5 @@ const tableNames = Object.keys({
 } satisfies Record<keyof Tables, true>) as (keyof Tables)[];
 
 export async function emptyAllTables(db: Kysely<Tables>): Promise<void> {
-  for (const name of tableNames) await db.deleteFrom(name).execute();
+  for (const name of allTables) await db.deleteFrom(name).execute();
 }
