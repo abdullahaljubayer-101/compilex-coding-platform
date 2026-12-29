@@ -39,7 +39,7 @@ export function employerThings(companies: EmployerCompany[], isDemo: boolean): T
 }
 
 export const adminThings: Thing[] = [
-  { to: "/admin/approvals?kind=jobs", title: "Approve a job", text: "Say yes, or say no with a reason." },
+  { to: "/admin/approvals", title: "Approve a company", text: "Say yes, or no with a reason. Then its jobs can go online." },
   { to: "/admin/users", title: "Look after people", text: "Change a role, or suspend somebody." },
   { to: "/admin/content/problem/two-sum", title: "Change a problem", text: "Edit the text, look at it first, or hide it." },
   { to: "/admin/audit", title: "Read the audit log", text: "Who changed what, and when." },
