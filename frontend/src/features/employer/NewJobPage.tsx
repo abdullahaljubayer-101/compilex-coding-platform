@@ -1,17 +1,18 @@
-import { useNavigate, useParams, useSearchParams } from "react-router";
-import { ApiError } from "@/api/client";
-import { useAddJob, useEmployer, useManagedJob, useSaveJob } from "@/api/jobs";
+import { useNavigate, useSearchParams } from "react-router";
+import { useAddJob, useEmployer } from "@/api/jobs";
 import { RolePage } from "@/app/RolePage";
 import { LoadFailed } from "@/components/LoadFailed";
 import { Loading } from "@/components/Page";
 import { NothingHere } from "@/features/jobs/NothingHere";
 import { JobForm } from "./JobForm";
 
-export const NewJobPage = () => (
+const NewJobPage = () => (
   <RolePage title="Post a job" role="employer">
     {() => <NewJob />}
   </RolePage>
 );
+
+export default NewJobPage;
 
 function NewJob() {
   const [params] = useSearchParams();
@@ -37,34 +38,5 @@ function NewJob() {
         }}
       />
     </div>
-  );
-}
-
-export const EditJobPage = () => (
-  <RolePage title="Change a job" role="employer">
-    {() => <EditJob />}
-  </RolePage>
-);
-
-function EditJob() {
-  const { id = "" } = useParams();
-  const navigate = useNavigate();
-  const { data, error, refetch } = useManagedJob(id);
-  const save = useSaveJob(id);
-  if (error instanceof ApiError && error.code === "not_found") {
-    return <NothingHere title="This job is not there" text="The address may have a mistake in it." to="/employer" label="Go to your jobs" />;
-  }
-  if (error) return <LoadFailed error={error} onRetry={() => void refetch()} />;
-  if (!data) return <Loading what="the job" />;
-  return (
-    <JobForm
-      job={data}
-      isPractice={data.isPractice}
-      back={`/employer/jobs/${id}`}
-      submit={async (input) => {
-        await save.mutateAsync(input);
-        await navigate(`/employer/jobs/${id}`);
-      }}
-    />
   );
 }
