@@ -60,7 +60,8 @@ export function createFreeModels(keys: AiKeys, clock: Clock, send: typeof fetch 
       url: `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`,
       key: CLOUDFLARE_AI_TOKEN,
       model: "@cf/google/gemma-4-26b-a4b-it",
-      options: { max_completion_tokens: maxAnswerTokens },
+      // Gemma knows no "low". It thinks or it does not.
+      options: { max_completion_tokens: maxAnswerTokens, chat_template_kwargs: { enable_thinking: false } },
     });
   }
   if (OPENROUTER_API_KEY) {
@@ -72,6 +73,7 @@ export function createFreeModels(keys: AiKeys, clock: Clock, send: typeof fetch 
         model,
         options: {
           max_tokens: maxAnswerTokens,
+          reasoning: { effort: "low", exclude: true },
           // Only companies that do not collect the text, and nothing that costs money, also if the model changes.
           provider: { data_collection: "deny", max_price: { prompt: 0, completion: 0 } },
         },

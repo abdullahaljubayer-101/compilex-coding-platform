@@ -35,16 +35,18 @@ So it is enough without Groq and Google, when Vercel, Cloudflare and OpenRouter 
 
 This list is also in `backend/src/adapters/ai/free-models.ts`, and nothing else can be used. A test compares each request with it.
 
-| Order | Company | Model |
-|---|---|---|
-| 1 | Vercel | `openai/gpt-oss-120b`, run by Baseten or Amazon Bedrock |
-| 2 | Vercel | `openai/gpt-oss-20b`, run by Amazon Bedrock |
-| 3 | Groq | `openai/gpt-oss-120b` |
-| 4 | Groq | `openai/gpt-oss-20b` |
-| 5 | Cloudflare | `@cf/google/gemma-4-26b-a4b-it` |
-| 6 | OpenRouter | `z-ai/glm-5.3:free` |
-| 7 | OpenRouter | `prime-intellect/intellect-4:free` |
-| 8 | Google | `gemini-3.5-flash-lite` |
+| Order | Company | Model | How it is told to think |
+|---|---|---|---|
+| 1 | Vercel | `openai/gpt-oss-120b`, run by Baseten or Amazon Bedrock | `reasoning: { effort: "low", exclude: true }` |
+| 2 | Vercel | `openai/gpt-oss-20b`, run by Amazon Bedrock | the same |
+| 3 | Groq | `openai/gpt-oss-120b` | `reasoning_effort: "low"` |
+| 4 | Groq | `openai/gpt-oss-20b` | the same |
+| 5 | Cloudflare | `@cf/google/gemma-4-26b-a4b-it` | `chat_template_kwargs: { enable_thinking: false }` |
+| 6 | OpenRouter | `z-ai/glm-5.3:free` | `reasoning: { effort: "low", exclude: true }`. It cannot be switched off, and "max" would be the default |
+| 7 | OpenRouter | `prime-intellect/intellect-4:free` | the same. It knows low, high and max |
+| 8 | Google | `gemini-3.5-flash-lite` | `reasoning_effort: "low"` |
+
+What a model thinks counts for the 1,200 tokens of an answer. Without these settings, an answer could be empty or stop in the middle. `npm run ask-ai` says when that happens.
 
 ## Details and links
 
@@ -75,6 +77,7 @@ This list is also in `backend/src/adapters/ai/free-models.ts`, and nothing else 
 
 - A million tokens cost 9,091 neurons for the question and 27,273 for the answer. The day starts at midnight UTC.
 - Cloudflare does not train on the text.
+- The page of the model lists `chat_template_kwargs`, but not what can be in it. Google's [page about Gemma 4](https://ai.google.dev/gemma/docs/capabilities/thinking) says that it thinks only with `enable_thinking`. We send `false`, so a change of the default does not matter. `npm run ask-ai` shows whether Cloudflare takes it.
 
 **OpenRouter.** [Prices](https://openrouter.ai/pricing), [limits](https://openrouter.ai/docs/api-reference/limits) and [thinking](https://openrouter.ai/docs/use-cases/reasoning-tokens) (copies from 5 November 2026), [choice of companies](https://openrouter.ai/docs/guides/routing/provider-selection), [terms](https://openrouter.ai/terms).
 

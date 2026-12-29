@@ -68,7 +68,7 @@ It uses the free part of up to five companies, and asks the next one when one of
 | OpenRouter | openrouter.ai, sign up, Keys. In the privacy settings, turn off that free models may train on the text | `OPENROUTER_API_KEY` |
 | Google Gemini | aistudio.google.com, sign in with a Google account, Get API key, in a new project without billing | `GEMINI_API_KEY` |
 
-Test the keys with `npm run ask-ai --workspace backend`: put them into `backend/.env`, run it, and each model must say "works". The tests of this repo never talk to a real company, they use a made-up one.
+Test the keys with `npm run ask-ai --workspace backend`: put them into `backend/.env`, run it, and each model must say "works". "cut" means that the answer was too long. Once is fine, but when a model says it every time, tell it, because its settings have to change. The tests of this repo never talk to a real company, they use a made-up one.
 
 **So that it can never cost money:**
 

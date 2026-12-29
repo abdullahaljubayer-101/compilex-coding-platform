@@ -88,6 +88,14 @@ describe("the free models", () => {
     }
   });
 
+  it("think only for a short time, or an answer would stop in the middle", async () => {
+    const { sent, models } = playCompanies();
+    for (const model of models()) await model.ask(question);
+    const thinking = sent.map(({ body }) => body["reasoning"] ?? body["reasoning_effort"] ?? body["chat_template_kwargs"]);
+    const low = { effort: "low", exclude: true };
+    expect(thinking).toEqual([low, low, "low", "low", { enable_thinking: false }, low, low, "low"]);
+  });
+
   it("cost less than the free credit of Vercel in every month", () => {
     const [first, second, ...others] = playCompanies().models();
     expect([first!.questionsPerDay, second!.questionsPerDay]).toEqual([50, 50]);
@@ -129,8 +137,10 @@ describe("an answer", () => {
   });
 
   it("that is empty or cannot be read is a failure", async () => {
-    await expect(read(" ")).rejects.toMatchObject({ reason: "refused" });
-    await expect(read("<think>I am still thinking", "length")).rejects.toMatchObject({ reason: "refused" });
+    await expect(read(" ")).rejects.toMatchObject({ reason: "refused", message: "Its answer was empty" });
+    const tooLong = { reason: "refused", message: "It thought for too long and gave no answer" };
+    await expect(read("<think>I am still thinking", "length")).rejects.toMatchObject(tooLong);
+    await expect(read("", "length")).rejects.toMatchObject(tooLong);
     expect(await failureOf(200, "<html>")).toMatchObject({ reason: "down" });
     expect(await failureOf(200, { choices: [] })).toMatchObject({ reason: "down" });
   });

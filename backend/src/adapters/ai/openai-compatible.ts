@@ -92,8 +92,9 @@ export function createOpenAiProvider(definition: Model, clock: Clock, send: type
 
       const { message, finish_reason } = answer.data.choices[0]!;
       const said = clean(message.content ?? "");
-      if (!said) throw new AiProviderFailed("refused", "Its answer was empty");
-      return { text: said, isCut: finish_reason === "length" };
+      const isCut = finish_reason === "length";
+      if (!said) throw new AiProviderFailed("refused", isCut ? "It thought for too long and gave no answer" : "Its answer was empty");
+      return { text: said, isCut };
     },
   };
 }
