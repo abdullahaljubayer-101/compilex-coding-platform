@@ -130,8 +130,8 @@ test("the page says when the assistant works again, and the question stays", asy
   });
   await page.getByLabel("Your question").fill("What is a queue?");
   await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText(message);
-  await expect(page.getByText(/^It works again on .+, and the rest of the site works as usual\.$/)).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveText(/used up for now\. Please try again in 3 hours\.It works again on .+, and the rest of the site works as usual\.$/);
+  await expect(page.getByText(message)).toHaveCount(1);
   await expect(page.getByLabel("Your question")).toHaveValue("What is a queue?");
   await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeDisabled();
   await takeScreenshot(page, `screenshots/assistant-used-up-${project.name}.png`);

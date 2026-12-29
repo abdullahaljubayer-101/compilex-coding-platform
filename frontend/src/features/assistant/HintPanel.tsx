@@ -77,7 +77,7 @@ function Hints({ problem, language, code, isDemo, chatId, onChat }: HintPanelPro
           rows={2}
           error={errors["text"] ?? errors["code"]}
         />
-        {message && <Notice kind="error">{message}</Notice>}
+        {message && status.state === "ready" && <Notice kind="error">{message}</Notice>}
         <div className="flex flex-wrap items-center gap-4">
           <Button type="submit" variant="outline" disabled={status.state !== "ready"} aria-disabled={isBusy} className="aria-disabled:opacity-50">
             {isBusy && <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden />}

@@ -30,6 +30,7 @@ interface QuestionFormProps {
   given?: Given;
   /** Goes on in this chat. */
   chatId?: string;
+  /** No answers right now. The page says why, so the form does not repeat it. */
   isOff: boolean;
   onAnswer: (answered: Answered) => void;
 }
@@ -104,7 +105,7 @@ export function QuestionForm({ task, given = {}, chatId, isOff, onAnswer }: Ques
   return (
     <form {...form} className="space-y-5">
       {fields[task]}
-      {message && <Notice kind="error">{message}</Notice>}
+      {message && !isOff && <Notice kind="error">{message}</Notice>}
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={isOff} aria-disabled={isBusy} className="aria-disabled:opacity-50">
           {isBusy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" aria-hidden /> : <Send aria-hidden />} {buttons[task]}

@@ -7,9 +7,12 @@ import { count } from "@/lib/utils";
 export function Availability({ status: { state, message, backAt, leftToday } }: { status: AssistantStatus }) {
   if (state === "ready") return <p className="text-sm text-muted-foreground">{count(leftToday, "question")} left today</p>;
   return (
-    <Notice>
-      <p>{message}</p>
-      {backAt && <p>It works again on {formatMoment(backAt)}, and the rest of the site works as usual.</p>}
-    </Notice>
+    // It can appear as the answer to a question, so screen readers say it.
+    <div role="alert">
+      <Notice>
+        <p>{message}</p>
+        {backAt && <p>It works again on {formatMoment(backAt)}, and the rest of the site works as usual.</p>}
+      </Notice>
+    </div>
   );
 }
