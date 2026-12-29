@@ -8,7 +8,7 @@ import { tutorials } from "../../content/tutorials/index.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFile(new URL(path, root), "utf8");
-const pages = ["README.md", ...(await readdir(new URL("docs/", root))).map((name) => `docs/${name}`)];
+const pages = ["README.md", ...(await readdir(new URL("docs/", root))).filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`)];
 
 describe("the texts about the project", () => {
   it.each(pages)("%s links only to files that are there, and uses the normal hyphen", async (page) => {
