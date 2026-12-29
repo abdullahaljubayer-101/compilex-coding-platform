@@ -41,7 +41,7 @@ test("the footer has links that fit the person", async ({ page }, { project }) =
 test("the privacy page says who passes a question on, and how a login can be deleted", async ({ page }) => {
   await page.goto("/privacy");
   const main = page.getByRole("main");
-  await expect(main).toContainText("Vercel and OpenRouter pass it on to the company that runs the AI model.");
+  await expect(main).toContainText("Vercel and OpenRouter pass it on to the company that runs the AI model, and one of those at OpenRouter may keep it and train its AI with it.");
   await expect(main).toContainText("If you want your login deleted too, write to me at imjubayer08@gmail.com. That ends the login for my other demo apps that use the same list too.");
   await expect(main).not.toContainText("Nobody else gets your data");
 });
