@@ -12,7 +12,7 @@ const freeModels: Record<string, string[]> = {
   "https://ai-gateway.vercel.sh/v1/chat/completions": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
   "https://api.groq.com/openai/v1/chat/completions": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
   [`https://api.cloudflare.com/client/v4/accounts/${"a".repeat(32)}/ai/v1/chat/completions`]: ["@cf/google/gemma-4-26b-a4b-it"],
-  "https://openrouter.ai/api/v1/chat/completions": ["z-ai/glm-5.3:free"],
+  "https://openrouter.ai/api/v1/chat/completions": ["z-ai/glm-5.3:free", "prime-intellect/intellect-4:free"],
   "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions": ["gemini-3.5-flash-lite"],
 };
 const allKeys = {
@@ -46,7 +46,7 @@ function playCompanies(answer: () => Response = () => Response.json(saying("Hell
 }
 
 /** Where the first model of each company stands. */
-const [vercel, groq, cloudflare, openRouter, google] = [0, 2, 4, 5, 6];
+const [vercel, groq, cloudflare, openRouter, google] = [0, 2, 4, 5, 7];
 
 const failureOf = async (status: number, body: object | string, headers: Record<string, string> = {}, index = groq) => {
   const text = typeof body === "string" ? body : JSON.stringify(body);
@@ -82,10 +82,11 @@ describe("the free models", () => {
       { gateway: { only: ["baseten", "bedrock"], disallowPromptTraining: true } },
       { gateway: { only: ["bedrock"], disallowPromptTraining: true } },
     ]);
-    const ofOpenRouter = sent.filter(({ url }) => url.includes("openrouter"));
-    for (const { body } of ofOpenRouter) {
-      expect(body["provider"]).toEqual({ data_collection: "deny", max_price: { prompt: 0, completion: 0 } });
-    }
+    const max_price = { prompt: 0, completion: 0 };
+    expect(sent.filter(({ url }) => url.includes("openrouter")).map(({ body }) => body["provider"])).toEqual([
+      { data_collection: "deny", max_price },
+      { data_collection: "allow", max_price },
+    ]);
   });
 
   it("think only for a short time, or an answer would stop in the middle", async () => {
@@ -93,7 +94,7 @@ describe("the free models", () => {
     for (const model of models()) await model.ask(question);
     const thinking = sent.map(({ body }) => body["reasoning"] ?? body["reasoning_effort"] ?? body["chat_template_kwargs"]);
     const low = { effort: "low", exclude: true };
-    expect(thinking).toEqual([low, low, "low", "low", { enable_thinking: false }, low, "low"]);
+    expect(thinking).toEqual([low, low, "low", "low", { enable_thinking: false }, low, low, "low"]);
   });
 
   it("cost less than the free credit of Vercel in every month", () => {
