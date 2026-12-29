@@ -96,6 +96,8 @@ const freeLimitsSchema = z.object({
     }),
   ),
   openVisits: usedSchema,
+  /** AI companies that have a key and a daily limit of our own, because their free credit is for a whole month. */
+  aiCompanies: z.array(z.object({ name: z.string(), questionsToday: usedSchema })),
   /** The free AI models that have a key, in the order in which they are asked. */
   models: z.array(
     z.object({

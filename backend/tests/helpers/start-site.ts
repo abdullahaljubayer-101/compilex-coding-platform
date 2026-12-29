@@ -33,6 +33,8 @@ interface SiteOptions {
   extraRoutes?: Route[];
   /** The names of the AI companies. None means that nobody has set up a key. */
   aiCompanies?: string[];
+  /** Our own limits of questions a day to these companies. */
+  aiPerDay?: Record<string, number>;
   healthTimeoutMs?: number;
   waitForMachineMs?: number;
 }
@@ -45,7 +47,7 @@ export async function startSite(options: SiteOptions = {}) {
   const clock = () => now;
   const emailSender = createMemoryEmailSender();
   const judge = createTestCodeRunner();
-  const ai = createTestAi(options.aiCompanies);
+  const ai = createTestAi(options.aiCompanies, options.aiPerDay);
   const background: Promise<unknown>[] = [];
   const services = createServices(
     {

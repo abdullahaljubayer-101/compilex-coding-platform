@@ -185,7 +185,7 @@ export function createServices(adapters: Adapters, settings: Settings): Services
     userAdmin: createUserAdminService({ database, limiter, clock, addPractice }),
     assistant: createAssistantService({
       ...{ database, limiter, content, clock },
-      switchboard: createSwitchboard(adapters.aiProviders, repositories.aiRests, clock),
+      switchboard: createSwitchboard(adapters.aiProviders, database, clock),
       allowance: createAllowance(database, secrets, clock),
     }),
     nightly: createNightlyJob({ database, sampleWorld, practiceCopies, cvs, clock }),

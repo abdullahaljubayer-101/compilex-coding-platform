@@ -258,6 +258,53 @@ describe("switching between the companies", () => {
     expect((await ask()).body.messages[1].company).toBe("First");
   });
 
+  it("leaves all models of a company alone when they share the problem, and only one when they do not", async () => {
+    const site = await startSite({ aiCompanies: ["First", "First 2", "Second"] });
+    const { ask } = await personOf(site);
+    const askedNow = async () => {
+      const before = site.ai.asked.length;
+      await ask();
+      return site.ai.asked.slice(before).map(({ company }) => company);
+    };
+    site.ai.breakDown("First", "used_up", inMinutes(site, 5));
+    expect(await askedNow()).toEqual(["First", "First 2"]);
+    site.passTime(5);
+    site.ai.breakDown("First", "used_up", inMinutes(site, 30), true);
+    expect(await askedNow()).toEqual(["First", "Second"]);
+    expect(await askedNow()).toEqual(["Second"]);
+    site.ai.repair("First");
+    site.passTime(30);
+    expect(await askedNow()).toEqual(["First"]);
+  });
+
+  it("stops asking a company at our own limit of a day, also when many ask at once, and goes on tomorrow", async () => {
+    const site = await startSite({ aiCompanies: ["First", "First 2", "Second"], aiPerDay: { First: 3 } });
+    const { ask, browser } = await personOf(site);
+    const answers = await Promise.all(Array.from({ length: 5 }, () => ask()));
+    expect(answers.map(({ body }) => body.messages[1].company).sort()).toEqual(["First", "First", "First", "Second", "Second"]);
+    expect(site.ai.asked.filter(({ company }) => company !== "Second")).toHaveLength(3);
+    // The other company is gone too: now everything is used up until midnight in Dhaka.
+    site.ai.breakDown("Second", "used_up", inMinutes(site, 24 * 60));
+    expect((await ask()).body.error).toMatchObject({ code: "assistant_used_up", message: "The free AI credit is used up for now. Please try again in 12 hours." });
+    expect(await statusOf(browser)).toMatchObject({ backAt: "2027-01-10T18:00:00.000Z" });
+    site.passTime(12 * 60);
+    expect((await ask()).body.messages[1].company).toBe("First");
+  });
+
+  it("works on when Google blocks its key, and nothing looks broken", async () => {
+    const site = await startSite({ aiCompanies: ["First", "Google"] });
+    const { ask, browser } = await personOf(site);
+    site.ai.breakDown("Google", "misconfigured");
+    site.ai.breakDown("First", "used_up", inMinutes(site, 20));
+    const used = "The free AI credit is used up for now. Please try again in 20 minutes.";
+    expect((await ask()).body.error).toMatchObject({ code: "assistant_used_up", message: used });
+    expect(await statusOf(browser)).toMatchObject({ state: "waiting", message: used });
+    site.ai.repair("First");
+    site.passTime(20);
+    expect((await ask()).body.messages[1].company).toBe("First");
+    expect(await statusOf(browser)).toMatchObject({ state: "ready" });
+  });
+
   it.each(["slow", "down"] as const)("tries a company that is %s again after two minutes", async (reason) => {
     const site = await startSite();
     const { ask } = await personOf(site);

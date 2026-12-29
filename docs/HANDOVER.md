@@ -26,7 +26,7 @@ All of them belong to the backend. "Where" says where to get the value. Never wr
 | `CRON_SECRET` | Lets only Vercel start the nightly job | any random text with 16 characters or more | yes |
 | `JUDGE_SNAPSHOT_ID` | The prepared machine that runs code of visitors. Without it, the site works, but says that running code is not available | the command `judge:snapshot`, see "The judge" below | no |
 | `JUDGE_TEST_SEED` | The hidden tests are made from it. Needed together with `JUDGE_SNAPSHOT_ID`. Keep it the same, so results stay comparable | `openssl rand -hex 32` | yes |
-| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` | Free AI companies for the assistant. Each company is optional. Without any, the site works, but says that the assistant is not available | see "The assistant" below | yes, except the account ID |
+| `AI_GATEWAY_API_KEY`, `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY` | Free AI companies for the assistant. Each company is optional. Without any, the site works, but says that the assistant is not available | see "The assistant" below | yes, except the account ID |
 
 `DATABASE_MAX_CONNECTIONS` is optional and 1 by default, which is right for Vercel. `PORT` and `EMAIL_FOLDER` are only for a computer. In production the API does not start when something is missing, and names what it misses.
 
@@ -58,18 +58,26 @@ The demo needs no reset command. Every visitor has a private copy, and the night
 
 ## The assistant
 
-It uses the free plans of up to four companies, and asks the next one when one of them is used up, slow or down. `AI-PROVIDERS.md` has the limits, the terms and the links. One key is enough to start, and more keys mean more free answers a day. Suggested order:
+It uses the free part of up to five companies, and asks the next one when one of them is used up, slow or down. `AI-PROVIDERS.md` has the limits, the terms and the links. One key is enough to start. With Vercel, Cloudflare and OpenRouter, the free answers are enough for the 200 questions a day that the site allows, also for visitors who do not get Google. This is the order in which they are asked:
 
 | Company | Where to get the key | Variables |
 |---|---|---|
+| Vercel AI Gateway | vercel.com, in the account of the site: AI Gateway, API Keys, Create API Key, with a monthly budget | `AI_GATEWAY_API_KEY` |
 | Groq | console.groq.com, sign up, API Keys, Create API Key | `GROQ_API_KEY` |
 | Cloudflare | dash.cloudflare.com, sign up for the Free plan, Workers AI, Use REST API: it shows the account ID and makes a token with the rights "Workers AI - Read" and "Workers AI - Edit" | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`, always both |
-| Google Gemini | aistudio.google.com, sign in with a Google account, Get API key, in a new project | `GEMINI_API_KEY` |
 | OpenRouter | openrouter.ai, sign up, Keys. In the privacy settings, turn off that free models may train on the text | `OPENROUTER_API_KEY` |
+| Google Gemini | aistudio.google.com, sign in with a Google account, Get API key, in a new project without billing | `GEMINI_API_KEY` |
 
 Test the keys with `npm run ask-ai --workspace backend`: put them into `backend/.env`, run it, and each model must say "works". The tests of this repo never talk to a real company, they use a made-up one.
 
-**So that it can never cost money:** never add a payment card, credits or a billing account to these four accounts, and never move up to a paid plan. If a sign-up asks for a card, stop and leave this company out.
+**So that it can never cost money:**
+
+- **Vercel:** it needs a payment method before the free credit works. Add one, but **never buy credits**, because that ends the free $5 a month. Keep **auto-reload off** (AI Gateway, the button with the balance, Auto-reload). Give the key a **monthly budget of $5 or less** as a second protection: `npx vercel ai-gateway api-keys create --name compilex --amount 5 --refresh-period monthly`, or the same on the page of the keys. The site itself asks Vercel at most 50 times a day, which stays below $5 a month.
+- **Groq, Cloudflare and OpenRouter:** never add a payment card or credits. A card at Groq means its Developer plan, which takes money automatically.
+- **Google:** use a key from a Google project without billing, and never turn billing on for it.
+- If the sign-up of Groq, Cloudflare, OpenRouter or Google asks for a card, stop and leave this company out.
+
+**Privacy:** in the settings of the Vercel team, turn off that Vercel may train its AI with the content (Model Training). On the free Hobby plan it is on by default. And look at the numbers of the free plan on the limits page of your Groq account, because its public page does not say them clearly.
 
 ## The judge
 
@@ -219,7 +227,7 @@ The owner of the site does these checks after the last phase, when the site is o
 16. With two real accounts, apply for a job of the other one with an own PDF. The employer can open it. Copy the address of the download within a minute into a browser where somebody else is signed in: it opens nothing. A demo visitor sees neither the job nor the company, and the number of jobs stays the same.
 17. Open the file with all jobs in Excel or Google Sheets. Letters like ü and ব are right, and nothing is calculated.
 18. Ask the assistant a question in the demo and with a real account. Under the answer stands the name of the company. Then take the first key out of the settings and release again: the next company answers.
-19. As an admin, open "Numbers". Under "Free limits" stands every AI model that has a key, and none of them rests with "Please check its key".
+19. As an admin, open "Numbers". Under "Free limits" stands every AI model that has a key, and none of them rests with "Please check its key". The count of the questions to Vercel goes up with a question. After a few days, look at the credit in Vercel: it must fall by less than 17 cents a day.
 20. Make a second real account, and give it another role and suspend it as an admin while it is open in another browser. It is signed out with the next click. Then take it back, and look at the audit log.
 21. Change the title of a problem as a real admin, and look at it signed out. Then bring the original back.
 

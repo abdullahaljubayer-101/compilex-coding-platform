@@ -12,6 +12,9 @@ export interface Model {
   options: Record<string, unknown>;
   /** The time zone in which the free part of the day starts again. */
   dayEndsIn?: string;
+  /** All models of the company use up the same free part of the day. */
+  sharesDay?: boolean;
+  questionsPerDay?: number;
   mayServe?: (country: string | null) => boolean;
 }
 
@@ -25,7 +28,7 @@ const answerSchema = z.object({
 const errorSchema = z.object({ error: z.object({ code: z.union([z.string(), z.number()]).nullish() }) });
 
 export function createOpenAiProvider(definition: Model, clock: Clock, send: typeof fetch, waitMs = maxWaitMs): AiProvider {
-  const { company, url, key, model, options, dayEndsIn = "UTC", mayServe = () => true } = definition;
+  const { company, url, key, model, options, dayEndsIn = "UTC", sharesDay = false, questionsPerDay = null, mayServe = () => true } = definition;
 
   async function request({ instructions, messages }: AiQuestion): Promise<{ status: number; headers: Headers; text: string }> {
     const conversation = [{ role: "system", text: instructions }, ...messages];
@@ -49,19 +52,23 @@ export function createOpenAiProvider(definition: Model, clock: Clock, send: type
 
   function explain(status: number, headers: Headers, text: string): AiProviderFailed {
     const detail = `It answered with the error ${status}`;
-    if (status === 429 || status === 402) return new AiProviderFailed("used_up", detail, restAfter(status, headers, text));
+    const isForToday = status === 402 || /per.?day|daily/i.test(text);
+    if (status === 429 || status === 402) {
+      return new AiProviderFailed("used_up", detail, restAfter(isForToday, headers), status === 402 || (isForToday && sharesDay));
+    }
     // One company also says 403 when it does not like a question, and another one says 400 when the key is wrong.
     const isAboutQuestion = status === 403 && /moderat|flagged/i.test(text);
     const isAboutKey = [401, 403, 404].includes(status) || (status === 400 && /api.key.(not.valid|invalid)/i.test(text));
-    if (isAboutKey && !isAboutQuestion) return new AiProviderFailed("misconfigured", detail);
+    // The key counts for all models. A 403 or 404 can also mean only this model, unless Vercel asks for a payment method.
+    const isForCompany = status === 400 || status === 401 || /customer_verification_required/.test(text);
+    if (isAboutKey && !isAboutQuestion) return new AiProviderFailed("misconfigured", detail, null, isForCompany);
     if (status >= 400 && status < 500 && status !== 408 && status !== 498) return new AiProviderFailed("refused", detail);
     return new AiProviderFailed("down", detail);
   }
 
   /** "Try again in 30 seconds" is not true when the free part of the whole day is used up. */
-  function restAfter(status: number, headers: Headers, text: string): Date {
+  function restAfter(isForToday: boolean, headers: Headers): Date {
     const now = clock().getTime();
-    const isForToday = status === 402 || /per.?day|daily/i.test(text);
     const asked = secondsIn(headers.get("retry-after"), now);
     const until = Math.max(now + (asked === null ? minute : asked * 1000), isForToday && asked === null ? endOfDay(now, dayEndsIn) : 0);
     return new Date(Math.min(until, now + day));
@@ -70,6 +77,7 @@ export function createOpenAiProvider(definition: Model, clock: Clock, send: type
   return {
     id: `${company.toLowerCase()}/${model}`,
     company,
+    questionsPerDay,
     mayServe,
 
     async ask(question): Promise<AiAnswer> {

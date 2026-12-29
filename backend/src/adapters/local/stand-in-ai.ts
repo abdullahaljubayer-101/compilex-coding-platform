@@ -5,6 +5,7 @@ export function createStandInAi(): AiProvider {
   return {
     id: "stand-in/no-ai",
     company: "a test on this computer",
+    questionsPerDay: null,
     mayServe: () => true,
     ask: ({ messages }) =>
       Promise.resolve({

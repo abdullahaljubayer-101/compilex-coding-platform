@@ -70,7 +70,7 @@ Phase 9, the assistant and the admin pages, is approved. Five corrections come f
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
 | The assistant with a real company. All tests use a made-up one | when the keys are made, `npm run ask-ai` |
-| Whether Groq, OpenRouter and Cloudflare open an account without a card | when the keys are made |
+| Whether Groq, OpenRouter and Cloudflare open an account without a card, and the free limits of Groq | when the keys are made |
 | How often other apps already use the shared free quotas | by the person who deploys |
 
 ## Risks
@@ -86,7 +86,7 @@ Phase 9, the assistant and the admin pages, is approved. Five corrections come f
 | The free plan of Vercel counts sandboxes of all projects in the account | Our limits leave 13 percent of the time. Another project that uses Sandbox needs its own account |
 | The free storage has 1 GB and 5 GB of traffic a month, together with the other apps | Our files stay below 500 MB, with 500 downloads a day. The sample CV needs no storage |
 | A PDF can hold something harmful for the program that opens it | We never open or show it, and it is saved as a file. We do not scan for viruses |
-| Free AI limits shrink or end | Four providers, limits in the database, a clear "used up" message |
+| Free AI limits shrink or end | Five providers, limits in the database, a clear "used up" message |
 | 15 database connections shared by all apps in the project | 1 for each API instance, short transactions |
 | The free Supabase project pauses after a quiet week | Health check four times a day. The docs say that a few requests a day are usually enough |
 | Gmail stops at about 500 emails a day | Own cap of 300 codes a day, limits for each address |

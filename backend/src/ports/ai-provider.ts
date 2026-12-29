@@ -4,6 +4,11 @@ export interface AiProvider {
   readonly id: string;
   /** Like "Groq". People see it under the answer. */
   readonly company: string;
+  /**
+   * Our own limit of questions a day for all models of the company together, so free credit for a month lasts for the
+   * whole month. Null when the company itself starts again every day.
+   */
+  readonly questionsPerDay: number | null;
   /** Some companies may not be used for visitors from everywhere. Null when the country is unknown. */
   mayServe(country: string | null): boolean;
   /** Throws `AiProviderFailed` when there is no answer, whatever the reason is. */
@@ -41,11 +46,14 @@ export class AiProviderFailed extends Error {
   readonly reason: AiFailure;
   /** Until when it makes no sense to ask again, when the company says so. */
   readonly restUntil: Date | null;
+  /** The other models of this company have the same problem, like a wrong key or no credit. */
+  readonly isForCompany: boolean;
 
   /** `detail` is for the admin page. It must hold nothing of the question and nothing of the key. */
-  constructor(reason: AiFailure, detail: string, restUntil: Date | null = null) {
+  constructor(reason: AiFailure, detail: string, restUntil: Date | null = null, isForCompany = false) {
     super(detail);
     this.reason = reason;
     this.restUntil = restUntil;
+    this.isForCompany = isForCompany;
   }
 }

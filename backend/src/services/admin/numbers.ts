@@ -9,6 +9,7 @@ import type { Repositories } from "../../ports/database.ts";
 import type { Scope } from "../../ports/scope.ts";
 import type { User } from "../../ports/user-repository.ts";
 import { everyonesQuestions } from "../assistant/allowance.ts";
+import { questionsTo } from "../assistant/switchboard.ts";
 import { dayOf, daysLater, startOf } from "../days.ts";
 import { everyonesRuns } from "../judge/quota.ts";
 import { scopeOfWorld } from "./audit-log.ts";
@@ -65,12 +66,13 @@ export function createNumbersService({ repositories, aiProviders, clock }: Parts
   async function readLimits(): Promise<FreeLimits> {
     const now = clock();
     const today = dayOf(now);
-    const buckets = pools.flatMap((pool) => [everyonesRuns(pool), everyonesQuestions(pool)]);
+    const limited = new Map(aiProviders.flatMap(({ company, questionsPerDay }) => (questionsPerDay === null ? [] : [[company, questionsPerDay]])));
+    const buckets = [...pools.flatMap((pool) => [everyonesRuns(pool), everyonesQuestions(pool)]), ...[...limited.keys()].map(questionsTo)];
     const [days, visits, rests] = await Promise.all([usage.read(buckets, daysLater(today, 1 - daysOfMonth)), demoVisits.count(), aiRests.list()]);
+    const usedToday = (name: string) => days.find(({ bucket, day }) => bucket === name && day === today)?.runs ?? 0;
     const parts = pools.map((pool) => {
       const month = days.filter(({ bucket }) => bucket === everyonesRuns(pool));
       const add = (key: "runs" | "cpuMs") => month.reduce((total, day) => total + day[key], 0);
-      const usedToday = (name: string) => days.find(({ bucket, day }) => bucket === name && day === today)?.runs ?? 0;
       const budget = runBudgets[pool].everyone;
       return {
         part: pool,
@@ -84,7 +86,8 @@ export function createNumbersService({ repositories, aiProviders, clock }: Parts
       const rest = rests.find(({ provider, until }) => provider === id && until > now);
       return { name: id, rest: rest ? { until: rest.until.toISOString(), reason: rest.reason, detail: rest.detail } : null };
     });
-    return { parts, openVisits: { used: visits, max: demoLimits.openVisits }, models };
+    const aiCompanies = [...limited].map(([name, max]) => ({ name, questionsToday: { used: usedToday(questionsTo(name)), max } }));
+    return { parts, openVisits: { used: visits, max: demoLimits.openVisits }, aiCompanies, models };
   }
 
   return {

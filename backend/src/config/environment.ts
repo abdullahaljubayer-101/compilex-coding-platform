@@ -50,9 +50,10 @@ const environmentSchema = z
     /** The hidden tests are made from it. */
     JUDGE_TEST_SEED: z.string().min(32).optional(),
     /** Free AI companies for the assistant. Each one is optional. Without any, the live site says that it has no assistant. */
-    GEMINI_API_KEY: z.string().optional(),
+    AI_GATEWAY_API_KEY: z.string().optional(),
     GROQ_API_KEY: z.string().optional(),
     OPENROUTER_API_KEY: z.string().optional(),
+    GEMINI_API_KEY: z.string().optional(),
     /** It is a part of an address, so nothing else may be in it. */
     CLOUDFLARE_ACCOUNT_ID: z.string().regex(/^[0-9a-f]{32}$/).optional(),
     CLOUDFLARE_AI_TOKEN: z.string().optional(),

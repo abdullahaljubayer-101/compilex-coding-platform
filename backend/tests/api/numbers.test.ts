@@ -6,8 +6,8 @@ import { startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
 import { aSubmission, realScope } from "../helpers/people.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
-async function start() {
-  const site = await startJobSite();
+async function start(options: Parameters<typeof startJobSite>[0] = {}) {
+  const site = await startJobSite(options);
   const addAdmin = async () => {
     const admin = await site.signedIn({ role: "admin", createdAt: new Date("2026-01-01") });
     await turnOnTwoStep(site.site, admin.user);
@@ -50,7 +50,7 @@ describe("the numbers for a real admin", () => {
   });
 
   it("say what is left of the free limits, and which AI company rests", async () => {
-    const { site, addAdmin, demo, signedIn } = await start();
+    const { site, addAdmin, demo, signedIn } = await start({ aiPerDay: { Second: 50 } });
     const admin = await addAdmin();
     await demo();
     const person = await signedIn();
@@ -65,11 +65,13 @@ describe("the numbers for a real admin", () => {
         { part: "demo", runsToday: { used: 0, max: 150 }, questionsToday: { used: 0, max: 80 } },
       ],
       openVisits: { used: 1, max: 300 },
+      aiCompanies: [{ name: "Second", questionsToday: { used: 0, max: 50 } }],
       models: [{ name: "first/free", rest: null }, { name: "second/free", rest: null }],
     });
     expect((await person.post("/assistant/messages", { task: "chat", text: "What is a loop?" })).status).toBe(200);
     const after = (await read(admin)).limits!;
     expect(after.parts.map(({ questionsToday }) => questionsToday.used)).toEqual([1, 0]);
+    expect(after.aiCompanies).toEqual([{ name: "Second", questionsToday: { used: 1, max: 50 } }]);
     expect(after.models).toMatchObject([{ name: "first/free", rest: { reason: "used_up" } }, { name: "second/free", rest: null }]);
   });
 });

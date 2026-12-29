@@ -25,7 +25,8 @@ export function Agreement({ isDemo, Heading = "h2" }: { isDemo: boolean; Heading
       </Heading>
       <ul className="list-disc space-y-2 pl-5 leading-7 marker:text-compilex-red-light">
         <li>
-          Your text goes to an AI company: {companies}. We take the first one that has a free answer right now.
+          Your text goes to an AI company: {companies}. We take the first one that has a free answer right now. Vercel and OpenRouter pass it on to
+          the company that runs the AI model.
         </li>
         <li>
           Before that, we take out email addresses, phone numbers in common forms (like +880 1712 345678, 01712345678 or 555-123-4567) and your
@@ -33,7 +34,11 @@ export function Agreement({ isDemo, Heading = "h2" }: { isDemo: boolean; Heading
           goes only when it has a capital letter. In blocks of code, only the whole name goes.
         </li>
         <li>
-          <strong>Google can use it to improve its products, and people there may read it.</strong>
+          <strong>Google can use it to improve its products, and people there may read it.</strong> We ask Google last.
+        </li>
+        <li>
+          Groq and Cloudflare say that they do not train an AI with it. Vercel says the same about texts for AI models, although its general terms
+          for free accounts allow training with content. From OpenRouter we only take models of companies that do not collect it.
         </li>
         <li>
           We never send your profile, a CV or an application. We cannot find the names of other people, so please write nothing private or

@@ -10,8 +10,8 @@ export type AssistantTask = z.infer<typeof assistantTaskSchema>;
 /** Goes up when the notice changes in a way that people have to agree to again. */
 export const noticeVersion = 2;
 
-/** Every company that can get a question. The notice names all of them, also those without a key right now. */
-export const assistantCompanies = ["Google", "Groq", "OpenRouter", "Cloudflare"] as const;
+/** Every company that can get a question, in the order in which they are asked. The notice names all of them, also those without a key right now. */
+export const assistantCompanies = ["Vercel", "Groq", "Cloudflare", "OpenRouter", "Google"] as const;
 
 /** All parts of one question together. */
 export const maxQuestionLength = 8_000;

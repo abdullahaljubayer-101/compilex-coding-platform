@@ -13,7 +13,7 @@ const reasons = {
 };
 
 /** What the site has used of everything that is free only up to a point. Only real admins see it. */
-export const FreeLimitsPanel = ({ limits: { parts, openVisits, models } }: { limits: FreeLimits }) => (
+export const FreeLimitsPanel = ({ limits: { parts, openVisits, aiCompanies, models } }: { limits: FreeLimits }) => (
   <section aria-labelledby="limits" className="space-y-4">
     <h2 id="limits" className="text-xl font-semibold">
       Free limits
@@ -33,6 +33,9 @@ export const FreeLimitsPanel = ({ limits: { parts, openVisits, models } }: { lim
     </div>
     <Panel className="space-y-4 sm:p-6">
       <h3 className="font-semibold">AI models of the assistant</h3>
+      {aiCompanies.map(({ name, questionsToday }) => (
+        <Usage key={name} label={`Questions to ${name} today, a limit of our own`} used={questionsToday} />
+      ))}
       {models.length === 0 ? (
         <p className="text-sm text-muted-foreground">No company has a key, so the assistant is off. The handover notes say where to get a free one.</p>
       ) : (
