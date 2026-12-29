@@ -8,7 +8,7 @@ import { useForm } from "@/lib/use-form";
 /** Without a company, it makes a new one. */
 export function CompanyForm({ company, onDone }: { company?: EmployerCompany; onDone: () => void }) {
   const save = useSaveCompany(company?.id ?? null);
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: companyInputSchema,
     read: (data) => ({ name: data.get("name"), website: data.get("website") || null, about: data.get("about") }),
     submit: async (values) => {
@@ -17,7 +17,7 @@ export function CompanyForm({ company, onDone }: { company?: EmployerCompany; on
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {company?.status === "approved" && !company.isPractice && (
         <Notice>After a change, an admin reads it again. Until then, nobody finds the jobs of this company.</Notice>
       )}

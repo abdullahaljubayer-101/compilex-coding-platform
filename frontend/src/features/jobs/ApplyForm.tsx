@@ -24,16 +24,23 @@ function Form({ jobId, isAutomatic, list }: { jobId: string; isAutomatic: boolea
   // It can be gone meanwhile, for example deleted in another tab.
   const current = cvs.some(({ id }) => id === chosen) ? chosen : sampleCvId;
   const apply = useApply(jobId);
-  const { onSubmit, errors, message, isBusy } = useForm({ schema: applySchema, submit: (values) => apply.mutateAsync(values) });
+  const { form, errors, message, isBusy, forgetError } = useForm({ schema: applySchema, submit: (values) => apply.mutateAsync(values) });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
+    <form {...form} className="space-y-6">
       <fieldset className="space-y-3" aria-describedby={errors["cvId"] ? "cv-error" : undefined}>
         <legend className="mb-3 text-sm font-medium">Your CV</legend>
         {cvs.map((cv) => (
           <CvChoice key={cv.id} cv={cv} isChosen={cv.id === current} onChoose={() => setChosen(cv.id)} />
         ))}
-        {cvs.length <= max && <UploadCv onDone={setChosen} />}
+        {cvs.length <= max && (
+          <UploadCv
+            onDone={(id) => {
+              setChosen(id);
+              forgetError("cvId");
+            }}
+          />
+        )}
         <Notes id="cv" error={errors["cvId"]} />
       </fieldset>
       <TextField

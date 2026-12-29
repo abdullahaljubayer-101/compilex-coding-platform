@@ -46,13 +46,13 @@ export default function SignInPage() {
 function PasswordForm() {
   const finish = useFinishSignIn();
   const withNext = useWithNext();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: passwordSignInSchema,
     submit: async (values) => finish(await api.post("/auth/sign-in", values, signInResultSchema)),
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {message && <Notice kind="error">{message}</Notice>}
       <Field name="email" type="email" label="Email" autoComplete="username" error={errors["email"]} />
       <PasswordField name="password" label="Password" autoComplete="current-password" error={errors["password"]} />
@@ -76,12 +76,12 @@ function CodeForm() {
 }
 
 function AskForCode({ onSent }: { onSent: (email: string, challengeId: string) => void }) {
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: requestCodeSchema,
     submit: async (values) => onSent(values.email, (await api.post("/auth/code", values, codeSentSchema)).challengeId),
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {message && <Notice kind="error">{message}</Notice>}
       <Field name="email" type="email" label="Email" autoComplete="username" autoFocus error={errors["email"]} />
       <Button type="submit" className="h-11 w-full" disabled={isBusy}>
@@ -93,13 +93,13 @@ function AskForCode({ onSent }: { onSent: (email: string, challengeId: string) =
 
 function EnterCode({ email, challengeId, onStartAgain }: { email: string; challengeId: string; onStartAgain: () => void }) {
   const finish = useFinishSignIn();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: confirmCodeSchema,
     read: (data) => ({ challengeId, code: data.get("code") }),
     submit: async (values) => finish(await api.post("/auth/code/confirm", values, signInResultSchema)),
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       <CodeSentNotice email={email} isOnlyForAccounts onStartAgain={onStartAgain} />
       {message && <Notice kind="error">{message}</Notice>}
       <CodeField error={errors["code"]} />

@@ -34,12 +34,12 @@ function SecondStepForm() {
   const finish = useFinishSignIn();
   const signOut = useSignOut();
   const withNext = useWithNext();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: secondStepSchema,
     submit: async (values) => finish(await api.post("/auth/second-step", values, signInResultSchema)),
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {message && <Notice kind="error">{message}</Notice>}
       <CodeField
         label="Code"

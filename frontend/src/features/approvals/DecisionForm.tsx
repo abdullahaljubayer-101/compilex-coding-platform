@@ -17,7 +17,7 @@ interface DecisionFormProps {
 export function DecisionForm({ kind, item, notYet }: DecisionFormProps) {
   const { isOpen: isRejecting, close, button } = useInPlace();
   const decide = useDecide(kind, item.id);
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy, forgetError } = useForm({
     schema: decisionSchema,
     read: (data) => ({ isApproved: !isRejecting, note: data.get("note") ?? "", seen: item.updatedAt }),
     submit: async (decision) => {
@@ -26,7 +26,7 @@ export function DecisionForm({ kind, item, notYet }: DecisionFormProps) {
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form {...form} className="space-y-4">
       {isRejecting && (
         <TextField
           name="note"
@@ -46,7 +46,15 @@ export function DecisionForm({ kind, item, notYet }: DecisionFormProps) {
             <Button type="submit" size="sm" disabled={isBusy}>
               Send it back
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={close}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                forgetError("note");
+                close();
+              }}
+            >
               Cancel
             </Button>
           </>

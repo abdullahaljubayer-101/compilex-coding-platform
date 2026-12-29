@@ -16,7 +16,7 @@ export function ChangePassword({ user }: { user: SignedInUser }) {
 
 function PasswordForm({ email }: { email: string }) {
   const queryClient = useQueryClient();
-  const { onSubmit, errors, message, isBusy, isDone } = useForm({
+  const { form, errors, message, isBusy, isDone } = useForm({
     schema: changePasswordSchema,
     clearAfter: true,
     submit: async (values) => {
@@ -25,7 +25,7 @@ function PasswordForm({ email }: { email: string }) {
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {/* Password managers need to know which login changes. */}
       <input type="hidden" name="username" autoComplete="username" value={email} readOnly />
       <PasswordField name="currentPassword" label="Current password" autoComplete="current-password" error={errors["currentPassword"]} />

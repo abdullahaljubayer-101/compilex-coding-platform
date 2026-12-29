@@ -37,7 +37,7 @@ export function DeleteAccount({ user }: { user: SignedInUser }) {
 function DeleteForm({ hasTwoStep, onCancel }: { hasTwoStep: boolean; onCancel: () => void }) {
   const refresh = useIdentityChange();
   const navigate = useNavigate();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: deleteAccountSchema,
     submit: async (values) => {
       await api.send("POST", "/me/delete", values);
@@ -48,7 +48,7 @@ function DeleteForm({ hasTwoStep, onCancel }: { hasTwoStep: boolean; onCancel: (
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5 border-t border-compilex-gray-dark pt-5">
+    <form {...form} className="space-y-5 border-t border-compilex-gray-dark pt-5">
       <PasswordField
         name="password"
         label="Your password, to be sure that it is you"

@@ -54,13 +54,13 @@ export default function SignUpPage() {
 }
 
 function DetailsForm({ onSent }: { onSent: (email: string, challengeId: string) => void }) {
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: signUpSchema,
     submit: async (values) =>
       onSent(values.email, (await api.post("/auth/sign-up", values, codeSentSchema)).challengeId),
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {message && <Notice kind="error">{message}</Notice>}
       <Field name="displayName" label="Name" autoComplete="name" hint="Other people see it." error={errors["displayName"]} />
       <Field
@@ -88,7 +88,7 @@ interface CodeFormProps {
 
 function CodeForm({ email, challengeId, onStartAgain, onNewAddress }: CodeFormProps) {
   const finish = useFinishSignIn();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: confirmCodeSchema,
     read: (data) => ({ challengeId, code: data.get("code") }),
     async submit(values) {
@@ -98,7 +98,7 @@ function CodeForm({ email, challengeId, onStartAgain, onNewAddress }: CodeFormPr
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       <CodeSentNotice email={email} onStartAgain={onStartAgain} />
       {message && <Notice kind="error">{message}</Notice>}
       <CodeField error={errors["code"]} />
@@ -118,13 +118,13 @@ interface PasswordFormProps {
 
 function PasswordForm({ email, challengeId, code, onStartAgain }: PasswordFormProps) {
   const finish = useFinishSignIn();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: z.object({ password: newPasswordSchema }),
     submit: async ({ password }) =>
       finish(await api.post("/auth/sign-up/confirm", { challengeId, code, password }, signInResultSchema)),
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {message && (
         <Notice kind="error">
           <p>{message}</p>

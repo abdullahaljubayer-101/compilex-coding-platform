@@ -19,7 +19,7 @@ interface JobFormProps {
 }
 
 export function JobForm({ job, isPractice, submit, back }: JobFormProps) {
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: jobInputSchema,
     read: (data) => ({
       ...Object.fromEntries(data),
@@ -33,7 +33,7 @@ export function JobForm({ job, isPractice, submit, back }: JobFormProps) {
   });
   const isOnline = job?.status === "published";
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form {...form}>
       <Panel className="space-y-5">
         {isOnline && !isPractice && (
           <Notice>This job is online. If you change more than the last day, an admin reads it again, and until then nobody finds it.</Notice>

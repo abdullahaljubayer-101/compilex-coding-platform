@@ -36,13 +36,13 @@ export default function ForgotPage() {
 }
 
 function AskForCode({ onSent }: { onSent: (email: string, challengeId: string) => void }) {
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: requestCodeSchema,
     submit: async (values) =>
       onSent(values.email, (await api.post("/auth/forgot", values, codeSentSchema)).challengeId),
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {message && <Notice kind="error">{message}</Notice>}
       <Field name="email" type="email" label="Email" autoComplete="username" error={errors["email"]} />
       <Button type="submit" className="h-11 w-full" disabled={isBusy}>
@@ -60,13 +60,13 @@ interface NewPasswordFormProps {
 
 function NewPasswordForm({ email, challengeId, onStartAgain }: NewPasswordFormProps) {
   const finish = useFinishSignIn();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: resetPasswordSchema,
     read: (data) => ({ challengeId, code: data.get("code"), password: data.get("password") }),
     submit: async (values) => finish(await api.post("/auth/reset", values, signInResultSchema)),
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       <CodeSentNotice email={email} isOnlyForAccounts onStartAgain={onStartAgain} />
       {message && <Notice kind="error">{message}</Notice>}
       <CodeField error={errors["code"]} />

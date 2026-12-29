@@ -43,13 +43,13 @@ export function TwoStep({ user }: { user: SignedInUser }) {
 
 function TurnOn({ isAdmin, onDone }: { isAdmin: boolean; onDone: (codes: string[]) => void }) {
   const [started, setStarted] = useState<StartTwoStep | null>(null);
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: requestTwoStepSchema,
     submit: async (values) => setStarted(await api.post("/me/two-factor/start", values, startTwoStepSchema)),
   });
   if (started) return <ConnectApp {...started} onDone={onDone} />;
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {isAdmin && <Notice>Admins need two-step sign-in before they can open the admin pages.</Notice>}
       <p className="text-sm">
         It is off. You need an authenticator app, like Google Authenticator, Microsoft Authenticator or 2FAS.
@@ -71,7 +71,7 @@ function TurnOn({ isAdmin, onDone }: { isAdmin: boolean; onDone: (codes: string[
 
 function ConnectApp({ secret, uri, onDone }: StartTwoStep & { onDone: (codes: string[]) => void }) {
   const refresh = useRefreshMe();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: confirmTwoStepSchema,
     submit: async (values) => {
       const { recoveryCodes } = await api.post("/me/two-factor/confirm", values, recoveryCodesSchema);
@@ -80,7 +80,7 @@ function ConnectApp({ secret, uri, onDone }: StartTwoStep & { onDone: (codes: st
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
+    <form {...form} className="space-y-6">
       <div className="flex flex-col gap-6 sm:flex-row">
         <QrCode text={uri} label="QR code for your authenticator app" />
         <div className="min-w-0 space-y-3 text-sm">
@@ -108,7 +108,7 @@ function TurnOff() {
     queryFn: () => api.get("/me/two-factor", twoStepStatusSchema),
     staleTime: 0,
   });
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: stopTwoStepSchema,
     submit: async (values) => {
       await api.send("POST", "/me/two-factor/disable", values);
@@ -116,7 +116,7 @@ function TurnOff() {
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       <Notice kind="success">
         <p>Two-step sign-in is on.</p>
         {status && (

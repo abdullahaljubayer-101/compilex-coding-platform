@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { z } from "zod";
 import { ApiError, messageOf } from "@/api/client";
 
@@ -13,7 +13,7 @@ interface FormOptions<Schema extends z.ZodType> {
 
 export interface FormState {
   isBusy: boolean;
-  /** True after it worked, until the next try. */
+  /** True after it worked, until something changes. */
   isDone: boolean;
   /** A problem of the whole form. Problems of one input are in `errors`. */
   message: string | null;
@@ -22,7 +22,10 @@ export interface FormState {
 
 const untouched: FormState = { isBusy: false, isDone: false, message: null, errors: {} };
 
-/** Checks the inputs with the same rules as the API, sends them once, and shows what is wrong next to each input. */
+/**
+ * Checks the inputs with the same rules as the API, sends them once, and shows what is wrong next to each input.
+ * What was wrong with an input goes away as soon as it changes, because it was said about the old content.
+ */
 export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEntries, submit, clearAfter }: FormOptions<Schema>) {
   const [state, setState] = useState<FormState>(untouched);
   const isSending = useRef(false);
@@ -58,14 +61,26 @@ export function useForm<Schema extends z.ZodType>({ schema, read = Object.fromEn
     if (first instanceof HTMLElement) first.focus();
   }
 
+  /** For an input that changes without the hands of the reader, or that goes away. */
+  const forgetError = (name: string) =>
+    setState((state) => (name in state.errors || state.isDone ? { ...state, isDone: false, errors: without(state.errors, name) } : state));
+
   return {
     ...state,
-    onSubmit: (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      if (!isSending.current) void send(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+    forgetError,
+    /** For the form element. The changes of all its inputs arrive there. */
+    form: {
+      noValidate: true,
+      onChange: ({ target }: ChangeEvent<HTMLFormElement>) => forgetError((target as Element).getAttribute("name") ?? ""),
+      onSubmit: (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!isSending.current) void send(event.currentTarget, (event.nativeEvent as SubmitEvent).submitter);
+      },
     },
   };
 }
+
+const without = (errors: Record<string, string>, name: string) => Object.fromEntries(Object.entries(errors).filter(([other]) => other !== name));
 
 /** The input that a problem belongs to. One input can hold a whole list, so the place in the list says nothing. */
 const nameOf = (path: PropertyKey[]) => path.filter((part) => typeof part === "string").join(".");

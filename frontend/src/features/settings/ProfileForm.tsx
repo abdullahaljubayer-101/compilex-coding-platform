@@ -16,7 +16,7 @@ const links = [
 
 export function ProfileForm({ user }: { user: SignedInUser }) {
   const refresh = useRefreshMe();
-  const { onSubmit, errors, message, isBusy, isDone } = useForm({
+  const { form, errors, message, isBusy, isDone } = useForm({
     schema: profileSchema,
     read: (data) => ({
       displayName: data.get("displayName"),
@@ -32,7 +32,7 @@ export function ProfileForm({ user }: { user: SignedInUser }) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field name="displayName" label="Name" autoComplete="name" defaultValue={user.displayName} error={errors["displayName"]} />
         <Field

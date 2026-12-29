@@ -36,7 +36,7 @@ function WelcomeForm() {
   const refresh = useIdentityChange();
   const navigate = useNavigate();
   const next = useNextPath();
-  const { onSubmit, errors, message, isBusy } = useForm({
+  const { form, errors, message, isBusy } = useForm({
     schema: welcomeSchema,
     async submit(values) {
       await api.send("POST", "/me/welcome", values);
@@ -45,7 +45,7 @@ function WelcomeForm() {
     },
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form {...form} className="space-y-5">
       {message && <Notice kind="error">{message}</Notice>}
       <Field
         name="displayName"
