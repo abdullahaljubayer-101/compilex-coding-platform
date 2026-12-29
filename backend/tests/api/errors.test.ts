@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { errorBodySchema } from "@compilex/shared";
 import { Router } from "express";
 import { describe, expect, it } from "vitest";
@@ -66,6 +67,31 @@ describe("error format", () => {
     const large = await call("/anything", postJson(JSON.stringify("x".repeat(250_000))));
     expect(large.status).toBe(413);
     expect(await readError(large)).toMatchObject({ code: "too_large" });
+  });
+
+  it("says what is wrong with a request that cannot be read, and does not call it our mistake", async () => {
+    const { call, log } = await startApp([Router().get("/people/:name", (_request, response) => void response.json({}))]);
+    const strange: Record<string, string>[] = [
+      { "Content-Type": "application/json; charset=klingon" },
+      { "Content-Type": "application/json", "Content-Encoding": "zip" },
+      { "Content-Type": "application/json", "Content-Encoding": "gzip" },
+    ];
+    for (const headers of strange) {
+      const response = await call("/anything", { ...postJson('{"a":1}'), headers });
+      expect(response.status).toBe(400);
+      expect(await readError(response)).toMatchObject({ code: "invalid_input" });
+    }
+    const response = await call("/people/%ZZ");
+    expect(response.status).toBe(404);
+    expect(await readError(response)).toMatchObject({ code: "not_found", message: "This address does not exist." });
+    expect(log).toEqual([]);
+  });
+
+  it("does not unpack a small body into a huge one", async () => {
+    const { call } = await startApp();
+    const body = gzipSync(JSON.stringify("x".repeat(20_000_000)));
+    const response = await call("/anything", { method: "POST", headers: { "Content-Type": "application/json", "Content-Encoding": "gzip" }, body });
+    expect(response.status).toBe(413);
   });
 
   it("hides the details of an unexpected error, but logs it with the same request id", async () => {

@@ -38,14 +38,18 @@ export function handleErrors(logger: Logger): ErrorRequestHandler {
 function toAppError(error: unknown): AppError {
   if (error instanceof AppError) return error;
   if (error instanceof ZodError) return fromZodError(error);
+  // An address like "/people/%ZZ", which Express cannot read.
+  if (error instanceof URIError) return new AppError("not_found", "This address does not exist.");
 
-  switch (bodyParserProblem(error)) {
+  if (!isWrongRequest(error)) return new AppError("internal_error", "Something went wrong on our side. Please try again.");
+  switch (error.type) {
     case "entity.too.large":
       return new AppError("too_large", "This is too large to send.");
     case "entity.parse.failed":
       return new AppError("invalid_input", "The request is not valid JSON.");
+    // Like an unknown way to pack the text, or a visitor who has left in the middle of it.
     default:
-      return new AppError("internal_error", "Something went wrong on our side. Please try again.");
+      return new AppError("invalid_input", "The request cannot be read.");
   }
 }
 
@@ -57,7 +61,5 @@ function fromZodError(error: ZodError): AppError {
   return new AppError("invalid_input", "Please check the marked fields.", { fields });
 }
 
-/** Express marks the errors of its body parser with a `type`. */
-function bodyParserProblem(error: unknown): unknown {
-  return error instanceof Error && "type" in error ? error.type : undefined;
-}
+/** Express marks an error of its body parser like this when the visitor has sent something wrong. */
+const isWrongRequest = (error: unknown): error is Error & { type?: string } => error instanceof Error && "expose" in error && error.expose === true;

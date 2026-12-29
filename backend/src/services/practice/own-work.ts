@@ -1,6 +1,6 @@
-import type { draftListSchema, Solution } from "@compilex/shared";
+import { storableTextSchema, type draftListSchema, type Solution } from "@compilex/shared";
 import type { z } from "zod";
-import { fieldError } from "../../app-error.ts";
+import { AppError, fieldError } from "../../app-error.ts";
 import { limits } from "../../policies/limits.ts";
 import type { Clock } from "../../ports/clock.ts";
 import type { Repositories } from "../../ports/database.ts";
@@ -45,6 +45,8 @@ export function createOwnWorkService({ content, repositories: { drafts, bookmark
     },
 
     async removeDraft(user, slug, language) {
+      // Also for a problem that is hidden now, but not for a name that no database can hold.
+      if (!storableTextSchema.safeParse(slug).success) throw new AppError("not_found", "This problem does not exist.");
       await countSave(user);
       await drafts.remove(user.id, slug, language);
     },
