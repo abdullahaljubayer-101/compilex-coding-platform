@@ -1,152 +1,175 @@
-# Decisions
+# My decisions
 
-Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. 53 to 85 followed on 28 December, and 86 to 140 on 29 December in Dhaka. All of them are final, and five of them with changes that come right after. 141 to 146 come from the last review. "Proposed" means that a choice waits for an answer.
+What I decided while building CompileX, and why. Only what is true today is here, sorted by topic. The other files in this folder explain how each part works.
 
-| # | Choice | Reason | Status |
-|---|---|---|---|
-| 1 | One repo, `frontend/` and `backend/`, hosted with Vercel Services | One domain, no CORS, both parts are released together | Given |
-| 2 | Kysely as query builder | Supports Postgres and MySQL, small, typed, has a PGlite dialect for tests | Approved |
-| 3 | Migrations use the session pooler, the API uses the transaction pooler | Kysely's migration lock belongs to a session, which transaction mode does not keep | Approved |
-| 4 | Our own session cookie and `sessions` table. Supabase Auth only proves who someone is | The login is shared. Supabase's "sign out others" would also sign people out of the other apps | Approved |
-| 5 | Two-step sign-in is our own TOTP, stored encrypted in `compilex` | Same reason: turning on a Supabase factor ends all other sessions of the shared login | Approved |
-| 6 | Our own 6-digit codes, with Supabase's token kept behind them | Always 6 digits, our own number of tries, no change to the shared project's settings | Approved, made simpler by 42 |
-| 7 | The password is chosen after the email is proven | Nobody can prepare an account for another person's address | Approved |
-| 8 | Real admins must turn two-step on before the admin area opens | Admins can see CVs and personal data. Asking alone would be too weak | Approved |
-| 9 | Algorithm problems are full programs, and the starter code reads the input | Same rules in five languages, nothing hidden, same as the compiler page | Approved |
-| 10 | Expected answers stay in the backend, one sandbox per submission | Stops the main ways to cheat, saves the monthly quota | Approved |
-| 11 | Sandbox starts from a snapshot with Java, GCC and G++ | No ready image has them. Snapshots are free up to 15 GB, own images are priced per GB | Approved |
-| 12 | Hidden test inputs are generated from a secret | The repository is public | Approved |
-| 13 | Saved results are used again for the same code and problem version | The same code always gives the same answer, and the free quota is small | Approved |
-| 14 | A private demo copy for each visitor, made by our backend without logins | Visitors cannot disturb each other, and nothing they write is public. `DEMO_PASSWORD` is not needed | Approved |
-| 15 | Signed-out and demo visitors see the sample world, real accounts see only real data | The site looks alive, and sample numbers never mix with real ones | Replaced by 23 |
-| 16 | AI order: Gemini, Groq, OpenRouter, Cloudflare. Vercel AI Gateway left out | Vercel's error list says a payment method can be needed for the free credit | Replaced by 133 |
-| 17 | Gemini is skipped for visitors in the EEA, Switzerland and the UK | Google's terms allow only the paid service there | Approved |
-| 18 | The assistant is for people of 18 and older | Terms of Gemini and Groq | Approved |
-| 19 | CodeMirror 6 as editor | Smaller than Monaco, works on phones, supports all needed languages | Approved |
-| 20 | TypeScript 6.0, not 7.1 | The lint tools support only versions below 6.1 today | Approved |
-| 21 | Vercel Cron Jobs, not Schedules | Cron Jobs do what we need. They are called legacy, but Schedules is still in beta. The change later is small | Approved |
-| 22 | XP totals, ranks and streaks are calculated, not stored | They cannot be wrong or counted twice | Approved |
-| 23 | Everyone sees the sample world. Real accounts see it together with other real accounts | This is a demo project without business users, and it must look full for everyone | Given |
-| 24 | Each session has a scope: the workspaces it may read and the one it writes to | One rule in one place gives real accounts more and still keeps real people out of every demo | Approved with 23 |
-| 25 | Demo visitors never see a trace of real people, not even in a count | Real rows about sample rows belong to `live`, and counts are taken inside the scope | Given |
-| 26 | Applications to sample jobs move by time, calculated when the page is read | The free plan runs a cron only once a day. Nothing can be late or missed | Approved |
-| 27 | Real employers and admins get a starter copy in a workspace of their own | Only they can see it, by the same rule that separates demo visits. The admin can try every button without changing the sample world for others | Given for employers, approved for admins |
-| 28 | A real job needs the employer's own approved company, not the starter company | "Other people see it after approval" and "only this employer sees the starter company" cannot both be true for one company | Approved |
-| 29 | Signed-out visitors see the sample world only | Everyone who leaves the demo is signed out, so real names there would weaken the privacy rule of the demo | Approved |
-| 30 | 30 new demo visits a day per IP address. At a limit the visitor stays signed out and can look around | Many people share one address | Given |
-| 31 | The limits per IP address for demo runs (40) and demo AI messages (20) rise to 100 and 50 | Same reason as 30. The totals for the whole demo stay, so the free quota is still safe | Approved. The runs were changed by 47 |
-| 32 | Phase 5 and 7 are split into 5a, 5b, 7a and 7b, with a stop after each | They hold most of the content | Given |
-| 33 | Each phase adds the sample data of its own features | A feature is not finished while its page is empty | Given |
-| 34 | One connection for each API instance, not two | Supabase recommends it for serverless, and 15 are shared by all apps | Approved |
-| 35 | The certificate of the database provider is required for every remote database | Without it the connection could be encrypted, but to the wrong server | Approved |
-| 36 | Without `DATABASE_URL` the API uses the in-memory database, but never in production | Anyone can start the project with two commands | Approved |
-| 37 | Contract tests run in memory, on PGlite and on a real Postgres with a role that owns only `compilex` | PGlite needs no server, the real one proves the role, several connections and `pg` | Approved |
-| 38 | `CodeRunner` and `AiProvider` get their interface with the judge and the assistant | Their exact shape depends on what the real services return. Guessing now means changing it later | Approved |
-| 39 | CI compares every page with the version before the push and prints what changed | Old pages must not change by accident. It only informs and never fails | Approved |
-| 40 | The invented photos and the random "+ pts" numbers are gone already | The photos came from other sites, and React's lint rules refuse random numbers in a page | Approved |
-| 41 | GitHub Actions saves the pictures of all pages to a branch named `screenshots`. It holds one commit that is replaced each time, only that job may write, and it is never merged | The pages can be looked at without downloading files from GitHub, and the repo does not grow. The branch must be deleted at the handover | Approved |
-| 42 | No token of Supabase is kept behind our codes, and a login is created only after the email is proven | A test with the real login server showed that confirming with a token would switch on a password that a stranger had prepared. It is also less code, and no unconfirmed addresses reach the shared user list | Approved |
-| 43 | Account and profile are one table, `users` | They are always read together | Approved |
-| 44 | The admin's list of people comes with the accounts, not with the other admin pages | It is the only place where the privacy of the demo can be tried in a browser: the demo admin must not find a real person there | Approved |
-| 45 | On a computer, code runs in a closed Docker container, not directly on the machine | Mistakes in a test program cannot harm the computer. The same Linux, the same script and the same attacks run on a Mac, in CI and live | Approved |
-| 46 | The languages come from the packages of Ubuntu, so JavaScript runs on Node.js 22 | One signed source for all five, the same on a computer and live. Node.js 24 would need a second source | Approved |
-| 47 | Limits for running code count runs and processor time, for each person or visit, each IP address and everyone, for a day and for 30 days. One IP address gets 50 demo runs a day, not 100 as in 31 | With 100 of 150, one visitor could take most of a day from everyone | Approved |
-| 48 | A run that failed because of the machine does not count for the person, but for the address and the total | Otherwise somebody could break machines on purpose without a limit | Approved |
-| 49 | No queue. A request waits up to 15 seconds for a free machine and tells the page each step, one JSON object on a line | A queue needs a second service that always runs. With at most 10 machines at once, a short wait is enough | Approved |
-| 50 | The same answer to the same task is judged once. The saved result is kept for 30 days and uses up no run. The demo and real people have separate ones | It saves the free time, mostly for the starter code. After "time limit" nothing is saved, because a busy machine can be unlucky | Approved |
-| 51 | Unsaved code stays in the browser tab, also while signing in or entering the demo, and is removed when a real person signs out | Nobody loses code on the way to the demo, and the next person at the same computer finds nothing. Saving it in the account comes with the problem pages | Approved |
-| 52 | The compiler page keeps three small tasks to try the judge | A visitor sees Submit and hidden tests at once, before the problem pages are there. They can go when those are finished | Approved, gone since all 30 problems are ready, see 59 |
-| 53 | New limits for running code, planned with 5 seconds of processor time for each run: 200 runs a day for all real accounts and 150 for the demo, 3,120 in 30 days instead of 4,800. One real account gets 300 in 30 days instead of 400 | A real sandbox needs 3.6 seconds only to start. With the old numbers, the time would have ended long before the runs. 40 minutes a month stay free for snapshots and tests | Approved |
-| 54 | The problems are files in the repo and not rows of the database. A submission points to the slug | Text, solution and tests stay together, are reviewed like code and are proven by tests before they go live. An admin will edit them on the site later, as changes on top | Approved |
-| 55 | An answer or a draft for a problem has at most 16 KB, while the compiler page takes 64 KB. Handing in the same code again updates one entry, and an accepted one never changes | Answers are kept for ever in a free database of 500 MB. The longest right answer has about 2 KB | Approved |
-| 56 | Learners and admins solve problems. Employers can only read them, and a demo employer goes on as a learner with one click | Points and solved problems belong to people who practice, and an employer looks for them | Approved |
-| 57 | The bonus of the weekly challenge needs a right answer in that week, also from somebody who solved the problem before. Each problem gives the bonus only once in a lifetime | Good learners can always take part, and nobody can collect the same bonus again when a problem comes back | Approved |
-| 58 | The learner of a new demo visit starts with three solved problems, one wrong try, two bookmarks and a draft, marked with "Sample". A new real account starts empty | No tab is empty in the demo, and nothing is invented about a real person | Approved |
-| 59 | The three small tasks on the compiler page stay until all 30 problems are there, and go in part 5b | They are no longer needed as a first look at the judge, but they do no harm | Approved and done |
-| 60 | Level, rank and streak are gone from the practice page until the ranking phase. It shows solved problems and points | The old numbers were invented | Approved |
-| 61 | A test may take 1 second in C and C++, not 2. JavaScript and SQL keep 2 seconds, Python and Java 4 | These two are so fast that slow answers needed only 1.7 to 2.9 times the limit. Longer tests would help too, but then right answers in Python would come too close to their limit. Right answers in C and C++ need a few percent. The compiler page has the same limit | Approved |
-| 62 | In place of the small tasks, the compiler page shows three problems that fit the visitor, and a link to all of them. The old address of "Customers without orders" leads to the real problem with this name, and the other two lead to the easy problems | A first program is written, and the next step is one click away. No old link ends on a broken page | Approved |
-| 63 | On a phone, a problem in the list shows only its title, its summary, how hard it is, its category and its points. Minutes and the number of people who solved it are on the page of the problem. The end of the list has a button back to the search | With 30 problems the page was 11 screens long on a phone, and now it is 8. Nothing is hidden behind another tap | Approved |
-| 64 | A day counts for the streak when at least one right answer is handed in on it, also to a problem that was solved before. Code that was already accepted for the same problem does not count again, whatever its spaces and line breaks are. Wrong answers and Run do not count | With 30 problems, nobody could keep a streak longer than 30 days with new ones only, and practicing again is practicing too. Sending the same text every day is not. Quizzes can count as well when they are there | Approved with the change that the same code does not count again |
-| 65 | People with equal XP share a place, and the next place is left out (1, 2, 2, 4). In the list, the one who reached the points first stands higher | Fair, and easy to understand. A place depends only on points | Approved |
-| 66 | Somebody with 0 XP has no place, and is not on a board. The page shows a first step in place of a number | "Place 57 of 57" for somebody who has just arrived is not true and not kind | Approved |
-| 67 | Only learners have points, levels, streaks and places. Employers and admins can look at everything. An admin who solved a problem got points until now, against the plan, and that is corrected | The leaderboard compares learners, and admins know the answers | Approved |
-| 68 | Course Finisher is shown as a badge that nobody can earn yet, with the reason. It gets its rule together with the courses | Honest, and the badge does not appear from nowhere later | Approved |
-| 69 | Following is for learners and admins, as planned, and only learners can be followed. Nobody can follow themselves, because everyone is on the own list already. A profile shows how many people follow somebody, but not who | Following is about comparing points, and employers and admins have none. Who follows whom is nobody else's business | Approved |
-| 70 | Hidden and suspended people are on no board, take no place and count nowhere as a follower. A hidden person still sees the own place. A deleted account is gone at once with points, badges and follows on both sides, and everybody below moves up | "Private" has to be true everywhere, also in a number | Approved |
-| 71 | A few sample people already have points for lesson quizzes (10 to 40 XP), although the lessons open later. Their profile says where the points come from | The plan wants people below 50 XP, so that one easy problem is enough to pass somebody. Problems alone bring at least 50 | Approved |
-| 72 | "Weekly improvers" are the people with the most points since Monday, with the number of places that they have won on the board of all time since then. "Friends" compares all points, also of friends who have none | The old page called it "highest weekly gains". Comparing with the week before would show only losses every Monday | Approved |
-| 73 | The nightly job runs between 00:00 and 01:00 in Dhaka, and not between 02:00 and 03:00 | A new month starts at midnight, and until the job has run, the sample people have no points in it. Now that takes minutes and not up to three hours. The free plan allows one run a day and no exact minute, so it cannot be shorter | Approved |
-| 74 | Lessons and quizzes are files in the repo and not rows of the database, like the problems. The database keeps only what people do: enrolments, passed lessons and saved courses. This replaces the tables for courses and lessons in the first plan | Text, code and quiz stay together, are reviewed like code, and tests run every example before it goes live. An admin will edit them on the site later, as changes on top | Approved |
-| 75 | A quiz is passed when all three answers are right, and everybody can try as often as they like. After an attempt, the page says for each question whether the chosen option is right and why. It does not say which other option is right. The answers of an attempt are not kept | The learner finds the right answer alone. The right options stay on the server, also in the texts of the lesson and after passing | Approved |
-| 76 | Signed-out visitors can read every lesson with its questions and use the visualizer. To check answers, start a course or save one, they need an account or the demo, which opens with one click. The answers that they have chosen come along | There is no place to keep the progress of a stranger. Everything that can be read stays open | Approved |
-| 77 | Employers and admins can take courses and quizzes too, and their progress is kept. They get no points, streaks or badges for it | The same rule as for problems (67): the leaderboard compares learners | Approved |
-| 78 | Passing a quiz starts the course by itself. Leaving a course takes it out of the own list, but passed lessons stay, and their points too | Nobody has to press a button before learning, and nothing that was earned gets lost | Approved |
-| 79 | A course page shows how many people take the course and the last five who were active. People who hide their profile are not shown and not counted. A public profile shows the started courses | The same as with solved problems. A count must not give away a hidden person | Approved |
-| 80 | Course Finisher comes with the last missing quiz of any course. Lessons can be done in any order | The order is a suggestion. Somebody who knows the start already does not have to wait | Approved |
-| 81 | The learner of a new demo visit has started the back-end path and the Python course, passed two lessons and saved the TypeScript course, marked with "Sample". So this learner starts with 170 XP and not with 150 | "Continue" and "Saved" show at once what they are good for. A new real account starts empty, with a first step | Approved |
-| 82 | About 20 of the 32 sample learners take the two courses: some have just begun, some have finished. Their quiz points belong to real lessons | The course pages look alive from the start. The lowest totals stay at 10, 20 and 40 XP | Approved |
-| 83 | The search field and the filter button of the old learning page are gone. In their place are four lists: paths, courses, tutorials and saved | They did nothing, and six courses need no search | Approved |
-| 84 | Courses and tutorials that nobody has written yet have a page that says so. Such a course can be saved, but not started | No link ends on a page that does not exist, and nobody waits for something that seems to be there | Approved |
-| 85 | The visualizer takes 2 to 12 whole numbers from 1 to 99, or a graph with up to 10 points and 20 connections. Everything happens in the browser | It fits on a phone, and every step can still be read. Nothing that somebody writes there is sent anywhere | Approved |
-| 86 | Two Sum and Recent Items Cache got larger hidden tests too, although only three problems were named | Measured alone, their slow C and C++ answers needed only 3.1 to 3.6 times the limit. The rule of 4 times is for all problems | Approved |
-| 87 | The tests of the judge run as a job of their own on GitHub, and so do the browser tests for the phone and for the desktop | The larger tests had slowed down another test, which measures a time too. And the browser tests came close to the time limit of their job. All jobs are free for a public repository | Approved |
-| 88 | The React lessons show below each example what the page shows after each click, written as text. The example does not run in the browser of the reader | Our security headers forbid running code from a text, and that stays so. A test does the same clicks, so the text is always true | Approved |
-| 89 | The design lessons show good and bad examples as small real pages. Each one lies in a closed part of our page, so its styles and ours do not touch each other. Bad examples cannot be used, and a screen reader gets a description of them | A picture file would not fit every screen, and nobody could test it. The bad examples must not trap anybody | Approved |
-| 90 | The lessons about data structures and about machine learning use plain Python. NumPy and other packages are not needed | It runs in the judge as it is, so the snapshot stays valid. Every reader of the Python course can follow, and sees what happens inside | Approved |
-| 91 | A lesson leads to at most a few problems and to the visualizer, in a box "Try it yourself" below the quiz. Lessons where nothing fits have no such box | A link that does not fit helps nobody | Approved |
-| 92 | All sample learners who have solved at least 4 problems take 3 of the 6 courses. Together with the three beginners, these are 18 people, and each course has 6 to 12 learners | Every course page looks alive. Whoever has solved less stays without lessons, so the lowest totals are still 10, 20 and 40 XP, and one easy problem brings 50 | Approved |
-| 93 | Tutorials can be saved, like courses. They have no quiz, no points and no progress | The work happens on the computer of the reader, and we cannot see it. A button "Done" that gives points would be a present for everybody who presses it | Approved |
-| 94 | The learner of a new demo visit has also saved the tutorial about the REST API | The list "Saved" shows at once that both kinds belong there | Approved |
-| 95 | The tutorials name the newest versions, like Node.js 26 and PostgreSQL 19. The site itself stays on Node.js 24 and PostgreSQL 17 | A reader starts today and should not start with an old version. The site stays with what Vercel and Supabase offer. All tutorials work with Node.js 24 too | Approved |
-| 96 | A test follows each tutorial with the packages of this repo, and fails when the tutorial names another version. So an update of a package here also means a look at the tutorial. With `FOLLOW_FOR_REAL=1`, the same test does a real `npm install` and starts a real database | The tutorials cannot become wrong without anybody noticing, and the tests need no network | Approved |
-| 97 | The tutorial about GitHub Actions publishes to GitHub Pages, and not to Vercel. The one about Git uses three folders on the own computer, and explains the website of GitHub only at the end | GitHub Pages is free and needs no key, so nobody can put one in the wrong place. And the Git tutorial works without an account | Approved |
-| 98 | A company and a job need the yes of an admin before others see them. A change of the text needs a new yes, and until then nobody finds the job. Only another last day needs none. A no always has a reason, and an admin can take a yes back later | Nobody can show something harmless first and change it afterwards. A longer deadline is no risk | Approved |
-| 99 | One own company for each account, with up to 50 jobs. A job can be a draft, and it can stay open for 180 days at most, or without a last day until somebody closes it | Enough for everybody, and nobody can fill the database. Two companies in one account can come later | Approved |
-| 100 | A new employer finds a made-up company with 3 jobs and 8 applications, and an admin finds 2 companies and 3 jobs to approve. Only this person sees them, and nothing in the made-up company waits for an admin. Accounts from before get theirs with the next `seed` or in the next night | The first day is not empty, and everything can be tried without bothering anybody | Approved |
-| 101 | The employer of a new demo visit has an approved company already, and can add an own one too. The learner has applied for two sample jobs, one in progress and one that is over | The story can start at once with posting a job, and no page is empty | Approved |
-| 102 | A sample job answers by itself: in review after 2 minutes, interview after a day, and a decision after 3 days. Half of the decisions are an offer. The answers follow from the time when somebody looks | A visitor sees the first answer within minutes. No job has to run for it, and none can be late | Approved |
-| 103 | A CV must be a real PDF of at most 2 MB. Everybody can keep 5 files, in the demo 2. All files together stay below 500 MB, with at most 200 uploads and 500 downloads a day for the whole site. The ready sample CV has no such limits | The free storage holds 1 GB and is shared with the other apps. When it is full, the page says so and offers the sample CV | Approved |
-| 104 | A CV is saved as a file and never shown as a page of our site. Its link works for 60 seconds, only for the person who asked for it, and the right to see it is checked again when it is used | A PDF from a stranger can hold anything, and our pages must not run it. A link that somebody copies is worth nothing | Approved |
-| 105 | A real admin can open the CV of an application, with two-step sign-in on. Each time is written into the audit log, and the learner is told on the page that an admin can do it | The plan says so. Without it, nobody could check a complaint. The page for the audit log comes with the other admin pages | Approved |
-| 106 | An employer sees the name, the note and the CV, and a link to the profile when it is public. The email address is not shown. We send no emails about jobs, and each side sees the news on the site | The contact details stand in the CV, where the learner decides about them. Our 500 emails a day are needed for the sign-in codes | Approved |
-| 107 | Whoever takes an application back takes the note and the CV back too, and cannot apply for the same job again. After a no, there is nothing to take back. The page asks before it happens | Taking back should really mean it. Without the rule, somebody could apply again and again | Approved |
-| 108 | Deleting a CV takes it away from the employers who have it. The page says before how many applications use it | The file belongs to the learner. A copy that somebody has saved already cannot be called back | Approved |
-| 109 | When an employer deletes the account, the company and its jobs are gone at once. The applicants keep their history, with the title and the name of the company as plain text | The same as for all other data of a deleted account, and nobody loses the own history | Approved |
-| 110 | The search starts with a button and shows 10 jobs on a page. The address keeps the search, so it can be shared. The CSV file has all jobs that fit, at most 1,000, and one address gets 20 files in 10 minutes | It works the same with the keyboard, on a phone and with a slow connection | Approved |
-| 111 | The jobs of the old page are gone, and 24 new ones of 8 invented companies are there. We looked up all 11 company names on the web, and found no real company with one of them | The old ones had names that a real company could have, and nobody could apply. The label "Sample" is on every one | Approved |
-| 112 | The assistant asks Google Gemini first, then Groq, OpenRouter and Cloudflare, each with small free models. Vercel AI Gateway, Cerebras and Mistral stay out | Checked on 29 December 2026 on the pages of the companies. Vercel AI Gateway now asks for a payment card before its free credit works. Whoever has no key is skipped | Replaced by 133 |
-| 113 | Google Gemini is asked only for visitors from countries where its free plan may be used. Visitors from the EU, Switzerland and the United Kingdom, and those from an unknown country, get the other companies | The terms of Google ask for the paid plan there | Approved |
-| 114 | 20 questions a day for each account, 60 for each network, 120 for all real accounts together. The demo has a part of its own: 10 for each visit, 50 for each network, 80 together. At most 6 in one minute | With keys for all four companies this stays below what their free plans give in one day, and no visitor can use up everything | Approved |
-| 115 | An answer has at most 1,200 tokens, and the hidden thinking of the model counts too. The plan said 600. Longer answers end with a sentence that says so | The free models of today think before they answer. With 600, many answers would stop in the middle | Approved, and the models are told to think less, see 135 |
-| 116 | The answer appears when it is complete, and not word by word | Another company can take over without showing half an answer first. It takes a few seconds | Approved |
-| 117 | Everybody agrees once to a notice: free companies get the text of the question, they may use it to make their models better, nobody should write private things, and one must be 18. In the demo it is once for each role | The terms of the free plans ask for it, and nobody should be surprised | Approved, the notice says more now, see 132 and 133 |
-| 118 | The own name, email addresses and phone numbers are taken out of a question before it is sent. What somebody else is called cannot be found by a program, so the notice asks not to write it | Names, CVs and applications never go to a company. There is no code that could read them for the assistant | Approved, the rule for the name is now 132 |
-| 119 | 30 chats for each person with 40 messages each. A new one takes the place of the oldest. Only the owner reads them, no admin does | They stay useful, and the free database stays small | Approved |
-| 120 | Next to a problem, the assistant gives hints only and never a solution, also later in the same chat | Whoever wants to learn finds the answer alone. A model can still make a mistake here | Approved |
-| 121 | On a computer without a key, a stand-in answers with a fixed text and says so. On the live site without a key, the page says that the assistant is off | Everything can be tried and tested without an account at a company, and visitors never get a made-up answer | Approved |
-| 122 | Nobody changes the own role or suspends the own account, and the only admin cannot delete the own account. Two admins who change each other at the same moment wait for each other | So one admin is always left. If something goes wrong, `make-admin` brings the owner back | Approved |
-| 123 | A suspension ends all sessions and hides the profile, the jobs and the applications of this person. Nothing is deleted, and taking it back shows everything again. The person gets no email about it | It works at once and can be corrected. The sign-in page says that the account is suspended | Approved |
-| 124 | Every real admin and every demo visit has eight made-up people to manage. The 40 sample people are the same for everyone, so nobody can change them | Everything can be tried without touching anybody else | Approved |
-| 125 | On the site, admins change texts only. Code, examples, tests and right answers stay in the files, and new problems, lessons and tutorials come as files too. This is less than the first plan, which had new problems on the site | A new problem needs a solution and hidden tests that prove it, and a form cannot check that | Approved |
-| 126 | Problems and tutorials can be hidden, but not courses, lessons or the challenge of this week. Whoever has solved a hidden problem keeps the points | Progress and Course Finisher need complete courses | Approved |
-| 127 | When the file of a page changes later, an older change by an admin no longer counts for that text. The admin sees both and decides | A corrected mistake in a file must not stay hidden below an old text | Approved |
-| 128 | The changes of a demo admin are there only for the own visit, at most 20 pages. The AI companies never get them | Nobody else sees them, and nobody fills the database | Approved |
-| 129 | The numbers and the audit log show real and made-up things apart. A demo admin sees only made-up ones and learns nothing about real ones, not even how many there are | The same rule as everywhere for the demo | Approved |
-| 130 | The audit log keeps every entry, also after an account was deleted, but then without the name. Nobody can change or delete an entry on the site | It is there to find out later what has happened | Approved |
-| 131 | The applications for one job come 10 on a page, the newest first | Popular jobs stay quick to open | Approved |
-| 132 | From normal text, the whole name goes, and every part of it with 3 letters or more, in any order and also joined with a hyphen. A part that is also one of about 1,300 common words goes only with a capital letter. In blocks of code only the whole name goes, but the text of an error message counts as normal text. Names in Bangla go with endings like "of" and "to". Everybody has to agree to the notice again | These are the rules of the owner. Error messages hold paths like "/Users/nadia/work", and nothing breaks there without the name. The notice says exactly this now | Given and approved, extended by 141 |
-| 133 | Five companies, in this order: Vercel AI Gateway, Groq, Cloudflare, OpenRouter, Google Gemini. A company is allowed only if its requests stop when the free part is used up. Through Vercel, only two fixed models can be asked, and only at Baseten and Amazon Bedrock. A wrong key or no credit lets all models of a company rest, and a limit for one model only this one | Vercel has the best model with confirmed limits, and its credit is lost when nobody uses it. Groq has the same models, but its free limits are not confirmed. Cloudflare has the largest confirmed free part. The free models of OpenRouter can disappear any day. Google may read the text, so it is last. Baseten and Amazon allow a website for others and do not train with the text | Companies and rule given, the order and the two companies behind Vercel approved |
-| 134 | At most 50 questions a day go to Vercel, from all visitors together. The Numbers page shows them | The $5 are for a whole month. Even the longest questions cost less than $5 in 31 days | Approved |
-| 135 | OpenRouter, Vercel, Groq and Google are told to think only a little, and Gemma at Cloudflare not at all. `ask-ai` sends a real question and says when an answer was cut | Thinking counts for the 1,200 tokens. Gemma has no "low", it thinks or it does not | Given, the way for Gemma approved |
-| 136 | Whoever signs in, signs up or opens the demo without a page in mind lands on the first page of the role: Practice, Your jobs or Numbers. The demo bar goes there too when it switches the role | There the list with things to try is waiting. The home page has nothing new for somebody who is in already | Approved |
-| 137 | The list with things to try is open at first. Closing it counts for this browser, and in the demo until the tab is closed. Real accounts get the same list as "First steps". In the demo it also has the story from employer to admin to learner, and each step switches the role | One list for everybody, and nothing about it has to be saved on the server | Approved |
-| 138 | The home page starts with a small bug that the visitor can fix at once. The three possible conditions really run in the browser, and the red X of the name turns into a check mark. Below is one list with what the site does, and the demo with all three roles | Trying is stronger than reading about it, and it is the same thing that the whole site does: write, test, look, try again. A browser test compares every number on the page with the real content | Approved |
-| 139 | Name, title, email address and links of the owner, and the team of the first version, stand in one file, `owner.ts`. The four pages speak as "I", because a person runs the site and no company. Mistakes in the site can also be written down as issues on GitHub | The owner gave these facts, and nothing else is shown. Everybody can read issues, so the page says that private things belong into an email | Facts given, the rest approved |
-| 140 | Privacy and Terms are written in plain words from what the code does, with a date. The sign-up links to both. A browser test compares the cookies and the memory of the browser with the text | People should understand it, and it should stay true | Approved |
-| 141 | A part of the own name goes also with an "s" at the end and without an apostrophe, like "Abdullahs", in code only behind the whole name. It stays when the word with the "s" is a common word of its own ("this" for the name "Thi", "alias" for "Alia"), or when the part is a common word in small letters ("it marks" for "Mark"). The notice says it, and nobody has to agree again, because we take out more than before | The rule of the owner, with a list of about 140 such words that is checked first | Given, the list and the notice proposed |
-| 142 | A person has at most 20 open sessions, and the one that was not used for the longest time ends first. Sessions that wait for the second step count apart, at most 5 | Without an end, a program could sign in again and again until the free database is full. Whoever knows only the password cannot sign the owner out this way | Proposed |
-| 143 | Changes that leave a line for ever have a limit of 300 a day for each person: decisions of an admin, changes of people and texts, opening a CV as an admin, and answers of an employer | The audit log and the history of an application are never cleaned up, so a program could fill the free database with them | Proposed |
-| 144 | All drafts of a person together have at most 400 KB, in the demo 60 KB. In the demo, a company has at most 10 jobs, and all changed texts together at most 60,000 characters | There can be 300 demo visits at the same time. Before, each one could store several MB, and together they could fill the free database | Proposed |
-| 145 | The email with the sign-up code says "Welcome to CompileX" and no longer the name | Anybody could write a sentence as the name and an address of somebody else, and we would send it | Proposed |
-| 146 | The reference of the API is a plain page at `/api/docs`, and an OpenAPI file next to it. Both are made from the routes that run. A test compares them with `API.md`, and another one checks that every answer has exactly the promised fields | The plan asked for it. It needs no package and no script, so the security headers stay as strict as they are, and it can never be out of date | Proposed |
+## How the project is built
+
+| Decision | Why |
+|---|---|
+| One repo with `frontend/` and `backend/`, hosted with Vercel Services | One domain, no CORS, and both parts are released together |
+| Kysely as query builder | It is small and typed, it supports Postgres and MySQL, and it runs with PGlite in tests |
+| The API uses the transaction pooler, and migrations use the session pooler | The lock of the migrations belongs to a session, and transaction mode does not keep it |
+| One database connection for each API instance | Supabase recommends it for serverless, and all my apps share 15 connections |
+| A remote database is refused without the certificate of its provider | Without it, the connection could be encrypted, but to the wrong server |
+| Without `DATABASE_URL`, the API keeps everything in memory, but never on the live site | Anyone can start the project with two commands |
+| Account and profile are one table, `users` | They are always read together |
+| TypeScript 6.0, and not 7.1 | The lint tools support only versions below 6.1 today |
+| Vercel Cron Jobs, and not Schedules | Cron Jobs do what I need. They are called legacy, but Schedules is still in beta, and changing later is little work |
+| The contract tests run in memory, on PGlite and on a real Postgres with a role that owns only `compilex` | PGlite needs no server. The real one proves the role, several connections and the driver |
+| On GitHub, the tests of the judge are a job of their own, and so are the browser tests for the phone and for the desktop | Some tests measure time, and others must not slow them down. All jobs are free for a public repository |
+| CI compares every page with the version before the push and prints what has changed | A page must not change by accident. It only informs and never fails |
+
+## Accounts and sign-in
+
+| Decision | Why |
+|---|---|
+| My own session cookie and `sessions` table. Supabase Auth only proves who somebody is | My other apps share the same logins. "Sign out others" of Supabase would sign people out there too |
+| My own two-step sign-in, stored encrypted in `compilex` | Turning on the one of Supabase ends all other sessions of the shared login |
+| My own 6-digit codes. A login is made only after the email address is proven, and the password is chosen after that | Nobody can prepare an account for the address of somebody else. A test with the real login server showed that a password from a stranger could start to work otherwise. It also keeps unconfirmed addresses out of the shared list |
+| The email with the sign-up code says "Welcome to CompileX" without the name | Otherwise anybody could write a sentence as the name, and the site would send it to a stranger |
+| At most 20 open sessions for each person. The one that was not used for the longest time ends first. Sessions that wait for the second step count apart, at most 5 | Without an end, a program could sign in again and again until the free database is full. Whoever knows only the password cannot push the real person out this way |
+| Real admins must turn on two-step sign-in before the admin pages open | Admins can see CVs and personal data. Asking alone would be too weak |
+
+## The sample world, the demo and privacy
+
+| Decision | Why |
+|---|---|
+| Everybody sees the sample world. Real accounts see it together with other real accounts | This is a demo project without business users, and it has to look full for everyone |
+| Signed-out visitors see the sample world only | Whoever leaves the demo is signed out, so real names there would weaken the privacy of the demo |
+| Demo visitors never see a trace of real people, not even in a count | What real people do with sample rows belongs to the real world, and every count is taken inside of what the reader may see |
+| Each session has a scope: the workspaces that it may read, and the one that it writes to | One rule in one place gives real accounts more, and still keeps real people out of every demo |
+| Each demo visitor gets a private copy, made by the backend without a login | Visitors cannot disturb each other, and nothing that they write is public. There is no password that could leak |
+| 30 new demo visits a day for each IP address. At a limit, the visitor stays signed out and can look around | Many people can share one address |
+| The learner of a new demo visit starts with three solved problems, one wrong try, a draft, two passed lessons, 170 XP, and two problems, a course and a tutorial on the saved lists. All of it is marked with "Sample" | No page of the demo is empty. A new real account starts empty, with a first step, because nothing is invented about a real person |
+| The employer of a new demo visit has an approved company already. The learner has applied for two sample jobs, one in progress and one that is over | The story can start at once with posting a job |
+| Real employers and admins get made-up things to practice with, which only they can see: a company with 3 jobs and 8 applications, or 2 companies, 3 jobs and 8 people to manage | The first day is not empty, and everything can be tried without bothering anybody |
+| Some sample people have only 10, 20 or 40 XP, from lesson quizzes. 18 of the 32 sample learners take courses | One easy problem brings 50 XP and is enough to pass somebody on the first day. Every course page looks alive |
+| Hidden and suspended people are on no board, take no place and count nowhere. A hidden person still sees the own place | "Private" has to be true everywhere, also in a number |
+| In the demo, a company has at most 10 jobs, all drafts together 60 KB, and all changed texts together 60,000 characters on at most 20 pages | There can be 300 demo visits at the same time, and together they must not fill the free database |
+
+## The judge
+
+| Decision | Why |
+|---|---|
+| Algorithm problems are full programs, and the starter code reads the input | The same rules in five languages, nothing is hidden, and it works like the compiler page |
+| Each run gets one new machine. The expected answers never leave the backend | This stops the main ways to cheat |
+| The hidden tests are made from a secret | The repository is public |
+| The live machine starts from a snapshot with Java, GCC and G++ | No ready image has them. Snapshots are free up to 15 GB, and own images are priced per GB |
+| On a computer, code runs in a closed Docker container | A mistake in a test program cannot harm the computer. The same Linux, the same script and the same attacks run on my computer, in CI and live |
+| The languages come from the packages of Ubuntu, so JavaScript runs on Node.js 22 | One signed source for all five, the same everywhere. Node.js 24 would need a second source |
+| The same answer to the same task is judged once. The result is kept for 30 days, apart for the demo and for real people. After "time limit" nothing is saved | It saves free time and uses up no run. A busy machine can be unlucky, so a time limit is measured again |
+| Limits for runs and processor time, for each person or visit, each IP address and everyone, for a day and for 30 days. Together at most 3,120 runs in 30 days | The start of a machine alone takes 3.6 seconds, so I plan 5 seconds for each run. The site stops before the free part ends, one address cannot use it up alone, and 40 minutes a month stay free for snapshots and tests |
+| A run that fails because of the machine does not count for the person, but for the address and the total | Otherwise somebody could break machines on purpose without a limit |
+| No queue. A request waits up to 15 seconds for a free machine, and the page shows each step | A queue needs a second service that always runs. With at most 10 machines at once, a short wait is enough |
+| A test may take 1 second in C and C++, 2 in JavaScript and SQL, and 4 in Python and Java. The hidden tests are so large that a slow answer in C or C++ needs at least 4 times its limit | C and C++ are so fast that with 2 seconds, slow answers needed only 1.7 to 2.9 times the limit. Larger tests alone would bring right answers in Python too close to theirs |
+
+## Problems and the editor
+
+| Decision | Why |
+|---|---|
+| Problems, courses, lessons and tutorials are files in the repo. The database keeps only what people do | Text, solution and tests stay together, are reviewed like code, and are proven by tests before they go live |
+| An answer or a draft has at most 16 KB, and the compiler page takes 64 KB. The same code again updates one entry | Answers stay for ever in a free database of 500 MB, and the longest right answer has about 2 KB |
+| All drafts of a person together have at most 400 KB | Hundreds of real drafts fit, but nobody can store files as drafts |
+| Learners and admins solve problems. Employers can only read them, and a demo employer goes on as a learner with one click | Points and solved problems belong to people who practice, and an employer looks for them |
+| CodeMirror 6 as editor | It is smaller than Monaco, works on phones and supports all languages that I need |
+| Unsaved code stays in the browser tab, also while somebody signs in or enters the demo. It is removed when a real person signs out | Nobody loses code on the way, and the next person at the same computer finds nothing |
+| The compiler page shows three problems that fit the visitor | After a first program, the next step is one click away |
+| On a phone, the list shows less about each problem, and has a button back to the search at its end | With 30 problems, the page was 11 screens long, and now it is 8 |
+
+## Points and the leaderboard
+
+| Decision | Why |
+|---|---|
+| Points, places and streaks are calculated and not stored as totals | They cannot be wrong or counted twice |
+| Only learners have points, levels, streaks and places | The leaderboard compares learners, and admins know the answers |
+| A day counts for the streak with one right answer, also to a problem that was solved before, or with a quiz that is passed for the first time. Code that was already accepted does not count again, whatever its spaces and line breaks are | With 30 problems, nobody could keep a long streak with new ones only, and practicing again is practicing too. Sending the same text every day is not |
+| The bonus of the weekly challenge needs a right answer in that week. Each problem gives it only once | People who have solved the problem before can take part too, and nobody can collect the same bonus twice |
+| People with equal XP share a place, and the next place is left out (1, 2, 2, 4) | It is fair and easy to understand. A place depends only on points |
+| Somebody with 0 XP has no place. The page shows a first step instead | "Place 57 of 57" is not kind to somebody who has just arrived |
+| "Weekly improvers" are the people with the most points since Monday, with the places that they have won | Comparing with the week before would show only losses every Monday |
+| Only learners can be followed. A profile shows how many people follow somebody, but not who | Following is about comparing points. Who follows whom is nobody else's business |
+| The nightly job runs between 00:00 and 01:00 in Dhaka | A new month starts at midnight, and until the job has run, the sample people have no points in it. The free plan allows one run a day and no exact minute |
+
+## Learning
+
+| Decision | Why |
+|---|---|
+| A quiz is passed when all three answers are right, and everybody can try as often as they like. The page says why a chosen option is wrong, but not which one is right | The learner finds the right answer alone. The right options stay on the server |
+| Everybody can read all lessons and use the visualizer. Checking answers and saving need an account or the demo, and the chosen answers come along | There is no place to keep the progress of a stranger. Everything that can be read stays open |
+| Employers and admins can take courses too, but get no points or badges for them | The same rule as for problems |
+| Passing a quiz starts the course by itself. Leaving a course keeps the passed lessons and their points | Nobody has to press a button before learning, and nothing that was earned gets lost |
+| Lessons can be done in any order. The badge "Course Finisher" comes with the last missing quiz | Somebody who knows the start already does not have to wait |
+| A course page shows how many people take it and who was active last, without people who hide their profile | A count must not give away a hidden person |
+| React lessons describe what the page shows after each click, and do not run in the browser | The security headers forbid running code from a text, and that stays so. A test does the same clicks, so the text is always true |
+| Design lessons show good and bad examples as small real pages, closed off from the rest | A picture would not fit every screen, and nobody could test it. The bad examples cannot be used, so they trap nobody |
+| The lessons about data structures and machine learning use plain Python, without NumPy | They run in the judge as they are, and the reader sees what happens inside |
+| A lesson links to a problem or the visualizer only where it fits | A link that does not fit helps nobody |
+| Tutorials can be saved, but have no quiz, points or progress | The work happens on the computer of the reader, where the site cannot see it. A button "Done" with points would be a present for everybody who presses it |
+| The tutorials name the newest versions, like Node.js 26 and PostgreSQL 19. The site itself stays on Node.js 24 and PostgreSQL 17 | A reader starts today and should not start with an old version. The site stays with what Vercel and Supabase offer |
+| A test follows each tutorial, and fails when it names another version than the packages of this repo | A tutorial cannot become wrong without anybody noticing |
+| The tutorial about GitHub Actions publishes to GitHub Pages. The one about Git uses three folders on one computer | GitHub Pages is free and needs no key, so nobody can put one in the wrong place. The Git tutorial works without an account |
+| The visualizer takes 2 to 12 whole numbers from 1 to 99, or a graph with up to 10 points and 20 connections. Everything happens in the browser | It fits on a phone, and every step can still be read. Nothing that somebody writes there is sent anywhere |
+
+## Jobs
+
+| Decision | Why |
+|---|---|
+| A company and a job need the yes of an admin before others see them, and a changed text needs a new one. Only another last day does not. A no always has a reason | Nobody can show something harmless first and change it afterwards. A longer deadline is no risk |
+| A real job needs an own company. The made-up one to practice with cannot be used for it | Others see a job after the approval, but only one employer sees the made-up company. One company cannot be both |
+| One company for each account, with up to 50 jobs. A job stays open for 180 days at most, or until somebody closes it | It is enough for everybody, and nobody can fill the database |
+| Sample jobs answer by themselves: in review after 2 minutes, interview after a day, a decision after 3 days. The step is calculated when somebody looks | A visitor sees the first answer within minutes. The free plan runs a job only once a day, and this way none can be late or missed |
+| The 24 sample jobs belong to 8 invented companies, each with the label "Sample" | Names on the old page could have belonged to real companies. The new ones were looked up on the web, and no real company with one of them was found |
+| A CV must be a real PDF of at most 2 MB. Everybody can keep 5, in the demo 2. All together stay below 500 MB, with 200 uploads and 500 downloads a day | The free storage has 1 GB, and my other apps use it too. When it is full, the page offers the sample CV |
+| A CV is saved as a file and never shown as a page of the site. Its link works for 60 seconds, for one person, and the right to see it is checked again | A PDF from a stranger can hold anything, and my pages must not run it. A copied link is worth nothing |
+| An admin can open the CV of an application. Each time is written into the audit log, and the learner is told that this is possible | Without it, nobody could check a complaint |
+| An employer sees the name, the note and the CV, but not the email address. There are no emails about jobs | The learner decides which contact details stand in the CV. Gmail allows about 500 emails a day, and the sign-in codes need them |
+| Whoever takes an application back takes the note and the CV back too, and cannot apply for the same job again | Taking back should really mean it. Without the rule, somebody could apply again and again |
+| Deleting a CV takes it away from the employers who have it. The page says before how many applications use it | The file belongs to the learner |
+| When an employer deletes the account, the company and its jobs are gone at once. The applicants keep their history as plain text | Everything of a deleted account goes, and nobody else loses the own history |
+| The search starts with a button and shows 10 jobs on a page, and its address can be shared. An employer sees 10 applications on a page. The CSV file has at most 1,000 jobs | It works the same with the keyboard, on a phone and with a slow connection, and popular jobs stay quick to open |
+
+## The assistant
+
+| Decision | Why |
+|---|---|
+| A company is allowed only if its requests stop when the free part is used up | The assistant can never cost money |
+| Five companies, in this order: Vercel AI Gateway, Groq, Cloudflare, OpenRouter, Google Gemini. A company without a key is skipped | Vercel has the best model with confirmed limits, and its credit is lost when nobody uses it. Groq has the same models, but its free limits are not confirmed. Cloudflare has the largest confirmed free part. The free models of OpenRouter can disappear any day. Google may read the text, so it is last |
+| Through Vercel, only two models can be asked, and only at Baseten and Amazon Bedrock | Both companies allow a website for others and do not train with the text |
+| At most 50 questions a day go to Vercel | The $5 are for a whole month, and even the longest questions cost less than that in 31 days |
+| Google is asked only for visitors from countries where its free plan may be used. Visitors from the EU, Switzerland and the United Kingdom, and those from an unknown country, get the other companies | The terms of Google ask for the paid plan there |
+| The assistant is for people of 18 and older | The terms of Google, Groq and OpenRouter ask for it |
+| I keep Google, although its terms forbid apps that people under 18 are likely to use. I know this risk | If Google blocks the key, the other companies go on |
+| 20 questions a day for each account, 60 for each network and 120 for all real accounts. In the demo 10, 50 and 80. At most 6 in one minute | With keys for Vercel, Cloudflare and OpenRouter, the free plans give more than this in one day, and no visitor can use up everything |
+| An answer has at most 1,200 tokens, together with what the model thinks before. The models are told to think only a little or not at all | The free models of today think first. With less room, many answers would stop in the middle |
+| The answer appears when it is complete, and not word by word | Another company can take over without showing half an answer first |
+| Everybody agrees once to a notice about the companies that get the text, in the demo once for each role | The terms of the free plans ask for it, and nobody should be surprised |
+| The own name, email addresses and phone numbers are taken out of a question. In normal text that is the whole name and each part of it with 3 letters or more, in any order. A part that is also a common word goes only with a capital letter. In code only the whole name goes, but an error message counts as normal text | An error message can hold a path like "/Users/nadia/work", and nothing breaks there without the name. In code, a part of a name can be the name of a variable. What other people are called cannot be found by a program, so the notice asks not to write it |
+| A part of the name goes also with an "s" at the end, like "Abdullahs". It stays when the word with the "s" is a common word of its own, like "this" for the name "Thi" | A list of about 140 such words is checked first, so normal words stay as they are |
+| 30 chats for each person with 40 messages each. A new one takes the place of the oldest, and only the owner reads them | They stay useful, and the free database stays small |
+| Next to a problem, the assistant gives hints only and never a solution | Whoever wants to learn finds the answer alone. A model can still make a mistake here |
+| Without a key, a computer shows a fixed text and says so. The live site says that the assistant is off | Everything can be tried without an account at a company, and visitors never get a made-up answer |
+
+## Admin pages
+
+| Decision | Why |
+|---|---|
+| On the site, admins change texts only. Code, tests and right answers stay in the files, and new problems and lessons come as files too | A new problem needs a solution and hidden tests that prove it, and a form cannot check that |
+| When the text in a file changes later, an older change by an admin no longer counts for it. The admin sees both and decides | A corrected mistake in a file must not stay hidden below an old text |
+| Problems and tutorials can be hidden, but not courses, lessons or the challenge of this week. Whoever has solved a hidden problem keeps the points | Progress and "Course Finisher" need complete courses |
+| Nobody changes the own role or suspends the own account, and the only admin cannot delete the own account | One admin is always left. If something goes wrong, `make-admin` makes one again |
+| A suspension ends all sessions and hides the profile, the jobs and the applications. Nothing is deleted | It works at once, and it can be taken back |
+| What a demo admin writes is there only for the own visit, and the AI companies never get it | Nobody else sees it, and nobody has checked it |
+| Real and made-up numbers are shown apart. A demo admin sees only made-up ones, and not even how many real ones there are | The same rule as everywhere for the demo |
+| The audit log keeps every entry, also after an account was deleted, but then without the name. Nobody can change it on the site | It is there to find out later what has happened |
+| Changes that leave a line for ever have a limit of 300 a day for each person | The audit log and the history of an application are never cleaned up, so a program could fill the free database with them |
+
+## The other pages
+
+| Decision | Why |
+|---|---|
+| The home page starts with a small bug that the visitor can fix at once | Trying is stronger than reading about it, and it is what the whole site does: write, test, look, try again |
+| Signing in leads to the first page of the role, and there is a list with things to try. Closing it counts for this browser only | The home page has nothing new for somebody who is in already. This way nothing about the list has to be saved on the server |
+| About, Contact, Privacy and Terms speak as "I", and my name and links stand in one file, `owner.ts` | A person runs this site, and no company |
+| Mistakes in the site can be written down as issues on GitHub. The page says that private things belong into an email | Everybody can read issues |
+| Privacy and Terms are written in plain words from what the code does. A test compares the cookies and the memory of the browser with the text | People should understand it, and it should stay true |
+| The reference of the API is a plain page at `/api/docs`, with an OpenAPI file next to it. Both are made from the routes that run, and tests compare them with `API.md` and with the real answers | It needs no package and no script, so the security headers stay strict, and it is never out of date |
