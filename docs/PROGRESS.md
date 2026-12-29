@@ -84,7 +84,7 @@ All phases are built. The last one, review and handover, waits for a look and a 
 | Risk | What we do |
 |---|---|
 | Pages that everybody can read have no limit of their own for each IP address | Vercel stops large attacks for free, and `HANDOVER.md` says how to turn on its check for visitors |
-| Somebody who knows an email address can block its password sign-in for 15 minutes with 10 wrong tries, and use up its 10 codes of a day | The person still has the other way in. Without the limits, passwords and codes could be guessed |
+| Somebody who knows an email address can block its password sign-in for 15 minutes with 10 wrong tries, and use up its 10 codes of a day | Whoever is signed in stays signed in, and nobody gets into the account this way. Without the limits, passwords and codes could be guessed |
 | Vercel Services is in beta and may change | Only `vercel.json` depends on it. Both apps also run without it |
 | 5 hours of judge CPU a month is little: the start of a machine alone takes 3.6 seconds | Limits per person, per IP address and in total, saved results, clear messages |
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
