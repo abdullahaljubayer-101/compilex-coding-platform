@@ -1,4 +1,4 @@
-import { commonWords } from "./common-words.ts";
+import { commonWords, otherWordsWithS } from "./common-words.ts";
 
 /** A part of the name inside of a chain. */
 export interface FoundPart {
@@ -9,6 +9,12 @@ export interface FoundPart {
 
 /** Whether the word can only be the name here. "Max" is, and "max" can be a function. */
 export const isClear = (word: string) => !commonWords.has(word.toLowerCase()) || /^\p{Lu}/u.test(word);
+
+/** "Abdullahs" is the name with an "s". But "this" is not the plural of the name "Thi", and "marks" can be a verb. */
+export function mayHaveS(word: string): boolean {
+  const withS = `${small(withoutAccents(word))}s`;
+  return isClear(word) && !commonWords.has(withS) && !otherWordsWithS.has(withS);
+}
 
 export const withoutAccents = (word: string) => word.normalize("NFD").replaceAll(/(?<=\p{Script=Latin})\p{M}+/gu, "").normalize("NFC");
 
@@ -46,8 +52,9 @@ export function replaceChains(text: string, parts: string[], replace: (words: Fo
   const partsAt = (place: number) => (partsBySign.get(letters[place]) ?? []).filter((part) => part.every((sign, index) => letters[place + index] === sign));
 
   /** Whether a word may end before this place. */
-  const isEnd = (place: number) =>
+  const isEnd = (place: number, word: () => string) =>
     !isLetter(signs[place]) ||
+    (letters[place] === "s" && !isLetter(signs[place + 1]) && mayHaveS(word())) ||
     endings.some((ending) => ending.every((sign, index) => signs[place + index] === sign) && !isLetter(signs[place + ending.length]));
 
   /** Where the longest chain ends that begins at each place. 0 means that none begins there. */
@@ -59,7 +66,7 @@ export function replaceChains(text: string, parts: string[], replace: (words: Fo
       const ends = [chainEnds[next]!];
       if (/[._'-]/.test(signs[next] ?? "")) ends.push(chainEnds[next + 1]!);
       for (let spaces = 1; spaces <= 3 && isSpace(signs[next + spaces - 1]); spaces += 1) ends.push(chainEnds[next + spaces]!);
-      if (isEnd(next)) ends.push(next);
+      if (isEnd(next, () => signs.slice(place, next).join(""))) ends.push(next);
       chainEnds[place] = Math.max(chainEnds[place]!, ...ends);
     }
   }

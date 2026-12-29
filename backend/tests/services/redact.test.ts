@@ -111,6 +111,26 @@ describe("the own name in code", () => {
   });
 });
 
+describe("the own name with an \"s\"", () => {
+  it("goes too, also without an apostrophe", () => {
+    all(owner, [
+      ["Abdullahs code, abdullahs_code and ABDULLAHS", "[name]s code, [name]s_code and [name]S"],
+      ["Abdullah Al Jubayers site, the Jubayers", "[name]s site, the [name]s"],
+      ["Abdullahsson is somebody else", "Abdullahsson is somebody else"],
+      ["```\n# Abdullah Al Jubayers code\nabdullahs = 1\n```", "```\n# [name]s code\nabdullahs = 1\n```"],
+    ]);
+    all("Wei Li", [["Wei Lis code", "[name]s code"]]);
+  });
+
+  it("leaves common words alone", () => {
+    all("Mark", [["it marks a cell. Marks code", "it marks a cell. [name]s code"]]);
+    all("Mark Rahman", [["Rahman marks a cell", "[name] marks a cell"]]);
+    all("Alia Thi Param", [["This alias has two params. THIS Alias too", "This alias has two params. THIS Alias too"]]);
+    all("Thi", [["```\nThis = 1\n```", "```\nThis = 1\n```"]]);
+    all("Doe I", [["Doe is here. Does it work?", "[name] is here. Does it work?"]]);
+  });
+});
+
 describe("the time it takes", () => {
   const fill = (part: string, length = maxQuestionLength) => part.repeat(Math.ceil(length / part.length)).slice(0, length - 1);
   // Most of these took from seconds to years when one pattern looked for the name.

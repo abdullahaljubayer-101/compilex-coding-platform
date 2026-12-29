@@ -1,5 +1,5 @@
 import { errorHeading } from "./error-heading.ts";
-import { isClear, replaceChains, small, withoutAccents } from "./name-chains.ts";
+import { isClear, mayHaveS, replaceChains, small, withoutAccents } from "./name-chains.ts";
 
 /**
  * Takes out what could tell who somebody is, before a text goes to an AI company: email addresses, phone numbers and
@@ -62,10 +62,10 @@ function withoutFullName(code: string, { parts }: Name): string {
   const variants = new Set([parts, parts.map(withoutAccents)].map((words) => words.join("[\\s._'-]*")));
   const isLoose = parts.some((part) => unspaced.test(part));
   const pattern = `(?:${[...variants].join("|")})`;
-  const whole = new RegExp(isLoose ? pattern : `(?<![\\p{L}\\p{M}\\p{N}_])${pattern}(?![\\p{L}\\p{M}\\p{N}_])`, "giu");
+  const whole = new RegExp(isLoose ? `${pattern}(?=(s?))` : `(?<![\\p{L}\\p{M}\\p{N}_])${pattern}(?=(s?)(?![\\p{L}\\p{M}\\p{N}_]))`, "giu");
   // "AnNa" can be the name, and "anna" in a list of words is not.
   const isName = (found: string) => (parts.length > 1 ? /[^\p{L}\p{M}\p{N}]/u.test(found) || found.length >= 8 : isClear(found));
-  return code.replaceAll(whole, (found) => (isName(found) ? "[name]" : found));
+  return code.replaceAll(whole, (found: string, s: string) => (isName(found) && (!s || mayHaveS(found.slice(-parts.at(-1)!.length))) ? "[name]" : found));
 }
 
 /** In normal text, every part with 3 letters or more goes, in any order and however the parts are joined. */

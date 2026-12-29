@@ -30,8 +30,8 @@ export function Agreement({ isDemo, Heading = "h2" }: { isDemo: boolean; Heading
         </li>
         <li>
           Before that, we take out email addresses, phone numbers in common forms (like +880 1712 345678, 01712345678 or 555-123-4567) and your
-          name from your profile: the whole name, and each part of it with 3 letters or more. A part that is also a common word, like "Will",
-          goes only when it has a capital letter. In blocks of code, only the whole name goes.
+          name from your profile: the whole name, and each part of it with 3 letters or more, also with an "s" at the end. A part that is also a
+          common word, like "Will", goes only when it has a capital letter. In blocks of code, only the whole name goes.
         </li>
         <li>
           <strong>Google can use it to improve its products, and people there may read it.</strong> We ask Google last.

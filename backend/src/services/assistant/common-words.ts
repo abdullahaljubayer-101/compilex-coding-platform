@@ -74,3 +74,19 @@ export const commonWords = new Set(
     .trim()
     .split(/\s+/),
 );
+
+/** Words that end with an "s" and are not the plural of a word above. With a name like "Alia" or "Thi", they stay as they are. */
+export const otherWordsWithS = new Set(
+  `
+  as was us is its this thus has does yes always across unless besides sometimes perhaps alas whereas ours yours hers theirs
+  access address alias amiss analysis anonymous args asbestos asynchronous atlas aws axis basis bias bonus boss bus business
+  bypass campus canvas census chaos chess class compass consensus continuous cors corpus cross css curious dangerous dns
+  dress emphasis enormous express famous focus gas genius glass gloss grass gross guess hypothesis ios jenkins js keras kiss
+  kubernetes kwargs lens less linguistics locus loss mass mathematics maths mess minus miss modulus mongoose mysterious
+  nervous news nexus numerous numbers obvious os pandas params parenthesis pass physics plus precious press previous
+  process progress props radius redis regardless rss sass serious series simultaneous species stats statistics status stress
+  success synchronous synopsis synthesis tennis thesis tls toss tries ts various versus virus vs whitespaces windows xss
+  `
+    .trim()
+    .split(/\s+/),
+);
