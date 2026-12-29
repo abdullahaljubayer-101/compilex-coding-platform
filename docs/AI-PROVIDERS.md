@@ -46,7 +46,7 @@ This list is also in `backend/src/adapters/ai/free-models.ts`, and nothing else 
 | 7 | OpenRouter | `prime-intellect/intellect-4:free` | the same. It knows low, high and max |
 | 8 | Google | `gemini-3.5-flash-lite` | `reasoning_effort: "low"` |
 
-What a model thinks counts for the 1,200 tokens of an answer. Without these settings, an answer could be empty or stop in the middle. `npm run ask-ai` says when that happens.
+What a model thinks counts for the 1,200 tokens of an answer. Without these settings, an answer could be empty or stop in the middle. `npm run ask-ai --workspace backend` says when that happens.
 
 ## Details and links
 
@@ -64,7 +64,7 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 - Every request names the companies that may run the model. [Baseten](https://www.baseten.co/terms-and-conditions/) (copy from 27 October) allows products for end users and does not train with the text. [Amazon Bedrock](https://aws.amazon.com/bedrock/faqs/) does not train with it and does not give it to others, but may keep it for a short time to find abuse. Parasail is left out, because its terms allow only "your own internal business purposes", and so is DeepInfra, which does not allow to make the service available to third parties.
 - The largest question that this site can send costs less than $0.003: 14,500 tokens at $0.15 for a million, and 1,200 at $0.60. Our own limit is 50 a day, so a month with 31 days stays below $5. An ordinary question costs about a tenth of a cent.
 - The free tier has a lower limit for each model and minute, and the page gives no number. After 429 the next model answers.
-- **Two pages say different things about training.** The page of the gateway: "Vercel does not train on your prompts". The general terms: on the free Hobby plan Vercel may use content for training, unless the owner switches it off in the team settings. `HANDOVER.md` asks to switch it off, and the notice names both.
+- **Two pages say different things about training.** The page of the gateway: "Vercel does not train on your prompts". The general terms: on the free Hobby plan Vercel may use content for training, unless the owner switches it off in the team settings. It has to be off for this site, and the notice names both.
 
 **Groq.** [Limits](https://console.groq.com/docs/rate-limits), [billing](https://console.groq.com/docs/billing-faqs), [terms](https://console.groq.com/docs/legal/services-agreement).
 
@@ -77,7 +77,7 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 
 - A million tokens cost 9,091 neurons for the question and 27,273 for the answer. The day starts at midnight UTC.
 - Cloudflare does not train on the text.
-- The page of the model lists `chat_template_kwargs`, but not what can be in it. Google's [page about Gemma 4](https://ai.google.dev/gemma/docs/capabilities/thinking) says that it thinks only with `enable_thinking`. We send `false`, so a change of the default does not matter. `npm run ask-ai` shows whether Cloudflare takes it.
+- The page of the model lists `chat_template_kwargs`, but not what can be in it. Google's [page about Gemma 4](https://ai.google.dev/gemma/docs/capabilities/thinking) says that it thinks only with `enable_thinking`. We send `false`, so a change of the default does not matter. `npm run ask-ai --workspace backend` shows whether Cloudflare takes it.
 
 **OpenRouter.** [Prices](https://openrouter.ai/pricing), [limits](https://openrouter.ai/docs/api-reference/limits) and [thinking](https://openrouter.ai/docs/use-cases/reasoning-tokens) (copies from 5 November 2026), [choice of companies](https://openrouter.ai/docs/guides/routing/provider-selection), [terms](https://openrouter.ai/terms).
 
@@ -96,7 +96,7 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 ## Protection against cost
 
 - A fixed list of free models in code. A test fails if a model outside the list is used.
-- No paid fallback and no automatic top-up. The handover notes say for each account what must never be switched on.
+- No paid fallback and no automatic top-up. The next part says for each account what must never be switched on.
 - Answers of 1,200 tokens at most, together with what the model thinks before it answers. Input of 8,000 characters at most.
 - Limits in the database:
 
@@ -107,6 +107,15 @@ What a model thinks counts for the 1,200 tokens of an answer. Without these sett
 | All demo visitors | 80 |
 | The whole site | 200 |
 | To Vercel, from everybody together | 50 |
+
+### What must never be switched on
+
+- **Vercel:** never buy credits, because that ends the free $5 a month. Keep auto-reload off, and give the key a budget of $5 a month.
+- **Groq, Cloudflare, OpenRouter:** never add a payment card or credits.
+- **Google:** the key comes from a project without billing, and billing stays off.
+- A company whose sign-up asks for a card, other than Vercel, is left out.
+
+After a change of a key, `npm run ask-ai --workspace backend` asks every model one short question and shows which of them work.
 
 ## Switching
 

@@ -87,6 +87,7 @@ interface CodeRunner {
 interface AiProvider {              // one free model of one company
   readonly id: string;
   readonly company: string;
+  readonly questionsPerDay: number | null;   // our own limit, for credit that has to last a month
   mayServe(country): boolean;       // some free plans are not allowed everywhere
   ask({ instructions, messages }): Promise<{ text; isCut }>;   // throws AiProviderFailed. No place for who asks
 }
@@ -98,14 +99,16 @@ interface Database {
   close(): Promise<void>;
 }
 
-interface Clock { now(): Date; }
+type Clock = () => Date;
 ```
 
-`Repositories` groups one small interface per subject: users, sessions, challenges, problems, submissions, drafts, bookmarks, xp, follows, learning, companies, jobs, applications, files, aiChats, usage, demoVisits, audit.
+`Repositories` groups one small interface per subject, like users, sessions, drafts or jobs. `ports/database.ts` has the list.
 
 Repository methods take a `Scope` first: `{ reads: WorkspaceId[], writes: WorkspaceId | null }`. It is made from the session in one place and decides which rows exist for the caller. `DATABASE.md` has the table.
 
 All of them are in `backend/src/ports/`. All AI companies understand the same kind of request, so there is one adapter for them (`adapters/ai/openai-compatible.ts`) and one list with the free models (`free-models.ts`). Switching between them is a business rule and belongs to the service.
+
+`SWITCHING-PROVIDERS.md` says how to replace each of them.
 
 Each interface has an in-memory adapter. The same contract test file runs against the in-memory and the real adapter. The login contract also runs against the real login server of Supabase, in a container with made-up people. Postgres contract tests run on PGlite (Postgres inside Node, no internet) and on a real Postgres in GitHub Actions, there with one and with five connections and as a role that owns only the `compilex` schema.
 
@@ -246,4 +249,4 @@ Checked on npm on 27 December 2026.
 
 ## Environment variables
 
-`DATABASE_URL`, `MIGRATION_DATABASE_URL`, `DATABASE_CA_CERT`, `DATABASE_MAX_CONNECTIONS`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `ENCRYPTION_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `CRON_SECRET`, `JUDGE_SNAPSHOT_ID`, `JUDGE_TEST_SEED`, `APP_URL`, and one optional key per AI provider. The full table with where to get each one comes with the handover notes.
+`backend/.env.example` lists all of them and says where each one comes from. `backend/src/config/environment.ts` checks them when the API starts, and names the ones that are missing or wrong, never their values. Nothing but the backend has any.

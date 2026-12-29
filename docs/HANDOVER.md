@@ -1,216 +1,338 @@
 # Handover
 
-Notes for the person who deploys CompileX. They grow with each phase and are completed at the end. Remove this file and `PROGRESS.md` before merging.
+Everything that the person who deploys CompileX has to do, in the order in which it has to be done. Go from step 1 to step 13. The last three parts are for later: going back when something fails, and what to do now and then.
 
-## Before merging
+This file and `PROGRESS.md` are deleted before the merge, see step 13. **Keep a copy of this file outside the repo**, because you need the last three parts as long as the site is online.
 
-- Delete the branch `screenshots`. GitHub Actions saves pictures of every page there. It has its own history with one commit and must never be merged.
-- Remove the job `screenshots` from `.github/workflows/ci.yml`. It is the only job that may write to the repo.
+**What was tried:** ✅ means that this step was done, on a computer or by the owner of the site. ⚠️ means that nobody has done it for real yet, because it needs the live accounts. Then do it slowly and compare what you see with what is written here.
 
-## Environment variables
+## What you need
 
-All of them belong to the backend. "Where" says where to get the value. Never write a secret into the repo or a chat.
+- A computer with [Node.js 24](https://nodejs.org) and Git. No Docker. For backups also `pg_dump` of Postgres 17 or newer.
+- An account at Vercel on the **free Hobby plan**. Keep it there: on a paid plan, code runs cost money.
+- The Supabase project that the other demo apps use, with the right to open its SQL editor.
+- A Gmail account with 2-Step Verification. It sends the codes.
+- About two hours. The test of the judge alone takes 15 to 20 minutes.
 
-| Name | What it is | Where | Secret |
-|---|---|---|---|
-| `DATABASE_URL` | Postgres for the running API: transaction pooler, port 6543, user `compilex_app.<project-ref>` | Supabase, Connect, with the password of `compilex_app` | yes |
-| `MIGRATION_DATABASE_URL` | Postgres for the commands below: session pooler, port 5432, same user. Only needed on the computer that runs them | same place | yes |
-| `DATABASE_CA_CERT` | Certificate of the database server. Remote databases are refused without it | Supabase, Database settings, SSL configuration | no |
-| `SUPABASE_URL` | Address of the Supabase project | Supabase, API settings | no |
-| `SUPABASE_SECRET_KEY` | Key that starts with `sb_secret_`. It can read and change every login, so it stays in the backend | Supabase, API keys | yes |
-| `APP_URL` | Address of the live site, used in emails | the Vercel domain | no |
-| `SESSION_SECRET` | Key for the stored codes. A new value makes open email codes and all recovery codes useless. Nobody is signed out | `openssl rand -hex 32` | yes |
-| `ENCRYPTION_KEY` | Encrypts the secrets of the two-step sign-in. If it is lost or changed, nobody can use two-step sign-in any more | `openssl rand -base64 32` | yes |
-| `GMAIL_USER` | Mail account that sends the codes | the Gmail address | no |
-| `GMAIL_APP_PASSWORD` | App password of that account, not the normal password. Google offers it only with 2-Step Verification | Google account, Security | yes |
-| `CRON_SECRET` | Lets only Vercel start the nightly job | any random text with 16 characters or more | yes |
-| `JUDGE_SNAPSHOT_ID` | The prepared machine that runs code of visitors. Without it, the site works, but says that running code is not available | the command `judge:snapshot`, see "The judge" below | no |
-| `JUDGE_TEST_SEED` | The hidden tests are made from it. Needed together with `JUDGE_SNAPSHOT_ID`. Keep it the same, so results stay comparable | `openssl rand -hex 32` | yes |
-| `AI_GATEWAY_API_KEY`, `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY` | Free AI companies for the assistant. Each company is optional. Without any, the site works, but says that the assistant is not available | see "The assistant" below | yes, except the account ID |
+Never write a secret into the repo, a chat or an issue. `backend/.env` and `.env.local` are ignored by Git.
 
-`DATABASE_MAX_CONNECTIONS` is optional and 1 by default, which is right for Vercel. `PORT` and `EMAIL_FOLDER` are only for a computer. In production the API does not start when something is missing, and names what it misses.
+## 1. Get the code ✅
 
-## File storage
+```bash
+git clone https://github.com/abdullahaljubayer-101/compilex-coding-platform.git
+cd compilex-coding-platform
+git checkout full-stack
+npm ci
+cp backend/.env.example backend/.env
+```
 
-CVs live in one bucket of Supabase Storage. Make it once, under Storage, New bucket:
+Look at the last run of GitHub Actions for `full-stack`. Everything must be green.
+
+## 2. Make the schema and the role in Supabase
+
+✅ on Postgres 17 with a role that has the same rights as `postgres` at Supabase. ⚠️ in the live project.
+
+CompileX lives in a schema of its own, and its role can use nothing else. Look first whether both are there already: `select nspname from pg_namespace where nspname = 'compilex'` and `select rolname from pg_roles where rolname = 'compilex_app'`. If yes, go on with step 3.
+
+Make a password with `openssl rand -hex 24`. It has only letters and digits, so it needs no special treatment in an address. Then run this in the SQL editor, and do not save it there, because the password is in it:
+
+```sql
+create role compilex_app with login password 'THE-PASSWORD';
+grant compilex_app to current_user;
+create schema compilex authorization compilex_app;
+```
+
+The second line is needed since Postgres 16. Without it, the third one says `must be able to SET ROLE "compilex_app"`.
+
+Under the settings of the Data API, `compilex` must **not** be one of the exposed schemas. It is not, unless somebody adds it. Our API is the only one that may read these tables.
+
+## 3. Fill the database
+
+✅ with the same role on an empty Postgres 17: `migrate`, `seed` and both once more. ⚠️ through the pooler of Supabase, with its certificate.
+
+1. In Supabase, press **Connect** and look at the shared pooler. You need its host and the ref of the project. The user name is `compilex_app.` and then the ref.
+2. Download the certificate: Database settings, SSL configuration. Put it on one line: `awk 'NF {printf "%s\\n", $0}' prod-ca-2021.crt`
+3. Write into `backend/.env`:
+
+   ```bash
+   MIGRATION_DATABASE_URL=postgresql://compilex_app.<ref>:<password>@<pooler host>:5432/postgres
+   DATABASE_CA_CERT="-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----\n"
+   ```
+
+   Port 5432 is the session mode. The migrations need it, because their lock belongs to one session.
+4. Make the tables, and then the sample world:
+
+   ```bash
+   npm run migrate --workspace backend
+   npm run seed --workspace backend
+   ```
+
+   `migrate` lists 13 names, from `0001-foundation` to `0013-content-edits`. A second time, it says "The database is already up to date." There are 35 tables then, and less than 2 MB of data. Both commands can run again at any time.
+
+## 4. Make the bucket for the CVs ⚠️
+
+In Supabase: Storage, New bucket.
 
 - Name: `compilex`
 - Public bucket: **off**
 - File size limit: 2 MB, allowed MIME types: `application/pdf`
 - Leave versioning off. With it, Supabase would keep files that somebody has deleted.
 
-It needs no policies. The API is the only one that reads it, with `SUPABASE_SECRET_KEY`, and without a policy nobody else can.
+It needs no policies. The API is the only one that reads it, with its secret key, and without a policy nobody else can.
 
-## Commands
+## 5. Look at the rules for passwords ⚠️
 
-They read `backend/.env`.
+In Supabase: Authentication, Sign In / Providers, Email. We ask for 10 characters, a letter from a to z and a digit. If the project asks for more, change `newPasswordSchema` and `newPasswordRule` in `shared/src/account.ts`. Change nothing in Supabase, because the other apps use the same rules. Its email templates are not used: we send our own emails.
 
-| Command | What it does |
-|---|---|
-| `npm run migrate --workspace backend` | Creates or updates the tables in the schema `compilex` |
-| `npm run seed --workspace backend` | Adds the sample people, what they have solved, the sample jobs, and what employers and admins practice with, or brings them up to date. It can run again at any time. Run it after `migrate` when a phase added tables |
-| `npm run make-admin --workspace backend -- name@example.com` | Makes an existing CompileX account an admin, and ends a suspension of it. You need it for the first admin, and later admins can make others on the site. Two-step sign-in is needed before the admin pages open |
-| `npm run ask-ai --workspace backend` | Asks every free AI model that has a key one short question, and shows which of them work. It needs no database |
+## 6. Get the Gmail password ⚠️
 
-The commands of the judge are in the next section.
+In the Google account: Security, 2-Step Verification, App passwords. Make one for CompileX. It is not the normal password. Gmail stops at about 500 emails a day, and the site stops itself at 300 codes.
 
-The demo needs no reset command. Every visitor has a private copy, and the nightly job removes old ones.
+## 7. Make the project at Vercel ⚠️
 
-## The assistant
+1. Make a new project from the GitHub repo, in the Hobby account, or use the one that is there. The root directory stays the root of the repo. `vercel.json` says everything else: two services, the addresses, the security headers and five entries for the scheduler. Do not fill in a build command or an output folder.
+2. The production branch stays `main`. The site comes from `full-stack` first, by hand, in step 11.
+3. Turn off that Vercel may train its AI with your content: settings of the team, **Model Training**. On Hobby it is on by default.
+4. If Vercel builds every branch, tell it to ignore `screenshots` until that branch is deleted. There is no app in it.
 
-It uses the free part of up to five companies, and asks the next one when one of them is used up, slow or down. `AI-PROVIDERS.md` has the limits, the terms and the links. One key is enough to start. With Vercel, Cloudflare and OpenRouter, the free answers are enough for the 200 questions a day that the site allows, also for visitors who do not get Google. This is the order in which they are asked:
+## 8. Make the machine for the judge
 
-| Company | Where to get the key | Variables |
-|---|---|---|
-| Vercel AI Gateway | vercel.com, in the account of the site: AI Gateway, API Keys, Create API Key, with a monthly budget | `AI_GATEWAY_API_KEY` |
-| Groq | console.groq.com, sign up, API Keys, Create API Key | `GROQ_API_KEY` |
-| Cloudflare | dash.cloudflare.com, sign up for the Free plan, Workers AI, Use REST API: it shows the account ID and makes a token with the rights "Workers AI - Read" and "Workers AI - Edit" | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`, always both |
-| OpenRouter | openrouter.ai, sign up, Keys. In the privacy settings, turn off that free models may train on the text | `OPENROUTER_API_KEY` |
-| Google Gemini | aistudio.google.com, sign in with a Google account, Get API key, in a new project without billing | `GEMINI_API_KEY` |
+✅ by the owner of the site, on 27 and 28 December 2026. The files in `backend/judge` are the same since commit `136bb20`. **So the snapshot of 28 December is still the right one.** If you have its id, and it belongs to the same Vercel account, go on with step 9.
 
-Test the keys with `npm run ask-ai --workspace backend`: put them into `backend/.env`, run it, and each model must say "works". "cut" means that the answer was too long. Once is fine, but when a model says it every time, tell it, because its settings have to change. The tests of this repo never talk to a real company, they use a made-up one.
-
-**So that it can never cost money:**
-
-- **Vercel:** it needs a payment method before the free credit works. Add one, but **never buy credits**, because that ends the free $5 a month. Keep **auto-reload off** (AI Gateway, the button with the balance, Auto-reload). Give the key a **monthly budget of $5 or less** as a second protection: `npx vercel ai-gateway api-keys create --name compilex --amount 5 --refresh-period monthly`, or the same on the page of the keys. The site itself asks Vercel at most 50 times a day, which stays below $5 a month.
-- **Groq, Cloudflare and OpenRouter:** never add a payment card or credits. A card at Groq means its Developer plan, which takes money automatically.
-- **Google:** use a key from a Google project without billing, and never turn billing on for it.
-- If the sign-up of Groq, Cloudflare, OpenRouter or Google asks for a card, stop and leave this company out.
-
-**Privacy:** in the settings of the Vercel team, turn off that Vercel may train its AI with the content (Model Training). On the free Hobby plan it is on by default. And look at the numbers of the free plan on the limits page of your Groq account, because its public page does not say them clearly.
-
-## The judge
-
-**Use a Vercel account on the free Hobby plan, and keep it there.** On Hobby, Vercel stops new sandboxes when the free amount is used up and charges nothing. On a paid plan every run is charged. Our own limits stay below the free amount, but other projects in the same account share it.
-
-### Tested in a real sandbox
-
-The owner of the site ran the full test twice, and then the test of the time limits for the problems that were new or had a new limit.
-
-**28 December 2026, the last 20 problems, with the same snapshot:** all of them passed, and so did Two Sum, Three Sum, Linked List and Binary Search Tree, which were tested again because of the new limit of 1 second for C and C++.
-
-- The right answers that need the biggest part of their time limit: Meeting Rooms in JavaScript 17 percent, Word Search Tree in JavaScript 16 percent, Recent Items Cache in JavaScript 14 percent, Three Sum in Python 14 percent.
-- All slow answers were stopped, also the slow Python answer to Recent Items Cache, which came closest to its limit in Docker.
-- In the big run, 4 of 133 machines did not get ready and were replaced. Once, for Top K Numbers in C++, the second machine did not start either, so the visitor would have been asked to try again. All 10 tests of this problem passed when they were repeated.
-
-**29 December 2026 in Dhaka, five problems with larger tests, still with the same snapshot:** Two Sum, Three Sum, Recent Items Cache, Range Sum with Updates and Word Search Tree. Their slow C and C++ answers had been too close to the time limit on fast computers.
-
-- 50 of 51 tests passed at the first try. All right answers were accepted. The one that needs most is Three Sum in Python with 26 percent of its limit.
-- In one test, the slow Python answer to Word Search Tree, the machine got ready and then never answered. So it ended after 60 seconds with "The sandbox stopped working". This problem ran three more times, and all 33 tests passed. Nothing had to change.
-- Measured alone on a Mac, every slow C and C++ answer to every problem needs more than 5 times the limit.
-- In four problems, a slow Java or Python answer needs only 3.3 to 3.8 times the limit. That stays, because the site stops them.
-
-Measured alone in Docker, as a part or as a multiple of the time limit:
-
-| Problem | Longest test before | Now | Slow C before | Slow C now | Slow C++ before | Slow C++ now | Right answer that needs most |
-|---|---|---|---|---|---|---|---|
-| Two Sum | 150,000 items | 200,000 items | 3.1 to 3.6 | 5.9 to 6.3 | 3.1 to 3.3 | 6.7 | JavaScript 7 percent |
-| Three Sum | 4,000 cards | 4,600 cards | 3.0 to 3.4 | 4.8 to 5.0 | 2.9 | 4.9 to 5.1 | Python 16 percent |
-| Recent Items Cache | 150,000 commands | 230,000 commands | 3.2 to 3.3 | 5.0 to 5.6 | more than 12 | more than 12 | JavaScript 17 percent |
-| Range Sum with Updates | 200,000 houses, 60,000 sums | 300,000 houses, 80,000 sums | 3.5 | 6.9 to 7.0 | 3.6 | 6.9 to 7.1 | JavaScript 10 percent |
-| Word Search Tree | 40,000 names | 70,000 names | 2.7 to 4.5 | 6.8 to 7.9 | 7.0 to 7.9 | more than 8 | JavaScript 18 percent |
-
-The computers of GitHub need about twice as long as this one. With 5,000 cards, the right Python answer to Three Sum took up to 43 percent there, so this test got 4,600.
-
-**28 December 2026, with a new snapshot from commit `136bb20`:** all 106 tests passed in about 10 minutes. The recipe works without a change by hand. All five languages, SQL and every attack passed again. For the first 10 problems, the right answers in every language stayed below 60 percent of their time limit, and the slow ones were stopped, also in C.
-
-**27 December 2026, with the version before that and one line changed by hand:** all five languages, SQL and every attack passed. This is what the test found, and what was done about it:
-
-| Found | Done |
-|---|---|
-| `judge:snapshot` failed, because `/usr/bin/sudo` is a link to `sudo.ws` in the image of Vercel | The recipe keeps the file behind the link (`backend/judge/close.sh`) |
-| Text with half of a character pair stopped the runner | The API refuses it before a machine starts |
-| The start of a machine costs about 3.5 s of processor time | All limits count it, see `JUDGE.md` |
-| One of 87 machines hung for 60 seconds | A machine gets 15 seconds to get ready, then one other is tried |
-| The check of the endless loop failed, with 4.3 to 5.1 s for the whole job | The check allows for the start of the machine |
-
-The snapshot from 28 December is the right one as long as no file in `backend/judge` changes.
-
-### Set it up
-
-Node.js 24 is needed, no Docker. Run everything in the folder of the project.
-
-1. Connect the folder with the Vercel project and get a key that works for 12 hours. It is saved in `.env.local`, which git ignores.
+1. Connect the folder with the Vercel project, and get a key that works for 12 hours. It is saved in `.env.local`.
 
    ```bash
-   npm ci
    npx vercel link
    npx vercel env pull .env.local
    ```
 
-2. Make the machine. It takes a few minutes, and prints a line with `JUDGE_SNAPSHOT_ID=...` and how long three small runs took.
+2. Make the machine. It takes a few minutes and prints a line with `JUDGE_SNAPSHOT_ID=...`.
 
    ```bash
    npm run judge:snapshot --workspace backend
    ```
 
-3. Test it, with the id from step 2. It takes 15 to 20 minutes, because Vercel starts only 20 new machines a minute.
+3. Test it. It takes 15 to 20 minutes, because Vercel starts only 20 new machines a minute.
 
    ```bash
    JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
    ```
 
-   It runs all five languages and SQL, every attack of `JUDGE.md`, the right and the slow answers to all 30 problems, and checks that no sandbox is left. It uses about 240 of the 5,000 sandboxes of a month and about 23 minutes of the 5 hours. At the end it prints the exact numbers, how many machines did not get ready and were replaced, and the answers that come closest to their time limit. About 3 in 100 replaced machines are normal, as measured on 28 December 2026. Many more would be a sign of a problem. When a test fails because the second machine did not start either, repeat it for that problem with the command below. The same lines stay in `backend/sandbox-report.txt`, which git ignores, until the next run.
+   It runs all five languages and SQL, every attack of `JUDGE.md`, and the right and the slow answers to all 30 problems. It uses about 240 of the 5,000 sandboxes of a month, and 23 minutes of the 5 hours. About 3 in 100 machines that do not get ready and are replaced are normal. When a test fails because the second machine did not start either, repeat that problem: `npm run test:sandbox:times --workspace backend -- two-sum`.
 
-4. Only when all tests pass: add `JUDGE_SNAPSHOT_ID` and `JUDGE_TEST_SEED` to the environment variables of the Vercel project, for Production, and deploy again.
+Use the id only when all tests pass. Without an id, the site works, says that running code is not available, and runs nothing.
 
-If a test fails, do not set `JUDGE_SNAPSHOT_ID`. The site then says that running code is not available, and nothing runs.
+## 9. Get the keys for the assistant ⚠️
 
-Repeat steps 1 to 4 when a file in `backend/judge` changes, and every few months for new security updates of Ubuntu. Delete the old snapshot afterwards, because the free 15 GB are for all of them together:
+Each company is optional, and one key is enough to start. With Vercel, Cloudflare and OpenRouter, the free answers are enough for the 200 questions a day that the site allows. This is the order in which they are asked:
+
+| Company | Where to get the key | Variables |
+|---|---|---|
+| Vercel AI Gateway | vercel.com, in the account of the site: AI Gateway, API Keys, with a monthly budget | `AI_GATEWAY_API_KEY` |
+| Groq | console.groq.com, API Keys | `GROQ_API_KEY` |
+| Cloudflare | dash.cloudflare.com, Free plan, Workers AI, Use REST API. It shows the account ID and makes a token with the rights "Workers AI - Read" and "Workers AI - Edit" | `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN`, always both |
+| OpenRouter | openrouter.ai, Keys. In the privacy settings, turn off that free models may train on the text | `OPENROUTER_API_KEY` |
+| Google Gemini | aistudio.google.com, Get API key, in a new project without billing | `GEMINI_API_KEY` |
+
+**So that it can never cost money:**
+
+- **Vercel:** the free credit works only after a payment method was added. Add one, but **never buy credits**, because that ends the free $5 a month. Keep **auto-reload off** (AI Gateway, the button with the balance). Give the key a **budget of $5 a month** as a second protection: `npx vercel ai-gateway api-keys create --name compilex --amount 5 --refresh-period monthly`, or the same on the page of the keys. The site asks Vercel at most 50 times a day, which stays below $5 a month.
+- **Groq, Cloudflare and OpenRouter:** never add a payment card or credits. A card at Groq means its paid plan, which takes money by itself.
+- **Google:** the key must come from a Google project without billing. Never turn billing on for it.
+- If the sign-up of Groq, Cloudflare, OpenRouter or Google asks for a card, stop and leave this company out.
+
+Look at the limits page of your Groq account, because its public page does not say the numbers of the free plan clearly.
+
+Put the keys into `backend/.env` and test them with `npm run ask-ai --workspace backend`. Each model must say "works". "cut" means that the answer was too long. Once is fine, but when a model says it every time, its settings have to change. No test of this repo has talked to a real company yet.
+
+## 10. Give Vercel the settings ⚠️
+
+Project, Settings, Environment Variables. Add them for **Production only**. Previews of other branches then show the website with an API that does not start, and that is right: a preview must not write into the live database.
+
+| Name | What it is | Where to get it | Secret |
+|---|---|---|---|
+| `DATABASE_URL` | Postgres for the running site: the same as `MIGRATION_DATABASE_URL`, but with port **6543** (transaction mode) | step 3 | yes |
+| `DATABASE_CA_CERT` | Certificate of the database server. A remote database is refused without it | step 3 | no |
+| `SUPABASE_URL` | Address of the Supabase project, with `https://` | Supabase, API settings | no |
+| `SUPABASE_SECRET_KEY` | Starts with `sb_secret_`. It can read and change every login of all your apps, so it stays in the backend | Supabase, API keys. Make one for CompileX alone, so it can be deleted alone | yes |
+| `APP_URL` | Address of the live site, with `https://` and without a slash at the end. It stands in the emails | the domain of the Vercel project | no |
+| `SESSION_SECRET` | Key for the stored codes and counters | `openssl rand -hex 32` | yes |
+| `ENCRYPTION_KEY` | Encrypts the secrets of the two-step sign-in and the links to CVs | `openssl rand -base64 32` | yes |
+| `GMAIL_USER` | The mail account that sends the codes | the Gmail address | no |
+| `GMAIL_APP_PASSWORD` | Its app password | step 6 | yes |
+| `CRON_SECRET` | Lets only Vercel start the nightly job. Vercel sends it by itself | `openssl rand -hex 32` | yes |
+| `JUDGE_SNAPSHOT_ID` | The machine for the code of visitors | step 8 | no |
+| `JUDGE_TEST_SEED` | The hidden tests are made from it. Needed together with `JUDGE_SNAPSHOT_ID` | `openssl rand -hex 32` | yes |
+| `AI_GATEWAY_API_KEY`, `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY` | Free AI companies, each one optional | step 9 | yes, except the account ID |
+
+The first nine and `CRON_SECRET` are needed: without one of them, the API does not start, and its log names what is missing. `MIGRATION_DATABASE_URL` stays on your computer. `DATABASE_MAX_CONNECTIONS` is 1 by default, which is right here. `PORT` and `EMAIL_FOLDER` are only for a computer.
+
+Save these three somewhere safe outside Vercel, like a password manager. If one is lost or changed:
+
+- `ENCRYPTION_KEY`: everybody with two-step sign-in is locked out, also with a recovery code.
+- `SESSION_SECRET`: open email codes and all recovery codes stop working. Nobody is signed out.
+- `JUDGE_TEST_SEED`: the hidden tests change, so old results are not comparable any more.
+
+## 11. Go online ⚠️
+
+1. Release the branch `full-stack` from the folder of the project:
+
+   ```bash
+   npx vercel deploy --prod
+   ```
+
+   Vercel builds both parts. If there was an older site at this address, it stays one step away: `npx vercel rollback` brings it back.
+2. Open `https://<your site>/api/health`. It must say `{"status":"ok"}`. If not, look at the log of the backend at Vercel. "These environment variables are missing or wrong" names the ones to look at.
+3. Make the first admin. Sign up on the live site with your own address, and then run this on your computer. It uses `MIGRATION_DATABASE_URL` from `backend/.env`:
+
+   ```bash
+   npm run make-admin --workspace backend -- name@example.com
+   ```
+
+   ✅ on a computer. The admin pages open only after you have turned on two-step sign-in in the settings. Save the recovery codes. This admin can make others on the site.
+4. Start the nightly job once by hand: `npx vercel crons run /api/cron/nightly`. The log must show the answer 200. Without the secret, `curl -i https://<your site>/api/cron/nightly` must answer 404. After that it runs by itself, once a day between 00:00 and 01:00 in Dhaka. The other four entries call `/api/health`, so that the free database does not fall asleep.
+
+## 12. Test it live ⚠️
+
+Everything here passes on a computer, with the same login server (version 2.200.0), the same file server and Postgres 17. The live services may answer differently, so do all of it once. The most important ones are marked with ❗.
+
+### The base
+
+1. ❗ `curl -I https://<your site>` shows `Content-Security-Policy`, `Strict-Transport-Security` and `X-Content-Type-Options`. The same for `/api/health`.
+2. ❗ The limits count the address of the visitor and not one of Vercel. Enter the demo from two networks, for example Wi-Fi and phone. Then look at the table `rate_limits`: the counter `demo-visits:ip` has two rows for today.
+3. Open `/api/docs`. It has its colors, so the security headers and the style fit together.
+4. The next morning, Vercel shows a call to `/api/cron/nightly` with the answer 200.
+5. Look at About, Contact, Privacy and Terms. The name, the email address, the links and the team stand in `frontend/src/features/info/owner.ts`. Read `/privacy` and `/terms` once from start to end. No lawyer has read them. Whether they are enough for you depends on where you and your visitors live.
+
+### Accounts
+
+6. ❗ Sign up with a new address. The code arrives within a minute and not in the spam folder. In Supabase, the login has `app_metadata.app = "compilex"`, and Supabase has sent no email itself.
+7. Try a password that is too weak for the rules of the project. The page says so, and another password works with the same code.
+8. Sign in with a password, with an emailed code, and with two-step sign-in. Reset a password.
+9. The cookie is called `__Host-compilex`, and you are still signed in after closing the browser.
+10. ❗ Sign in with a login that was made in another app. The page "Welcome to CompileX" opens, and the password still works in the other app.
+11. Change the password here. It also changes in the other app, which may ask for a new sign-in.
+12. ❗ Delete a CompileX account. The login still works in the other app.
+13. Let several people sign in within a minute. The login service limits calls for each address, and all calls come from the addresses of Vercel.
+
+### The judge
+
+14. ❗ Open the compiler page and run a small program in each language. The page says "Running your code" before the result. If both appear together, Vercel holds the answer back, which harms nothing.
+15. Start an endless loop. After a few seconds the page says that the time limit was reached.
+16. Under Sandboxes at Vercel, each run is one sandbox with the tag `part: judge`, and none is still running a minute later.
+17. Submit a right answer as a demo learner and look at the points. Submit it again: they do not change.
+18. After a few days, look at the usage of the account. It must stay far below 5 hours of processor time and 5,000 sandboxes in 30 days.
+
+### Learning and ranking
+
+19. Open the leaderboard signed out and as a demo learner. All four boards have people, all with the label "Sample".
+20. ❗ Solve a problem with a real account. The points and the place change at once, and a demo visitor does not see this account anywhere.
+21. Open a lesson signed out and choose answers. Then enter the demo from there: the answers are still chosen. Pass the quiz twice: only the first time brings 10 XP.
+22. Open a course as a real account. A demo visitor sees neither this account nor a higher number of learners.
+23. Open `/learn`, `/visualizer`, the lesson "Pages for everybody" and a tutorial on a real phone. Everything fits, and the buttons work.
+24. Look at "Monthly" on the first day of a month and at "Weekly improvers" on a Monday. After the nightly job, both have sample people again.
+25. Fill in the form of the tutorial "Building Accessible Web Forms" with a screen reader. It says the label, the hint and the mistake of each field.
+26. Follow parts 4 to 6 of the tutorial "Deploying React Apps with GitHub Actions" once, with an own GitHub account and a new public repository. No test can do that. Afterwards, the repository can be deleted.
+
+### Jobs
+
+27. Play the story from `DEMO.md` once: post a job as the demo employer, approve it, apply with the sample CV, open the CV and answer.
+28. ❗ Upload a CV as a real learner, open it, and look in Supabase under Storage: the file has a random name in the folder `cv`, and its address opens nothing without a key. Delete the CV, and the file is gone there too.
+29. Upload a PDF of nearly 2 MB, from a computer and from a phone. Vercel allows 4.5 MB for each request, so it must pass.
+30. With two real accounts, apply for a job of the other one with an own PDF. The employer can open it. Copy the address of the download within a minute into a browser where somebody else is signed in: it opens nothing. A demo visitor sees neither the job nor the company.
+31. Open the file with all jobs in Excel or Google Sheets. Letters like ü and ব are right, and nothing is calculated.
+
+### Assistant and admin
+
+32. ❗ Ask the assistant a question in the demo and with a real account. Under the answer stands the name of the company. Then take the first key out of the settings and release again: the next company answers.
+33. As an admin, open "Numbers". Under "Free limits" stands every AI model that has a key, and none of them rests with "Please check its key". After a few days, look at the credit at Vercel: it falls by less than 17 cents a day.
+34. ❗ Make a second real account, and suspend it as an admin while it is open in another browser. It is signed out with the next click. Then take it back, and look at the audit log.
+35. Change the title of a problem as a real admin, and look at it signed out. Then bring the original back.
+
+If one of the ❗ tests fails, go back first (see below) and look for the reason then.
+
+## 13. Before the merge into main
+
+In this order:
+
+1. In `README.md`, replace the comment `LIVE LINK` and the note below it with the address of the site, and the three comments `SCREENSHOT` with pictures. Take the pictures in the demo, so that only sample data is on them.
+2. Remove the job `screenshots` from `.github/workflows/ci.yml`. It is the only job that may write to the repo. Take `full-stack` out of the branches at the top of the same file.
+3. Delete the branch `screenshots`: `git push origin --delete screenshots`. It has its own history with one commit, and must never be merged.
+4. Copy this file to a safe place outside the repo. Then delete `docs/HANDOVER.md` and `docs/PROGRESS.md`.
+5. Wait until GitHub Actions is green, and merge `full-stack` into `main`. From then on, Vercel releases `main` by itself with every push.
+6. Do the tests 1, 6, 14 and 32 once more.
+
+# When something fails
+
+Decide first what is broken. The app, the database and the judge go back separately. In a hurry, bring back the app: it takes seconds and loses nothing.
+
+## The app ⚠️
+
+- `npx vercel rollback`, or **Instant Rollback** on the page of the project. Website and API go back together, and the scheduler too. On Hobby, only the release before this one can be chosen.
+- The old release also uses the settings of its time. A change of an environment variable helps only with a new release.
+- After that, new pushes do **not** go online by themselves any more. When the mistake is fixed, release the good version with `npx vercel promote <address of the release>`.
+- If the release before was no CompileX with a backend, everybody sees the old site. Nothing is lost in the database.
+
+## The database ✅ on a computer
+
+The free plan of Supabase makes no backups that you can use. So **save the schema before every `migrate`**, with the session address (port 5432):
 
 ```bash
-npm run judge:snapshot --workspace backend -- --delete snap_...
+pg_dump "<MIGRATION_DATABASE_URL>" --schema=compilex --no-owner --format=custom --file=compilex-before.dump
 ```
 
-### Test the time limits of some problems only
+The file holds the emails and texts of all people, so keep it private and delete it when you do not need it any more.
 
-The full test uses more with every problem. When only problems are new, and nothing in `backend/judge` has changed, test just those. The snapshot stays the same.
+There are no migrations backwards. To go back:
 
-```bash
-JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox:times --workspace backend -- two-sum three-sum
-```
+1. Bring back the app first, so that nobody writes.
+2. In the SQL editor of Supabase. **This deletes everything of CompileX, and nothing of the other apps:**
 
-Before it starts, it prints how many machines and how much processor time it is going to use. A problem in all five languages that asks for a fast answer needs 10 machines and about 1 minute of processor time, one in a single language 1 to 3 machines. A name with a typo stops the command before anything is used.
+   ```sql
+   drop schema compilex cascade;
+   grant compilex_app to current_user;
+   create schema compilex authorization compilex_app;
+   ```
 
-### What only this test can prove
+3. Put the saved version back:
 
-Everything else was tested with the same recipe and the same runner script in Docker, and the calls to Vercel with its real library and pretended answers. The points below worked on 28 December 2026. They must work again with every new snapshot.
+   ```bash
+   pg_restore --dbname="<MIGRATION_DATABASE_URL>" --schema=compilex --no-owner compilex-before.dump
+   ```
 
-- The runner script may do in a sandbox what it needs to close the machine. If not, it stops and runs nothing.
-- Vercel's own network rule works, and a program finds nothing of Vercel in the machine.
-- The time limits of the problems are fair for Java and Python. The test prints the eight right answers that need the biggest part of their time. In Docker the first one needs 26 percent, and less than 40 percent on the slower computers of GitHub. If one needs more than 60 percent, the test fails: then tell it, because the problem or the limit has to change.
-- The real time of a run and the real processor time. Measured so far: 4.5 to 6.9 seconds from start to end, and 3.5 to 3.6 seconds of processor time. If the runs take much longer, the snapshot may not be cached yet. Try again. If the processor time is above 4 seconds, tell it, because the limits count on it.
+4. Run `migrate` with the code that is online. It must say "already up to date".
 
-### On the live site
+What people did after the backup is lost then. CVs that were uploaded after it stay in the bucket without an owner.
 
-1. Open the compiler page and run a small program in each language. The page must say "Running your code" at once, before the result. If both appear together, Vercel holds the answer back, which harms nothing.
-2. Look at the project in Vercel, under Sandboxes. Each run is one sandbox with the tag `part: judge`, and none is still running a minute later.
-3. Start an endless loop. After a few seconds the page says that the time limit was reached.
-4. Open a problem on the practice page as a demo learner, submit a right answer, and look at the points. Then submit it again: the points must not change.
-5. Look at the usage of the account after a few days. It must stay far below 5 hours of processor time and 5,000 sandboxes in 30 days.
+On the very first day there is nothing to restore. After step 2, start again with step 3 of this file. Logins that were made meanwhile stay in the shared list of Supabase, with `app = "compilex"`, and work again as soon as their owners sign in.
 
-## To test with the real Supabase project
+## The judge ⚠️
 
-Everything here passes with the same login server on a computer (version 2.200.0) and a local Postgres 17. The live project may answer differently.
+- To switch it off at once: delete `JUDGE_SNAPSHOT_ID` at Vercel and release again (`npx vercel redeploy <address of the release>`). The site then says that running code is not available. Everything else works.
+- To go back to an older machine: set the old id and release again. So delete an old snapshot only when the new one has worked for some days.
+- A machine must fit the files in `backend/judge`. The app from before a change needs the snapshot from before that change.
 
-1. The migrations and the sample world (`migrate`, then `seed`), as `compilex_app`, through the pooler and with the certificate. The ranking added the tables `activity_days`, `user_badges` and `follows`, and the learning pages added `enrollments` and `passed_lessons`, so a database from before needs both commands again. The other four courses and the tutorials added no table, but the sample people learn in all six courses now. `seed` brings that up to date. The jobs added seven tables: `companies`, `jobs`, `job_skills`, `files`, `applications`, `application_events` and `audit_log`. The assistant and the admin pages added five: `ai_consents`, `ai_chats`, `ai_messages`, `ai_provider_state` and `content_edits`. After `migrate`, `seed` also adds the made-up people whom an admin can manage and the entries of the sample admins in the audit log.
-2. Sign up with a new address. The login appears in Supabase with `app_metadata.app = "compilex"`, and Supabase sends no email itself.
-3. A password that is too weak for the rules of the project. We ask for 10 characters, a letter from a to z and a digit. If the project asks for more, the page says so and another password works with the same code. Check the rules under Authentication, Sign In / Providers, Email. If they ask for more than ours, change `newPasswordSchema` and `newPasswordRule` in `shared/src/account.ts`.
-4. Sign in with a password, with an email code, with two-step sign-in, and reset a password.
-5. Sign in with a login that was made in another app. The page "Welcome to CompileX" opens, and the password still works in the other app.
-6. Change the password here. It also changes in the other app, which may ask for a new sign-in.
-7. Delete a CompileX account. The login still works in the other app.
-8. Several people sign in within a minute. The login service limits calls per address, and all calls come from the addresses of Vercel.
+## The assistant ⚠️
 
-9. Make the bucket as described under "File storage", before anybody uploads a CV. Then upload one, open it, and look in Supabase under Storage: the file has a random name in the folder `cv`. Its address must not open without a key. Delete the CV, and the file is gone from the bucket too.
+Delete the key of a company at Vercel and release again, or delete it at the company, which works at once. Then the next company answers. Without any key, the page says that the assistant is not available.
 
-## Before the site goes online
+## When a secret was seen by somebody
 
-1. Look at About, Contact, Privacy and Terms. The name, the email address, the links and the team stand in `frontend/src/features/info/owner.ts`.
-2. Read `/privacy` and `/terms` once from start to end. They say what the code does, in plain words, and no lawyer has read them. Whether they are enough for you depends on where you and your visitors live.
-3. Whoever changes later what the site stores, or adds a company, changes these pages and their date too.
+Make a new one at the service, set it at Vercel, release again, and delete the old one at the service. For the database: `alter role compilex_app with password '...'` in the SQL editor. Read the notes about the three keys in step 10 before you change one of those.
 
-## When somebody wants the login deleted too
+## When somebody attacks the site
+
+Pages that everybody can read have no limit of their own for each address. Vercel stops large attacks by itself, for free. If the site is still slow, run `npx vercel firewall attack-mode enable`. Visitors then wait a moment for a check of their browser. It ends by itself after an hour.
+
+# Now and then
+
+- **A change of the code with a new migration:** save the schema, run `migrate`, then `seed`, and release after that. The new tables must be there before the code that uses them.
+- **A new sample person, job or lesson:** run `seed` again after the release.
+- **A new machine for the judge**, every few months for the security updates of Ubuntu, and always when a file in `backend/judge` changes: do step 8, set the new id, release. Some days later, delete the old one, because the free 15 GB are for all of them together: `npm run judge:snapshot --workspace backend -- --delete snap_...`
+- **Privacy and Terms:** whoever changes later what the site stores, or adds a company, changes these pages and their date too.
+- **The free limits of the AI companies** change often. `AI-PROVIDERS.md` has the links.
+
+# When somebody wants the login deleted too
 
 "Delete my account" removes everything in CompileX and keeps the login, because other apps use the same list of logins. The privacy page tells people to write to the owner when the login should go too. The site has no button for it. This is done by hand in Supabase, and it cannot be taken back.
 
@@ -223,35 +345,16 @@ Check first:
 
 Then open **Authentication, Users** in Supabase, search for the address, compare it once more, open the user and delete it. A person who is signed in to another app at that moment can stay in until the short-lived token there ends. Write a last mail that it is done.
 
-Not tried in the live project yet. The steps follow the page [User Management](https://supabase.com/docs/guides/auth/managing-user-data) of Supabase, read on 29 December 2026.
+⚠️ Not tried in the live project yet. The steps follow the page [User Management](https://supabase.com/docs/guides/auth/managing-user-data) of Supabase, read on 29 December 2026.
 
-## To test on the live site
+# What the tests of the judge have shown
 
-The owner of the site does these checks after the last phase, when the site is online. The same goes for `seed` on the real Supabase project.
+The owner of the site ran the full test in a real Vercel Sandbox twice, and later twice more for the problems that were new or had larger tests.
 
-1. A code arrives from Gmail within a minute and not in the spam folder.
-2. The limits count the address of the visitor and not one of Vercel. Two networks must not share a limit.
-3. The session cookie is called `__Host-compilex`, and a sign-in stays after closing the browser.
-4. The nightly job runs: Vercel shows a call to `/api/cron/nightly` with the answer 200, between 00:00 and 01:00 in Dhaka.
-5. Open the leaderboard signed out and as a demo learner. All four boards have people, all with the label "Sample".
-6. Solve a problem with a real account. The points and the place change at once, and a demo visitor does not see this account anywhere.
-7. Open a lesson signed out and choose answers. Then enter the demo from there: the answers are still chosen. Pass the quiz twice: only the first time brings 10 XP.
-8. Open a course as a real account. A demo visitor sees neither this account nor a higher number of learners.
-9. Open `/learn` and `/visualizer` on a real phone, and change the algorithm, the numbers and the speed.
-10. Look at "Monthly" on the first day of a month, and at "Weekly improvers" on a Monday. After the nightly job, both have sample people again.
-11. Open the lesson "Pages for everybody" and a tutorial on a real phone. The small pages in them fit, and the buttons for copying work.
-12. Follow parts 4 to 6 of the tutorial "Deploying React Apps with GitHub Actions" once with an own GitHub account and a new public repository. The run on GitHub is the only step of the tutorials that no test can do. Afterwards, the repository can be deleted.
-13. Fill in the form of the tutorial "Building Accessible Web Forms" with a screen reader. It must say the label, the hint and the mistake of each field.
+- **28 December 2026, a new snapshot from commit `136bb20`:** all 106 tests passed in about 10 minutes, with all five languages, SQL and every attack.
+- **28 December, the last 20 problems, the same snapshot:** all passed. 4 of 133 machines did not get ready and were replaced.
+- **29 December, five problems with larger tests, the same snapshot:** all right answers were accepted. The one that needs most of its time is Three Sum in Python, with 26 percent of its limit. Once a machine never answered and was stopped after 60 seconds. The same problem ran three more times without a mistake.
+- **The start of a machine costs about 3.5 seconds of processor time.** All limits count it.
+- In four problems, a slow Java or Python answer needs only 3.3 to 3.8 times the limit. That stays, because the site stops them.
 
-14. Play the story from `DEMO.md` once: post a job as the demo employer, approve it, apply with the sample CV, open the CV and answer.
-15. Upload a PDF of nearly 2 MB as a real learner, from a computer and from a phone. Vercel allows 4.5 MB for each request, so it must pass.
-16. With two real accounts, apply for a job of the other one with an own PDF. The employer can open it. Copy the address of the download within a minute into a browser where somebody else is signed in: it opens nothing. A demo visitor sees neither the job nor the company, and the number of jobs stays the same.
-17. Open the file with all jobs in Excel or Google Sheets. Letters like ü and ব are right, and nothing is calculated.
-18. Ask the assistant a question in the demo and with a real account. Under the answer stands the name of the company. Then take the first key out of the settings and release again: the next company answers.
-19. As an admin, open "Numbers". Under "Free limits" stands every AI model that has a key, and none of them rests with "Please check its key". The count of the questions to Vercel goes up with a question. After a few days, look at the credit in Vercel: it must fall by less than 17 cents a day.
-20. Make a second real account, and give it another role and suspend it as an admin while it is open in another browser. It is signed out with the next click. Then take it back, and look at the audit log.
-21. Change the title of a problem as a real admin, and look at it signed out. Then bring the original back.
-
-## Vercel settings
-
-- If Vercel builds every branch, tell it to ignore `screenshots`. There is no app in it.
+`JUDGE.md` has the rest. If a right answer ever needs more than 60 percent of its time, or the start of a machine more than 4 seconds of processor time, the limits have to change.

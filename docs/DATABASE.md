@@ -2,6 +2,22 @@
 
 All tables live in the Postgres schema `compilex`. Nothing touches `public`, `auth` or any other schema. The app connects as the role `compilex_app`.
 
+## Schema and role
+
+A schema and a role for it have to be there before the first migration. Somebody with the right to make roles runs this once:
+
+```sql
+create role compilex_app with login password 'THE-PASSWORD';
+grant compilex_app to current_user;
+create schema compilex authorization compilex_app;
+```
+
+`npm run migrate --workspace backend` makes the tables, and `npm run seed --workspace backend` adds the sample world. Both can run again at any time. There are no migrations backwards, so save the schema before each one: `pg_dump "<address>" --schema=compilex --no-owner --format=custom --file=compilex.dump`.
+
+A test with a real Postgres checks that this role is enough for everything, and that it cannot read or make anything outside its schema.
+
+The CVs are not in the database but in a private bucket with the name `compilex`, for PDF files of at most 2 MB, without versions and without policies.
+
 ## Rules for every table
 
 - `id` is a UUID made in our code. Times are `timestamptz` in UTC. "Today" for streaks is the date in `Asia/Dhaka`.
@@ -63,6 +79,7 @@ The problems themselves are files in `backend/content/problems`, with their text
 
 - A problem counts as solved when an accepted submission exists. No mark is stored, so none can be wrong.
 - Everything above belongs to its user and disappears with the account or the demo visit.
+- **Nobody can fill the database alone.** The newest 20 sessions of a person stay, all drafts together have at most 400 KB, and everything that writes a line for ever, like the audit log, has a limit of 300 a day. A demo visit has smaller limits, see `DEMO.md`.
 - An answer or a draft has at most 16 KB. The limits for running code allow at most 1,800 new answers in 30 days from all real accounts together, which is 29 MB in the worst case. The free database has 500 MB.
 
 ## Ranking

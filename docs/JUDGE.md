@@ -59,11 +59,11 @@ Each row is a test in `backend/tests/judge/attacks.contract.ts`.
 
 ### What these tests prove, and what they do not
 
-They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys (`npm run test:sandbox`). The last time was on 28 December 2026, and everything passed.
+They run three times: in a closed container, in a container that is as open as possible (`openContainer`), and in a real sandbox by the person who deploys (`npm run test:sandbox --workspace backend`). The last time was on 28 December 2026, and everything passed.
 
 - The open container has a network and all rights before the runner starts. So this run proves that **the runner itself** closes everything, without help from Docker.
 - Each of 12 protections of the runner was switched off once, and each time a test failed.
-- **Only the real sandbox can prove** that the runner gets the rights there that it needs, that Vercel's own network rule works, that nothing of Vercel can be read inside, and that the machine is a separate virtual one. `HANDOVER.md` has the steps.
+- **Only the real sandbox can prove** that the runner gets the rights there that it needs, that Vercel's own network rule works, that nothing of Vercel can be read inside, and that the machine is a separate virtual one. The commands are under "The live machine".
 
 **The repository is public**, so anything in it can be read, also by a learner. The hidden inputs are therefore not stored in the repo. The repo holds small generators, and the real data is made from a secret, `JUDGE_TEST_SEED`. The expected answers come from our own correct solution. Those correct solutions must be in the repo for the automatic proof, so a person who searches GitHub can find them, as with most open-source judges.
 
@@ -88,7 +88,17 @@ Everything comes from the packages of Ubuntu 26.04: Node.js 22, Python 3.14 (wit
 
 ## The live machine
 
-No image made by Vercel has Java or the C and C++ compilers ([images](https://vercel.com/docs/sandbox/concepts/images)). So a command makes a **snapshot**, once: it starts a sandbox from Vercel's plain Ubuntu 26.04, runs our recipe in it, and saves its files. Every job starts from this snapshot. `HANDOVER.md` has the steps.
+No image made by Vercel has Java or the C and C++ compilers ([images](https://vercel.com/docs/sandbox/concepts/images)). So a command makes a **snapshot**, once: it starts a sandbox from Vercel's plain Ubuntu 26.04, runs our recipe in it, and saves its files. Every job starts from this snapshot. The person who deploys does this in the folder of the project:
+
+```bash
+npx vercel link                                      # connects the folder with the project
+npx vercel env pull .env.local                       # a key for 12 hours
+npm run judge:snapshot --workspace backend           # prints JUDGE_SNAPSHOT_ID=snap_...
+JUDGE_SNAPSHOT_ID=snap_... npm run test:sandbox --workspace backend
+```
+
+Only when all tests pass, the id goes into the settings of the live site. It has to be done again whenever a file in `backend/judge` changes, and every few months for the security updates of Ubuntu. When only problems are new, `npm run test:sandbox:times --workspace backend -- two-sum three-sum` tests just these. An old snapshot is deleted with `npm run judge:snapshot --workspace backend -- --delete snap_...`.
+
 
 - **Why not an own image:** Vercel's registry costs $0.10 per GB a month and lists no free amount ([pricing](https://vercel.com/docs/container-registry/limits-and-pricing)). 15 GB of snapshots are free.
 - It never expires. Snapshots normally disappear 30 days after their last use.

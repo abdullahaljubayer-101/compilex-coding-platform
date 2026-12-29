@@ -1,6 +1,6 @@
 # Decisions
 
-Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. 53 to 85 followed on 28 December, and 86 to 140 on 29 December in Dhaka. All of them are final, and five of them with changes that come right after. "Proposed" means that a choice waits for an answer.
+Newest at the bottom. The plan was approved on 27 December 2026, with the changes in 23 to 33, and 26 to 52 on the same day. 53 to 85 followed on 28 December, and 86 to 140 on 29 December in Dhaka. All of them are final, and five of them with changes that come right after. 141 to 146 come from the last review. "Proposed" means that a choice waits for an answer.
 
 | # | Choice | Reason | Status |
 |---|---|---|---|

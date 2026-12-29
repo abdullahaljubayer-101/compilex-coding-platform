@@ -96,14 +96,14 @@ A badge stays, also when the streak behind it is over. Course Finisher comes wit
 
 40 people, 8 companies, 24 jobs, the solved problems of 32 learners and 60 applications, spread over the last 90 days. All marked with a small "Sample" label. Everyone sees it.
 
-Each phase adds the sample data of its own features. A feature is not finished while its page is empty.
+No page is empty:
 
-| Phase | Sample data |
+| Part | Sample data |
 |---|---|
-| 3 Accounts | the 40 people with profiles, the three demo users |
-| 4 Judge | an example program for each language on the compiler page |
-| 5 Practice | problems, what the sample people have solved, their points, the challenge of the week, and a small history for the learner of each demo visit |
-| 6 Ranking | XP from very low to high, streaks, badges, follows |
-| 7 Learn | courses, tutorials, started courses and passed lessons of 18 sample people, and two passed lessons, a saved course and a saved tutorial for the learner of each demo visit |
-| 8 Jobs | 8 companies with 24 jobs, 60 applications, the sample CV, a private copy for each employer and admin, and two applications for the learner of each demo visit |
-| 9 AI and admin | example questions and two example chats for the assistant, written by hand and marked as examples, eight people to manage for each demo visit and each real admin, and an audit log that follows from the sample companies, jobs and applications |
+| Accounts | the 40 people with profiles, the three demo users |
+| Judge | an example program for each language on the compiler page |
+| Practice | problems, what the sample people have solved, their points, the challenge of the week, and a small history for the learner of each demo visit |
+| Ranking | XP from very low to high, streaks, badges, follows |
+| Learn | courses, tutorials, started courses and passed lessons of 18 sample people, and two passed lessons, a saved course and a saved tutorial for the learner of each demo visit |
+| Jobs | 8 companies with 24 jobs, 60 applications, the sample CV, a private copy for each employer and admin, and two applications for the learner of each demo visit |
+| AI and admin | example questions and two example chats for the assistant, written by hand and marked as examples, eight people to manage for each demo visit and each real admin, and an audit log that follows from the sample companies, jobs and applications |

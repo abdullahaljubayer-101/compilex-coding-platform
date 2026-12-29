@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 10, demo and design, is built and waits for a look and a yes. Then comes phase 11: review and handover.
+All phases are built. The last one, review and handover, waits for a look and a yes. What is left needs the live accounts, and `HANDOVER.md` has it in the order of doing.
 
 ## Done
 
@@ -56,6 +56,9 @@ Phase 10, demo and design, is built and waits for a look and a yes. Then comes p
 - **Home page:** a small program with a bug that visitors fix in the page, what the site can do, and the demo with one click. A test compares every number on it with the content
 - **Things to try:** a list on the first page of each role, with the five steps of the story in the demo and with first steps for real accounts. It can be closed and opened again
 - **About, Contact, Privacy, Terms and 404:** written from what the code does, in plain words. They name the owner with an email address and three links, and the team that built the first version
+- **API reference:** a page at `/api/docs` and an OpenAPI file, made from the routes that run. A test compares them with `API.md`, and another one compares every answer with what they promise
+- **Security review:** every route was called with strange input, and as every kind of caller with the ids of others. Many requests at the same moment were tried on a real Postgres. What was found is fixed and has tests
+- **Handover:** `README.md`, `SWITCHING-PROVIDERS.md` and `HANDOVER.md`. The steps of the README, the setup of the database, and saving and restoring it were done on a fresh copy
 - **Tour:** a browser test uses the main features of each role and plays the whole story, with clicks only
 
 ## Not done
@@ -72,7 +75,7 @@ Phase 10, demo and design, is built and waits for a look and a yes. Then comes p
 | Saving, opening and deleting a file in the real bucket. The same file server passed in a container | first deployment, list in `HANDOVER.md` |
 | Encryption and certificate check against the real Supabase pooler | first deployment |
 | Sign-in against the real Supabase project, and sending through Gmail | first deployment, list in `HANDOVER.md` |
-| The assistant with a real company. All tests use a made-up one | when the keys are made, `npm run ask-ai` |
+| The assistant with a real company. All tests use a made-up one | when the keys are made, `npm run ask-ai --workspace backend` |
 | Whether Groq, OpenRouter and Cloudflare open an account without a card, and the free limits of Groq | when the keys are made |
 | How often other apps already use the shared free quotas | by the person who deploys |
 
@@ -80,6 +83,8 @@ Phase 10, demo and design, is built and waits for a look and a yes. Then comes p
 
 | Risk | What we do |
 |---|---|
+| Pages that everybody can read have no limit of their own for each IP address | Vercel stops large attacks for free, and `HANDOVER.md` says how to turn on its check for visitors |
+| Somebody who knows an email address can block its password sign-in for 15 minutes with 10 wrong tries, and use up its 10 codes of a day | The person still has the other way in. Without the limits, passwords and codes could be guessed |
 | Vercel Services is in beta and may change | Only `vercel.json` depends on it. Both apps also run without it |
 | 5 hours of judge CPU a month is little: the start of a machine alone takes 3.6 seconds | Limits per person, per IP address and in total, saved results, clear messages |
 | Someone with 3 to 7 or more IP addresses could use up the free computing time of a day or a month | The demo and real accounts have separate parts, and it never costs money. The rest of the site still works |
@@ -102,4 +107,4 @@ Phase 10, demo and design, is built and waits for a look and a yes. Then comes p
 
 ## Next
 
-Phase 11: review and handover. Only after the approval of phase 10.
+`HANDOVER.md`, from step 1 to step 13. This file is deleted before the merge.

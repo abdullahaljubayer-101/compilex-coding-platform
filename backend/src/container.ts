@@ -77,7 +77,7 @@ function chooseAuthProvider({ SUPABASE_URL, SUPABASE_SECRET_KEY }: Environment):
   return createSupabaseAuthProvider({ url: SUPABASE_URL, secretKey: SUPABASE_SECRET_KEY });
 }
 
-/** The private bucket for the CVs. `docs/HANDOVER.md` says how to make it. */
+/** The private bucket for the CVs. `docs/DATABASE.md` says how to make it. */
 const bucket = "compilex";
 
 function chooseFileStorage({ SUPABASE_URL, SUPABASE_SECRET_KEY }: Environment): FileStorage {

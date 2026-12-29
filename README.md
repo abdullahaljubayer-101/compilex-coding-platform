@@ -2,62 +2,80 @@
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square)
+![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Full%20Stack%2C%20in%20review-orange?style=flat-square)
 
-**CompileX** is a place to practice real coding: write code, let hidden tests judge it, climb the leaderboard, take short courses, and play a whole job story as a learner, an employer and an admin. 👨‍💻🏆
+**CompileX is a place to practice real coding.** You write code in the browser, hidden tests check it, and you collect points, badges and a place on the leaderboard. There are also short courses, an algorithm visualizer, a small job portal and an AI assistant. 👨‍💻
 
-It started as a **university team project**, where we designed and built the whole frontend. Then I rebuilt it as a **full-stack app**: now every page works with a real backend and a database. People, companies and jobs with the label "Sample" are made up, so that nobody finds an empty site.
+It started as a **university team project**, where we designed and built the frontend. Later I rebuilt it as a **full-stack app** with my own API, a database and a judge that runs code safely.
 
-> 🚧 **What's next:** a last review of everything, and then the site goes online.
+🎬 **You can try every feature in the demo, without an account.** One click, and you are in.
 
----
+<!-- LIVE LINK: add it here when the site is online -->
 
-## ✨ Pages
+> 🚧 The site is not online yet. I will add the link here as soon as it is. Until then, you can run it on your computer with two commands.
 
-| Page | Route | What's there |
-| ---- | ----- | ------------ |
-| 🏠 **Home** | `/` | A small bug to find and fix, what the site can do line by line, and the demo with one click |
-| 🧩 **Practice** | `/practice` | Problems from algorithms to SQL with search, filters, bookmarks, points and a weekly challenge |
-| 📝 **Problem detail** | `/practice/problem/:slug` | Statement, examples and hints, a code editor for five languages or SQL, *Run* and *Submit* with hidden tests, saved drafts and past answers |
-| 📚 **Learn** | `/learn` | Three learning paths, six courses with 30 lessons and quizzes, and six step-by-step tutorials. Every example is tested, and the progress is kept |
-| 🏆 **Leaderboard** | `/leaderboard` | All time, this month, friends and weekly improvers, with XP, levels, streaks and badges |
-| 💼 **Jobs** | `/jobs`, `/applications`, `/employer`, `/admin/approvals` | Learners search, save the list as CSV, apply with a CV and follow the answers. Employers post jobs and answer. Admins approve them first |
-| 🤖 **Assistant** | `/assistant` | Questions about code, errors, reviews and hints, answered by free AI models. When one is used up, the next one takes over |
-| 🛠️ **Admin** | `/admin`, `/admin/users`, `/admin/content`, `/admin/audit` | Numbers, people and roles, the texts of the content, and a log of every change |
-| 🔑 **Accounts** | `/sign-in`, `/sign-up`, `/settings` | Email codes, passwords, two-step sign-in, devices and your profile |
-| 🎬 **Demo** | `/demo` | One click to look around as a learner, an employer or an admin, without an account. Each role starts with a list of things to try |
-| 📄 **Good to know** | `/about`, `/contact`, `/privacy`, `/terms` | Who made it, where to write, what is stored and which companies get data, and the rules |
+<!-- SCREENSHOT: the home page -->
 
-### 🗺️ Roadmap
+## 🎭 One demo, three roles
 
-What the full-stack version has added:
+| Role | What you can try |
+| ---- | ---------------- |
+| 🧑‍🎓 **Learner** | Solve a problem, take a lesson with a quiz, follow people, apply for a job |
+| 🏢 **Employer** | Post a job, read applications, open a CV, invite somebody to an interview |
+| 🛡️ **Admin** | Approve companies and jobs, manage people and content, read the numbers and the log |
 
-- [x] Backend API and database
-- [x] User accounts and authentication
-- [x] **Multi-language code compiler**
-- [x] **Automatic judging system** for practice problems
-- [x] **Ranks and badges** on a real leaderboard
-- [x] **Algorithm visualizer**, courses and tutorials
-- [x] **Jobs portal** with applications, CVs and approvals
-- [x] Built-in **AI assistant** that explains errors, reviews code and gives hints
-- [x] A **demo** that tells one story through all three roles
+The roles belong to one story: post a job as the employer, approve it as the admin, and apply for it as the learner. Every visitor gets a private copy, so nobody disturbs anybody else. The demo sends no emails and has no password to change, and the page says so where it matters.
+
+People, companies and jobs with the label "Sample" are made up, so that no page is empty.
+
+<!-- SCREENSHOT: a problem with the editor and the result -->
+
+## ✨ What is inside
+
+- 🧩 **30 problems** from algorithms to SQL, with hints, saved drafts, hidden tests and a challenge every week
+- 💻 **A compiler page** for JavaScript, Python, Java, C and C++, with your own input
+- 📚 **6 courses with 30 lessons and quizzes**, and 6 step-by-step tutorials. Tests run the code in them
+- 📊 **A visualizer** for sorting, searching and graphs, with your own numbers
+- 🏆 **Points, levels, streaks and 8 badges**, and a leaderboard with friends
+- 💼 **A job portal** with companies, approvals, applications and private CVs
+- 🤖 **An assistant** that explains errors, reviews code and gives hints. It uses only the free plans of AI companies, and the next one takes over when one is used up
+- 🔐 **Accounts** with email codes, two-step sign-in and a list of your devices
+- 📱 It works on a phone and with the keyboard
+
+<!-- SCREENSHOT: the leaderboard on a phone -->
 
 ## 🛠️ Tech stack
 
-| Area | Tools |
+| Part | Tools |
 | ---- | ----- |
-| Website | React 19, Vite, TypeScript, Tailwind CSS 4, shadcn/ui (Radix UI), Lucide icons |
-| Routing and data | React Router v8, TanStack Query |
-| API | Express 5, TypeScript, Zod |
-| Database | Postgres through Kysely |
+| Website | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, CodeMirror |
+| API | Node.js 24, Express 5, TypeScript, Zod |
+| Database, login, files | Postgres with Kysely, Supabase |
+| Judge | A closed machine for each run: Vercel Sandbox online, Docker on a computer |
 | Tests | Vitest, Playwright, GitHub Actions |
-| Hosting | Vercel |
 
-## 🚀 Run it locally
+## 🧱 How the parts fit together
+
+```mermaid
+flowchart LR
+    B["🌐 Website<br/>React"] -->|"/api"| A["⚙️ API<br/>Express"]
+    A --> D[("🗄️ Postgres")]
+    A --> L["🔑 Login and files<br/>Supabase"]
+    A --> J["📦 Judge<br/>one machine for each run"]
+    A --> M["✉️ Email<br/>Gmail"]
+    A --> I["🤖 Free AI companies"]
+```
+
+The website talks only to my API, and only the API knows the services behind it. Each service sits behind a small interface, so I can replace it without touching the rest. [Switching providers](docs/SWITCHING-PROVIDERS.md) shows how.
+
+The code of a visitor never runs inside the API. It runs in a machine without internet and without secrets, and the machine is destroyed after the run. [The judge](docs/JUDGE.md) explains it.
+
+## 🚀 Run it on your computer
+
+You need [Node.js 24](https://nodejs.org).
 
 ```bash
 git clone https://github.com/abdullahaljubayer-101/compilex-coding-platform.git
@@ -66,38 +84,36 @@ npm install
 npm run dev
 ```
 
-You need Node.js 24. Then open `http://localhost:5173`.
+Open `http://localhost:5173`. That is all: without any setting, everything is kept in memory and is gone after a restart.
 
-That starts the website and the API. Without a database, the API keeps its data in memory and forgets it when it stops. To use your own Postgres, copy `backend/.env.example` to `backend/.env`, fill in the two database addresses and run `npm run migrate --workspace backend`, then `npm run seed --workspace backend` for the sample people.
+**More, if you want it:**
 
-Emails are not sent from your computer. They become files in `backend/.emails`, and the sign-in codes are in there.
+- **Run code:** start Docker and run `npm run judge:image --workspace backend` once. It builds the machine for the judge, which takes a few minutes.
+- **Sign up:** no email leaves your computer. Each one becomes a file in `backend/.emails`, and your code is in there.
+- **Keep the data:** copy `backend/.env.example` to `backend/.env` and write the address of an empty Postgres database into `DATABASE_URL` and `MIGRATION_DATABASE_URL`. Then run `npm run migrate --workspace backend` and `npm run seed --workspace backend`. Passwords still live in memory until you add a Supabase project too, so sign up again after a restart, or use the demo.
 
 | Command | What it does |
 | ------- | ------------ |
-| `npm run dev` | Starts the website and the API |
-| `npm test` | Runs the backend tests, no database or internet needed |
+| `npm test` | All tests of the API and the website. No database and no internet needed |
 | `npm run lint`, `npm run typecheck` | Checks the code |
-| `npm run build` | Builds both apps |
-| `npm run e2e` | Opens every page in a real browser, after `npm run build` and `npx playwright install chromium` |
+| `npm run build` | Builds the website |
+| `npm run e2e` | Uses the site in a real browser. It needs `npm run build`, the image of the judge, and once `npx playwright install chromium` |
 
-## 📁 Project structure
+## 📁 Folders
 
 ```text
-backend/            # The API: Express + TypeScript
-shared/             # Types and checks that both sides use
-frontend/           # The website: React + Vite + TypeScript
-└── src/
-    ├── api/        # One file for each part of the API
-    ├── app/        # Routes, and what all pages share
-    ├── components/ # Header, footer, fields, tabs + shadcn/ui components
-    ├── features/   # One folder for each part: practice, learn, jobs, employer, approvals...
-    ├── hooks/
-    └── lib/
-e2e/                # Browser tests, on a phone and on a desktop
-docs/               # Plan, decisions and progress
+frontend/   the website
+backend/    the API, the judge, and all problems, courses and tutorials
+shared/     types and checks that both sides use
+e2e/        tests in a real browser, on a phone and on a desktop
+docs/       how it works, and why I built it this way
 ```
 
+Good places to start reading: [architecture](docs/ARCHITECTURE.md), [the judge](docs/JUDGE.md), [the API](docs/API.md) and [my decisions](docs/DECISIONS.md).
+
 ## 👥 Team
+
+We made the first version, the frontend, together at university:
 
 | Member | Worked on |
 | ------ | --------- |
