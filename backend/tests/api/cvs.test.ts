@@ -169,6 +169,23 @@ describe("the CV of an application", () => {
     }
   });
 
+  it("is gone too when the employer gets another role, is suspended or is deleted, also with an old link and an open session", async () => {
+    const ways: [number, (repositories: Awaited<ReturnType<typeof startStory>>["repositories"], id: string) => Promise<unknown>][] = [
+      [404, (repositories, id) => repositories.users.update(realScope, id, { role: "learner" })],
+      [404, (repositories, id) => repositories.users.update(realScope, id, { role: "admin" })],
+      [401, (repositories, id) => repositories.users.update(realScope, id, { status: "suspended" })],
+      [401, (repositories, id) => repositories.users.remove(realScope, id)],
+    ];
+    for (const [status, change] of ways) {
+      const { repositories, employer, link, application } = await startStory();
+      const path = await link(employer);
+      await change(repositories, employer.user.id);
+      expect((await employer.get(path)).status).toBe(status);
+      expect((await employer.get("/me/jobs")).status).toBe(status === 401 ? 401 : 403);
+      expect((await employer.post(`/applications/${application.id}/cv-link`)).status).toBeGreaterThanOrEqual(401);
+    }
+  });
+
   it("opens for a real admin with two-step sign-in, and each time is written down", async () => {
     const { site, application, signedIn, repositories, link } = await startStory();
     const admin = await signedIn({ role: "admin" });
