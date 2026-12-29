@@ -11,6 +11,8 @@ const lifetime = 30 * day;
 const secondStepTime = 10 * minute;
 /** Writing on every request would be a waste. This is exact enough for "last used". */
 const prolongAfter = 10 * minute;
+/** More devices than anybody uses. Without an end, somebody could fill the database by signing in again and again. */
+const maxSessions: Record<Session["state"], number> = { active: 20, pending_second_step: 5 };
 
 export interface OpenSession {
   /** Goes into the cookie and is never stored or logged. */
@@ -50,6 +52,8 @@ export function createSessionService({ repositories: { sessions, demoVisits } }:
         expiresAt,
         deviceLabel,
       });
+      // Counted apart, so somebody who knows only the password cannot push the devices of the owner out.
+      await sessions.keepNewest(user.id, state, maxSessions[state]);
       return { token, expiresAt };
     },
 

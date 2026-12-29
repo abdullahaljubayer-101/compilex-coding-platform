@@ -44,6 +44,24 @@ describe("sessions", () => {
     expect(await stateOf(thief)).toBe("signed_out");
   });
 
+  it("stay at 20 for each person, and one that waits for the second step never takes the place of a real one", async () => {
+    const { site, user, stateOf } = await signedIn();
+    for (let count = 0; count < 25; count++) {
+      site.passTime(1);
+      await site.enterAs(site.openBrowser(), user, "pending_second_step");
+    }
+    expect((await site.database.repositories.sessions.list(user.id, site.now())).filter(({ state }) => state === "pending_second_step")).toHaveLength(5);
+    expect(await stateOf()).toBe("signed_in");
+
+    const browsers = Array.from({ length: 20 }, () => site.openBrowser());
+    for (const other of browsers) {
+      site.passTime(1);
+      await site.enterAs(other, user);
+    }
+    expect(await stateOf()).toBe("signed_out");
+    expect(await stateOf(browsers[0])).toBe("signed_in");
+  });
+
   it("stop at once for a suspended person", async () => {
     const { site, user, stateOf } = await signedIn();
     await site.database.repositories.users.update(realScope, user.id, { status: "suspended" });

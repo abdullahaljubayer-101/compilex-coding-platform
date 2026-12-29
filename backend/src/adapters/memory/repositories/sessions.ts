@@ -38,6 +38,15 @@ export function createMemorySessionRepository(run: RunStep): SessionRepository {
         removeWhere(sessions, (session) => session.userId === userId && session.tokenHash !== keepTokenHash),
       ),
 
+    keepNewest: (userId, state, count) =>
+      run(({ sessions }) => {
+        const old = [...sessions.values()]
+          .filter((session) => session.userId === userId && session.state === state)
+          .sort((a, b) => b.lastUsedAt.getTime() - a.lastUsedAt.getTime())
+          .slice(count);
+        for (const { tokenHash } of old) sessions.delete(tokenHash);
+      }),
+
     removeExpired: (now) => run(({ sessions }) => removeWhere(sessions, (session) => session.expiresAt <= now)),
   };
 }

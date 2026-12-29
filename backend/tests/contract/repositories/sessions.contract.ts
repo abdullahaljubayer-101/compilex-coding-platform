@@ -78,6 +78,19 @@ export function describeSessions(database: () => Database) {
       expect(await sessions.find("someone-else", at(1))).not.toBeNull();
     });
 
+    it("stay at a number, and the ones that were not used for the longest time go first", async () => {
+      const { sessions } = repositories;
+      for (const [index, token] of ["b", "c", "a"].entries()) await sessions.create(aSession(token, { lastUsedAt: at(index) }));
+      await sessions.create(aSession("pending", { state: "pending_second_step" }));
+      await sessions.create(aSession("someone-else", { userId: other.id }));
+
+      await sessions.keepNewest(user.id, "active", 2);
+      expect((await sessions.list(user.id, at(5))).map(({ tokenHash }) => tokenHash)).toEqual(["a", "c", "pending"]);
+      await sessions.keepNewest(user.id, "active", 2);
+      expect(await sessions.list(user.id, at(5))).toHaveLength(3);
+      expect(await sessions.find("someone-else", at(1))).not.toBeNull();
+    });
+
     it("disappear when they are over or when their user is removed", async () => {
       const { sessions, users } = repositories;
       await sessions.create(aSession("over", { expiresAt: at(1) }));

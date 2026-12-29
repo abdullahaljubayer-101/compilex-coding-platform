@@ -81,6 +81,21 @@ export function createSessionRepository(db: Kysely<Tables>): SessionRepository {
       return Number(numDeletedRows);
     },
 
+    async keepNewest(userId, state, count) {
+      await db
+        .deleteFrom("sessions")
+        .where("token_hash", "in", (query) =>
+          query
+            .selectFrom("sessions")
+            .select("token_hash")
+            .where("user_id", "=", userId)
+            .where("state", "=", state)
+            .orderBy("last_used_at", "desc")
+            .offset(count),
+        )
+        .execute();
+    },
+
     async removeExpired(now) {
       const { numDeletedRows } = await db.deleteFrom("sessions").where("expires_at", "<=", now).executeTakeFirst();
       return Number(numDeletedRows);

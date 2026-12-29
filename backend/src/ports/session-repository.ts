@@ -30,5 +30,8 @@ export interface SessionRepository {
   /** Ends all sessions of a user except one, or all of them. Returns how many. */
   removeOthers(userId: string, keepTokenHash: string | null): Promise<number>;
 
+  /** Ends the sessions of a user in this state that nobody has used for the longest time, so that only `count` stay. */
+  keepNewest(userId: string, state: Session["state"], count: number): Promise<void>;
+
   removeExpired(now: Date): Promise<number>;
 }
