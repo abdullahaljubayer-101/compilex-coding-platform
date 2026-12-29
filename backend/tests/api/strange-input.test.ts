@@ -1,12 +1,9 @@
 import { errorBodySchema } from "@compilex/shared";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createKyselyForPool, createPool } from "../../src/adapters/postgres/connection.ts";
-import { createPostgresDatabase } from "../../src/adapters/postgres/database.ts";
-import { migrateToLatest } from "../../src/adapters/postgres/migrator.ts";
-import type { Database } from "../../src/ports/database.ts";
+import { describe, expect, it } from "vitest";
 import { startJobSite, turnOnTwoStep } from "../helpers/job-site.ts";
 import { aPdf } from "../helpers/jobs.ts";
-import { createPreparedDatabase, testServerUrl } from "../helpers/real-postgres.ts";
+import { testServerUrl, useDatabases } from "../helpers/real-postgres.ts";
+import { rightBodies } from "../helpers/right-bodies.ts";
 import type { Browser } from "../helpers/start-site.ts";
 
 const uuid = "0b7c1f0e-7d52-4a57-9c2f-3f6f6a0d1c11";
@@ -23,51 +20,6 @@ const strangeValues: unknown[] = [
   ...[[], {}, [[]], [null], ["\0"], { toString: "x" }, "'; drop table users; --", "%_\\", now, uuid, "sample", "=1+1", "javascript:alert(1)"],
 ];
 
-/** A right body for each route that takes one. Each test breaks one part of it. */
-const bodies: Record<string, object> = {
-  "/auth/sign-up": { email: "a@example.com", displayName: "Some Person", role: "learner" },
-  "/auth/sign-up/confirm": { challengeId: uuid, code: "123456", password: "correct horse 9" },
-  "/auth/sign-in": { email: "a@example.com", password: "correct horse 9" },
-  "/auth/code": { email: "a@example.com" },
-  "/auth/code/confirm": { challengeId: uuid, code: "123456" },
-  "/auth/forgot": { email: "a@example.com" },
-  "/auth/reset": { challengeId: uuid, code: "123456", password: "correct horse 9" },
-  "/auth/second-step": { code: "123456" },
-  "/me/two-factor/start": { password: "correct horse 9" },
-  "/me/two-factor/confirm": { code: "123456" },
-  "/me/two-factor/disable": { password: "correct horse 9", code: "123456" },
-  "/me/password": { currentPassword: "correct horse 9", newPassword: "correct horse 10" },
-  "/me/delete": { password: "correct horse 9", code: "123456" },
-  "/me/profile": { displayName: "Some Person", username: "some-person", bio: "Hi", links: { website: null, github: null, linkedin: null }, isPublic: true },
-  "/me/welcome": { displayName: "Some Person", role: "learner" },
-  "/admin/users/:id": { role: "learner" },
-  "/demo/enter": { role: "learner" },
-  "/demo/switch": { role: "learner" },
-  "/compiler/run": { language: "python", code: "print(1)", input: "1" },
-  "/problems/:slug/run": { language: "python", code: "print(1)" },
-  "/problems/:slug/submissions": { language: "python", code: "print(1)" },
-  "/problems/:slug/drafts/:language": { code: "print(1)" },
-  "/courses/:slug/lessons/:lesson/quiz": { answers: [0, 0, 0] },
-  "/me/companies": { name: "Umbrella Maps", website: null, about: "We draw maps for people in the rain." },
-  "/me/companies/:id": { name: "Umbrella Maps", website: null, about: "We draw maps for people in the rain." },
-  "/me/jobs": aPosting({ companyId: uuid }),
-  "/me/jobs/:id": aPosting(),
-  "/applications/:id/status": { status: "in_review" },
-  "/jobs/:id/applications": { cvId: "sample", note: "Hello" },
-  "/admin/companies/:id/decision": { isApproved: false, note: "Not now, sorry", seen: now },
-  "/admin/jobs/:id/decision": { isApproved: false, note: "Not now, sorry", seen: now },
-  "/admin/content/:type/:slug": { texts: { title: "Another title" }, seen: null },
-  "/admin/content/:type/:slug/visibility": { isHidden: true, seen: null },
-  "/admin/content/:type/:slug/reset": { seen: now },
-  "/assistant/consent": { version: 2, isAdult: true },
-  "/assistant/messages": { task: "chat", text: "What is a loop?", chatId: uuid },
-};
-
-function aPosting(more: object = {}) {
-  const about = { title: "Rain Map Developer", location: "Sylhet", isRemote: false, type: "full_time", level: "entry", salary: null, skills: ["SQL"] };
-  return { ...about, description: "You draw maps that show where it rains, with a lot of tea.", closesOn: null, isDraft: false, ...more };
-}
-
 const queries = ["page", "search", "type", "level", "place", "status", "role", "board", "world", "topic"];
 const strangeQueries = ["%00", "", "-1", "0", "1e9", "99999999999999999999", "a%00b", "%25_%5C", "x".repeat(3_000)];
 
@@ -83,24 +35,11 @@ function problemWith({ status, body }: Answer): string | null {
 }
 
 describe.each(["memory", "Postgres"])("strange input, with the data in %s", (kind) => {
-  let prepared: Awaited<ReturnType<typeof createPreparedDatabase>> | undefined;
   const isSkipped = kind === "Postgres" && !testServerUrl;
-
-  async function openDatabase(): Promise<Database | undefined> {
-    if (!prepared) return undefined;
-    const db = createKyselyForPool(createPool({ url: prepared.appUrl, caCertificate: undefined, maxConnections: 5, onIdleError: () => {} }));
-    await migrateToLatest(db);
-    return createPostgresDatabase(db);
-  }
-
-  beforeAll(async () => {
-    if (kind === "Postgres" && testServerUrl) prepared = await createPreparedDatabase(testServerUrl);
-  });
-  afterAll(() => prepared?.drop());
+  const databases = useDatabases(kind);
 
   it.skipIf(isSkipped)("never breaks a route", { timeout: 120_000 }, async () => {
-    const database = await openDatabase();
-    const { site, signedIn, visitor, demo, addJob } = await startJobSite({ ...(database && { database }), aiCompanies: ["Test"] });
+    const { site, signedIn, visitor, demo, addJob } = await startJobSite({ ...(await databases.open()), aiCompanies: ["Test"] });
     const admin = await signedIn({ role: "admin" });
     await turnOnTwoStep(site, admin.user);
     const pending = visitor();
@@ -151,7 +90,7 @@ describe.each(["memory", "Postgres"])("strange input, with the data in %s", (kin
     for (const route of site.routes.filter(({ path }) => !isLeftOut(path))) {
       const method = route.method.toUpperCase();
       const address = addressOf(route.path);
-      const base = route.body && bodies[route.path];
+      const base = route.body && rightBodies[route.path];
       if (route.body) expect(base, `A body for ${route.path}`).toBeDefined();
       const body = base && "companyId" in base ? { ...base, companyId: company.id } : base;
       for (const caller of await chosen(method, address, body)) {
