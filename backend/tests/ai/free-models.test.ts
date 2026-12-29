@@ -35,7 +35,7 @@ interface Sent {
 function playCompanies(answer: () => Response = () => Response.json(saying("Hello"))) {
   const sent: Sent[] = [];
   const send: typeof fetch = (url, init) => {
-    sent.push({ url: String(url), headers: init!.headers as Record<string, string>, body: JSON.parse(init!.body as string) });
+    sent.push({ url: url as string, headers: init!.headers as Record<string, string>, body: JSON.parse(init!.body as string) });
     expect(init!.redirect).toBe("error");
     return Promise.resolve(answer());
   };
