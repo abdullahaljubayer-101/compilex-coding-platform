@@ -9,7 +9,7 @@
 
 ## Now
 
-Phase 9, the assistant and the admin pages, is finished and waits for approval, with the choices 112 to 131 in `DECISIONS.md`.
+Phase 9, the assistant and the admin pages, is approved. Five corrections come first, and then phase 10: demo and design.
 
 ## Done
 
@@ -99,4 +99,4 @@ Phase 9, the assistant and the admin pages, is finished and waits for approval, 
 
 ## Next
 
-Phase 10: demo and design. Only after the approval of phase 9.
+Phase 11: review and handover. Only after the approval of phase 10.
